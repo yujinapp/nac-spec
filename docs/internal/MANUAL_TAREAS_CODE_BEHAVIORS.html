@@ -553,6 +553,16 @@ creerle a nadie.</p>
   <code>PASS</code> por afirmación. Para contar:</p>
   <pre><code>cd runtime &amp;&amp; npm test 2&gt;&amp;1 | grep -c "^PASS"   # cuantas afirmaciones pasaron
 (cd runtime &amp;&amp; npm test 2&gt;&amp;1 | grep -c "^FAIL")   # tiene que dar 0</code></pre>
+  <p style="margin-top:.6rem"><strong>El «después» casi nunca existe cuando empezás — y eso es
+  lo esperado.</strong> En diez de las doce tareas, el comando del «después» invoca un archivo
+  <strong>que la tarea tiene que crear</strong>: un candado y su rojo (T02, T06, T08), una suite nueva
+  (T04, T05, T09, T10), un paquete de Python (T07), un agregador (T11) o un ejecutor (T12). Si lo
+  corrés antes de que el modelo lo escriba, va a dar <em>no such file</em>, y eso es correcto: es la
+  definición de la meta, no un punto de partida. Sólo T01 y T03 vuelven a correr un comando que ya
+  existe. Los nombres que da la ficha son una <strong>propuesta</strong> con la convención del
+  repositorio (<code>scripts/check-*.mjs</code> para el candado, <code>scripts/test-*.mjs</code> para
+  su rojo, <code>runtime/test/stageN-*.mjs</code> para una suite): si el modelo elige otros, lo que no
+  cambia es <em>cuántos</em> tienen que ser ni <em>qué</em> tienen que devolver.</p>
   <p style="margin-top:.6rem"><strong>Desde dónde se corren.</strong> Todos los comandos de las
   fichas se corren <strong>desde la raíz del paquete</strong> (en Taiga, <code>/workspace</code>).
   Los que necesitan entrar a <code>runtime/</code> van entre paréntesis —

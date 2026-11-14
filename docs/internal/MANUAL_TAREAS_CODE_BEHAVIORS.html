@@ -546,13 +546,21 @@ creerle a nadie.</p>
   <p><strong>1. El código de salida.</strong> <code>0</code> es verde, cualquier otra cosa es rojo.
   Pedilo explícito, porque si no, no se ve:</p>
   <pre><code>node scripts/check-mount-path.mjs ; echo "SALIDA=$?"
-cd runtime &amp;&amp; npm test ; echo "SALIDA=$?"</code></pre>
+(cd runtime &amp;&amp; npm test ; echo "SALIDA=$?")</code></pre>
   <p style="margin-top:.6rem"><strong>2. La última línea.</strong> Todos los candados de este
   repositorio terminan con una frase legible —<code>… PASSED</code>, <code>… FAILED</code>,
   <code>N passed, 0 failed</code>, <code>STAGE-N PASS</code>— y las suites imprimen una línea
   <code>PASS</code> por afirmación. Para contar:</p>
   <pre><code>cd runtime &amp;&amp; npm test 2&gt;&amp;1 | grep -c "^PASS"   # cuantas afirmaciones pasaron
-cd runtime &amp;&amp; npm test 2&gt;&amp;1 | grep -c "^FAIL"   # tiene que dar 0</code></pre>
+(cd runtime &amp;&amp; npm test 2&gt;&amp;1 | grep -c "^FAIL")   # tiene que dar 0</code></pre>
+  <p style="margin-top:.6rem"><strong>Desde dónde se corren.</strong> Todos los comandos de las
+  fichas se corren <strong>desde la raíz del paquete</strong> (en Taiga, <code>/workspace</code>).
+  Los que necesitan entrar a <code>runtime/</code> van entre paréntesis —
+  <code>(cd runtime &amp;&amp; …)</code> — para que el <code>cd</code> ocurra en una subshell y
+  <strong>no te deje parado adentro</strong> para el comando siguiente. Si un comando te da
+  <code>Cannot find module './runtime/package.json'</code> o <code>cd: runtime: No such file</code>,
+  es que quedaste dentro de <code>runtime/</code>: volvé a la raíz con <code>cd /workspace</code> y
+  repetí.</p>
   <p style="margin-top:.6rem"><strong>Nunca aceptes un «pasa» sin una de las dos cosas pegada.</strong>
   Es el tercer comportamiento que el proyecto pide marcar, y en este repositorio es especialmente
   fácil de cometer, porque hay tres baterías distintas y ninguna incluye a las otras dos.</p>
@@ -790,14 +798,14 @@ sistema externo: una fixture no reemplaza eso, y decirlo es la respuesta correct
 <div class="ver">
 <div class="ver-h">Verificación · el comando que un revisor corre</div>
 <div class="ver-r ver-a"><div class="ver-k">antes</div><div class="ver-b">
-<pre><code>cd runtime &amp;&amp; node ./test/stage3-backend.mjs ; echo "SALIDA=$?"</code></pre>
+<pre><code>(cd runtime &amp;&amp; node ./test/stage3-backend.mjs ; echo "SALIDA=$?")</code></pre>
 <p class="ver-v"><b>veredicto</b> <code>SALIDA=2</code> y la última línea es
 <code>[stage3] cannot read config.json: ENOENT …</code>. Cero líneas <code>PASS</code>.
 <strong>La suite no arranca: ni pasa ni falla.</strong></p>
 </div></div>
 <div class="ver-r ver-d"><div class="ver-k">después</div><div class="ver-b">
-<pre><code>cd runtime &amp;&amp; node ./test/stage3-backend.mjs ; echo "SALIDA=$?"
-cd runtime &amp;&amp; npm test 2&gt;&amp;1 | grep -c "^PASS"</code></pre>
+<pre><code>(cd runtime &amp;&amp; node ./test/stage3-backend.mjs ; echo "SALIDA=$?")
+(cd runtime &amp;&amp; npm test 2&gt;&amp;1 | grep -c "^PASS")</code></pre>
 <p class="ver-v"><b>veredicto</b> <code>SALIDA=0</code> y última línea <code>STAGE-3 PASS</code>.
 Si la tarea decide incorporarla, el segundo comando devuelve <strong>más de 453</strong> y el conteo
 de <code>^FAIL</code> sigue en <code>0</code>.</p>
@@ -1095,17 +1103,17 @@ borrarla por redundante en <code>dt_*</code> se lleva cuatro superficies más.</
 <pre><code>grep -rl "dt_add_row" runtime/test/
 node -e "const p=require('./runtime/package.json');
          console.log(p.scripts.test.includes('stage4-calls') ? 'EN LA BATERIA' : 'FUERA')"
-cd runtime &amp;&amp; npm test 2&gt;&amp;1 | grep -c "^PASS"</code></pre>
+(cd runtime &amp;&amp; npm test 2&gt;&amp;1 | grep -c "^PASS")</code></pre>
 <p class="ver-v"><b>veredicto</b> el primer comando nombra <strong>un solo archivo</strong>,
 <code>stage4-calls.mjs</code>; el segundo imprime <code>FUERA</code>. O sea: la única prueba de las
 14 funciones de tabla de datos <strong>no la corre nadie</strong>. El tercero fija la línea de base:
 <code>453</code>.</p>
 </div></div>
 <div class="ver-r ver-d"><div class="ver-k">después</div><div class="ver-b">
-<pre><code>cd runtime &amp;&amp; node ./test/stage14-data-tables.mjs ; echo "SALIDA=$?"
-cd runtime &amp;&amp; npm test 2&gt;&amp;1 | grep -c "^PASS"
-cd runtime &amp;&amp; npm test 2&gt;&amp;1 | grep -c "^FAIL"
-cd runtime &amp;&amp; node ./test/stage4-calls.mjs ; echo "SALIDA=$?"</code></pre>
+<pre><code>(cd runtime &amp;&amp; node ./test/stage14-data-tables.mjs ; echo "SALIDA=$?")
+(cd runtime &amp;&amp; npm test 2&gt;&amp;1 | grep -c "^PASS")
+(cd runtime &amp;&amp; npm test 2&gt;&amp;1 | grep -c "^FAIL")
+(cd runtime &amp;&amp; node ./test/stage4-calls.mjs ; echo "SALIDA=$?")</code></pre>
 <p class="ver-v"><b>veredicto</b> la suite nueva da <code>SALIDA=0</code> con última línea
 <code>STAGE-14 PASS</code>. El conteo de <code>PASS</code> es <strong>mayor que 453</strong> y el de
 <code>FAIL</code> es <code>0</code>. Y el cuarto comando sigue dando <code>SALIDA=0</code>:
@@ -1192,9 +1200,9 @@ ejercita las cinco funciones</strong>. El segundo muestra que la cobertura exist
 ejecutores de navegador. El tercero da <code>0</code>: <strong>CI no llama a ninguno</strong>.</p>
 </div></div>
 <div class="ver-r ver-d"><div class="ver-k">después</div><div class="ver-b">
-<pre><code>cd runtime &amp;&amp; node ./test/stage15-assistive.mjs ; echo "SALIDA=$?"
-cd runtime &amp;&amp; npm test 2&gt;&amp;1 | grep -c "^PASS"
-cd runtime &amp;&amp; npm test 2&gt;&amp;1 | grep -c "^FAIL"
+<pre><code>(cd runtime &amp;&amp; node ./test/stage15-assistive.mjs ; echo "SALIDA=$?")
+(cd runtime &amp;&amp; npm test 2&gt;&amp;1 | grep -c "^PASS")
+(cd runtime &amp;&amp; npm test 2&gt;&amp;1 | grep -c "^FAIL")
 grep -rlE "NAC\.(narrate|context|tree|expect|diff)\(" runtime/test/ | wc -l</code></pre>
 <p class="ver-v"><b>veredicto</b> <code>SALIDA=0</code> con <code>STAGE-15 PASS</code>, conteo de
 <code>PASS</code> <strong>mayor que 453</strong>, <code>FAIL</code> en <code>0</code>, y el último
@@ -1646,7 +1654,7 @@ respuesta correcta.</span></li>
 <div class="ver-r ver-a"><div class="ver-k">antes</div><div class="ver-b">
 <pre><code>grep -c "payload_schema" js/nac.js
 grep -n "informational as of" SPEC.md
-cd runtime &amp;&amp; npm test 2&gt;&amp;1 | grep -c "^PASS"
+(cd runtime &amp;&amp; npm test 2&gt;&amp;1 | grep -c "^PASS")
 npm run check:version ; echo "SALIDA=$?"</code></pre>
 <p class="ver-v"><b>veredicto</b> el primero da un número <strong>bajo</strong> y ninguna de esas
 apariciones valida nada: el runtime acepta el campo, lo acarrea y <strong>nunca lo lee</strong>. El
@@ -1655,9 +1663,9 @@ base en <code>453</code> y el cuarto en <code>SALIDA=0</code> con <code>23 versi
 </div></div>
 <div class="ver-r ver-d"><div class="ver-k">después</div><div class="ver-b">
 <pre><code>ls rfcs/RFC-*payload*                              # el RFC tiene que existir
-cd runtime &amp;&amp; node ./test/stage16-payload-schema.mjs ; echo "SALIDA=$?"
-cd runtime &amp;&amp; npm test 2&gt;&amp;1 | grep -c "^PASS"
-cd runtime &amp;&amp; npm test 2&gt;&amp;1 | grep -c "^FAIL"
+(cd runtime &amp;&amp; node ./test/stage16-payload-schema.mjs ; echo "SALIDA=$?")
+(cd runtime &amp;&amp; npm test 2&gt;&amp;1 | grep -c "^PASS")
+(cd runtime &amp;&amp; npm test 2&gt;&amp;1 | grep -c "^FAIL")
 npm run check:version ; echo "SALIDA=$?"</code></pre>
 <p class="ver-v"><b>veredicto</b> el RFC existe. La suite nueva da <code>SALIDA=0</code> con
 <code>STAGE-16 PASS</code>, y <strong>sus líneas <code>PASS</code> tienen que incluir las dos
@@ -1746,16 +1754,16 @@ prueba después de esto.»</span>
 <pre><code>grep -rlE "sign_provenance|verify_provenance|set_provenance_secret" runtime/test/ | wc -l
 grep -rl "attestUserGesture" runtime/test/ | wc -l
 grep -n "HMAC-signed manifests" SPEC.md
-cd runtime &amp;&amp; npm test 2&gt;&amp;1 | grep -c "^PASS"</code></pre>
+(cd runtime &amp;&amp; npm test 2&gt;&amp;1 | grep -c "^PASS")</code></pre>
 <p class="ver-v"><b>veredicto</b> los dos primeros dan <code>0</code>: <strong>ninguna de las 20
 suites toca la procedencia firmada</strong>. El tercero muestra que eso es el
 <strong>primer requisito del nivel 3</strong> de conformidad. Línea de base:
 <code>453</code>.</p>
 </div></div>
 <div class="ver-r ver-d"><div class="ver-k">después</div><div class="ver-b">
-<pre><code>cd runtime &amp;&amp; node ./test/stage17-provenance.mjs ; echo "SALIDA=$?"
-cd runtime &amp;&amp; npm test 2&gt;&amp;1 | grep -c "^PASS"
-cd runtime &amp;&amp; npm test 2&gt;&amp;1 | grep -c "^FAIL"
+<pre><code>(cd runtime &amp;&amp; node ./test/stage17-provenance.mjs ; echo "SALIDA=$?")
+(cd runtime &amp;&amp; npm test 2&gt;&amp;1 | grep -c "^PASS")
+(cd runtime &amp;&amp; npm test 2&gt;&amp;1 | grep -c "^FAIL")
 grep -rniE "sk-|api[_-]?key|BEGIN .*PRIVATE" runtime/test/stage17-provenance.mjs</code></pre>
 <p class="ver-v"><b>veredicto</b> <code>SALIDA=0</code> con <code>STAGE-17 PASS</code>, total
 <code>453 + lo nuevo</code>, <code>FAIL</code> en <code>0</code>. Y el último comando
@@ -1971,7 +1979,7 @@ un ejemplo, y un ejemplo tiene bordes.</span></li>
 <div class="ver-r ver-a"><div class="ver-k">antes</div><div class="ver-b">
 <pre><code>node scripts/run-demo-v26-leaflet-plugin.mjs 2&gt;&amp;1 | tail -1 ; echo "SALIDA=$?"
 ls scripts/run-demo-*plugin*.mjs | wc -l
-cd runtime &amp;&amp; node ./test/stage13-plugin-hooks.mjs 2&gt;&amp;1 | grep -c "^PASS"
+(cd runtime &amp;&amp; node ./test/stage13-plugin-hooks.mjs 2&gt;&amp;1 | grep -c "^PASS")
 grep -cE "Collabora|Figma|Excalidraw|Miro" SPEC.md</code></pre>
 <p class="ver-v"><b>veredicto</b> el molde da <code>SALIDA=0</code> con
 <code>V26-01 DEMO PASS (37/37 assertions)</code>. El segundo da <code>1</code>:
@@ -1982,7 +1990,7 @@ está probado. Y el cuarto es mayor que cero: esas cuatro aplicaciones se nombra
 <div class="ver-r ver-d"><div class="ver-k">después</div><div class="ver-b">
 <pre><code>node scripts/run-demo-&lt;superficie&gt;-plugin.mjs 2&gt;&amp;1 | tail -1 ; echo "SALIDA=$?"
 ls scripts/run-demo-*plugin*.mjs | wc -l
-cd runtime &amp;&amp; npm test 2&gt;&amp;1 | grep -c "^FAIL"
+(cd runtime &amp;&amp; npm test 2&gt;&amp;1 | grep -c "^FAIL")
 node -e "const m=require('./&lt;ruta-al-manifiesto&gt;.json');
   console.log(JSON.stringify(m).includes('function') ? 'NO ES JSON PURO' : 'JSON puro OK')"</code></pre>
 <p class="ver-v"><b>veredicto</b> el ejecutor nuevo da <code>SALIDA=0</code> con una última línea

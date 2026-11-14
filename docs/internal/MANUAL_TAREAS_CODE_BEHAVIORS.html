@@ -562,7 +562,7 @@ cd runtime &amp;&amp; npm test 2&gt;&amp;1 | grep -c "^FAIL"   # tiene que dar 0
   <p>Los números de «antes» están medidos <strong>dentro del paquete que se entrega</strong>, que no
   es idéntico al repositorio completo: se le sacaron los documentos internos, los medios y los
   archivos de agente. Donde el número difiere entre los dos, la ficha lo dice. El caso que más cambia
-  es el candado de enlaces internos: <strong>57 referencias en el repositorio completo, 133 en el
+  es el candado de enlaces internos: <strong>57 referencias en el repositorio completo, 122 en el
   paquete</strong>, porque al sacar documentos las referencias que los enlazaban quedan muertas.</p>
   <p>Tres comandos <strong>no se pueden correr dentro del paquete</strong>, y conviene saberlo antes
   de perder un turno: <code>npm run check:npm</code> y <code>npm run check:release</code> necesitan la
@@ -989,8 +989,8 @@ suponerlo es real.</span></li>
 node scripts/check-tree-links.mjs 2&gt;&amp;1 | grep -c MISSING
 node scripts/check-tree-links.mjs 2&gt;&amp;1 | grep "i18n/SPEC.md"</code></pre>
 <p class="ver-v"><b>veredicto</b> <code>SALIDA=1</code>. Última línea:
-<code>Tree links gate FAILED: <strong>133</strong> reference(s)…</code> con
-<strong>48</strong> destinos. Y la tercera salida muestra
+<code>Tree links gate FAILED: <strong>122</strong> reference(s)…</code> con
+<strong>44</strong> destinos. Y la tercera salida muestra
 <code>MISSING i18n/SPEC.md (27 reference(s))</code>: <strong>la clase que esta tarea
 ataca</strong>.</p>
 </div></div>
@@ -999,10 +999,10 @@ ataca</strong>.</p>
 node scripts/check-tree-links.mjs 2&gt;&amp;1 | grep -c MISSING
 node scripts/check-tree-links.mjs 2&gt;&amp;1 | grep -c "i18n/SPEC.md"
 node scripts/test-tree-links.mjs ; echo "SALIDA=$?"</code></pre>
-<p class="ver-v"><b>veredicto</b> <code>133 − 27 = <strong>106</strong></code> referencias y
-<strong>47</strong> destinos. La tercera salida tiene que dar <code>0</code>: la clase
+<p class="ver-v"><b>veredicto</b> <code>122 − 27 = <strong>95</strong></code> referencias y
+<strong>43</strong> destinos. La tercera salida tiene que dar <code>0</code>: la clase
 desapareció. <code>SALIDA=1</code> <strong>sigue siendo correcto</strong> — el candado queda rojo por
-las otras 106, y decirlo es parte de la tarea. El rojo del candado tiene que seguir en
+las otras 95, y decirlo es parte de la tarea. El rojo del candado tiene que seguir en
 <code>SALIDA=0</code> con <code>10 passed, 0 failed</code>.</p>
 </div></div>
 <div class="ver-n"><b>ojo con los números</b> son los del <strong>paquete</strong>. En el repositorio

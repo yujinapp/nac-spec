@@ -32,3 +32,10 @@ Thumbs.db
 # The authored artifact is i18n/<locale>/SPEC.units.md, which IS tracked.
 .translation-parts/
 .tmp-probe/
+
+# Documentos internos de trabajo. El despliegue del sitio ya los excluye por
+# directorio (.github/workflows/deploy.yml, --exclude='/docs/internal/'); desde
+# el 2026-11-15, por pedido del dueno, tampoco se rastrean en git. Lo que ya
+# estaba commiteado sigue en la historia -- esto solo deja de seguirlos de ahora
+# en adelante. Las copias de trabajo viven en el disco.
+docs/internal/

@@ -35,6 +35,14 @@ con su evidencia. Están listados al final, en la sección 2, con su número.
 
 ---
 
+**Agregados el 2026-11-15:** tres hallazgos mas, **H-9 a H-11**, los tres del
+CLI y su lint estatico. Aparecieron preparando el manual de tareas sobre el
+paquete puro (`docs/internal/MANUAL_TAREAS_PAQUETE_NAC3.html`) y los tres se
+midieron **ejecutando** el CLI contra fixtures armados a proposito, no leyendo.
+**Ninguno se arreglo**: las fuentes del paquete de tareas son identicas a las
+del arbol salvo cinco lineas de comentario donde el nombre propio quedo
+sustituido, y eso es de la preparacion del zip, no de estos hallazgos.
+
 ## 1. Discrepancias (deciden el dueño)
 
 ### D-01 -- `PROJECT.md`: el método espera un mapa, el repositorio tiene un manual de normas
@@ -429,6 +437,9 @@ de paso.
 | H-6 | Dos candados que necesitan navegador no corren en la cadena (`test:limits`, `test:cli-levels`) | `deploy.yml`, leído hoy | PND-049 |
 | H-7 | `synthetic-mutation` devuelve una suscripción válida que **nunca dispara** cuando ninguno de sus nodos espejo está en el documento: con cero elementos el `MutationObserver` no observa nada y nadie avisa. Es el caso de una fila virtualizada que no está pintada -- daño silencioso adentro del protocolo | `js/nac.js`, leído el 2026-11-11 | **PND-110** -- CERRADO en 2.6.0: falla cerrada con `backend_target_missing` + `root` opcional para el nodo que se desmonta (D-09) |
 | H-8 | Faltan seis enganches en el núcleo público para que una superficie nueva viva en otro repositorio por el contrato de la sección 15: el registro no se puede enumerar, el manifest no declara argumentos ni etiquetas, y no hay backend para una fuente de eventos real que no sea postMessage | medición de lectura del 2026-11-11, `docs/internal/CANVAS_HOOKS_AUDIT_2026-11-11.md` | **PND-109** -- CERRADO en 2.6.0: los seis publicados, RFC V26-01 (D-09) |
+| H-9 | `SPEC.md` seccion 1 declara **20** roles canonicos; el conjunto `CANONICAL_ROLES` del lint del CLI conoce **18**. Faltan `draggable` y `drop-target`, que `SPEC.md` declara canonicos desde 1.6.2. Efecto: el lint reporta `[ERROR] manifest_role_unknown` sobre paginas **conformes**. `SPEC.md` linea 1291 promete lo contrario: *"el conjunto de roles canonicos de la seccion 1 no se va a encoger"* | `SPEC.md` lineas 36-56 (20 filas) contra `runtime/build.mjs` linea 662 (18 entradas); y ejecutado: `node runtime/dist/cli.js validate <dir>` sobre una pagina que declara los dos devuelve **dos** `[ERROR]`. Medido el 2026-11-15 | **sin id de registro** -- Forge no responde en esta sesion. Cierra cuando las dos listas coinciden y la pagina de prueba da 0 hallazgos |
+| H-10 | `extractManifestEntries` (en `runtime/build.mjs`, el literal que genera `cli-lint.mjs`) solo reconoce `NAC.register({...})`: su expresion es `/NAC\.register\s*\(\s*\{/`. La forma de dos argumentos `NAC.register(slug, manifest)` -- que `runtime/build.mjs` linea 283 declara soportada: *"register() accepts (manifest) and (slug, manifest)"* -- **no produce ningun hallazgo**. Las **cuatro** reglas de manifiesto del lint son ciegas a esa mitad de las llamadas. Falsos **negativos**: aprueba lo que no mira | Ejecutado el 2026-11-15: un fixture con un rol invalido declarado en cada forma devuelve **un** hallazgo, no dos | **sin id de registro**. Cierra cuando el mismo fixture devuelve **dos** hallazgos |
+| H-11 | La ayuda del CLI declara `--json` en el bloque general de *Options* (`runtime/src/cli.mjs` linea 66: *"emit the whole report as JSON instead of prose"*), y el **modo directorio la ignora**. `flag('json')` se consulta solo en las lineas 115 y 135, las dos dentro de `runUrl`; `runDir` (lineas 235-258) no la menciona. `validate <dir> --json` imprime prosa y sale con 0, asi que el error aparece en el `jq` del consumidor y no en el CLI | Ejecutado el 2026-11-15: la salida de `validate ./demos --json` no pasa `JSON.parse`. Medido contra `runtime/dist/cli.js` recien construido | **sin id de registro**. Dos cierres posibles y **cual se elige es del dueno**: implementar la salida JSON del modo directorio, o corregir la ayuda para declararla exclusiva del modo URL |
 
 Las otras tres ramas (`portada-look-urazuke`, `release/2.5.0`, `release/2.5.1`)
 están **0 commits adelante** de `main`: son marcas de historia, no trabajo

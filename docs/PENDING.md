@@ -180,6 +180,7 @@ their text went away on its own.
 
 ---
 
+
 ## Retired
 
 **PRE-2 -- Edge stub for the chat intermediary.** Not needed: the client takes
@@ -201,3 +202,33 @@ Each one closes with a regression test that fails before the fix.
 | F-4 | Five legacy stage scripts pass but are outside the gate | enforced coverage is narrower than available coverage |
 | F-6 | The landing page claims "eight live demos" while 22 ship | the product misstates itself |
 | F-8 | The voice and text path cannot be exercised without the real intermediary | no deterministic test of the flagship flow |
+| F-9 | The CLI lint knows 18 canonical roles; `SPEC.md` section 1 declares 20. `draggable` and `drop-target` are reported as `manifest_role_unknown` at severity **error** on conformant pages | the shipped validator argues against the specification it validates |
+| F-10 | The manifest extractor matches only `NAC.register({...})`, so all four manifest rules are blind to `NAC.register(slug, manifest)` -- a form the build script itself declares supported | a clean lint is not evidence of a clean page |
+| F-11 | `--json` is declared in the CLI's general options and ignored by directory mode, which prints prose and exits 0 | a consumer's pipeline breaks downstream, with no error from the tool |
+
+### How F-9, F-10 and F-11 close
+
+Found on 2026-11-15 while writing the package task manual
+(`docs/internal/MANUAL_TAREAS_PAQUETE_NAC3.html`). All three were measured by
+**running** the CLI against purpose-built fixtures, not by reading. None was
+fixed -- rule 3 -- and the evidence for each is recorded as H-9, H-10 and H-11
+in `docs/DISCREPANCIES.md` section 2. No registry id was assigned: Forge does
+not answer in this session.
+
+* **F-9** closes when the two role lists agree and a page declaring
+  `draggable` + `drop-target` lints with zero findings. The red proof is that
+  same page before the fix: two `[ERROR] manifest_role_unknown`.
+* **F-10** closes when a fixture carrying one invalid role in **each** call form
+  yields **two** findings. The red proof is today's count: one. This is the
+  gravest of the three -- it produces false negatives, so every other manifest
+  rule is weaker than it reports.
+* **F-11** closes either way, and **which way is the owner's call**: implement
+  the directory-mode JSON report, or correct the help text to declare `--json`
+  exclusive to URL mode. The red proof is piping today's
+  `validate <dir> --json` through `JSON.parse`.
+
+One consequence worth not losing: the lint rules are not a source file. The
+`./cli-lint.mjs` that `runtime/src/cli.mjs` imports does not exist in
+`runtime/src/` -- `runtime/build.mjs` emits it from a string literal with
+double-escaped regexes. Any of these three fixes means editing JavaScript
+inside a quoted string, which is why they are more expensive than they look.

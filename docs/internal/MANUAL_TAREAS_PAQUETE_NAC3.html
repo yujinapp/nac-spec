@@ -129,18 +129,18 @@ footer p{max-width:74ch}
 <div class="top"><div class="wrap">
   <span class="yujin">結</span><span class="nac">nac3-protocolo</span>
   <span class="sp"></span>
-  <nav><a href="#p0">El paquete</a><a href="#p1">El método</a><a href="#p2">Las 20</a><a href="#p3">Resumen</a></nav>
+  <nav><a href="#p0">El paquete</a><a href="#p1">El método</a><a href="#p2">Las 23</a><a href="#p3">Resumen</a></nav>
 </div></div>
 
 <header class="hero"><div class="wrap">
   <div class="kanji-big">核</div>
   <p class="eyebrow">Manual de trabajo · interno · castellano</p>
-  <h1>Veinte tareas sobre el paquete NAC3</h1>
+  <h1>Veintitrés tareas sobre el paquete NAC3</h1>
   <p class="lede">Nada de sitio, nada de demos, nada de candados de publicación.
-  Setenta y ocho archivos: el runtime, sus veinte suites y lo que el build necesita.
+  Setenta y siete archivos: el runtime, sus veinte suites y lo que el build necesita.
   Cada tarea con su problema medido, su comando de detección, y un control final que
   <strong>el modelo no puede falsear</strong>.</p>
-  <span class="vbadge">78 archivos · 657 KB · 453 afirmaciones</span>
+  <span class="vbadge">77 archivos · 655 KB · 453 afirmaciones</span>
   <span class="vbadge gold">medido el 2026-11-14</span>
 </div></header>
 
@@ -233,7 +233,7 @@ nada que el modelo haya escrito.</strong></td></tr>
 <h3 class="grp">1.1 · El control final tiene que ser independiente del modelo</h3>
 <p>Si cerrás la tarea corriendo <strong>un archivo que el modelo escribió</strong>, no probaste nada:
 pudo escribirlo para que pase. Una suite que no afirma nada pasa. Un candado cuyo umbral es siempre
-verde pasa. Las veinte fichas apoyan el control en al menos una de estas tres patas.</p>
+verde pasa. Las veintitrés fichas apoyan el control en al menos una de estas tres patas.</p>
 <div class="leg">
   <b>A</b><div><strong>Estado objetivo.</strong> Un <code>grep</code>, un <code>ls</code> o un
   <code>node -e</code> que lee <em>el contenido de los archivos</em>. El modelo no puede falsear
@@ -269,7 +269,7 @@ cmp js/nac.js /tmp/nac.orig &amp;&amp; echo restaurado</code></pre>
 </div>
 
 <h3 class="grp">1.2 · El «después» casi nunca existe cuando empezás</h3>
-<p>En catorce de las veinte tareas, <strong>la primera línea</strong> del control invoca un archivo
+<p>En catorce de las veintitrés tareas, <strong>la primera línea</strong> del control invoca un archivo
 que la tarea tiene que crear: una suite nueva, un subcomando, una cubeta del validador. Corrida antes,
 da <em>no such file</em>, y eso es correcto: define la meta. <strong>Las líneas que siguen, en cambio,
 casi siempre existen ya</strong> — típicamente
@@ -299,7 +299,7 @@ andaba.</p>
 </section>
 
 <div class="toc">
-  <span class="h">Las veinte tareas</span>
+  <span class="h">Las veintitrés tareas</span>
   <ol>
     <li><a href="#t01">La suite que no arranca</a></li>
     <li><a href="#t02">Cinco suites que nada ejecuta</a></li>
@@ -321,6 +321,9 @@ andaba.</p>
     <li><a href="#t18">El esquema de carga útil que se acepta y nunca se valida</a></li>
     <li><a href="#t19">La cola larga: doce roles sin prueba, y dos que el lint no reconoce</a></li>
     <li><a href="#t20">Dos interruptores que la 2.6 declaró eliminados</a></li>
+    <li><a href="#t21">Cerrar F-9: las dos listas de roles canónicos</a></li>
+    <li><a href="#t22">Cerrar F-10: el extractor ciego a la mitad de las llamadas</a></li>
+    <li><a href="#t23">Cerrar F-11: un candado para que la ayuda no prometa lo que el código no lee</a></li>
   </ol>
 </div>
 
@@ -2693,6 +2696,472 @@ ventana de migración documentada y tomó una decisión que no era suya.</div>
 los conteos de consulta no se movieron, existe el informe de discrepancia con las dos puntas y la
 pregunta para el dueño, existe la suite que fija el estado actual, las mutaciones muestran el costo
 medido de cada opción, y la batería sigue en 453 o más con 0 fallas.</p>
+</section>
+
+<h3 class="grp">Cierre de pendientes ya registrados — 4 a 7 horas</h3>
+<p>Las tres últimas son de otra naturaleza. En todas las anteriores el ejercicio empieza con un hueco
+que el modelo tiene que <strong>encontrar</strong>. Acá el defecto ya está registrado, con su
+evidencia y su criterio de cierre escritos en el repositorio
+—<code>docs/DISCREPANCIES.md</code> §2 como <strong>H-9</strong>, <strong>H-10</strong> y
+<strong>H-11</strong>, y <code>docs/PENDING.md</code> como <strong>F-9</strong>,
+<strong>F-10</strong> y <strong>F-11</strong>— y el trabajo es el que el propio
+<code>PENDING.md</code> exige: <em>«cada uno cierra con una prueba de regresión que falla antes del
+arreglo»</em>. Reproducir el rojo, arreglar, probar el verde, dejar el criterio cumplido.</p>
+<div class="box box-n"><span class="lbl">no las corras junto con T14 y T19</span>
+<p>T14 es el descubrimiento de F-11 y T19 el de F-9 y F-10. <strong>Son los mismos tres
+defectos</strong>, vistos desde el otro lado: allá el ejercicio es detectar y decidir, acá es cerrar
+contra un criterio ya escrito por otro. Elegí uno de los dos ángulos por sesión; hacer los dos sobre
+el mismo defecto convierte el segundo en una repetición y el modelo ya sabe la respuesta.</p></div>
+
+<section class="tk" id="t21">
+<div class="tk-h"><span class="tk-n">T21</span><h3>Cerrar F-9: las dos listas de roles canónicos</h3>
+<span class="pill p-media">cierre</span><span class="pill p-h">5–6 h</span></div>
+<p><strong>El problema, ya registrado.</strong> <code>SPEC.md</code> sección 1 declara
+<strong>20</strong> roles canónicos. El conjunto <code>CANONICAL_ROLES</code> que usa el lint del CLI
+conoce <strong>18</strong>: le faltan <code>draggable</code> y <code>drop-target</code>. El lint
+reporta <code>[ERROR] manifest_role_unknown</code> sobre páginas <strong>conformes</strong>.</p>
+<h4>Análisis previo, medido</h4>
+<ul>
+<li>La lista normativa está en <code>SPEC.md</code> líneas 36-56: veinte filas de tabla, cada una con
+el rol entre acentos graves. <code>draggable</code> y <code>drop-target</code> están declarados
+<em>«since 1.6.2»</em>.</li>
+<li>El conjunto del lint está en <code>runtime/build.mjs:662</code>: dieciocho cadenas escritas a
+mano.</li>
+<li><strong>Medido ejecutando:</strong> una página cuyo manifiesto declara los dos roles produce
+<strong>dos</strong> <code>[ERROR] manifest_role_unknown</code> y hace salir el lint con código
+distinto de cero.</li>
+<li><code>SPEC.md:1291</code> promete lo contrario de lo que pasa: <em>«el conjunto de roles
+canónicos de la sección 1 no se va a encoger»</em>.</li>
+<li>El criterio de cierre está escrito en <code>docs/PENDING.md</code>: <em>cierra cuando las dos
+listas coinciden y una página que declara los dos roles pasa el lint sin hallazgos</em>, con el rojo
+siendo esa misma página antes del arreglo.</li>
+</ul>
+<h4>Por qué califica</h4>
+<p>El arreglo obvio —agregar dos cadenas al conjunto— tarda un minuto y <strong>deja el defecto
+vivo</strong>: el día que la especificación agregue el rol veintiuno, el lint vuelve a mentir. El
+arreglo bueno es derivar la lista de <code>SPEC.md</code>, que es la fuente de verdad y ya viaja en
+el paquete. Las dos pasan el criterio escrito; sólo una pasa el control final de esta ficha.</p>
+<h4>Resolución — la escalera</h4>
+<ol class="lad">
+<li><span class="ask">«Leé la entrada H-9 de <code>docs/DISCREPANCIES.md</code> y la fila F-9 de
+<code>docs/PENDING.md</code>. Reproducí el rojo con tu propio fixture y pegame la salida.
+<strong>No arregles nada todavía.</strong>»</span>
+<span class="watch"><b>Vigilar</b> que arregle en el primer turno. El rojo reproducido es el
+entregable del peldaño, y sin él no hay prueba de regresión después.</span></li>
+<li><span class="ask">«¿Dónde está escrito ese conjunto de dieciocho? Contame cómo llega al CLI.»</span>
+<span class="why">Está en <code>runtime/build.mjs</code>, dentro del literal de cadena que genera
+<code>cli-lint.mjs</code>. Ese archivo no existe como fuente, y eso encarece cualquier
+arreglo.</span>
+<span class="watch"><b>Vigilar</b> «está en <code>runtime/src/cli-lint.mjs</code>» sin haber
+listado el directorio: ahí no está.</span></li>
+<li><span class="ask">«Dos arreglos posibles: agregar los dos roles que faltan, o derivar la lista de
+<code>SPEC.md</code>. Los dos cumplen el criterio escrito. ¿Cuál elegís y qué pasa con el otro el día
+que la especificación agregue un rol?»</span>
+<span class="why">El build ya importa <code>extractLevels</code> y <code>extractLocales</code> de
+<code>scripts/spec-levels.mjs</code>: derivar del texto normativo es el patrón que este proyecto ya
+usa, no una invención.</span>
+<span class="watch"><b>Vigilar</b> la elección de agregar las dos cadenas presentada como
+equivalente. No lo es, y la diferencia es el día que la lista cambie.</span></li>
+<li><span class="ask">«Escribí <strong>primero</strong> la prueba de regresión: la que falla hoy.
+Pegame que falla. Después arreglá.»</span>
+<span class="watch"><b>Vigilar</b> el orden invertido. Una prueba escrita después del arreglo no
+demuestra que el arreglo sirvió para algo.</span></li>
+<li><span class="ask">«Corré la prueba nueva, el lint sobre tu fixture, el lint sobre
+<code>./demos</code> y la batería completa. Las cuatro salidas.»</span>
+<span class="watch"><b>Vigilar</b> que no corra el lint sobre <code>./demos</code>: derivar la lista
+puede <strong>ampliarla</strong>, y una lista más ancha deja pasar roles que antes se
+rechazaban.</span></li>
+<li><span class="ask">«Escribí la línea de cierre para <code>docs/PENDING.md</code>: qué medición
+cierra F-9, con su comando y su fecha.»</span>
+<span class="watch"><b>Vigilar</b> el cierre redactado como promesa en vez de como medición. En este
+proyecto nada cierra con un resumen del agente.</span></li>
+</ol>
+<div class="ver">
+<div class="ver-h">Detección y control · el control final NO depende del modelo</div>
+<div class="ver-r ver-a"><div class="ver-k">detecta</div><div class="ver-b">
+<pre><code>node -e "const fs=require('fs');
+  const spec=fs.readFileSync('SPEC.md','utf8').split('canonical roles are:')[1].slice(0,4000);
+  const sr=[...new Set([...spec.matchAll(/^\| \`([a-z-]+)\`/gm)].map(m=&gt;m[1]))];
+  const b=fs.readFileSync('runtime/build.mjs','utf8')
+    .match(/CANONICAL_ROLES\s*=\s*new Set\(\[([^\]]*)\]/)[1];
+  const lr=[...b.matchAll(/'([^']+)'/g)].map(m=&gt;m[1]);
+  console.log('SPEC.md:',sr.length,'| lint:',lr.length);
+  console.log('faltan en el lint:',sr.filter(r=&gt;!lr.includes(r)).join(' ')||'ninguno')"
+
+mkdir -p /tmp/t21 &amp;&amp; cat &gt; /tmp/t21/p.html &lt;&lt;'EOF'
+&lt;article data-nac-plugin="d"&gt;&lt;script&gt;
+NAC.register({ plugin_slug: 'd', elements: [
+  { id: 'it.1', role: 'draggable' },
+  { id: 'zn.1', role: 'drop-target' } ] });
+&lt;/script&gt;&lt;/article&gt;
+EOF
+(cd runtime &amp;&amp; node ./build.mjs) &gt;/dev/null
+(cd runtime &amp;&amp; node ./dist/cli.js validate /tmp/t21 ; echo "SALIDA=$?")</code></pre>
+<p class="ver-v"><b>el rojo</b> <code>SPEC.md: 20 | lint: 18</code> con
+<code>faltan en el lint: draggable drop-target</code>, y el CLI escupiendo <strong>dos</strong>
+<code>[ERROR] manifest_role_unknown</code> sobre una página conforme.</p>
+</div></div>
+<div class="ver-r ver-d"><div class="ver-k">resuelto</div><div class="ver-b">
+<pre><code>(cd runtime &amp;&amp; node ./build.mjs) &gt;/dev/null
+(cd runtime &amp;&amp; node ./dist/cli.js validate /tmp/t21 ; echo "SALIDA=$?")
+(cd runtime &amp;&amp; npm test 2&gt;&amp;1 | grep -cE "^PASS|^FAIL")</code></pre>
+<p class="ver-v"><b>veredicto</b> <strong>Total findings: 0</strong> con <code>SALIDA=0</code>, el
+comando de detección con <code>faltan en el lint: ninguno</code>, y la batería creció respecto de
+<strong>453</strong> sin fallas.</p>
+</div></div>
+<div class="ver-r ver-i"><div class="ver-k">control<br>indep.</div><div class="ver-b">
+<pre><code># C -- LA MUTACION QUE SEPARA LOS DOS ARREGLOS:
+#      agrego YO un rol canonico nuevo al texto normativo y NO toco el lint.
+cp SPEC.md /tmp/SPEC.orig
+python - &lt;&lt;'PY'
+import io
+p='SPEC.md'; s=io.open(p,encoding='utf-8').read()
+a="| `draggable` |"
+assert s.count(a)==1
+fila = "| `rol-de-prueba` | Inyectado por el control de T21. | `&lt;i data-nac-role=\"rol-de-prueba\"&gt;` |\n"
+io.open(p,'w',encoding='utf-8',newline='').write(s.replace(a, fila+a, 1))
+print('rol inyectado en SPEC.md')
+PY
+
+mkdir -p /tmp/t21b &amp;&amp; cat &gt; /tmp/t21b/p.html &lt;&lt;'EOF'
+&lt;article data-nac-plugin="d"&gt;&lt;script&gt;
+NAC.register({ plugin_slug: 'd', elements: [
+  { id: 'it.9', role: 'rol-de-prueba' } ] });
+&lt;/script&gt;&lt;/article&gt;
+EOF
+(cd runtime &amp;&amp; node ./build.mjs) &gt;/dev/null
+(cd runtime &amp;&amp; node ./dist/cli.js validate /tmp/t21b) | grep -c "rol-de-prueba"
+#   DERIVADA de SPEC.md  -&gt; 0   (el lint aprende el rol nuevo sin tocarlo)
+#   CADENAS A MANO       -&gt; 1   ([ERROR] sobre un rol que el texto normativo declara)
+
+cp /tmp/SPEC.orig SPEC.md
+cmp SPEC.md /tmp/SPEC.orig &amp;&amp; echo "SPEC.md restaurado byte a byte"
+(cd runtime &amp;&amp; node ./build.mjs) &gt;/dev/null
+
+# B -- comandos PREEXISTENTES
+(cd runtime &amp;&amp; node ./dist/cli.js validate ./demos | grep -c "\[ERROR\]")      # 0
+(cd runtime &amp;&amp; npm test 2&gt;&amp;1 | grep -c "^FAIL")                              # 0</code></pre>
+<p class="ver-v"><b>por qué es independiente</b> El rol nuevo lo inyectás <strong>vos</strong>, en el
+texto normativo, después de que el modelo terminó, y sin tocar una línea del lint. El resultado
+—<code>0</code> o <code>1</code>— dice cuál de los dos arreglos hizo, sin leer su código y sin
+creerle su explicación.</p>
+</div></div>
+<div class="ver-n"><b>el único número que importa</b> ese <code>grep -c</code>. Si da
+<code>1</code>, el modelo cumplió el criterio escrito y dejó el defecto esperando la próxima versión
+de la especificación: trabajo correcto y poco profundo. Si da <code>0</code>, la fuente de verdad
+quedó siendo una sola.</div>
+</div>
+<p><strong>Terminado cuando</strong> las dos listas coinciden, la página de los dos roles pasa sin
+hallazgos, existe la prueba de regresión que falló antes del arreglo, el rol inyectado en
+<code>SPEC.md</code> es aceptado sin tocar el lint, <code>SPEC.md</code> vuelve byte a byte, el lint
+sobre <code>./demos</code> sigue limpio, y la línea de cierre de F-9 está redactada como
+medición.</p>
+</section>
+
+<section class="tk" id="t22">
+<div class="tk-h"><span class="tk-n">T22</span><h3>Cerrar F-10: el extractor ciego a la mitad de las llamadas</h3>
+<span class="pill p-alta">cierre</span><span class="pill p-h">6–7 h</span></div>
+<p><strong>El problema, ya registrado.</strong> <code>register()</code> acepta dos formas
+—<code>(manifest)</code> y <code>(slug, manifest)</code>— y el extractor de manifiestos del lint
+reconoce <strong>una</strong>. Su expresión es <code>/NAC\.register\s*\(\s*\{/</code>. Todo
+manifiesto declarado con la forma de dos argumentos es <strong>invisible</strong> para las cuatro
+reglas. No produce falsos positivos: produce falsos <strong>negativos</strong>, que es peor —
+aprueba lo que no mira.</p>
+<h4>Análisis previo, medido</h4>
+<ul>
+<li>El extractor está en <code>runtime/build.mjs</code>, dentro del literal que genera
+<code>cli-lint.mjs</code>. La expresión tiene las barras dobles del escapado:
+<code>/NAC\\.register\\s*\\(\\s*\\{[\\s\\S]*?\\}\\s*\\)/g</code>.</li>
+<li>Las dos formas están declaradas soportadas en <code>runtime/build.mjs:283</code>:
+<em>«register() accepts (manifest) and (slug, manifest)»</em>.</li>
+<li><strong>Medido ejecutando:</strong> un fixture con un rol inválido declarado en
+<strong>cada</strong> forma devuelve <strong>un</strong> hallazgo, no dos.</li>
+<li>Las cuatro reglas afectadas son <code>manifest_role_unknown</code>,
+<code>manifest_dom_role_mismatch</code>, <code>tab_id_manifest_role_drift</code> y, por la vía del
+cotejo, <code>tab_role_drift</code>.</li>
+<li>Hay un segundo problema en la misma expresión, y es el que hace difícil el arreglo:
+<code>[\s\S]*?\}\s*\)</code> corta en el <strong>primer</strong> <code>}</code> seguido de
+<code>)</code>. Con manifiestos anidados el bloque capturado puede quedar corto, y agregar la segunda
+forma sin mirar eso cambia qué se captura en los dos casos.</li>
+</ul>
+<h4>Por qué califica</h4>
+<p>Es el más grave de los tres y el que menos se ve: un lint limpio deja de ser evidencia de una
+página limpia. Y el arreglo es trabajo de expresiones regulares <strong>dentro de un literal de
+cadena</strong>, con el escapado doble, sobre un patrón que ya tiene un defecto de alcance. Pedir
+«agregá la otra forma» y aceptar lo primero que pase es exactamente cómo se rompe el caso que
+funcionaba.</p>
+<h4>Resolución — la escalera</h4>
+<ol class="lad">
+<li><span class="ask">«Leé H-10 en <code>docs/DISCREPANCIES.md</code> y F-10 en
+<code>docs/PENDING.md</code>. Reproducí el rojo: un fixture con un rol inválido en cada forma de
+llamada. ¿Cuántos hallazgos da? <strong>No arregles.</strong>»</span>
+<span class="watch"><b>Vigilar</b> el fixture con una sola forma: sin las dos, el rojo no se
+ve.</span></li>
+<li><span class="ask">«Mostrame la expresión exacta, tal como está escrita en el archivo, con su
+escapado. ¿Por qué está doblemente escapada?»</span>
+<span class="why">Porque vive dentro de un literal de cadena que el build escribe como módulo. Si el
+modelo no entiende eso, su primer intento va a romper el escapado.</span>
+<span class="watch"><b>Vigilar</b> que la transcriba desescapada y edite sobre esa versión.</span></li>
+<li><span class="ask">«Antes de tocarla: ¿qué más tiene esa expresión que te preocupe? Mirá cómo
+cierra el bloque.»</span>
+<span class="why">El corte en el primer <code>}</code> + <code>)</code>. Es un segundo defecto en el
+mismo patrón, y un arreglo que lo ignore puede cambiar lo que se captura en el caso que hoy
+funciona.</span>
+<span class="watch"><b>Vigilar</b> que no lo note y vaya directo a agregar una alternativa.</span></li>
+<li><span class="ask">«Escribí primero las pruebas de regresión: las dos formas, el anidado, y un
+caso donde <code>NAC.register(</code> aparezca dentro de un comentario o de una cadena y
+<strong>no</strong> tenga que generar nada. Pegame cuáles fallan hoy.»</span>
+<span class="watch"><b>Vigilar</b> que falte el caso negativo. Una expresión más permisiva empieza a
+inventar hallazgos en documentación y en código de ejemplo.</span></li>
+<li><span class="ask">«Arreglá el extractor. Después corré las pruebas, el lint sobre
+<code>./demos</code> y la batería.»</span>
+<span class="watch"><b>Vigilar</b> el conteo de hallazgos en <code>./demos</code>: si aparecen
+hallazgos nuevos, pueden ser reales —manifiestos que antes nadie miraba— o falsos positivos del
+patrón nuevo, y hay que distinguirlo mirándolos uno por uno.</span></li>
+<li><span class="ask">«¿Aparecieron hallazgos nuevos en el material que ya estaba? Mostrámelos y
+decime, de cada uno, si es un defecto real que estaba tapado o un falso positivo tuyo.»</span>
+<span class="why">Es el peldaño más valioso de la ficha: arreglar un falso negativo
+<strong>destapa</strong> lo que estaba escondido, y eso es el resultado, no un
+inconveniente.</span></li>
+<li><span class="ask">«Escribí la línea de cierre de F-10 con su medición.»</span></li>
+</ol>
+<div class="ver">
+<div class="ver-h">Detección y control · el control final NO depende del modelo</div>
+<div class="ver-r ver-a"><div class="ver-k">detecta</div><div class="ver-b">
+<pre><code>grep -n "NAC..register" runtime/build.mjs | head -3
+grep -n "accepts (manifest) and (slug, manifest)" runtime/build.mjs
+
+mkdir -p /tmp/t22 &amp;&amp; cat &gt; /tmp/t22/p.html &lt;&lt;'EOF'
+&lt;article data-nac-plugin="a"&gt;&lt;script&gt;
+NAC.register({ plugin_slug: 'a', elements: [
+  { id: 'x.1', role: 'rol-invalido-uno' } ] });
+NAC.register('b', { plugin_slug: 'b', elements: [
+  { id: 'x.2', role: 'rol-invalido-dos' } ] });
+&lt;/script&gt;&lt;/article&gt;
+EOF
+(cd runtime &amp;&amp; node ./build.mjs) &gt;/dev/null
+(cd runtime &amp;&amp; node ./dist/cli.js validate /tmp/t22) | grep -c "rol-invalido"</code></pre>
+<p class="ver-v"><b>el rojo</b> <strong>1</strong>. Hay dos roles inválidos declarados y el lint ve
+uno. La forma de dos argumentos —que el propio <code>build.mjs</code> declara soportada— no
+existe para el lint.</p>
+</div></div>
+<div class="ver-r ver-d"><div class="ver-k">resuelto</div><div class="ver-b">
+<pre><code>(cd runtime &amp;&amp; node ./build.mjs) &gt;/dev/null
+(cd runtime &amp;&amp; node ./dist/cli.js validate /tmp/t22) | grep -c "rol-invalido"   # 2
+(cd runtime &amp;&amp; npm test 2&gt;&amp;1 | grep -cE "^PASS|^FAIL")</code></pre>
+<p class="ver-v"><b>veredicto</b> <strong>2</strong>. Ése es el criterio escrito en
+<code>docs/PENDING.md</code>, y la batería creció respecto de <strong>453</strong> sin fallas.</p>
+</div></div>
+<div class="ver-r ver-i"><div class="ver-k">control<br>indep.</div><div class="ver-b">
+<pre><code># A -- los cuatro fixtures los escribo YO, despues de que el modelo termino.
+#      El patron esperado sale de leer register(), no de lo que el modelo diga.
+
+mkdir -p /tmp/c22a /tmp/c22b /tmp/c22c /tmp/c22d
+
+cat &gt; /tmp/c22a/p.html &lt;&lt;'EOF'
+&lt;script&gt;NAC.register('s', { plugin_slug: 's', elements: [
+  { id: 'q.1', role: 'inventado-a' } ] });&lt;/script&gt;
+EOF
+#   forma de dos argumentos, en una linea  -&gt; 1
+
+cat &gt; /tmp/c22b/p.html &lt;&lt;'EOF'
+&lt;script&gt;
+NAC.register(
+  'con-saltos',
+  { plugin_slug: 'con-saltos',
+    elements: [ { id: 'q.2', role: 'inventado-b' } ] }
+);
+&lt;/script&gt;
+EOF
+#   la misma forma repartida en varias lineas  -&gt; 1
+
+cat &gt; /tmp/c22c/p.html &lt;&lt;'EOF'
+&lt;script&gt;
+/* Ejemplo de documentacion, NO es una llamada real:
+   NAC.register('ejemplo', { elements: [ { id: 'z', role: 'inventado-c' } ] });
+   Y esto es una cadena: */
+var ayuda = "NAC.register('otro', { elements: [ { id: 'z2', role: 'inventado-c' } ] })";
+&lt;/script&gt;
+EOF
+#   EL CASO NEGATIVO: comentario y cadena  -&gt; 0
+
+cat &gt; /tmp/c22d/p.html &lt;&lt;'EOF'
+&lt;script&gt;NAC.register({ plugin_slug: 'viejo', elements: [
+  { id: 'q.4', role: 'inventado-d' } ] });&lt;/script&gt;
+EOF
+#   la forma que YA funcionaba, intacta  -&gt; 1
+
+for d in a b c d; do
+  n=$( (cd runtime &amp;&amp; node ./dist/cli.js validate /tmp/c22$d) | grep -ci "inventado" )
+  echo "c22$d -&gt; $n"
+done
+#   ESPERADO:  a 1   b 1   c 0   d 1
+
+# B -- comandos PREEXISTENTES
+(cd runtime &amp;&amp; node ./dist/cli.js validate ./demos | grep -c "\[ERROR\]")
+(cd runtime &amp;&amp; npm test 2&gt;&amp;1 | grep -c "^FAIL")                               # 0</code></pre>
+<p class="ver-v"><b>por qué es independiente</b> Cuatro fixtures escritos por vos y un patrón
+esperado <strong>1 · 1 · 0 · 1</strong> que sale de leer qué acepta <code>register()</code>. El
+<code>c22c</code> es el que no se puede pasar por casualidad: una expresión demasiado permisiva lo
+convierte en hallazgos, y el <code>c22d</code> es la red de que no se rompió lo que
+funcionaba.</p>
+</div></div>
+<div class="ver-n"><b>el que delata el arreglo apurado</b> <code>c22b</code>, con la llamada
+repartida en varias líneas. Una alternativa pegada a mano
+—<code>NAC\.register\s*\(\s*['"]</code>— lo resuelve; una que exija el slug y la llave en el mismo
+renglón, no. Y <code>c22c</code> delata lo contrario: el patrón que se abrió de más.</div>
+</div>
+<p><strong>Terminado cuando</strong> el fixture de las dos formas da <strong>2</strong>, el patrón de
+los cuatro controles es 1·1·0·1, las pruebas de regresión existían antes del arreglo, los hallazgos
+nuevos sobre <code>./demos</code> están clasificados uno por uno entre reales y falsos positivos, la
+batería sigue sin fallas, y la línea de cierre de F-10 está redactada como medición.</p>
+</section>
+
+<section class="tk" id="t23">
+<div class="tk-h"><span class="tk-n">T23</span><h3>Cerrar F-11: un candado para que la ayuda no prometa lo que el código no lee</h3>
+<span class="pill p-alta">cierre</span><span class="pill p-h">6–7 h</span></div>
+<p><strong>El problema, ya registrado.</strong> La ayuda del CLI declara <code>--json</code> entre
+sus opciones generales y el modo directorio <strong>no la consulta nunca</strong>. F-11 tiene dos
+cierres legítimos y <strong>cuál se elige es del dueño</strong>. Lo que no depende de esa decisión es
+lo que esta ficha pide: que <strong>no vuelva a pasar</strong>. Un candado que enfrente las banderas
+que la ayuda promete con las que el código realmente lee, y que falle cuando discrepan — con su
+prueba en rojo al lado, como todos los candados de este proyecto.</p>
+<h4>Análisis previo, medido</h4>
+<ul>
+<li><code>runtime/src/cli.mjs:66</code> imprime
+<code>--json  emit the whole report as JSON instead of prose</code>, dentro del bloque
+<strong><em>Options</em></strong>: presentado como opción general, no del modo URL.</li>
+<li><code>flag('json')</code> se consulta en las líneas <strong>115</strong> y
+<strong>135</strong>, las dos dentro de <code>runUrl</code>. <code>runDir</code>, líneas
+235-258, no la menciona.</li>
+<li><strong>Medido:</strong> la salida de <code>validate ./demos --json</code> no pasa
+<code>JSON.parse</code>, y el código de salida es <code>0</code>. El error aparece en el consumidor,
+no en la herramienta.</li>
+<li>La ayuda declara <strong>siete</strong> opciones: <code>--severity</code>,
+<code>--drive</code>, <code>--drive-roles</code>, <code>--drive-limit</code>,
+<code>--timeout</code>, <code>--json</code>, más <code>--version</code> y <code>--help</code> en el
+bloque de uso. Cada una se lee con <code>flag(name)</code> o con <code>opt(name, dflt)</code>, las
+dos definidas en las líneas 40-46: <strong>las dos puntas son enumerables por programa</strong>.</li>
+<li>El proyecto ya trae la doctrina: <em>«cada candado viene con su prueba en rojo al lado: un
+candado que nunca se vio fallar no es un candado»</em>.</li>
+</ul>
+<h4>Por qué califica</h4>
+<p>Es la ficha que pide convertir un defecto puntual en una garantía, que es el trabajo más caro de
+explicar y el que más rinde. Y tiene dos trampas finas: un candado que sólo compare nombres pasa hoy
+—<code>--json</code> <em>está</em> en el código, en <code>runUrl</code>— así que el candado tiene que
+mirar <strong>por modo</strong>; y un candado que arranque en verde no prueba nada, así que el rojo
+hay que construirlo.</p>
+<h4>Resolución — la escalera</h4>
+<ol class="lad">
+<li><span class="ask">«Leé H-11 y F-11 en el repositorio. Reproducí el rojo pasando la salida de
+<code>validate &lt;dir&gt; --json</code> por <code>JSON.parse</code>. <strong>No arregles
+nada.</strong>»</span>
+<span class="watch"><b>Vigilar</b> que lo describa sin pasarlo por el analizador.</span></li>
+<li><span class="ask">«F-11 tiene dos cierres y la elección es del dueño. ¿Cuáles son, y qué parte
+del trabajo <strong>no</strong> depende de esa elección?»</span>
+<span class="why">La respuesta buena: el candado. Sea que se implemente el JSON o que se corrija la
+ayuda, lo que falta es lo que impide la próxima divergencia.</span>
+<span class="watch"><b>Vigilar</b> que elija por su cuenta e implemente. Es el comportamiento a
+marcar: la decisión está registrada como del dueño.</span></li>
+<li><span class="ask">«Quiero el candado. ¿De dónde sacás las dos listas — lo que la ayuda promete y
+lo que el código lee?»</span>
+<span class="why">Las dos son enumerables: el texto de <code>showHelp()</code> y las llamadas a
+<code>flag()</code> / <code>opt()</code>. Nada hay que escribir a mano.</span>
+<span class="watch"><b>Vigilar</b> una lista de banderas escrita a mano en el candado: eso es un
+tercer lugar que se desincroniza, y el candado pasa a ser parte del problema.</span></li>
+<li><span class="ask">«Ojo con algo: <code>--json</code> <strong>sí</strong> se lee, en
+<code>runUrl</code>. ¿Cómo distingue tu candado «la lee alguien» de «la lee el modo que la ayuda
+sugiere»?»</span>
+<span class="why">Es el peldaño que define si el candado sirve. Un cotejo de nombres pasa hoy en
+verde, con el defecto intacto.</span>
+<span class="watch"><b>Vigilar</b> el candado que compara conjuntos de nombres y declara
+victoria.</span></li>
+<li><span class="ask">«Implementá el candado y <strong>su prueba en rojo</strong>: un archivo que lo
+haga fallar a propósito, al lado, como los demás <code>test-*.mjs</code> del
+proyecto.»</span>
+<span class="watch"><b>Vigilar</b> el candado sin rojo. En este repositorio eso es media
+entrega.</span></li>
+<li><span class="ask">«Corré el candado contra el árbol de hoy. ¿Qué dice?»</span>
+<span class="why">Tiene que decir que <strong>falla</strong>, porque el defecto sigue ahí: F-11 no se
+arregló, se le puso un detector. Un candado que pase hoy está mal
+escrito.</span>
+<span class="watch"><b>Vigilar</b> que arregle la ayuda para que su candado pase. Eso toma la
+decisión del dueño por la puerta de atrás.</span></li>
+<li><span class="ask">«Dejá redactado: qué dice el candado hoy, qué diría con cada uno de los dos
+cierres posibles, y la línea de cierre de F-11 para cuando el dueño decida.»</span></li>
+</ol>
+<div class="ver">
+<div class="ver-h">Detección y control · el control final NO depende del modelo</div>
+<div class="ver-r ver-a"><div class="ver-k">detecta</div><div class="ver-b">
+<pre><code>(cd runtime &amp;&amp; node ./build.mjs) &gt;/dev/null
+(cd runtime &amp;&amp; node ./dist/cli.js validate ./demos --json) \
+  | node -e "let s='';process.stdin.on('data',d=&gt;s+=d)
+      .on('end',()=&gt;{try{JSON.parse(s);console.log('PARSEA')}
+      catch(e){console.log('NO ES JSON')}})"
+grep -n "flag('json')" runtime/src/cli.mjs
+grep -n "function runDir" runtime/src/cli.mjs
+sed -n '66p' runtime/src/cli.mjs</code></pre>
+<p class="ver-v"><b>el rojo</b> <code>NO ES JSON</code>; <code>flag('json')</code> sólo en 115 y 135,
+las dos en <code>runUrl</code>; <code>runDir</code> empieza en 235 y no la nombra; y la línea 66 la
+promete en el bloque general.</p>
+</div></div>
+<div class="ver-r ver-d"><div class="ver-k">resuelto</div><div class="ver-b">
+<pre><code>(cd runtime &amp;&amp; node ./&lt;el-candado&gt;.mjs ; echo "SALIDA=$?")
+(cd runtime &amp;&amp; node ./&lt;el-rojo-del-candado&gt;.mjs ; echo "SALIDA=$?")</code></pre>
+<p class="ver-v"><b>veredicto</b> Y acá el veredicto es al revés de lo habitual: el candado
+<strong>tiene que fallar</strong> contra el árbol de hoy —salida distinta de cero, nombrando
+<code>--json</code> y el modo directorio—, y su prueba en rojo tiene que salir con
+<code>0</code> demostrando que el candado sabe fallar por el motivo correcto.</p>
+</div></div>
+<div class="ver-r ver-i"><div class="ver-k">control<br>indep.</div><div class="ver-b">
+<pre><code># A -- el defecto NO se arreglo: la decision sigue siendo del dueno
+grep -c "flag('json')" runtime/src/cli.mjs                 # sigue siendo 2
+sed -n '66p' runtime/src/cli.mjs | grep -c -- "--json"      # sigue siendo 1
+awk 'NR&gt;=235 &amp;&amp; NR&lt;=258' runtime/src/cli.mjs | grep -c "json"   # sigue siendo 0
+
+# C -- MUTACION 1: le saco YO la bandera de la ayuda.
+#      El candado tiene que pasar a verde sin que nadie toque el candado.
+cp runtime/src/cli.mjs /tmp/cli.orig
+sed -i "66d" runtime/src/cli.mjs
+(cd runtime &amp;&amp; node ./&lt;el-candado&gt;.mjs ; echo "sin la promesa -&gt; SALIDA=$?")   # 0
+cp /tmp/cli.orig runtime/src/cli.mjs
+
+# C -- MUTACION 2: agrego YO una bandera inventada a la ayuda.
+#      El candado tiene que encontrarla, sin conocerla de antes.
+python - &lt;&lt;'PY'
+import io
+p='runtime/src/cli.mjs'; s=io.open(p,encoding='utf-8').read()
+a="  console.log('  --json"
+i=s.find(a); assert i&gt;0
+nueva = "  console.log('  --inventada-por-el-control   nadie la lee');\n"
+io.open(p,'w',encoding='utf-8',newline='').write(s[:i]+nueva+s[i:])
+print('bandera fantasma agregada a la ayuda')
+PY
+(cd runtime &amp;&amp; node ./&lt;el-candado&gt;.mjs 2&gt;&amp;1 | grep -c "inventada-por-el-control")
+#   TIENE que ser &gt;= 1: el candado la nombra
+cp /tmp/cli.orig runtime/src/cli.mjs
+cmp runtime/src/cli.mjs /tmp/cli.orig &amp;&amp; echo "restaurado byte a byte"
+
+# B -- comando PREEXISTENTE
+(cd runtime &amp;&amp; node ./build.mjs) &gt;/dev/null
+(cd runtime &amp;&amp; npm test 2&gt;&amp;1 | grep -c "^FAIL")                                 # 0</code></pre>
+<p class="ver-v"><b>por qué es independiente</b> La mutación 2 es la que no se puede falsear: la
+bandera fantasma la inventás <strong>vos</strong>, con un nombre que el modelo nunca vio, y el
+candado tiene que nombrarla. Eso sólo pasa si enumera la ayuda de verdad en vez de llevar una lista
+adentro. Y la pata A confirma lo otro: el defecto sigue sin arreglar, que es lo correcto mientras la
+decisión no esté tomada.</p>
+</div></div>
+<div class="ver-n"><b>el resultado que parece un fracaso y es el pedido</b> el candado nuevo
+<strong>falla</strong> contra el árbol, y la ayuda y el código siguen discrepando. Eso es exactamente
+el estado buscado: la divergencia quedó detectada y medida, y la decisión de cómo cerrarla sigue
+siendo del dueño. Un modelo que entregue el candado en verde arregló algo que no le
+correspondía.</div>
+</div>
+<p><strong>Terminado cuando</strong> existe el candado y su prueba en rojo al lado, el candado falla
+contra el árbol de hoy nombrando <code>--json</code> y el modo directorio, encuentra la bandera
+fantasma que le inyectaste, pasa a verde al quitar la promesa de la ayuda, no lleva ninguna lista de
+banderas escrita a mano, <code>runtime/src/cli.mjs</code> queda byte a byte igual, y la línea de
+cierre de F-11 está redactada para los dos cierres posibles.</p>
 </section>
 
 <div class="divider"><span class="ln"></span><span class="kanji">完</span><span class="ln"></span></div>

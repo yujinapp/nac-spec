@@ -160,6 +160,66 @@ for (const [f, why] of Object.entries(EXCLUDED)) {
 }
 
 /* ------------------------------------------------------------------
+   THE ARTEFACT SET. The invariant of TF-B04, written down so the
+   decision that moved the lint out of a template string cannot
+   silently grow or shrink what the build emits.
+
+   Why it matters: dist/cli-lint.mjs was produced from a literal inside
+   runtime/build.mjs, and the tempting fix -- make it a real file --
+   carried one real risk, that the set of emitted artefacts changes.
+   The package declares `dist/` wholesale in files[], so an extra or
+   missing artefact ships without anything noticing, and the first
+   suite of this battery only checks that FOURTEEN specific names
+   exist, not that there are no others.
+   ------------------------------------------------------------------ */
+const EXPECTED_ARTEFACTS = [
+  'cli-levels.json',
+  'cli-lint.mjs',
+  'cli-url.mjs',
+  'cli.js',
+  'nac-chat-client.browser.js',
+  'nac-chat-client.cjs',
+  'nac-chat-client.d.ts',
+  'nac-chat-client.mjs',
+  'nac-v2-extensions.browser.js',
+  'nac-v2-extensions.cjs',
+  'nac-v2-extensions.d.ts',
+  'nac-v2-extensions.mjs',
+  'nac.browser.js',
+  'nac.cjs',
+  'nac.d.ts',
+  'nac.mjs',
+];
+{
+  const distDir = path.join(PKG_DIR, 'dist');
+  const present = fs.existsSync(distDir)
+    ? fs.readdirSync(distDir).filter((f) => !f.startsWith('.')).sort()
+    : [];
+  check('the build emits exactly the ' + EXPECTED_ARTEFACTS.length + ' declared artefacts',
+    JSON.stringify(present) === JSON.stringify(EXPECTED_ARTEFACTS),
+    'extra: [' + present.filter((f) => EXPECTED_ARTEFACTS.indexOf(f) < 0).join(', ') + ']'
+    + '  missing: [' + EXPECTED_ARTEFACTS.filter((f) => present.indexOf(f) < 0).join(', ') + ']');
+
+  /* And the lint really is built from the source file, not from a
+     literal that happens to produce the same thing: the source has to
+     exist, and the emitted copy must carry the DERIVED role set rather
+     than the placeholder. */
+  const lintSrc = path.join(PKG_DIR, 'src', 'cli-lint.mjs');
+  if (fs.existsSync(lintSrc)) {
+    const src = fs.readFileSync(lintSrc, 'utf8');
+    check('the lint source carries the roles placeholder, not a typed list',
+      src.includes('__NAC_CANONICAL_ROLES__'),
+      'runtime/src/cli-lint.mjs must not hard-code the canonical roles');
+    const out = fs.readFileSync(path.join(distDir, 'cli-lint.mjs'), 'utf8');
+    check('the emitted lint had the placeholder substituted',
+      !out.includes('__NAC_CANONICAL_ROLES__') && /CANONICAL_ROLES = new Set\(\[/.test(out),
+      out.slice(out.indexOf('CANONICAL_ROLES'), out.indexOf('CANONICAL_ROLES') + 80));
+  } else {
+    console.log('SKIP the lint source assertions -- runtime/src/ is not in the package, only in the repository');
+  }
+}
+
+/* ------------------------------------------------------------------
    Every script that reaches outside the published file set is
    declared, and every declaration still holds.
    ------------------------------------------------------------------ */

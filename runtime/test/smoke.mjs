@@ -179,6 +179,104 @@ try {
   check('console silence check runs', false, e.message);
 }
 
+// 5c. The CLI surface: --json in BOTH modes, and the subcommand that
+//     enumerates what the protocol made discoverable.
+//
+//     TF-B03: --json is declared in the general `Options:` block of
+//     the help, which covers both modes, and it was only ever read
+//     inside runUrl. A consumer who followed the help and piped
+//     `nac validate ./src --json` into jq got prose, and found out
+//     from a parse error inside their own tool.
+//
+//     TF-B09: the CLI had one subcommand -- anything but `validate`
+//     exited 2 -- so a protocol whose argument is that a UI becomes
+//     DISCOVERABLE shipped no way to ask a tree what it declares.
+//
+//     Driven as a PROCESS here, not as a library: the defect was in
+//     argument handling and an exit code, and neither is visible from
+//     importing a function.
+function runCli(args) {
+  try {
+    return { code: 0, out: execSync('node ' + JSON.stringify(path.join(DIST_DIR, 'cli.js')) + ' ' + args,
+      { encoding: 'utf8', timeout: 20000, stdio: ['ignore', 'pipe', 'pipe'] }) };
+  } catch (e) {
+    return { code: e.status === undefined ? 1 : e.status, out: (e.stdout || '') + (e.stderr || '') };
+  }
+}
+
+try {
+  const fixtureClean = JSON.stringify(path.resolve(__dirname, 'fixtures', 'lint', 'conforming'));
+  const fixtureBad = JSON.stringify(path.resolve(__dirname, 'fixtures', 'lint', 'offending'));
+
+  /* --json in directory mode has to be machine-readable. The old
+     behaviour printed prose and exited the same way, so only a parse
+     can tell the difference. */
+  const vj = runCli('validate ' + fixtureClean + ' --json');
+  let parsed = null;
+  try { parsed = JSON.parse(vj.out); } catch (_) { parsed = null; }
+  check('cli validate <dir> --json emits parseable JSON', parsed !== null, vj.out.slice(0, 200));
+  check('cli validate <dir> --json says which mode it is',
+    parsed && parsed.mode === 'dir', parsed ? String(parsed.mode) : 'unparsed');
+  check('cli validate <dir> --json reports level: null as DATA',
+    parsed && parsed.level === null && typeof parsed.level_undecidable_because === 'string',
+    parsed ? JSON.stringify(parsed.level) : 'unparsed');
+  check('cli validate <dir> --json over a conforming tree reports zero findings',
+    parsed && parsed.total === 0 && parsed.failing === 0,
+    parsed ? 'total=' + parsed.total + ' failing=' + parsed.failing : 'unparsed');
+
+  /* And the exit code still follows the findings, in JSON as in prose:
+     a machine-readable report that always exits 0 is a report nobody
+     can gate on. */
+  const vjBad = runCli('validate ' + fixtureBad + ' --json');
+  let parsedBad = null;
+  try { parsedBad = JSON.parse(vjBad.out); } catch (_) { parsedBad = null; }
+  check('cli validate <dir> --json still exits non-zero when findings fail the threshold',
+    vjBad.code !== 0 && parsedBad && parsedBad.failing > 0,
+    'exit=' + vjBad.code + ' ' + (parsedBad ? 'failing=' + parsedBad.failing : 'unparsed'));
+
+  /* The subcommand. */
+  const pl = runCli('plugins ' + fixtureBad);
+  check('cli plugins <dir> exits 0', pl.code === 0, 'exit=' + pl.code + ' ' + pl.out.slice(0, 160));
+  check('cli plugins <dir> names the plugin and its elements',
+    /\bfx\b/.test(pl.out) && /element/.test(pl.out), pl.out.slice(0, 200));
+
+  const plj = runCli('plugins ' + fixtureBad + ' --json');
+  let pj = null;
+  try { pj = JSON.parse(plj.out); } catch (_) { pj = null; }
+  check('cli plugins <dir> --json emits parseable JSON', pj !== null, plj.out.slice(0, 200));
+  check('cli plugins <dir> --json reports the plugin, its elements and their roles',
+    pj && pj.plugin_count === 1 && pj.element_count > 0
+      && Array.isArray(pj.plugins[0].roles) && pj.plugins[0].roles.length > 0,
+    pj ? JSON.stringify({ p: pj.plugin_count, e: pj.element_count }) : 'unparsed');
+  check('cli plugins <dir> --json attributes every element to a file',
+    pj && pj.plugins[0].elements.every((e) => typeof e.file === 'string' && e.file.length > 0),
+    pj ? JSON.stringify(pj.plugins[0].elements.map((e) => e.file)) : 'unparsed');
+
+  /* plugins reads FILES. Pointed at a URL it has to refuse and say
+     where the live answer lives, rather than silently lint nothing. */
+  const plUrl = runCli('plugins https://example.org');
+  check('cli plugins <url> is refused with exit 2',
+    plUrl.code === 2, 'exit=' + plUrl.code);
+  check('and the refusal points at NAC.plugins() for the live answer',
+    /NAC\.plugins\(\)/.test(plUrl.out), plUrl.out.slice(0, 200));
+
+  /* The dispatch gained a command; it must not have become
+     permissive. An unknown command is still exit 2. */
+  const bogus = runCli('frobnicate ' + fixtureClean);
+  check('an unknown command still exits 2',
+    bogus.code === 2, 'exit=' + bogus.code);
+
+  /* And the help names what the CLI can now do, because the original
+     defect was the help promising something the code did not do. */
+  const help = runCli('--help');
+  check('the help names the plugins command',
+    /nac plugins <dir>/.test(help.out), help.out.slice(0, 400));
+  check('the help says --json covers both modes of validate and plugins',
+    /both modes of validate, and plugins/.test(help.out), help.out.slice(0, 600));
+} catch (e) {
+  check('the CLI surface checks run', false, e.message);
+}
+
 // 6. Package.json consistency.
 try {
   const pkg = PKG;

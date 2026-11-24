@@ -1,0 +1,79 @@
+<!doctype html>
+<!-- =====================================================================
+     One page that trips every rule of the static lint exactly once,
+     plus the cases each rule must stay QUIET about.
+
+     This is the fixture behind the 2026-11-24 measurement that opened
+     the CLI block of the defect list. The first version of it declared
+     six defects and `nac validate` reported three findings, two of
+     which were false positives about draggable and drop-target -- so
+     the output was the finding: four silences and two lies.
+
+     Every element below is annotated with the rule it exercises, so a
+     future reader can tell a deliberate defect from a typo.
+     ===================================================================== -->
+<html lang="en">
+<head><meta charset="utf-8"><title>NAC3 lint fixture -- offending</title></head>
+<body>
+
+<article data-nac-id="fx" data-nac-role="plugin">
+
+  <!-- rule 1, tab_role_drift: a tab.* id with another role. -->
+  <button data-nac-id="tab.demo.one" data-nac-role="action">One</button>
+
+  <!-- rule 5, dom_role_unknown: a role invented in the MARKUP. The old
+       lint iterated manifest entries only, so these two were silent. -->
+  <div data-nac-id="fx.marker" data-nac-role="map-marker"></div>
+  <div data-nac-id="fx.ghost" data-nac-role="totalmente-inventado-no-existe"></div>
+
+  <!-- rule 6, opens_dangling: a pointer at an id this page never
+       declares. tree() reports it to the agent as reachable. -->
+  <button data-nac-id="fx.opener" data-nac-role="action"
+          data-nac-opens="fx.panel.that.does.not.exist">Open</button>
+
+  <!-- and the quiet case for rule 6: a pointer that DOES resolve. -->
+  <button data-nac-id="fx.opener.ok" data-nac-role="action"
+          data-nac-opens="fx.panel.real">Open the real one</button>
+  <div data-nac-id="fx.panel.real" data-nac-role="region"></div>
+
+  <!-- rule 8, drag_type_unsatisfiable: a typed draggable whose type no
+       target accepts. The page HAS a drop target, and it accepts
+       something else, which is the only shape that can be reported. -->
+  <li data-nac-id="fx.card" data-nac-role="draggable" data-nac-drag-type="card">Card</li>
+  <ul data-nac-id="fx.lane" data-nac-role="drop-target" data-nac-drag-accept="row"></ul>
+
+  <!-- and the quiet cases for rule 8: an UNTYPED draggable is
+       compatible with everything, and a type that IS accepted. -->
+  <li data-nac-id="fx.loose" data-nac-role="draggable">No type</li>
+  <li data-nac-id="fx.row" data-nac-role="draggable" data-nac-drag-type="row">Row</li>
+
+</article>
+
+<script>
+/* The TWO-ARGUMENT form. The old extractor required `(` to be followed
+   by `{`, so this call produced zero findings and all four manifest
+   rules approved what they never read (rule 2 / TF-B02). It carries,
+   deliberately:
+     - rule 2, manifest_role_unknown: role="inventado-en-manifiesto"
+     - rule 4, tab_id_manifest_role_drift: tab.demo.one as 'action'
+     - rule 3, manifest_dom_role_mismatch: fx.marker, markup vs manifest
+     - rule 7, label_i18n_incomplete: a label with two locales
+   and a NESTED object before elements[], which the old lazy pattern
+   would have truncated at the first `}` followed by `)`. */
+NAC.register('fx', {
+  nac_version: '2.6',
+  meta: { generated: true, by: 'fixture' },
+  elements: [
+    { id: 'fx', role: 'plugin' },
+    { id: 'fx.marker', role: 'region' },
+    { id: 'tab.demo.one', role: 'action' },
+    { id: 'fx.bad', role: 'inventado-en-manifiesto' },
+    { id: 'fx.save', role: 'action',
+      actions: [{ verb: 'save', label_i18n: { es: 'Guardar', en: 'Save' } }],
+      label_i18n: { es: 'Guardar', en: 'Save' } }
+  ]
+});
+</script>
+
+</body>
+</html>

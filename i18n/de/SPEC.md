@@ -1,5 +1,5 @@
 ---
-translation_source_hash: caf3443bf87e4d47dd62a446f575298f876f691d6e52da165cb547b064536267
+translation_source_hash: 52c4608e9a4fce4cc32f25cf70c72c1427be978e52977ade47db1d4f0c2cd8c4
 translation_quality: machine_v1
 translation_date: 2026-10-27
 translation_engine: anthropic/claude-opus-5 (Yujin Forge)
@@ -7,7 +7,7 @@ translation_normative: false
 translation_status: complete
 translation_lang: de
 translation_source: SPEC.md
-translation_source_version: 2.6.0
+translation_source_version: 2.6.1
 translation_source_date: 2026-10-27
 translation_sections: 85
 translation_sections_canonical: 85
@@ -18,7 +18,7 @@ translation_canonical_url: /nac-spec/SPEC.html
 
 <!-- translation-banner: produced by scripts/build-translation-banners.mjs -->
 
-> **Maschinelle Übersetzung, nicht normativ.** Sie übersetzt die englische Fassung vom 2026-10-27 (NAC3 v2.6.0) und deckt 85 von 85 Abschnitten des heutigen Originals ab. Der normative Text ist der englische: bei Abweichungen gilt der englische Text.
+> **Maschinelle Übersetzung, nicht normativ.** Sie übersetzt die englische Fassung vom 2026-10-27 (NAC3 v2.6.1) und deckt 85 von 85 Abschnitten des heutigen Originals ab. Der normative Text ist der englische: bei Abweichungen gilt der englische Text.
 >
 > *Non-normative machine translation. The normative text of NAC3 is the English one.*
 >
@@ -28,7 +28,7 @@ translation_canonical_url: /nac-spec/SPEC.html
 
 # NAC3 -- Native Agent Contract
 
-**Version:** 2.6.0 (stabil -- die v2.5-Oberfläche plus die Plugin-Erweiterungshaken der v2.6: Entdeckung, Selbstbeschreibung, emitter-listen)
+**Version:** 2.6.1 (stabil -- die v2.5-Oberfläche plus die Plugin-Erweiterungshaken der v2.6: Entdeckung, Selbstbeschreibung, emitter-listen)
 **Status:** Stabile Veröffentlichung. Der npm-dist-tag `latest` zeigt hierher; Abschnitt 9.1 sagt, was das garantiert und was eine Vorabversion nicht garantiert. Dieses Dokument nennt seine Version an genau einer Stelle, in der Zeile darüber. Die veröffentlichten RFCs und ihre Nachweise auf Schicht 2 + Schicht 3 sind in `README.md` und `runtime/CHANGELOG.md` aufgeführt.
 **Lizenz:** Apache-2.0
 **Herausgeber:** Yujin (yujin.app)

@@ -142,6 +142,10 @@ function git(args) {
 
 let WITNESS_REF = arg('--witness-ref', null);
 let witnessWhy = 'the working tree';
+/* Set when --witness-release could not resolve a witness. Raised by
+   refuseIfWitnessMissing() at the moment a comparison would need one,
+   not at parse time -- see the long note where it is assigned. */
+let witnessMissing = null;
 
 if (!WITNESS_REF && process.argv.includes('--witness-release')) {
   const wanted = arg('--version', null);
@@ -160,21 +164,35 @@ if (!WITNESS_REF && process.argv.includes('--witness-release')) {
     }
   }
   if (!WITNESS_REF) {
-    /* Fail closed. The alternative -- quietly comparing against the
-       working tree instead -- is how this check would report a
-       divergence that is only the tree moving on, and the two causes
-       below look identical from the output of a gate that guesses. */
-    const depth = log.split('\n').filter(Boolean).length;
-    console.error('FAIL  --witness-release could not find a "release(' + target + ')" commit, so the'
-      + ' comparison has no witness and was NOT made');
-    if (depth <= 1) {
-      console.error('        the git history here is ' + depth + ' commit deep: this is a shallow clone.');
-      console.error('        in CI, check out with `fetch-depth: 0`.');
-    } else {
-      console.error('        ' + depth + ' commits were searched and none is a release cut for ' + target + '.');
-      console.error('        pass --witness-ref <ref> with the commit that version was published from.');
-    }
-    process.exit(1);
+    /* Fail closed -- but LATER, and that distinction is the whole
+       point of this block.
+
+       The refusal itself is right: quietly comparing against the
+       working tree instead is how this check would report a divergence
+       that is only the tree moving on, and from the output of a gate
+       that guesses those two causes look identical.
+
+       What was wrong until 2026-11-24 is that it refused HERE, before
+       the registry had been asked anything. A version that is not
+       published yet has nothing to compare against, so it needs no
+       witness at all -- and release mode already handles that case
+       further down, by design, with a notice and exit 0. This file own
+       header calls "not published yet" a legitimate state, and the
+       deploy workflow comment promises it passes with a notice.
+
+       So between a version bump and its publication this gate failed,
+       and it failed with the WRONG DIAGNOSIS: it reported a missing
+       release commit (true, and irrelevant) instead of saying the
+       version is not out yet. That window is the one every release
+       passes through, which is also why nobody had seen it -- you have
+       to bump and push before publishing to get there.
+
+       The refusal is therefore recorded and raised only if a
+       comparison is really about to be made. */
+    const depth = log.split(String.fromCharCode(10)).filter(Boolean).length;
+    witnessMissing = { target: target, depth: depth };
+    witnessWhy = 'not resolved: no "release(' + target + ')" commit found'
+      + ' -- only needed if the registry has something to compare';
   }
 } else if (WITNESS_REF) {
   witnessWhy = 'git ref ' + WITNESS_REF;
@@ -215,6 +233,25 @@ if (WITNESS_REF) {
 } else {
   listAll = null;
   witnessRead = (rel) => readFileSync(join(PKG_DIR, rel));
+}
+
+/* Raise the deferred --witness-release refusal. Called at the single
+   point where the comparison is about to read the witness, so a
+   version that is not published yet never reaches it. */
+function refuseIfWitnessMissing() {
+  if (!witnessMissing) return;
+  const target = witnessMissing.target;
+  const depth = witnessMissing.depth;
+  console.error('FAIL  --witness-release could not find a "release(' + target + ')" commit, so the'
+    + ' comparison has no witness and was NOT made');
+  if (depth <= 1) {
+    console.error('        the git history here is ' + depth + ' commit deep: this is a shallow clone.');
+    console.error('        in CI, check out with `fetch-depth: 0`.');
+  } else {
+    console.error('        ' + depth + ' commits were searched and none is a release cut for ' + target + '.');
+    console.error('        pass --witness-ref <ref> with the commit that version was published from.');
+  }
+  process.exit(1);
 }
 
 const manifestPath = join(PKG_DIR, 'package.json');
@@ -443,10 +480,20 @@ async function main() {
       console.log('The npm channel has nothing to contradict: ' + VERSION + ' is not published yet.');
       process.exit(0);
     }
+    /* post-publish and not published is already a failure. If the
+       witness could not be resolved either, that is a SECOND and
+       separate configuration problem -- a shallow clone, usually --
+       and reporting it here costs nothing while hiding it costs a
+       round trip. Only the legitimate window above skips it. */
+    refuseIfWitnessMissing();
     fail('the registry does not publish ' + NAME + '@' + VERSION + ', and post-publish mode requires it');
     console.error('        published versions: ' + (known.join(', ') || 'none'));
     process.exit(1);
   }
+  /* From here on there IS a published artefact to compare against, so
+     the witness is genuinely required. */
+  refuseIfWitnessMissing();
+
   ok('the registry publishes ' + NAME + '@' + VERSION);
 
   const tarballUrl = (entry.dist || {}).tarball;

@@ -1,7 +1,7 @@
 <!-- nac3-translation-store
 locale: it
 source: SPEC.md
-source_version: 2.6.0
+source_version: 2.6.1
 pass_date: 2026-10-27
 engine: anthropic/claude-opus-5 (Yujin Forge)
 -->
@@ -9,8 +9,8 @@ engine: anthropic/claude-opus-5 (Yujin Forge)
 <!-- u 5e3e86e7f989 | 1 NAC3 -- Native Agent Contract | heading -->
 # NAC3 -- Native Agent Contract
 
-<!-- u 2f33f4f4ea95 | 1 NAC3 -- Native Agent Contract | prose -->
-**Versione:** 2.6.0 (stabile -- la superficie v2.5 più i ganci di estensione plugin della v2.6: scoperta, autodescrizione, emitter-listen)
+<!-- u 95b0c5822b44 | 1 NAC3 -- Native Agent Contract | prose -->
+**Versione:** 2.6.1 (stabile -- la superficie v2.5 più i ganci di estensione plugin della v2.6: scoperta, autodescrizione, emitter-listen)
 **Stato:** Versione stabile. Il dist-tag npm `latest` punta qui; la sezione 9.1 dice che cosa garantisce e che cosa non garantisce una prerelease. Questo documento dichiara la propria versione in esattamente un posto, la riga qui sopra. Gli RFC pubblicati e le loro prove di Livello 2 + Livello 3 sono elencati in `README.md` e `runtime/CHANGELOG.md`.
 **Licenza:** Apache-2.0
 **Curatore:** Yujin (yujin.app)

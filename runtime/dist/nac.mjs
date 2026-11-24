@@ -7,7 +7,7 @@ const _g = typeof globalThis !== 'undefined' ? globalThis : (typeof window !== '
    =====================================================================
 
    AUTHORITATIVE VERSION CONSTANT: see the global.NAC export at the
-   bottom of this file. `version: '2.6.0', spec_version: '2.6'`
+   bottom of this file. `version: '2.6.1', spec_version: '2.6'`
    is the normative declaration. The dated changelog sections below are
    historical notes; if they ever drift from the export, the export
    wins.
@@ -313,6 +313,12 @@ const _g = typeof globalThis !== 'undefined' ? globalThis : (typeof window !== '
   'use strict';
 
   if (global.NAC && global.NAC.__nac_v1_installed) return;
+
+  /* The tier this runtime declares when a host does not override it.
+     ONE declaration: the versioning gate and the NAC export both read
+     it. See the long note at the `conformance_tier` export for why a
+     tier is not a level, and RFC V24-04 sec 6 for the vocabulary. */
+  const DEFAULT_CONFORMANCE_TIER = 'NAC-3-versioned';
 
   /* ---------- Errors ---------------------------------------------- */
 
@@ -1019,7 +1025,7 @@ const _g = typeof globalThis !== 'undefined' ? globalThis : (typeof window !== '
        and a runtime that declares NAC-3 must NOT silently honor any
        expected_*. */
     const tier = (typeof window !== 'undefined' && window.NAC &&
-                  window.NAC.conformance_tier) || 'NAC-3-versioned';
+                  window.NAC.conformance_tier) || DEFAULT_CONFORMANCE_TIER;
     if (tier === 'NAC-3' && hasAny) {
       throw NacError('feature_not_supported',
         'Runtime tier is NAC-3 (non-versioned); expected_* parameters are not honored.',
@@ -8431,7 +8437,7 @@ const _g = typeof globalThis !== 'undefined' ? globalThis : (typeof window !== '
 
   global.NAC = {
     __nac_v1_installed: true,
-    version:      '2.6.0',
+    version:      '2.6.1',
     spec_version: '2.6',
     /* v2.2.0 (V22-01) -- strict validation toggle. When true,
        NAC.register throws on findings (manifest_role_unknown,
@@ -8478,7 +8484,32 @@ const _g = typeof globalThis !== 'undefined' ? globalThis : (typeof window !== '
        =false explicitly. Removed in v2.6 (becomes unconditional). */
     STRICT_VERSIONING:   true,
     eager_hashing:       false,
-    conformance_tier:    'NAC-3-versioned',
+    /* v2.4 (RFC V24-04 sec 5.11) -- the runtime's self-described tier.
+
+       A TIER IS NOT A LEVEL, and that distinction is the whole point
+       of this comment. There are two taxonomies in this project and
+       their names look alike:
+
+         - a conformance TIER is what the RUNTIME supports, and the
+           vocabulary is RFC V24-04 sec 6: 'NAC-3' (no versioning),
+           'NAC-3-versioned' (honours expected_*), 'NAC-3-strict'. An
+           agent reads it at boot to decide what it may send.
+         - a conformance LEVEL is what a PAGE achieves, and the
+           vocabulary is SPEC.md sec 8. `nac validate <url> --drive`
+           reports one.
+
+       The published catalogue has said so in machine-readable form
+       since 2.5.0 (audit N-29: until then api/ published this field as
+       `type: "string"` and not its values, so a machine could see the
+       field with no way to learn that 'NAC-3-versioned' is not a level
+       name). The runtime export itself said nothing, which left the
+       clarification only where a human was least likely to be
+       reading. Now it is next to the value.
+
+       DEFAULT_CONFORMANCE_TIER is read, not retyped: the tier reject
+       in the versioning gate used to carry its own copy of this
+       string literal, which is audit N-17's shape in miniature. */
+    conformance_tier:    DEFAULT_CONFORMANCE_TIER,
     markHydrationComplete: markHydrationComplete,
     versionHistory:      versionHistory,
     /* v2.3 preview (V23-02): introspection helper that returns the

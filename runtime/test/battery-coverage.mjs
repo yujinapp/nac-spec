@@ -40,6 +40,66 @@ const EXCLUDED = {
   // 'example.mjs': 'why this one does not belong in the battery',
 };
 
+/* Scripts in package.json that CANNOT run from the published tarball,
+   each with the reason -- and the reason is read, not decoration.
+
+   This is TF-C03 / TF-C04 made checkable. The package publishes
+   `dist/` and six documents; it does not publish build.mjs, test/, or
+   the repository's scripts/ directory. So four of its scripts only
+   work from a checkout:
+
+     build, test        reach ./build.mjs and ./test/
+     prepublishOnly     reaches ../scripts/check-version-coherence.mjs
+     postpublish        reaches ../scripts/verify-npm-publication.mjs
+
+   None of that is a defect in itself -- a dist-only tarball is the
+   normal shape and rebuilding needs the sources. The defect was that
+   NOTHING SAID SO, so a consumer who ran `npm run build` inside
+   node_modules learned it from a module-not-found stack, and a reader
+   of the two lifecycle hooks could reasonably think publishing from an
+   installed copy would work.
+
+   What this list buys: a NEW script that quietly reaches outside the
+   published file set now has to be declared here, in writing, instead
+   of becoming a fifth surprise. The contract is stated for humans in
+   runtime/README.md, under "What the tarball contains". */
+const REPO_ONLY_SCRIPTS = {
+  build:
+    'reaches ./build.mjs, and the build also reads ../js/nac.js, ../SPEC.md and ../scripts/; none of them are published, because the tarball ships the BUILT artefacts rather than the means to rebuild them',
+  test:
+    'reaches ./test/, which is not in files[]: the battery runs from a checkout of this repository, not from an install',
+  prepublishOnly:
+    'reaches ../scripts/check-version-coherence.mjs; it only ever runs on `npm publish`, which only happens from the repository, so it is correct where it runs and impossible anywhere else',
+  postpublish:
+    'reaches ../scripts/verify-npm-publication.mjs, for the same reason: it is the publisher side of the delivery contract and the publisher is always in the repository',
+};
+
+/* Whole FAMILIES of scripts that share one reason. The 22 per-suite
+   shortcuts (test:smoke, test:stage1, ...) all reach ./test/ for
+   exactly the reason `test` does, and 22 copies of one sentence is not
+   a declaration, it is noise that nobody re-reads. */
+const REPO_ONLY_PREFIXES = {
+  'test:':
+    'every per-suite shortcut reaches ./test/, which is not in files[], for the same reason the `test` script does: the battery runs from a checkout, not from an install',
+};
+
+/* The file patterns package.json declares as published, as a predicate.
+   A script is "self-contained" when every local path it names resolves
+   inside that set. */
+function publishedPrefixes(pkg) {
+  return (pkg.files || []).map((f) => f.replace(/\/+$/, ''));
+}
+function reachesOutside(cmd, prefixes) {
+  const paths = [...cmd.matchAll(/(?:^|\s)(\.{1,2}\/[^\s"']+)/g)].map((m) => m[1]);
+  const outside = [];
+  for (const raw of paths) {
+    if (raw.startsWith('../')) { outside.push(raw); continue; }
+    const rel = raw.replace(/^\.\//, '');
+    if (!prefixes.some((p) => rel === p || rel.indexOf(p + '/') === 0)) outside.push(raw);
+  }
+  return outside;
+}
+
 let failures = 0;
 function check(name, cond, detail) {
   if (cond) console.log('PASS ' + name);
@@ -97,6 +157,58 @@ check('no exclusion names a suite that no longer exists',
 for (const [f, why] of Object.entries(EXCLUDED)) {
   check('exclusion of ' + f + ' carries a real reason',
     typeof why === 'string' && why.trim().length >= 15, JSON.stringify(why));
+}
+
+/* ------------------------------------------------------------------
+   Every script that reaches outside the published file set is
+   declared, and every declaration still holds.
+   ------------------------------------------------------------------ */
+{
+  const prefixes = publishedPrefixes(pkg);
+  const scripts = pkg.scripts || {};
+  const undeclared = [];
+  for (const [name, cmd] of Object.entries(scripts)) {
+    const outside = reachesOutside(String(cmd), prefixes);
+    const byFamily = Object.keys(REPO_ONLY_PREFIXES).some((pre) => name.indexOf(pre) === 0);
+    if (outside.length && !(name in REPO_ONLY_SCRIPTS) && !byFamily) {
+      undeclared.push(name + ' -> ' + outside.join(' '));
+    }
+  }
+  check('every script reaching outside the published files is declared repo-only',
+    undeclared.length === 0,
+    undeclared.join('; '));
+
+  const stale = Object.keys(REPO_ONLY_SCRIPTS).filter((n) => !(n in scripts));
+  check('no repo-only declaration names a script that no longer exists',
+    stale.length === 0, stale.join(', '));
+
+  const selfContained = Object.keys(REPO_ONLY_SCRIPTS)
+    .filter((n) => scripts[n] && reachesOutside(String(scripts[n]), prefixes).length === 0);
+  check('no script is declared repo-only when it would in fact run from the tarball',
+    selfContained.length === 0, selfContained.join(', '));
+
+  for (const [name, why] of Object.entries(REPO_ONLY_SCRIPTS)) {
+    check('the repo-only declaration of ' + name + ' carries a real reason',
+      typeof why === 'string' && why.trim().length >= 40, JSON.stringify(why));
+  }
+  for (const [pre, why] of Object.entries(REPO_ONLY_PREFIXES)) {
+    check('the repo-only declaration of the ' + pre + '* family carries a real reason',
+      typeof why === 'string' && why.trim().length >= 40, JSON.stringify(why));
+    check('the ' + pre + '* family declaration still covers at least one script',
+      Object.keys(scripts).some((n) => n.indexOf(pre) === 0), 'nothing matches ' + pre);
+  }
+
+  /* And the human-readable half: the package has to SAY this where a
+     consumer would look, which is its README. */
+  const readme = path.join(PKG_DIR, 'README.md');
+  if (fs.existsSync(readme)) {
+    const text = fs.readFileSync(readme, 'utf8');
+    check('runtime/README.md states what the tarball contains',
+      /What the tarball contains/i.test(text),
+      'a consumer who runs `npm run build` inside node_modules should not learn the answer from a stack trace');
+  } else {
+    check('runtime/README.md exists', false, readme);
+  }
 }
 
 console.log('');

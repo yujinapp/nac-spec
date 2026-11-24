@@ -1,7 +1,7 @@
 <!-- nac3-translation-store
 locale: pt
 source: SPEC.md
-source_version: 2.6.0
+source_version: 2.6.1
 pass_date: 2026-10-27
 engine: anthropic/claude-opus-5 (Yujin Forge)
 -->
@@ -9,8 +9,8 @@ engine: anthropic/claude-opus-5 (Yujin Forge)
 <!-- u 5e3e86e7f989 | 1 NAC3 -- Native Agent Contract | heading -->
 # NAC3 -- Native Agent Contract
 
-<!-- u 2f33f4f4ea95 | 1 NAC3 -- Native Agent Contract | prose -->
-**Versão:** 2.6.0 (estável -- a superfície v2.5 mais os ganchos de extensão de plugin da v2.6: descoberta, autodescrição, emitter-listen)
+<!-- u 95b0c5822b44 | 1 NAC3 -- Native Agent Contract | prose -->
+**Versão:** 2.6.1 (estável -- a superfície v2.5 mais os ganchos de extensão de plugin da v2.6: descoberta, autodescrição, emitter-listen)
 **Status:** Versão estável. A dist-tag `latest` do npm aponta para cá; a seção 9.1 diz o que isso garante e o que uma pré-versão não garante. Este documento declara sua versão em exatamente um lugar, a linha acima. Os RFCs publicados e suas evidências de Camada 2 + Camada 3 estão listados em `README.md` e `runtime/CHANGELOG.md`.
 **Licença:** Apache-2.0
 **Editor:** Yujin (yujin.app)

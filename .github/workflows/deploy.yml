@@ -317,6 +317,28 @@ jobs:
       - name: Spec translation gate goes red when it should
         run: node scripts/test-spec-translations.mjs
 
+      - name: Published code hygiene gate
+        # PND-071 / TF-E08. Three things were true of code this tree
+        # serves on 2026-11-24: js/tester-report.js carried the owner's
+        # personal gmail address as the fallback destination for a
+        # tester's report (name, email, free-form notes) in published
+        # JavaScript loaded by ten checklist pages; the atlas-pro demo
+        # carried the same address twice as a default seller_email; and
+        # that file's two endpoint constants were exactly inverted, so
+        # reports went to a development sandbox on another domain
+        # before anything else was tried.
+        #
+        # This refuses a personal mailbox or a credential-shaped
+        # literal in EXECUTABLE code -- a .js/.mjs/.php file, or the
+        # inside of a <script>. Prose is deliberately out of scope:
+        # four published process documents name that address in their
+        # text, one of them quoting the owner verbatim, and rewriting a
+        # quote is worse than leaving it.
+        run: node scripts/check-published-code-hygiene.mjs
+
+      - name: Published code hygiene gate goes red when it should
+        run: node scripts/test-published-code-hygiene.mjs
+
       - name: Chain coherence gate
         # TF-C06. The two definitions of "the battery" -- this file and
         # `npm run check:release` -- are two hand-maintained lists of

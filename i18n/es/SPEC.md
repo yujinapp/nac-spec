@@ -1,5 +1,5 @@
 ---
-translation_source_hash: caf3443bf87e4d47dd62a446f575298f876f691d6e52da165cb547b064536267
+translation_source_hash: 52c4608e9a4fce4cc32f25cf70c72c1427be978e52977ade47db1d4f0c2cd8c4
 translation_quality: machine_v1
 translation_date: 2026-10-27
 translation_engine: anthropic/claude-opus-5 (Yujin Forge)
@@ -7,7 +7,7 @@ translation_normative: false
 translation_status: complete
 translation_lang: es
 translation_source: SPEC.md
-translation_source_version: 2.6.0
+translation_source_version: 2.6.1
 translation_source_date: 2026-10-27
 translation_sections: 85
 translation_sections_canonical: 85
@@ -18,7 +18,7 @@ translation_canonical_url: /nac-spec/SPEC.html
 
 <!-- translation-banner: produced by scripts/build-translation-banners.mjs -->
 
-> **Traducción automática, no normativa.** Traduce la versión en inglés tal como estaba el 2026-10-27 (NAC3 v2.6.0) y cubre 85 de las 85 secciones del original de hoy. El texto normativo es el inglés: si esta traducción y el inglés no coinciden, manda el inglés.
+> **Traducción automática, no normativa.** Traduce la versión en inglés tal como estaba el 2026-10-27 (NAC3 v2.6.1) y cubre 85 de las 85 secciones del original de hoy. El texto normativo es el inglés: si esta traducción y el inglés no coinciden, manda el inglés.
 >
 > *Non-normative machine translation. The normative text of NAC3 is the English one.*
 >
@@ -28,7 +28,7 @@ translation_canonical_url: /nac-spec/SPEC.html
 
 # NAC3 -- Native Agent Contract
 
-**Versión:** 2.6.0 (estable -- la superficie v2.5 más los enganches de extensión de plugin de la v2.6: descubrimiento, autodescripción, emitter-listen)
+**Versión:** 2.6.1 (estable -- la superficie v2.5 más los enganches de extensión de plugin de la v2.6: descubrimiento, autodescripción, emitter-listen)
 **Estado:** Versión estable. La etiqueta de distribución `latest` de npm apunta aquí; la sección 9.1 dice qué garantiza eso y qué no garantiza una preversión. Este documento declara su versión en exactamente un lugar, la línea de arriba. Los RFC publicados y su evidencia de Capa 2 + Capa 3 están listados en `README.md` y `runtime/CHANGELOG.md`.
 **Licencia:** Apache-2.0
 **Editor:** Yujin (yujin.app)

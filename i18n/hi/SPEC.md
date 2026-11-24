@@ -1,5 +1,5 @@
 ---
-translation_source_hash: caf3443bf87e4d47dd62a446f575298f876f691d6e52da165cb547b064536267
+translation_source_hash: 52c4608e9a4fce4cc32f25cf70c72c1427be978e52977ade47db1d4f0c2cd8c4
 translation_quality: machine_v1
 translation_date: 2026-10-27
 translation_engine: anthropic/claude-opus-5 (Yujin Forge)
@@ -7,7 +7,7 @@ translation_normative: false
 translation_status: complete
 translation_lang: hi
 translation_source: SPEC.md
-translation_source_version: 2.6.0
+translation_source_version: 2.6.1
 translation_source_date: 2026-10-27
 translation_sections: 85
 translation_sections_canonical: 85
@@ -18,7 +18,7 @@ translation_canonical_url: /nac-spec/SPEC.html
 
 <!-- translation-banner: produced by scripts/build-translation-banners.mjs -->
 
-> **मशीनी अनुवाद, गैर-मानक।** यह 2026-10-27 के अंग्रेज़ी संस्करण (NAC3 v2.6.0) का अनुवाद है और आज के मूल दस्तावेज़ के 85 में से 85 अनुभागों को शामिल करता है। मानक पाठ अंग्रेज़ी है: बेमेल होने पर अंग्रेज़ी पाठ मान्य होगा।
+> **मशीनी अनुवाद, गैर-मानक।** यह 2026-10-27 के अंग्रेज़ी संस्करण (NAC3 v2.6.1) का अनुवाद है और आज के मूल दस्तावेज़ के 85 में से 85 अनुभागों को शामिल करता है। मानक पाठ अंग्रेज़ी है: बेमेल होने पर अंग्रेज़ी पाठ मान्य होगा।
 >
 > *Non-normative machine translation. The normative text of NAC3 is the English one.*
 >
@@ -28,7 +28,7 @@ translation_canonical_url: /nac-spec/SPEC.html
 
 # NAC3 -- Native Agent Contract
 
-**संस्करण:** 2.6.0 (स्थिर -- v2.5 की पूरी सतह, साथ में v2.6 के प्लगइन विस्तार हुक: खोज, आत्म-विवरण, emitter-listen)
+**संस्करण:** 2.6.1 (स्थिर -- v2.5 की पूरी सतह, साथ में v2.6 के प्लगइन विस्तार हुक: खोज, आत्म-विवरण, emitter-listen)
 **स्थिति:** स्थिर रिलीज़। npm का dist-tag `latest` यहीं इशारा करता है; खंड 9.1 बताता है कि यह क्या गारंटी देता है और एक प्री-रिलीज़ क्या गारंटी नहीं देती। यह दस्तावेज़ अपना संस्करण ठीक एक ही जगह लिखता है, ऊपर की पंक्ति में। प्रकाशित RFC और उनके परत 2 + परत 3 के साक्ष्य `README.md` और `runtime/CHANGELOG.md` में सूचीबद्ध हैं।
 **लाइसेंस:** Apache-2.0
 **संपादक:** Yujin (yujin.app)

@@ -1,5 +1,5 @@
 ---
-translation_source_hash: caf3443bf87e4d47dd62a446f575298f876f691d6e52da165cb547b064536267
+translation_source_hash: 52c4608e9a4fce4cc32f25cf70c72c1427be978e52977ade47db1d4f0c2cd8c4
 translation_quality: machine_v1
 translation_date: 2026-10-27
 translation_engine: anthropic/claude-opus-5 (Yujin Forge)
@@ -7,7 +7,7 @@ translation_normative: false
 translation_status: complete
 translation_lang: zh
 translation_source: SPEC.md
-translation_source_version: 2.6.0
+translation_source_version: 2.6.1
 translation_source_date: 2026-10-27
 translation_sections: 85
 translation_sections_canonical: 85
@@ -18,7 +18,7 @@ translation_canonical_url: /nac-spec/SPEC.html
 
 <!-- translation-banner: produced by scripts/build-translation-banners.mjs -->
 
-> **机器翻译，非规范性文本。** 本文翻译的是 2026-10-27 的英文版 (NAC3 v2.6.0)，覆盖当前原文的 85 / 85 节。规范性文本为英文版；本译文与英文版不一致时，以英文版为准。
+> **机器翻译，非规范性文本。** 本文翻译的是 2026-10-27 的英文版 (NAC3 v2.6.1)，覆盖当前原文的 85 / 85 节。规范性文本为英文版；本译文与英文版不一致时，以英文版为准。
 >
 > *Non-normative machine translation. The normative text of NAC3 is the English one.*
 >
@@ -28,7 +28,7 @@ translation_canonical_url: /nac-spec/SPEC.html
 
 # NAC3 -- Native Agent Contract
 
-**版本:** 2.6.0 (稳定版 -- v2.5 的全部表面, 加上 v2.6 的插件扩展挂钩: 发现、自我描述、emitter-listen)
+**版本:** 2.6.1 (稳定版 -- v2.5 的全部表面, 加上 v2.6 的插件扩展挂钩: 发现、自我描述、emitter-listen)
 **状态:** 稳定发布。npm 的 dist-tag `latest` 指向这里; 9.1 节说明它保证什么、预发布版不保证什么。本文档只在一个地方写明自己的版本, 就是上面那一行。已发布的 RFC 及其第 2 层 + 第 3 层证据列在 `README.md` 和 `runtime/CHANGELOG.md` 中。
 **许可:** Apache-2.0
 **编者:** Yujin (yujin.app)

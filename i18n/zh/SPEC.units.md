@@ -1,7 +1,7 @@
 <!-- nac3-translation-store
 locale: zh
 source: SPEC.md
-source_version: 2.6.0
+source_version: 2.6.1
 pass_date: 2026-10-27
 engine: anthropic/claude-opus-5 (Yujin Forge)
 -->
@@ -9,8 +9,8 @@ engine: anthropic/claude-opus-5 (Yujin Forge)
 <!-- u 5e3e86e7f989 | 1 NAC3 -- Native Agent Contract | heading -->
 # NAC3 -- Native Agent Contract
 
-<!-- u 2f33f4f4ea95 | 1 NAC3 -- Native Agent Contract | prose -->
-**版本:** 2.6.0 (稳定版 -- v2.5 的全部表面, 加上 v2.6 的插件扩展挂钩: 发现、自我描述、emitter-listen)
+<!-- u 95b0c5822b44 | 1 NAC3 -- Native Agent Contract | prose -->
+**版本:** 2.6.1 (稳定版 -- v2.5 的全部表面, 加上 v2.6 的插件扩展挂钩: 发现、自我描述、emitter-listen)
 **状态:** 稳定发布。npm 的 dist-tag `latest` 指向这里; 9.1 节说明它保证什么、预发布版不保证什么。本文档只在一个地方写明自己的版本, 就是上面那一行。已发布的 RFC 及其第 2 层 + 第 3 层证据列在 `README.md` 和 `runtime/CHANGELOG.md` 中。
 **许可:** Apache-2.0
 **编者:** Yujin (yujin.app)

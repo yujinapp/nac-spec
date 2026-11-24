@@ -2,8 +2,10 @@
  * tester-report.js -- thin client that gathers a tester
  * checklist form, posts the structured payload to
  * /api/v1/tester-reports/submit, auto-saves to localStorage
- * on every change, and falls back to a mailto: link if the
- * POST endpoint is unreachable.
+ * on every change, and -- if neither endpoint answers -- either
+ * opens a mailto the PAGE declared (data-report-mailto) or hands the
+ * tester their report back as a file. No address is hard-coded here:
+ * see the note on mailtoTarget.
  *
  * Mounted by the markdown render pipeline (render_tester_doc.py).
  * Expects:
@@ -23,12 +25,45 @@
 (function () {
   'use strict';
 
-  /* Currently the endpoint lives on the sandbox (crm_desa). Once
-     production (yujin.app/api/v1) has the handler + migration
-     applied, swap PRIMARY back to https://yujin.app/api/v1/... */
-  var ENDPOINT_PRIMARY  = 'https://rpaforce.com/crm_desa/api/v1/tester-reports/submit';
-  var ENDPOINT_SANDBOX  = 'https://yujin.app/api/v1/tester-reports/submit';
-  var FALLBACK_MAILTO_TO = 'pablo.kuschnirof@gmail.com';
+  /* THE TWO ENDPOINTS, named for what they are and tried in the right
+     order. Fixed 2026-11-24 (PND-071 / TF-E08).
+
+     What was here until then: a constant called ENDPOINT_PRIMARY
+     holding the SANDBOX (rpaforce.com/crm_desa) and one called
+     ENDPOINT_SANDBOX holding PRODUCTION (yujin.app), with the sandbox
+     tried first. The names were exactly inverted, and the comment
+     above them admitted the swap back was pending. So a tester's
+     report -- their name, their email, their free-form notes -- went
+     to a development sandbox on a DIFFERENT domain before anything
+     else was tried, from ten published checklist pages.
+
+     Flipping the order is safe in both directions, which is why it
+     does not need to wait for anything: _post throws on a non-ok
+     response, so if production has no handler yet the chain falls
+     through to the sandbox exactly as it does today. If production
+     does have one, the reports stop taking a detour. The only thing
+     that changes when the handler lands is that the fallback stops
+     being used -- no code edit, no second swap to forget. */
+  var ENDPOINT_PRODUCTION = 'https://yujin.app/api/v1/tester-reports/submit';
+  var ENDPOINT_FALLBACK   = 'https://rpaforce.com/crm_desa/api/v1/tester-reports/submit';
+
+  /* The email fallback address is READ FROM THE PAGE and defaults to
+     nothing.
+
+     It used to be a hard-coded personal gmail address, shipped in
+     published JavaScript on ten pages -- harvestable by anyone and
+     anything, and the wrong place for a project address. A page that
+     wants the mailto fallback declares it:
+
+       <form id="tester-form" data-report-mailto="reports@example.org">
+
+     With no declaration there is no mailto, and the fallback hands the
+     tester their own report as a file instead. That is the part that
+     matters: whatever happens, the work they just did is not lost. */
+  function mailtoTarget(form) {
+    var v = form && form.getAttribute('data-report-mailto');
+    return (v && v.indexOf('@') > 0) ? v : null;
+  }
 
   function $(id) { return document.getElementById(id); }
   function $$(sel, root) { return Array.from((root || document).querySelectorAll(sel)); }
@@ -165,25 +200,43 @@
         }
       })
       .catch(function () {
-        /* Fallback: prepare mailto. */
-        var subject = encodeURIComponent('[Yujin tester] ' + docSlug + ' / ' + docLang);
+        /* Neither endpoint answered. The tester just filled in a long
+           checklist, so the one unacceptable outcome is losing it.
+           Note that localStorage is NOT cleared on this path -- only a
+           confirmed submission clears it. */
+        var subject = '[Yujin tester] ' + docSlug + ' / ' + docLang;
         var bodyText = _formatPlainText(payload);
-        var body = encodeURIComponent(bodyText);
-        var href = 'mailto:' + FALLBACK_MAILTO_TO
-                 + '?subject=' + subject + '&body=' + body;
+        var to = mailtoTarget(form);
+        if (to) {
+          showStatus(form,
+            (docLang === 'es'
+              ? 'No se pudo conectar al servidor. Abriendo tu cliente de email como respaldo...'
+              : 'Could not reach the server. Opening your email client as fallback...'),
+            'warning');
+          window.location.href = 'mailto:' + to
+            + '?subject=' + encodeURIComponent(subject)
+            + '&body=' + encodeURIComponent(bodyText);
+          return;
+        }
+        /* No address declared by this page: hand the report back as a
+           file. Nothing is sent anywhere and nothing is lost. */
+        var saved = _offerDownload(docSlug + '-' + docLang + '-tester-report.txt', bodyText);
         showStatus(form,
           (docLang === 'es'
-            ? 'No se pudo conectar al servidor. Abriendo tu cliente de email como respaldo...'
-            : 'Could not reach the server. Opening your email client as fallback...'),
+            ? (saved
+              ? 'No se pudo conectar al servidor. Te descargamos el reporte como archivo: mandalo por el canal que uses. Tus respuestas siguen guardadas en este navegador.'
+              : 'No se pudo conectar al servidor. Tus respuestas siguen guardadas en este navegador; volve a intentar mas tarde.')
+            : (saved
+              ? 'Could not reach the server. Your report was downloaded as a file -- send it through whatever channel you use. Your answers are still saved in this browser.'
+              : 'Could not reach the server. Your answers are still saved in this browser; try again later.')),
           'warning');
-        window.location.href = href;
       })
       .finally(function () { if (btn) btn.disabled = false; });
   }
 
   function postWithFallback(payload) {
-    return _post(ENDPOINT_PRIMARY, payload).catch(function () {
-      return _post(ENDPOINT_SANDBOX, payload);
+    return _post(ENDPOINT_PRODUCTION, payload).catch(function () {
+      return _post(ENDPOINT_FALLBACK, payload);
     });
   }
 
@@ -198,6 +251,28 @@
       if (!r.ok) throw new Error('http_' + r.status);
       return r.json();
     });
+  }
+
+  /* Hand the tester their own report. Returns false when the browser
+     will not allow it, so the caller can tell them the truth rather
+     than claim a download that did not happen. */
+  function _offerDownload(filename, text) {
+    try {
+      var blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function () {
+        URL.revokeObjectURL(a.href);
+        if (a.parentNode) a.parentNode.removeChild(a);
+      }, 0);
+      return true;
+    } catch (e) {
+      return false;
+    }
   }
 
   function _formatPlainText(p) {

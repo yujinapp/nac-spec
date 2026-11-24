@@ -1,5 +1,77 @@
 # Changelog
 
+## 2.6.1 -- 2026-11-24
+
+A PATCH release. Every change here is the correction of a defect that
+was already shipped; nothing in the v2.6 surface changed shape and a
+manifest written against 2.6.0 registers and runs unmodified. The spec
+version stays at **2.6**: no normative text moved.
+
+Why these are patches and not a minor, since two of them change what an
+adopter can observe. In both cases the previous behaviour was the
+defect: a library that printed the end user's dictated speech to the
+host console had no business doing it, and a runtime whose static lint
+reported an error against a page that follows the specification exactly
+was wrong, not strict. The one genuinely additive thing is a debug
+switch on a non-protocol helper, which is named below.
+
+### Fixed
+
+- **The static lint no longer reports a conforming page as wrong.**
+  `nac validate <dir>` emitted
+  `[ERROR] manifest_role_unknown ... role="draggable"` and the same for
+  `drop-target` -- two of the twenty canonical roles that SPEC.md
+  section 1 has declared since 1.6.2. The cause was a hand-typed copy
+  of eighteen of the twenty inside the generator. The role set is now
+  DERIVED from the normative table, through the same module that
+  already gives the build its conformance levels and its locales, so
+  the two cannot drift again. SPEC.md:1291 promises in writing that the
+  canonical set will not shrink; now the lint reads the promise instead
+  of a transcription of it.
+
+- **The chat client no longer writes to the host console uninvited.**
+  `nac-chat-client` carried five unconditional `console.log` calls, and
+  three of them printed CONTENT rather than control flow: the language
+  model's reply to the user, and -- twice, in the speech path -- the
+  text the microphone had just transcribed. Any page embedding the
+  client put dictated text in the browser console on every utterance,
+  with no switch and nothing in the documentation saying so.
+  `nac-mcp-interop` printed an install banner on every load. Both are
+  now behind a switch that is OFF by default. `console.warn` and
+  `console.error` are untouched: an adopter has to be able to see that
+  something broke.
+
+- **`conformance_tier` says, where the value is, that a tier is not a
+  level.** The published catalogue has carried that distinction in
+  machine-readable form since 2.5.0 (audit N-29), but the runtime
+  export itself said nothing, leaving the clarification only where a
+  human reading the code would not find it. The default tier also
+  existed as two separate string literals; it is now declared once and
+  read in both places.
+
+### Added
+
+- **`NacChat.debug`** (and `window.NAC_CHAT_DEBUG`, for the
+  diagnostics that happen during `init` before anyone holds the
+  object). Additive, documented in the file header, and the only new
+  public surface in this release. `window.NAC_INTEROP_DEBUG` does the
+  same for the interop layer's install banner.
+
+### Changed -- in the repository, not in the package
+
+- The published pages stopped asking a third party for webfonts, the
+  dead `audio:` control was removed from the 260 pages that carried it,
+  the prose links of the SPEC pages stopped claiming a role the
+  specification does not declare, and the tester form stopped posting
+  to a development sandbox on another domain with a personal address
+  compiled into it. None of that is in the tarball; it is listed here
+  because it shipped in the same commit range.
+
+- The runtime battery went from 453 to 565 assertions without a single
+  new behaviour test being written: five suites (96 assertions) were on
+  disk and named by nothing. `runtime/test/battery-coverage.mjs` now
+  refuses a sixth orphan, and every suite has its own npm shortcut.
+
 ## 2.6.0 -- 2026-11-11
 
 A MINOR release: the plugin extension contract of section 15 grows the

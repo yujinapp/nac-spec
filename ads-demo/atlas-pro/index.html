@@ -397,6 +397,15 @@ const USER_CONTEXT = {
   loc:   URL_PARAMS.get('loc')   || URL_PARAMS.get('locale') || '',
 };
 const SELLER_EMAIL_OVERRIDE = URL_PARAMS.get('seller') || '';
+/* The address a lead goes to when the URL does not name one.
+   Deliberately NOT a real person: until 2026-11-24 this fell back to
+   the owner's personal gmail address, written twice into the
+   JavaScript of a published demo page -- harvestable by anything that
+   reads the page, and the wrong destination for a demo lead anyway.
+   A demo that wants real leads passes ?seller=<address>; with no
+   parameter the payload carries the documented placeholder and the
+   receiving end can drop it. */
+const SELLER_EMAIL_DEFAULT = 'demo-leads@example.invalid';
 const TTS_DISABLE = URL_PARAMS.get('tts') === 'off';
 const DEBUG = URL_PARAMS.get('debug') === '1';
 const HEADSET_MODE = URL_PARAMS.get('mode') !== 'ptt'; /* default ON; ?mode=ptt = old behavior */
@@ -1704,7 +1713,7 @@ async function doSubmit() {
         ad_slug: AD_SLUG, ad_lang: lang, product_sku: PRODUCT_SKU,
         slots: slots, transcript: allTranscript,
         confidence: lastConfidence,
-        seller_email: SELLER_EMAIL_OVERRIDE || 'pablo.kuschnirof@gmail.com',
+        seller_email: SELLER_EMAIL_OVERRIDE || SELLER_EMAIL_DEFAULT,
         website: '',
       }),
       mode:'cors', credentials:'omit',
@@ -1776,7 +1785,7 @@ async function leadFormSubmit(ev) {
           ad_slug: AD_SLUG, ad_lang: lang, product_sku: PRODUCT_SKU,
           slots: slots, transcript: allTranscript,
           confidence: lastConfidence,
-          seller_email: SELLER_EMAIL_OVERRIDE || 'pablo.kuschnirof@gmail.com',
+          seller_email: SELLER_EMAIL_OVERRIDE || SELLER_EMAIL_DEFAULT,
           lead_email: email,
           website: '',
         }),

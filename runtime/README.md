@@ -135,6 +135,47 @@ import '@nac3/runtime/chat-client';    // reference voice + chat client
 
 Apache-2.0. See `LICENSE`.
 
+## What the tarball contains
+
+`npm install @nac3/runtime` gives you the **built** artefacts and the
+documents that describe them -- nothing else:
+
+```
+dist/                 the runtime, the extensions, the chat client, the CLI
+README.md  LICENSE  NOTICE  SPEC.md  CHANGELOG.md  contract-head.json
+```
+
+That is the whole published file set (`files` in `package.json`), and
+it is deliberate: what an adopter needs is the artefact plus the text
+that governs it.
+
+**So two of the package's own scripts do not work from an install, and
+that is by design rather than an oversight:**
+
+| Script | Needs |
+|---|---|
+| `npm run build` | the repository -- it reads `js/nac.js` (the authoritative version constant), `SPEC.md` and `scripts/`, none of which ship |
+| `npm test` | the repository -- the 22-suite battery lives in `test/`, which does not ship |
+
+`prepublishOnly` and `postpublish` reach `../scripts/` for the same
+reason. They only ever run on `npm publish`, which only happens from a
+checkout, so they are correct where they run and impossible anywhere
+else.
+
+To build or test, clone the repository:
+
+```sh
+git clone https://github.com/yujinapp/nac-spec.git
+cd nac-spec/runtime
+npm run build
+npm test
+```
+
+This section is not a convention anyone has to remember:
+`test/battery-coverage.mjs` refuses a `package.json` with a script
+that reaches outside the published file set without a written reason,
+and it checks that this heading still exists.
+
 ## Repository
 
 [github.com/yujinapp/nac-spec](https://github.com/yujinapp/nac-spec)

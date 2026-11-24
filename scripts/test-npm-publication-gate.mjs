@@ -321,10 +321,38 @@ async function main() {
   console.log('\n11. WITNESS -- what the repository declared at the published version');
   state.tarball = pack(baseline());
   state.integrity = null;
-  state.version = VERSION;
 
-  const resolved = await runGate(['--witness-release']);
-  assert(resolved.out.indexOf('the release commit for ' + VERSION) >= 0,
+  /* The version this case asks about is MINED FROM HISTORY, not taken
+     from the tree, and that is the fix for the same rot the comment
+     further down already describes once.
+
+     It used to run --witness-release against the tree own version and
+     assert that it named a "release(<version>)" commit. That holds on
+     every day except the one that matters: right after a version bump
+     there IS no release commit for the new version yet, because the
+     publication has not happened -- so the case went red over a
+     correct release. Measured 2026-11-24 on the 2.6.1 bump, which is
+     the SECOND time this suite was bitten by assuming the tree version
+     is already out; the first is recorded below, about mining a ref.
+     So: find the newest version this repository actually cut, and ask
+     about that one. It cannot rot, because it reads what history holds
+     instead of predicting it. */
+  let releasedVersion = null;
+  try {
+    const log = execFileSync('git', ['log', '--format=%s', '-400'],
+      { cwd: ROOT, encoding: 'utf8' });
+    for (const subject of log.split(String.fromCharCode(10))) {
+      const m = /^release[(]v?([0-9][^)]*)[)]/.exec(subject);
+      if (m) { releasedVersion = m[1]; break; }
+    }
+  } catch (_) { releasedVersion = null; }
+  assert(!!releasedVersion,
+    'a "release(<version>)" commit can be found in this history to witness against',
+    'without one this case cannot test --witness-release at all');
+
+  state.version = releasedVersion || VERSION;
+  const resolved = await runGate(['--witness-release', '--version', state.version]);
+  assert(resolved.out.indexOf('the release commit for ' + state.version) >= 0,
     '--witness-release names the release commit it resolved, instead of falling back in silence',
     resolved.out);
 
@@ -374,8 +402,15 @@ async function main() {
     const git = (args, opts = {}) =>
       execFileSync('git', args, { cwd: ROOT, encoding: 'utf8', env, ...opts }).trim();
     git(['read-tree', 'HEAD']);
-    const pkg = execFileSync('git', ['show', 'HEAD:runtime/package.json'],
-      { cwd: ROOT, encoding: 'utf8' });
+    /* Then the WORKING TREE on top of it. HEAD alone is not enough:
+       between a version bump and its release commit, HEAD's
+       runtime/package.json declares the PREVIOUS version, so the
+       witness and the registry disagreed about the version and the
+       gate refused for that instead of for the altered file -- which
+       the comment above says makes this case measure nothing.
+       Measured 2026-11-24 on the 2.6.1 bump. */
+    git(['add', '-A', '--', 'runtime']);
+    const pkg = readFileSync(join(PKG_DIR, 'package.json'), 'utf8');
     /* One added line, inside the JSON object, that is not the version:
        enough for a byte comparison to report package.json and nothing
        else. */
@@ -397,6 +432,12 @@ async function main() {
     'without one this case cannot distinguish the ref from the working tree'
       + (witnessError ? '\n        git refused: ' + witnessError : ''));
   if (olderRef) {
+    /* This sub-case publishes the TREE's version, because the witness
+       built above IS the tree plus one line. The sub-case before it
+       publishes the last RELEASED version, because that is the one
+       with a release commit to resolve. Two different questions, two
+       different versions. */
+    state.version = VERSION;
     const atOlder = await runGate(['--witness-ref', olderRef]);
     assert(atOlder.code !== 0 && atOlder.out.indexOf('package.json differs') >= 0,
       '--witness-ref compares against the ref (' + olderRef.slice(0, 7) + '), not the working tree',

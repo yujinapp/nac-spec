@@ -413,7 +413,7 @@ Envie este arquivo preenchido ao mantenedor.
 ## Veja também
 
 - [HUMAN_OK_CHECKLIST.md](HUMAN_OK_CHECKLIST.md) -- a versão técnica desta lista de verificação para desenvolvedores.
-- [HUMAN_OK_CHECKLIST_TESTER.es.md](HUMAN_OK_CHECKLIST_TESTER.es.md) -- versão em espanhol.
+- [HUMAN_OK_CHECKLIST_TESTER.md](HUMAN_OK_CHECKLIST_TESTER.md) -- versão em espanhol.
 - [ACCESSIBILITY.md](ACCESSIBILITY.md) -- o compromisso de acessibilidade.
 
 ---

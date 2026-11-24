@@ -125,7 +125,7 @@
     padding: 8px 10px;
     border-radius: 4px;
     font-size: 12px;
-    font-family: 'Fira Code', monospace;
+    font-family: 'Fira Code','Cascadia Mono',Consolas,'SF Mono',Menlo,monospace;
     min-height: 18px;
     background: #fff;
     border: 1px dashed #c8c5be;

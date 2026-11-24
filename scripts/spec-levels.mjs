@@ -139,6 +139,60 @@ export function extractLocales(specSrc) {
   return locales;
 }
 
+/* The canonical roles, read out of the normative table in SPEC.md
+   section 1.
+
+   Why this is here and not typed into the lint. Measured 2026-11-24:
+   runtime/build.mjs carried a hand-written CANONICAL_ROLES set of 18
+   names inside the cli-lint string literal, and section 1 declares 20.
+   The two missing names were `draggable` and `drop-target` -- added to
+   the table in 1.6.2 and never added to the copy -- so the static lint
+   reported
+
+     [ERROR] manifest_role_unknown -- plugin "x" element id="y" has
+             unknown role="draggable"
+
+   on a page doing exactly what the specification says. Of the whole
+   defect list that is the only entry that tells an adopter who did
+   everything right that they are wrong, which is worse than a missed
+   finding: it teaches people to switch the lint off.
+
+   And SPEC.md:1291 promises the opposite in writing -- "the set of
+   canonical roles will not shrink" -- so the table IS the contract,
+   and a second copy of it is just somewhere for the contract to rot.
+   Same argument as extractLevels above, same remedy: one reader, both
+   consumers import it.
+
+   Anchored to the section, not to the file: a role table that moves or
+   loses its shape makes this throw rather than return a short list,
+   because a SHORT list here is the defect coming back. */
+export function extractRoles(specSrc) {
+  const secStart = specSrc.indexOf('\n## 1. Roles');
+  if (secStart < 0) {
+    throw new Error('cannot find SPEC.md section 1 -- the canonical role table is what the static lint validates against, and guessing it is how draggable/drop-target went missing for four minor versions');
+  }
+  const secEnd = specSrc.indexOf('\n## ', secStart + 1);
+  const body = specSrc.slice(secStart, secEnd < 0 ? specSrc.length : secEnd);
+
+  /* Table rows only: | `role` | meaning | example |. The header row
+     (| Role | Meaning | Example |) carries no backticks and the
+     separator row carries no letters, so neither of them matches. */
+  const roles = [];
+  for (const line of body.split('\n')) {
+    const m = line.match(/^\|\s*`([a-z][a-z0-9-]*)`\s*\|/);
+    if (m && roles.indexOf(m[1]) < 0) roles.push(m[1]);
+  }
+
+  /* The count is asserted, not trusted. 20 is what section 1 declares
+     as of spec 2.6; a table that GROWS is a deliberate spec change and
+     this number moves with it in the same commit, which is the point:
+     it cannot drift in silence the way the copy did. */
+  if (roles.length < 20) {
+    throw new Error('SPEC.md section 1 yielded ' + roles.length + ' canonical roles (' + roles.join(',') + ') and the table declares at least 20 -- refusing to emit a validator that would call a conforming page wrong');
+  }
+  return roles;
+}
+
 /* The conformance_tier vocabulary (audit N-29).
 
    `NAC.conformance_tier` is a WIRE value a host may be comparing, and

@@ -20,6 +20,14 @@
    fragment, a root-absolute reference OUTSIDE the mount (that is
    check-mount-path.mjs's business) and a directory served by its index.
 
+   Added 2026-11-24, the red of SKIP_PATHS: docs/internal/ is neither
+   deployed nor tracked, and ten of the gate's 67 findings were example
+   markup inside one internal manual. The two assertions below are a
+   PAIR and only mean something together -- the skip must silence
+   docs/internal/ AND must keep watching a document written directly
+   under docs/. Delete either one and the fix could be "skip docs/" and
+   still look green.
+
    Usage:  node scripts/test-tree-links.mjs
    Exit:   0 the gate sees what it must and stays quiet where it must
    ===================================================================== */
@@ -59,6 +67,14 @@ fs.writeFileSync(path.join(tmp, 'index.html'),
   + '<link rel="icon" href="/assets/favicon.svg">'
   + '<a href="demos/react/">demo</a>'
   + '<a href="mailto:a@b.c">mail</a>');
+
+/* the skip, and its control. Same broken reference, two directories. */
+fs.mkdirSync(path.join(tmp, 'docs', 'internal'), { recursive: true });
+fs.writeFileSync(path.join(tmp, 'docs', 'internal', 'MANUAL.html'),
+  '<pre>&lt;script src="missing/nac.browser.js"&gt;</pre>'
+  + '<script src="missing/nac.browser.js"></script>');
+fs.writeFileSync(path.join(tmp, 'docs', 'PUBLISHED.html'),
+  '<script src="missing/nac.browser.js"></script>');
 
 /* Run the gate's own resolver over the fixture, page by page. */
 function problemsIn(root) {
@@ -104,11 +120,24 @@ ok('mailto: is not a file',
 ok('a companion that DOES exist per locale stays relative and resolves',
   !found.some((f) => f.url === 'CONTRIBUTING.md'));
 
+console.log('and the pair that pins SKIP_PATHS (both, or neither means anything)');
+ok('docs/internal/ is not crawled: its example markup is not a broken link',
+  !found.some((f) => f.page.startsWith('docs/internal/')),
+  JSON.stringify(urls));
+ok('control: a document written directly under docs/ IS still crawled',
+  found.some((f) => f.page === 'docs/PUBLISHED.html'),
+  JSON.stringify(urls));
+ok('control: pagesOf() does not even list a page under docs/internal/',
+  !pagesOf(tmp).some((f) => f.split(path.sep).join('/').includes('docs/internal/')));
+
 /* And the positive control: with the asset in place, the gate goes quiet. */
 fs.mkdirSync(path.join(tmp, 'migration', '..', 'assets'), { recursive: true });
 fs.writeFileSync(path.join(tmp, 'assets', 'favicon.svg'), '<svg/>');
 fs.mkdirSync(path.join(tmp, 'i18n', 'es', 'rfcs'), { recursive: true });
 fs.writeFileSync(path.join(tmp, 'i18n', 'es', 'rfcs', 'README.md'), '# x\n');
+/* docs/PUBLISHED.html names a file this fixture never creates on
+   purpose; the point it proved is asserted above, so it goes. */
+fs.rmSync(path.join(tmp, 'docs', 'PUBLISHED.html'));
 const after = problemsIn(tmp);
 ok('positive control: once both targets exist the gate reports nothing',
   after.length === 0, JSON.stringify(after));

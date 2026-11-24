@@ -48,15 +48,23 @@ $assetVersion = 'v23-2026-05-10-interop-preview';
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>NAC v2.3 preview -- cross-app interop demo</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Serif+JP:wght@300;400;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+<!-- No webfont is requested from a third party. Removed 2026-11-24
+     (PND-069 / TF-E07): every visit to this page was announcing itself
+     to fonts.googleapis.com and fonts.gstatic.com and loading an
+     unpinned stylesheet from them -- on a site whose whole argument is
+     a contract you can verify, and which pins its own runtime with a
+     sha384 two lines below. The faces fall back to the local stacks
+     already declared in the :root block, which were written for this.
+     Restoring the exact typeface means self-hosting the three families;
+     that is a design call with a binary-asset cost and is registered as
+     such, not decided here. -->
 <style>
   :root {
     --bg: #fafafa; --surf: #fff; --ink: #1a1a1a; --sub: #f4f3f0;
     --accent: #c8a04d; --indigo: #4F46E5; --rose: #DC2626; --teal: #0E8A8A;
     --border: #e5e5e5;
     --font-sans: 'DM Sans', system-ui, sans-serif;
-    --font-mono: 'Fira Code', monospace;
+    --font-mono: 'Fira Code','Cascadia Mono',Consolas,'SF Mono',Menlo,monospace;
   }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--ink);
@@ -81,7 +89,7 @@ $assetVersion = 'v23-2026-05-10-interop-preview';
     display: flex; align-items: center; gap: 10px;
     border-bottom: 1px solid var(--border); padding-bottom: 10px;
   }
-  .panel-head .kanji { font-family: 'Noto Serif JP', serif; font-size: 22px; color: var(--accent); }
+  .panel-head .kanji { font-family: 'Noto Serif JP','Yu Mincho','Hiragino Mincho ProN','MS PMincho',serif; font-size: 22px; color: var(--accent); }
   .panel-head .pname { font-weight: 600; }
   .panel-head .pmark {
     margin-left: auto; font-size: 11px; color: #888;
@@ -152,7 +160,7 @@ $assetVersion = 'v23-2026-05-10-interop-preview';
 <body>
 
 <header class="topbar">
-  <span style="font-family: 'Noto Serif JP', serif; font-size: 22px; color: var(--accent);">&#27005;</span>
+  <span style="font-family: 'Noto Serif JP','Yu Mincho','Hiragino Mincho ProN','MS PMincho',serif; font-size: 22px; color: var(--accent);">&#27005;</span>
   <span class="brand">NAC v2.3 preview</span>
   <span class="pill">interop</span>
   <span style="font-size: 12px; color: #999;">two NAC apps side-by-side, host + peer dance</span>

@@ -492,6 +492,18 @@
   global.NAC.list_remote_apps    = list_remote_apps;
   global.NAC.disconnect_remote   = disconnect_remote;
 
-  console.log('[nac-interop] installed (v2.3 preview) on top of NAC ' + global.NAC.version);
+  /* Behind a switch since 2026-11-24. This was the only
+     unconditional console.log left in published code: an install
+     banner every page that loads this file printed, whether or not
+     anyone was debugging. It prints no user content -- unlike the
+     three in nac-chat-client.js -- so the cost was noise rather than
+     disclosure, but a library that writes to the host console
+     uninvited is still the host's decision to make, not ours.
+     window.NAC_INTEROP_DEBUG = true brings it back. The warn and
+     error calls in this file are untouched. */
+  if (global.NAC_INTEROP_DEBUG === true && global.console
+      && typeof global.console.log === 'function') {
+    global.console.log('[nac-interop] installed (v2.3 preview) on top of NAC ' + global.NAC.version);
+  }
 
 })(window);

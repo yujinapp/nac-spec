@@ -9,9 +9,16 @@
 <meta property="og:description" data-i18n-attr="content:meta.ogDescription" content="Stable names for the things an agent wants to act on. Free, Apache-2.0, framework-neutral, published as data.">
 <meta property="og:type" content="website">
 <link rel="icon" href="/nac-spec/assets/favicon.svg">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Serif+JP:wght@300;400&family=JetBrains+Mono:wght@400;500&display=swap">
+<!-- No webfont is requested from a third party. Removed 2026-11-24
+     (PND-069 / TF-E07): every visit to this page was announcing itself
+     to fonts.googleapis.com and fonts.gstatic.com and loading an
+     unpinned stylesheet from them -- on a site whose whole argument is
+     a contract you can verify, and which pins its own runtime with a
+     sha384 two lines below. The faces fall back to the local stacks
+     already declared in the :root block, which were written for this.
+     Restoring the exact typeface means self-hosting the three families;
+     that is a design call with a binary-asset cost and is registered as
+     such, not decided here. -->
 <style>
 :root{
   --cp:#F7F4EC; --cs:#FFFFFF; --csu:#EFE9DC; --cm:#EAE6DA;
@@ -22,10 +29,10 @@
   --ca:#9A7B3F; --ca50:#F6EEDD; --ca400:#B8923D;
   --ccr:#943020; --ccr50:#FCEEE9;
   --ink:#1A1815;
-  --font-sans:"DM Sans",system-ui,-apple-system,sans-serif;
+  --font-sans:"DM Sans","Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
   --font-serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;
-  --font-jp:"Noto Serif JP",serif;
-  --font-mono:"JetBrains Mono",Consolas,monospace;
+  --font-jp:"Noto Serif JP","Yu Mincho","Hiragino Mincho ProN","MS PMincho",serif;
+  --font-mono:"JetBrains Mono","Cascadia Mono",Consolas,"SF Mono",Menlo,monospace;
   --maxw:1100px; --gutter:clamp(1.5rem,5vw,4rem);
   --rmd:8px; --rlg:12px; --rxl:16px;
   --shsm:0 1px 2px rgba(26,24,21,.05);
@@ -632,7 +639,7 @@ node -e "const c=require('crypto'),f=require('fs');console.log('sha384-'+c.creat
 
 <script src="js/2.6.0/nac.js" integrity="sha384-1+SNyUd5pZUlD+RMSaFhRQMfi1bkPX/G1KMAhKh+/CVf3v1lew4Pif7y7mSpP6LF" crossorigin="anonymous"></script>
 <script src="js/nac-v2-extensions.js" integrity="sha384-Hjb/hqiIlC2AGwxRnZTaqAzoaaw9icM2TuJJgB+ozEQIcirMxk+d1QPmIAhdyfUK" crossorigin="anonymous"></script>
-<script src="js/nac-chat-client.js" integrity="sha384-HVIEwtZGJj4lWZuBaYPkm83+TW0sn24RG/vqIC/GKKiJht79BGabWvlWT8+s0fkR" crossorigin="anonymous"></script>
+<script src="js/nac-chat-client.js" integrity="sha384-kyfXGIR/+ie9XJX7oWH/Qio+/VaTWnpnQh83ZtdHqMNMoiS7FzzRuRYg4MI6M59Z" crossorigin="anonymous"></script>
 <script src="i18n.js" defer></script>
 <script>
 /* The landing is itself a NAC3 app: it registers its own manifest, so an agent
@@ -866,6 +873,64 @@ node -e "const c=require('crypto'),f=require('fs');console.log('sha384-'+c.creat
       micBtn:       document.getElementById('chat-mic'),
       handsFreeBtn: document.getElementById('chat-handsfree'),
       ttsBtn:       document.getElementById('chat-tts')
+    });
+
+    /* === The five on-page actions now confirm (PND-048 / TF-E06) ===
+
+       SPEC sec 6.2 requires every role='action' click handler to emit
+       nac:action:succeeded after its synchronous side effect. Measured
+       2026-11-24 in a real browser: this page declared 34 actions and
+       emitted that event ZERO times, with only two controls wired
+       through NAC.bindAction (the chat toggle and the autopilot).
+
+       Most of the other 32 are links that LEAVE the page, so there is
+       nothing to confirm -- the navigation is the outcome. Five are
+       not: four chat controls and one in-page anchor. For those, an
+       agent that does exactly what the protocol tells it to do calls
+       NAC.click(), gets no confirmation, waits out the five-second
+       timeout and then reports a failure against a control that
+       worked. Five controls, twenty-five seconds, and the blame lands
+       on the widget.
+
+       Why an empty handler is the honest wiring here, and not a
+       shortcut: bindAction attaches a click listener that runs the
+       handler and then emits. NacChat.init() above already attached
+       ITS listener to these four buttons, and listeners fire in
+       registration order, so by the time this one runs the side effect
+       has happened. All four side effects are synchronous attribute
+       flips or a synchronous call into NacChat; none of them can fail
+       asynchronously in a way `succeeded` would be lying about. The
+       network round trip of a sent message is not the outcome of the
+       send action -- it arrives later, as a chat bubble.
+
+       nac_landing.limits.governance is an in-page anchor: the browser
+       does the navigation, and the action is complete when it does. */
+    [
+      ['chat-tts',        'chat.tts'],
+      ['chat-mic',        'chat.mic'],
+      ['chat-handsfree',  'chat.voice.always_on'],
+      ['chat-send',       'chat.send']
+    ].forEach(function (pair) {
+      var el = document.getElementById(pair[0]);
+      if (!el) return;
+      NAC.bindAction(el, function () { /* NacChat's own listener already ran */ },
+        { plugin: 'nac_landing', action_id: pair[1] });
+    });
+    /* The two in-page fragment anchors. The browser does the
+       navigation and the action is complete when it does -- the
+       document is not replaced, so there IS someone left to hear the
+       confirmation, which is exactly why these two owe one and the
+       twenty-six that leave the page do not.
+
+       nac_landing.cta.demo was not on the list this task force started
+       from: the list said five and driving the page in a browser found
+       six. The sixth is the same shape as the fifth and was missed by
+       reading rather than measuring. */
+    ['nac_landing.limits.governance', 'nac_landing.cta.demo'].forEach(function (id) {
+      var el = document.querySelector('[data-nac-id="' + id + '"]');
+      if (!el) return;
+      NAC.bindAction(el, function () { /* the browser follows the fragment */ },
+        { plugin: 'nac_landing', action_id: id });
     });
 
     /* When the model emits a click on one of our anchors, just navigate. */

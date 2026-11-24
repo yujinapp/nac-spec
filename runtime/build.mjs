@@ -22,7 +22,7 @@ import url from 'node:url';
 /* ONE reader of SPEC.md section 8, shared with the contract generator.
    A second copy would let the validator certify pages against a spec
    nobody is reading. */
-import { extractLevels, extractLocales } from '../scripts/spec-levels.mjs';
+import { extractLevels, extractLocales, extractRoles } from '../scripts/spec-levels.mjs';
 /* The decider table, imported from the SOURCE the CLI is stamped from,
    so the build compares against what will actually ship instead of
    against a list repeated here. */
@@ -647,24 +647,34 @@ function buildCliLevels(implementedDeciders) {
 function buildCliLint() {
   // Static lint module. Reads HTML/PHP files, extracts data-nac-id /
   // data-nac-role pairs, cross-checks against any inline NAC.register
-  // calls visible in the same file. Findings produced:
+  // calls visible in the same file.
   //
-  // - tab_role_drift  (data-nac-id="tab.X" with role !== 'tab')
-  // - manifest_role_unknown (manifest element role outside canonical set)
-  // - manifest_dom_role_mismatch (manifest says X, DOM says Y for same id)
-  // - duplicate_nac_id (same id in two places same plugin)
+  // THE FINDINGS THIS REALLY PRODUCES, in the order they are emitted
+  // below. This list was wrong until 2026-11-24: it named
+  // `duplicate_nac_id`, a rule that does not exist anywhere in this
+  // tree and never did -- so a reader of this comment believed the
+  // package shipped a duplicate-id check it has never had -- and it
+  // omitted the fourth rule that IS emitted. A comment that invents a
+  // lock is worse than no comment: it is the only place anyone looks
+  // before deciding they are covered.
+  //
+  // - tab_role_drift            (data-nac-id="tab.X" with role !== 'tab')
+  // - manifest_role_unknown     (manifest element role outside the canonical set)
+  // - manifest_dom_role_mismatch(manifest says X, DOM says Y for the same id)
+  // - tab_id_manifest_role_drift(manifest entry id tab.X with role !== 'tab')
   return `// Static lint helper for NAC CLI.
 // Plain regex-based; intentionally tolerant of malformed input.
 
 import fs from 'node:fs';
 import path from 'node:path';
 
-const CANONICAL_ROLES = new Set([
-  'plugin','section','region','action','field','option','tab',
-  'breadcrumb-item','accordion-toggle','step','pagination-item',
-  'confirm-button','sort-control','filter-control','data-table',
-  'navigation','confirm-dialog','button'
-]);
+// The canonical roles, DERIVED from the normative table in SPEC.md
+// section 1 by scripts/spec-levels.mjs -- the same module that gives
+// this build its levels and its locales. Until 2026-11-24 this was a
+// hand-typed set of 18 of the 20, missing draggable and drop-target,
+// so the lint reported manifest_role_unknown on pages that follow the
+// specification exactly. Never type this list again.
+const CANONICAL_ROLES = new Set(${JSON.stringify(extractRoles(SPEC_SRC))});
 
 function walk(dir, exts) {
   const out = [];

@@ -46,8 +46,6 @@
   <span class="badge">NAC3 v2.2</span>
   <a href="/nac-spec/" data-nac-id="accessibility.toolbar.home"
      data-nac-role="action" data-nac-action="open">Spec home</a>
-  <a href="audio:/nac-spec/audio/en/accessibility.mp3" data-nac-id="accessibility.toolbar.audio"
-     data-nac-role="action" data-nac-action="play_audio_version">Audio</a>
   <a href="#" onclick="window.scrollTo(0,0); return false;"
      data-nac-id="accessibility.toolbar.top"
      data-nac-role="action" data-nac-action="scroll_to_top">Top</a>
@@ -65,7 +63,7 @@
 <p data-nac-id="accessibility.p.5" data-nac-role="paragraph">NAC3 को इस उद्देश्य से डिज़ाइन किया गया था कि web UI को मशीनों द्वारा संबोधित किया जा सके। जो गुण किसी UI को AI agent द्वारा नेविगेट करने योग्य बनाता है, वही उसे screen reader, switch device, eye tracker और voice user द्वारा भी नेविगेट करने योग्य बनाता है। NAC3 अपनी संरचना से ही एक accessibility primitive है -- और Yujin इसे इसी रूप में बनाए रखने के लिए प्रतिबद्ध है।</p>
 <hr />
 <h2 data-nac-id="accessibility.h2.परतबदधत" data-nac-role="heading" data-nac-level="2" id="परतबदधत">प्रतिबद्धता</h2>
-<ol data-nac-id="accessibility.list.8" data-nac-role="list"><li data-nac-id="accessibility.list.8.item.1" data-nac-role="list-item"><strong>WCAG 2.1 Level AA</strong> अनुपालन उन सभी Yujin उत्पादों के लिए न्यूनतम मानक है जो NAC3 पर आधारित हैं (<code data-nac-role="code-inline">yujin-pilot</code>, <code data-nac-role="code-inline">yujin-forge</code>, yujin.app/nac-spec/ पर उपलब्ध reference demos, yujin.app/registry)।</li><li data-nac-id="accessibility.list.8.item.2" data-nac-role="list-item"><strong>AAA जहाँ संभव हो</strong> उन surfaces के लिए जहाँ accessibility सबसे अधिक मायने रखती है: chat panel, voice activation, first-run onboarding, error messages।</li><li data-nac-id="accessibility.list.8.item.3" data-nac-role="list-item"><strong>कोई अलग "accessible edition" नहीं</strong>। Accessibility मुख्य उत्पाद में ही शामिल होती है, उसी मूल्य पर, उसी release cadence के साथ। अलग editions उपयोगकर्ताओं को कलंकित करती हैं और धीरे-धीरे बेकार हो जाती हैं।</li><li data-nac-id="accessibility.list.8.item.4" data-nac-role="list-item"><strong>कोई "accessible later" नहीं</strong>। प्रत्येक release <a href="HUMAN_OK_CHECKLIST.md" data-nac-id="accessibility.link.1" data-nac-role="action" data-nac-action="open">HUMAN_OK_CHECKLIST.md</a> की section 8.6 और नए screen-reader smoke section (Track G7) में दर्ज accessibility जाँचों पर निर्भर करती है।</li></ol>
+<ol data-nac-id="accessibility.list.8" data-nac-role="list"><li data-nac-id="accessibility.list.8.item.1" data-nac-role="list-item"><strong>WCAG 2.1 Level AA</strong> अनुपालन उन सभी Yujin उत्पादों के लिए न्यूनतम मानक है जो NAC3 पर आधारित हैं (<code data-nac-role="code-inline">yujin-pilot</code>, <code data-nac-role="code-inline">yujin-forge</code>, yujin.app/nac-spec/ पर उपलब्ध reference demos, yujin.app/registry)।</li><li data-nac-id="accessibility.list.8.item.2" data-nac-role="list-item"><strong>AAA जहाँ संभव हो</strong> उन surfaces के लिए जहाँ accessibility सबसे अधिक मायने रखती है: chat panel, voice activation, first-run onboarding, error messages।</li><li data-nac-id="accessibility.list.8.item.3" data-nac-role="list-item"><strong>कोई अलग "accessible edition" नहीं</strong>। Accessibility मुख्य उत्पाद में ही शामिल होती है, उसी मूल्य पर, उसी release cadence के साथ। अलग editions उपयोगकर्ताओं को कलंकित करती हैं और धीरे-धीरे बेकार हो जाती हैं।</li><li data-nac-id="accessibility.list.8.item.4" data-nac-role="list-item"><strong>कोई "accessible later" नहीं</strong>। प्रत्येक release <a href="../../../docs/HUMAN_OK_CHECKLIST.md" data-nac-id="accessibility.link.1" data-nac-role="action" data-nac-action="open">HUMAN_OK_CHECKLIST.md</a> की section 8.6 और नए screen-reader smoke section (Track G7) में दर्ज accessibility जाँचों पर निर्भर करती है।</li></ol>
 <hr />
 <h2 data-nac-id="accessibility.h2.समरथत-assistive-technologies" data-nac-role="heading" data-nac-level="2" id="समरथत-assistive-technologies">समर्थित assistive technologies</h2>
 <p data-nac-id="accessibility.p.11" data-nac-role="paragraph">Reference implementations को निम्नलिखित के साथ परीक्षण किया गया है:</p>
@@ -91,7 +89,7 @@
 <p data-nac-id="accessibility.p.31" data-nac-role="paragraph">NAC3 "bonus के रूप में accessibility वाला open standard" नहीं है। NAC3 "एकमात्र general-purpose web automation contract है जो अपनी संरचना से ही accessibility-native है"। हम इसे इसी तरह बनाए रखेंगे।</p>
 <hr />
 <h2 data-nac-id="accessibility.h2.यह-भ-दख" data-nac-role="heading" data-nac-level="2" id="यह-भ-दख">यह भी देखें</h2>
-<ul data-nac-id="accessibility.list.34" data-nac-role="list"><li data-nac-id="accessibility.list.34.item.1" data-nac-role="list-item"><a href="../SPEC.md" data-nac-id="accessibility.link.2" data-nac-role="action" data-nac-action="open">SPEC.md</a> -- canonical contract।</li><li data-nac-id="accessibility.list.34.item.2" data-nac-role="list-item"><a href="HUMAN_OK_CHECKLIST.md" data-nac-id="accessibility.link.3" data-nac-role="action" data-nac-action="open">HUMAN_OK_CHECKLIST.md</a> -- screen reader smoke section शामिल है।</li><li data-nac-id="accessibility.list.34.item.3" data-nac-role="list-item"><a href="../SECURITY.md" data-nac-id="accessibility.link.4" data-nac-role="action" data-nac-action="open">SECURITY.md</a> -- security model, AT-संबंधित concerns शामिल हैं।</li></ul>
+<ul data-nac-id="accessibility.list.34" data-nac-role="list"><li data-nac-id="accessibility.list.34.item.1" data-nac-role="list-item"><a href="../SPEC.md" data-nac-id="accessibility.link.2" data-nac-role="action" data-nac-action="open">SPEC.md</a> -- canonical contract।</li><li data-nac-id="accessibility.list.34.item.2" data-nac-role="list-item"><a href="../../../docs/HUMAN_OK_CHECKLIST.md" data-nac-id="accessibility.link.3" data-nac-role="action" data-nac-action="open">HUMAN_OK_CHECKLIST.md</a> -- screen reader smoke section शामिल है।</li><li data-nac-id="accessibility.list.34.item.3" data-nac-role="list-item"><a href="../SECURITY.md" data-nac-id="accessibility.link.4" data-nac-role="action" data-nac-action="open">SECURITY.md</a> -- security model, AT-संबंधित concerns शामिल हैं।</li></ul>
 <h2 data-nac-id="accessibility.h2.license" data-nac-role="heading" data-nac-level="2" id="license">License</h2>
 <p data-nac-id="accessibility.p.36" data-nac-role="paragraph">यह दस्तावेज़ Apache-2.0 है। जिन implementations की यह प्रतिबद्धता करता है वे हैं: MIT (runtime) / Apache-2.0 (spec) / proprietary (Forge, Pilot)।</p>
 <hr />
@@ -111,9 +109,6 @@
       { id: "accessibility.toolbar.home",  role: "action",
          actions: [{ verb: "open" }],
          label_i18n: { es: "Inicio", en: "Home", pt: "Inicio", fr: "Accueil", it: "Home", de: "Start", ja: "ホーム", zh: "首页", hi: "घर", ar: "الرئيسية" } },
-      { id: "accessibility.toolbar.audio", role: "action",
-         actions: [{ verb: "play_audio_version" }],
-         label_i18n: { es: "Audio", en: "Audio", pt: "Audio", fr: "Audio", it: "Audio", de: "Audio", ja: "オーディオ", zh: "音频", hi: "ऑडियो", ar: "صوت" } },
       { id: "accessibility.toolbar.top",   role: "action",
          actions: [{ verb: "scroll_to_top" }],
          label_i18n: { es: "Arriba", en: "Top", pt: "Topo", fr: "Haut", it: "Alto", de: "Oben", ja: "トップ", zh: "顶部", hi: "ऊपर", ar: "أعلى" } },

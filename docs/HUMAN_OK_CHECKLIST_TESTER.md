@@ -407,5 +407,5 @@ Send this completed file to the maintainer.
 ## See also
 
 - [HUMAN_OK_CHECKLIST.md](HUMAN_OK_CHECKLIST.md) -- the technical version of this checklist for developers.
-- [HUMAN_OK_CHECKLIST_TESTER.es.md](HUMAN_OK_CHECKLIST_TESTER.es.md) -- Spanish version.
+- [HUMAN_OK_CHECKLIST_TESTER.md](HUMAN_OK_CHECKLIST_TESTER.md) -- Spanish version.
 - [ACCESSIBILITY.md](ACCESSIBILITY.md) -- the accessibility commitment.

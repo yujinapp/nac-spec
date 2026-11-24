@@ -4,9 +4,16 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>NAC3 v2.3 — Benchmark Results · 600 runs across 3 protocols</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500;9..144,700;9..144,900&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<!-- No webfont is requested from a third party. Removed 2026-11-24
+     (PND-069 / TF-E07): every visit to this page was announcing itself
+     to fonts.googleapis.com and fonts.gstatic.com and loading an
+     unpinned stylesheet from them -- on a site whose whole argument is
+     a contract you can verify, and which pins its own runtime with a
+     sha384 two lines below. The faces fall back to the local stacks
+     already declared in the :root block, which were written for this.
+     Restoring the exact typeface means self-hosting the three families;
+     that is a design call with a binary-asset cost and is registered as
+     such, not decided here. -->
 <style>
   :root {
     --ink: #18181b;
@@ -30,7 +37,7 @@
   body {
     background: var(--paper);
     color: var(--ink);
-    font-family: 'Source Serif 4', Georgia, serif;
+    font-family: 'Source Serif 4','Iowan Old Style',Georgia,'Times New Roman',serif;
     font-size: 17px;
     line-height: 1.6;
     font-feature-settings: 'kern' 1, 'liga' 1, 'onum' 1;
@@ -61,7 +68,7 @@
     display: flex;
     justify-content: space-between;
     align-items: baseline;
-    font-family: 'JetBrains Mono', monospace;
+    font-family: 'JetBrains Mono','Cascadia Mono',Consolas,'SF Mono',Menlo,monospace;
     font-size: 12px;
     letter-spacing: 0.04em;
     text-transform: uppercase;
@@ -80,7 +87,7 @@
   }
 
   .hero .eyebrow {
-    font-family: 'JetBrains Mono', monospace;
+    font-family: 'JetBrains Mono','Cascadia Mono',Consolas,'SF Mono',Menlo,monospace;
     font-size: 13px;
     letter-spacing: 0.08em;
     text-transform: uppercase;
@@ -89,7 +96,7 @@
   }
 
   .hero h1 {
-    font-family: 'Fraunces', serif;
+    font-family: 'Fraunces','Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif;
     font-weight: 400;
     font-size: clamp(48px, 7vw, 96px);
     line-height: 0.95;
@@ -124,7 +131,7 @@
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
     gap: 24px;
-    font-family: 'JetBrains Mono', monospace;
+    font-family: 'JetBrains Mono','Cascadia Mono',Consolas,'SF Mono',Menlo,monospace;
     font-size: 12px;
     color: var(--ink-mute);
   }
@@ -153,7 +160,7 @@
   .bignum:nth-child(n+5) { border-top: 1px solid var(--rule); padding-top: 32px; }
 
   .bignum .label {
-    font-family: 'JetBrains Mono', monospace;
+    font-family: 'JetBrains Mono','Cascadia Mono',Consolas,'SF Mono',Menlo,monospace;
     font-size: 11px;
     text-transform: uppercase;
     letter-spacing: 0.06em;
@@ -162,7 +169,7 @@
   }
 
   .bignum .value {
-    font-family: 'Fraunces', serif;
+    font-family: 'Fraunces','Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif;
     font-weight: 500;
     font-size: clamp(40px, 5vw, 64px);
     line-height: 0.95;
@@ -199,7 +206,7 @@
   }
 
   .section-head .number {
-    font-family: 'JetBrains Mono', monospace;
+    font-family: 'JetBrains Mono','Cascadia Mono',Consolas,'SF Mono',Menlo,monospace;
     font-size: 13px;
     color: var(--accent);
     letter-spacing: 0.06em;
@@ -207,7 +214,7 @@
   }
 
   .section-head h2 {
-    font-family: 'Fraunces', serif;
+    font-family: 'Fraunces','Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif;
     font-weight: 400;
     font-size: clamp(32px, 4vw, 48px);
     line-height: 1.05;
@@ -244,7 +251,7 @@
   table.data {
     width: 100%;
     border-collapse: collapse;
-    font-family: 'JetBrains Mono', monospace;
+    font-family: 'JetBrains Mono','Cascadia Mono',Consolas,'SF Mono',Menlo,monospace;
     font-size: 14px;
   }
 
@@ -298,7 +305,7 @@
   .silent-card.good { background: var(--teal-bg); border-color: var(--teal); }
 
   .silent-card .proto {
-    font-family: 'JetBrains Mono', monospace;
+    font-family: 'JetBrains Mono','Cascadia Mono',Consolas,'SF Mono',Menlo,monospace;
     font-size: 12px;
     text-transform: uppercase;
     letter-spacing: 0.06em;
@@ -307,7 +314,7 @@
   }
 
   .silent-card .big {
-    font-family: 'Fraunces', serif;
+    font-family: 'Fraunces','Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif;
     font-weight: 500;
     font-size: 64px;
     line-height: 1;
@@ -320,7 +327,7 @@
   .silent-card.good .big { color: var(--teal); }
 
   .silent-card .frac {
-    font-family: 'JetBrains Mono', monospace;
+    font-family: 'JetBrains Mono','Cascadia Mono',Consolas,'SF Mono',Menlo,monospace;
     font-size: 14px;
     color: var(--ink-soft);
     margin-bottom: 12px;
@@ -342,7 +349,7 @@
   }
 
   .pullquote p {
-    font-family: 'Fraunces', serif;
+    font-family: 'Fraunces','Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif;
     font-weight: 400;
     font-style: italic;
     font-size: 26px;
@@ -364,7 +371,7 @@
     line-height: 1.55;
   }
 
-  .model-fit-summary code { font-family: 'JetBrains Mono', monospace; font-size: 14px; color: var(--accent); }
+  .model-fit-summary code { font-family: 'JetBrains Mono','Cascadia Mono',Consolas,'SF Mono',Menlo,monospace; font-size: 14px; color: var(--accent); }
 
   /* --- prose --- */
   .prose p { margin-bottom: 18px; font-size: 17px; line-height: 1.65; color: var(--ink-soft); max-width: 760px; }
@@ -410,11 +417,11 @@
     padding: 56px 48px;
     border-radius: 0;
     margin-top: 60px;
-    font-family: 'JetBrains Mono', monospace;
+    font-family: 'JetBrains Mono','Cascadia Mono',Consolas,'SF Mono',Menlo,monospace;
   }
 
   .repro h3 {
-    font-family: 'Fraunces', serif;
+    font-family: 'Fraunces','Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif;
     font-weight: 400;
     font-style: italic;
     font-size: 32px;
@@ -427,7 +434,7 @@
     color: rgba(250, 248, 243, 0.6);
     font-size: 13px;
     margin-bottom: 32px;
-    font-family: 'JetBrains Mono', monospace;
+    font-family: 'JetBrains Mono','Cascadia Mono',Consolas,'SF Mono',Menlo,monospace;
   }
 
   .repro pre {
@@ -460,7 +467,7 @@
   footer.foot {
     padding: 48px 0 64px;
     text-align: center;
-    font-family: 'JetBrains Mono', monospace;
+    font-family: 'JetBrains Mono','Cascadia Mono',Consolas,'SF Mono',Menlo,monospace;
     font-size: 12px;
     color: var(--ink-mute);
     letter-spacing: 0.04em;
@@ -894,26 +901,26 @@
     <div class="silent-viz" style="grid-template-columns: repeat(2, 1fr);">
       <div class="silent-card good">
         <div class="proto">Consumer 1 · measured</div>
-        <div class="title" style="font-family: 'Fraunces', serif; font-size: 24px; margin-bottom: 10px; color: var(--ink);">LLM agents</div>
+        <div class="title" style="font-family: 'Fraunces','Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif; font-size: 24px; margin-bottom: 10px; color: var(--ink);">LLM agents</div>
         <div class="desc">What this dataset benchmarks. 95.5% success, zero silent damage, one-turn dispatch. The headline result.</div>
       </div>
 
       <div class="silent-card">
         <div class="proto">Consumer 2 · design thesis</div>
-        <div class="title" style="font-family: 'Fraunces', serif; font-size: 24px; margin-bottom: 10px; color: var(--ink);">E2E testing</div>
-        <div class="desc">A test targeting a semantic <code style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--accent);">nac_id</code> survives CSS changes and DOM reorders. Fragile selectors (xpath, classes) are the #1 cause of E2E flakiness. NAC3 gives stable selectors by contract.</div>
+        <div class="title" style="font-family: 'Fraunces','Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif; font-size: 24px; margin-bottom: 10px; color: var(--ink);">E2E testing</div>
+        <div class="desc">A test targeting a semantic <code style="font-family:'JetBrains Mono','Cascadia Mono',Consolas,'SF Mono',Menlo,monospace;font-size:12px;color:var(--accent);">nac_id</code> survives CSS changes and DOM reorders. Fragile selectors (xpath, classes) are the #1 cause of E2E flakiness. NAC3 gives stable selectors by contract.</div>
       </div>
 
       <div class="silent-card">
         <div class="proto">Consumer 3 · design thesis</div>
-        <div class="title" style="font-family: 'Fraunces', serif; font-size: 24px; margin-bottom: 10px; color: var(--ink);">RPA &amp; deterministic automation</div>
-        <div class="desc">No LLM required. A script running <code style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--accent);">click_by_verb('invoice','cancel')</code> is readable, maintainable, and doesn't depend on screen coordinates or OCR.</div>
+        <div class="title" style="font-family: 'Fraunces','Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif; font-size: 24px; margin-bottom: 10px; color: var(--ink);">RPA &amp; deterministic automation</div>
+        <div class="desc">No LLM required. A script running <code style="font-family:'JetBrains Mono','Cascadia Mono',Consolas,'SF Mono',Menlo,monospace;font-size:12px;color:var(--accent);">click_by_verb('invoice','cancel')</code> is readable, maintainable, and doesn't depend on screen coordinates or OCR.</div>
       </div>
 
       <div class="silent-card good">
         <div class="proto">Consumer 4 · design thesis</div>
-        <div class="title" style="font-family: 'Fraunces', serif; font-size: 24px; margin-bottom: 10px; color: var(--ink);">Assistive technology</div>
-        <div class="desc">A UI with rich NAC3 decoration <em>is</em> a UI with rich accessibility semantics. The same <code style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--accent);">data-nac-role</code> and a11y-hint tree that serves the agent serves the screen reader. NAC3 extends ARIA — it doesn't compete with it.</div>
+        <div class="title" style="font-family: 'Fraunces','Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif; font-size: 24px; margin-bottom: 10px; color: var(--ink);">Assistive technology</div>
+        <div class="desc">A UI with rich NAC3 decoration <em>is</em> a UI with rich accessibility semantics. The same <code style="font-family:'JetBrains Mono','Cascadia Mono',Consolas,'SF Mono',Menlo,monospace;font-size:12px;color:var(--accent);">data-nac-role</code> and a11y-hint tree that serves the agent serves the screen reader. NAC3 extends ARIA — it doesn't compete with it.</div>
       </div>
     </div>
 
@@ -955,18 +962,18 @@
     <div class="prose">
       <ul>
         <li><strong>GPT-4o-mini · MCP · T_MCP4_create_invoice — 0/10 success.</strong>
-        Emits <code style="font-family: 'JetBrains Mono', monospace; color: var(--accent);">email="compras@acme.com"</code>
-        when the prompt explicitly says <code style="font-family: 'JetBrains Mono', monospace; color: var(--accent);">contacto@acme.com</code>.
+        Emits <code style="font-family: 'JetBrains Mono','Cascadia Mono',Consolas,'SF Mono',Menlo,monospace; color: var(--accent);">email="compras@acme.com"</code>
+        when the prompt explicitly says <code style="font-family: 'JetBrains Mono','Cascadia Mono',Consolas,'SF Mono',Menlo,monospace; color: var(--accent);">contacto@acme.com</code>.
         The model confuses cached customer data with the data requested. NAC3 same task: 10/10.</li>
 
         <li><strong>DeepSeek · NAC3 · T_MCP4_create_invoice — 3/10.</strong>
-        Emits the word <code style="font-family: 'JetBrains Mono', monospace; color: var(--accent);">consultoria</code>
-        when the postcondition checks <code style="font-family: 'JetBrains Mono', monospace; color: var(--accent);">/consultor/i</code> — a regex match issue.
+        Emits the word <code style="font-family: 'JetBrains Mono','Cascadia Mono',Consolas,'SF Mono',Menlo,monospace; color: var(--accent);">consultoria</code>
+        when the postcondition checks <code style="font-family: 'JetBrains Mono','Cascadia Mono',Consolas,'SF Mono',Menlo,monospace; color: var(--accent);">/consultor/i</code> — a regex match issue.
         The only systematic NAC3 weakness in the corpus.</li>
 
         <li><strong>GPT-4o-mini · Raw DOM · T1_add_monitor — 0/10.</strong>
-        Writes <code style="font-family: 'JetBrains Mono', monospace; color: var(--accent);">"Nueva linea"</code> (the field placeholder) into the field
-        instead of <code style="font-family: 'JetBrains Mono', monospace; color: var(--accent);">"monitor"</code> (the value). Raw HTML context confuses
+        Writes <code style="font-family: 'JetBrains Mono','Cascadia Mono',Consolas,'SF Mono',Menlo,monospace; color: var(--accent);">"Nueva linea"</code> (the field placeholder) into the field
+        instead of <code style="font-family: 'JetBrains Mono','Cascadia Mono',Consolas,'SF Mono',Menlo,monospace; color: var(--accent);">"monitor"</code> (the value). Raw HTML context confuses
         the model about which string is data and which is UI scaffolding. NAC3 same task: 10/10.</li>
       </ul>
 

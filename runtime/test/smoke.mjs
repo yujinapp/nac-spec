@@ -95,25 +95,88 @@ try {
   check('cli --version', false, e.message);
 }
 
-// 5. CLI static lint smoke -- run against the demo dir, expect zero
-//    error-severity findings (commit 0633e080 cleaned the role drift
-//    in example-v21-data-table.php; everything else was clean before).
-try {
-  const demoDir = path.resolve(PKG_DIR, '..', 'demos');
-  let out = '';
+// 5. CLI static lint smoke.
+//
+//    This used to point at PKG_DIR/../demos and nothing else, which
+//    made the package's own battery depend on a directory `files` does
+//    not publish: in a tree without demos/ the assertion went red on a
+//    missing path and `npm test` STOPPED there, taking the fourteen
+//    suites behind it with it (measured 2026-11-24: 38 PASS / 1 FAIL
+//    and no stage ran). A battery that cannot run outside one checkout
+//    is not a battery.
+//
+//    So the lint target that MATTERS runs first and ships with the
+//    tests: test/fixtures/lint/conforming, a page using all twenty
+//    canonical roles of SPEC.md section 1. demos/ is still checked
+//    when it is there -- it is real adopter-shaped markup and worth
+//    keeping -- but as an EXTRA, and its absence is stated rather than
+//    silently passed over.
+function runValidate(target) {
   try {
-    out = execSync(
-      'node ' + JSON.stringify(path.join(DIST_DIR, 'cli.js')) + ' validate ' + JSON.stringify(demoDir),
+    return execSync(
+      'node ' + JSON.stringify(path.join(DIST_DIR, 'cli.js')) + ' validate ' + JSON.stringify(target),
       { encoding: 'utf8', timeout: 10000 }
     );
   } catch (e) {
-    // CLI exits 1 when there are findings at the configured severity.
-    // Capture stdout from the error so we can still assert against it.
-    out = e.stdout || '';
+    // The CLI exits 1 when there are findings at the configured
+    // severity, so stdout has to be recovered from the error.
+    return e.stdout || '';
   }
-  check('cli validate (demo dir, no [ERROR])', out.length > 0 && !out.includes('[ERROR]'));
+}
+
+try {
+  const fixtureDir = path.resolve(__dirname, 'fixtures', 'lint', 'conforming');
+  const out = runValidate(fixtureDir);
+  check('cli validate (bundled conforming fixture, no [ERROR])',
+    out.length > 0 && !out.includes('[ERROR]'), out.slice(0, 400));
+  check('cli validate (bundled conforming fixture, zero findings)',
+    /Total findings: 0\b/.test(out), out.slice(0, 400));
 } catch (e) {
-  check('cli validate runs', false, e.message);
+  check('cli validate runs against the bundled fixture', false, e.message);
+}
+
+try {
+  const demoDir = path.resolve(PKG_DIR, '..', 'demos');
+  if (fs.existsSync(demoDir)) {
+    const out = runValidate(demoDir);
+    check('cli validate (repo demos/, no [ERROR])',
+      out.length > 0 && !out.includes('[ERROR]'), out.slice(0, 400));
+  } else {
+    console.log('SKIP cli validate (repo demos/) -- not in this tree; `files` does not publish it');
+  }
+} catch (e) {
+  check('cli validate runs against demos/', false, e.message);
+}
+
+// 5b. The shipped artefacts do not write to the host console
+//     uninvited.
+//
+//     Measured 2026-11-24: six unconditional console.log calls were in
+//     published code, and three of them printed CONTENT, not control
+//     flow -- the language model's reply to the user, and twice the
+//     text the microphone had just transcribed. Any page embedding the
+//     chat client put dictated text in the browser console on every
+//     utterance, with no switch and nothing in the docs saying so.
+//
+//     They are all behind NacChat.debug / NAC_CHAT_DEBUG now. This
+//     assertion is what stops the seventh from arriving: it reads the
+//     BUILT artefacts, because that is what an adopter loads.
+//
+//     warn and error are deliberately NOT checked. An adopter has to
+//     be able to see that something broke.
+try {
+  const noisy = [];
+  for (const art of ['nac.browser.js', 'nac-v2-extensions.browser.js', 'nac-chat-client.browser.js']) {
+    const p = path.join(DIST_DIR, art);
+    if (!fs.existsSync(p)) { noisy.push(art + ' (missing)'); continue; }
+    const src = fs.readFileSync(p, 'utf8');
+    const hits = (src.match(/^[ \t]*console\.log/gm) || []).length;
+    if (hits > 0) noisy.push(art + ': ' + hits);
+  }
+  check('no shipped artefact calls console.log unconditionally',
+    noisy.length === 0, noisy.join(', '));
+} catch (e) {
+  check('console silence check runs', false, e.message);
 }
 
 // 6. Package.json consistency.

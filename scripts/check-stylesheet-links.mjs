@@ -63,6 +63,43 @@ function isRemote(href) {
   return /^(https?:)?\/\//i.test(href) || /^data:/i.test(href);
 }
 
+/* Third-party stylesheet origins this tree is allowed to load from,
+   with the reason. It is EMPTY, and that is the point.
+
+   Measured 2026-11-24 (PND-069 / TF-E07): fifteen published pages
+   carried a preconnect plus a stylesheet link to fonts.googleapis.com
+   and fonts.gstatic.com, so every visit announced itself to a third
+   party and pulled an UNPINNED stylesheet from it -- on a site whose
+   argument is a contract you can verify, two lines below a sha384 that
+   pins its own runtime. The faces fall back to the local stacks the
+   same pages already declared.
+
+   This gate used to count a remote stylesheet and move on ("remote,
+   not fetched"), which is why it watched 262 pages for four months
+   without ever mentioning the one request they all made off-origin.
+   Resolving a local href and ignoring a remote one answers the easier
+   half of the question. */
+const ALLOWED_REMOTE_STYLESHEET_ORIGINS = {
+  'unpkg.com':
+    'the v26 Leaflet demo exists to prove a real third-party library is operable through the plugin extension contract, so loading Leaflet from where Leaflet lives is the point of the page; it is pinned to 1.9.4 AND carries an sha384 integrity attribute, which is the difference between a dependency you can verify and a request you cannot',
+};
+
+/* A declared origin still has to be PINNED. That is the whole
+   distinction between the two cases this gate found on the same run:
+   the Leaflet stylesheet names an exact version and carries an sha384
+   the browser checks, so a tampered CDN gets refused by the client;
+   the font stylesheet named a query string with no hash, so whatever
+   came back was executed. An allow-list without this check would have
+   turned the gate into a rubber stamp. */
+function hasIntegrity(tag) {
+  return /\bintegrity\s*=\s*["'][^"']+["']/i.test(tag);
+}
+
+function originOf(href) {
+  const m = /^(?:https?:)?\/\/([^/]+)/i.exec(href);
+  return m ? m[1].toLowerCase() : null;
+}
+
 /* Where a href written on a page lands in this tree. */
 function resolveHref(pageFile, href) {
   const clean = href.split('#')[0].split('?')[0];
@@ -116,13 +153,32 @@ for (const file of files.sort()) {
       problems.push(`${rel}: a ${ref.kind} stylesheet with no href -- ${ref.tag.slice(0, 80)}`);
       continue;
     }
-    if (isRemote(ref.href)) { remoteLinks++; continue; }
+    if (isRemote(ref.href)) {
+      remoteLinks++;
+      const origin = originOf(ref.href);
+      if (origin && !(origin in ALLOWED_REMOTE_STYLESHEET_ORIGINS)) {
+        problems.push(`${rel}: ${ref.kind} loads a stylesheet from the third-party `
+          + `origin ${origin} -- declare it in ALLOWED_REMOTE_STYLESHEET_ORIGINS `
+          + `with a reason, or serve it from this tree`);
+      } else if (origin && ref.kind === 'link' && !hasIntegrity(ref.tag)) {
+        problems.push(`${rel}: ${ref.kind} loads a stylesheet from ${origin} with no `
+          + `integrity attribute -- a declared third-party origin still has to be `
+          + `pinned, or the browser runs whatever comes back`);
+      }
+      continue;
+    }
     localLinks++;
     const target = resolveHref(file, ref.href);
     if (!target || !fs.existsSync(target)) {
       problems.push(`${rel}: ${ref.kind} ${ref.href} does not resolve `
         + `(expected ${path.relative(ROOT, target || '').split(path.sep).join('/') || '?'})`);
     }
+  }
+}
+
+for (const [origin, why] of Object.entries(ALLOWED_REMOTE_STYLESHEET_ORIGINS)) {
+  if (String(why).trim().length < 20) {
+    problems.push(`ALLOWED_REMOTE_STYLESHEET_ORIGINS: ${origin} is declared with no real reason`);
   }
 }
 

@@ -32,9 +32,16 @@ $assetVersion = 'v1';
 <title>NAC v1.2 -- system map demo</title>
 <meta name="description" content="NAC v1.2 first-contact discovery: an agent walks an unknown system using NAC.system_map() and acts without scraping.">
 <link rel="icon" type="image/svg+xml" href="/nac-spec/assets/favicon.svg">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Serif+JP:wght@300;400;700&display=swap" rel="stylesheet">
+<!-- No webfont is requested from a third party. Removed 2026-11-24
+     (PND-069 / TF-E07): every visit to this page was announcing itself
+     to fonts.googleapis.com and fonts.gstatic.com and loading an
+     unpinned stylesheet from them -- on a site whose whole argument is
+     a contract you can verify, and which pins its own runtime with a
+     sha384 two lines below. The faces fall back to the local stacks
+     already declared in the :root block, which were written for this.
+     Restoring the exact typeface means self-hosting the three families;
+     that is a design call with a binary-asset cost and is registered as
+     such, not decided here. -->
 <link rel="stylesheet" href="css/example.css?v=<?php echo htmlspecialchars($assetVersion); ?>">
 <link rel="stylesheet" href="css/example-navmap.css?v=<?php echo htmlspecialchars($assetVersion); ?>">
 </head>

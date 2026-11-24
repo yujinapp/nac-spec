@@ -32,13 +32,50 @@
      NacChat.setLang(code)
      NacChat.snapshotTree()        // returns the tree posted to backend
      NacChat.onAction(kind, fn)    // override or extend a kind handler
+     NacChat.debug = true          // turn the diagnostic log on (OFF by default)
+
+   THE DIAGNOSTIC LOG IS OFF BY DEFAULT, and that is a deliberate
+   change of behaviour made on 2026-11-24. This file carried five
+   unconditional console.log calls in published code, and three of them
+   printed CONTENT rather than control flow: the language model's reply
+   to the user, and -- twice, in the speech path -- the text the
+   microphone had just transcribed. An adopter embedding this on a page
+   where someone dictates a name, an address or a diagnosis was putting
+   that text in the browser console on every utterance, with no switch
+   to stop it and nothing in the documentation saying so.
+
+   What did NOT change: console.warn and console.error still speak
+   unconditionally. An adopter has to be able to see that something
+   broke; a silent failure is the thing this project argues against.
+   Only the diagnostics are behind the switch.
+
+   To turn them back on, either set NacChat.debug = true at runtime or
+   define window.NAC_CHAT_DEBUG = true before this file loads (the
+   second form exists because the most useful diagnostics happen during
+   init, before anyone has a handle to the object).
 
    ASCII-only.
    =============================================================== */
 (function (global) {
   'use strict';
 
+  /* The diagnostic log, off unless asked for. See the header: three of
+     these printed user content, so the default has to be quiet. */
+  function _dbgEnabled() {
+    if (NacChat && NacChat.debug === true) return true;
+    return global.NAC_CHAT_DEBUG === true;
+  }
+  function _dbg() {
+    if (!_dbgEnabled()) return;
+    if (!global.console || typeof global.console.log !== 'function') return;
+    global.console.log.apply(global.console, arguments);
+  }
+
   var NacChat = {
+    /* Public, additive, and documented in the header. Not a private
+       underscore field: an adopter debugging a page needs to be able
+       to reach for it without reading the source. */
+    debug: false,
     _endpoint:  '/crm/api/v1/yujin/nac-demo',
     _sessionId: 'sess_' + Math.random().toString(36).slice(2, 10),
     _lang:      'es',
@@ -288,10 +325,10 @@
           }
         }
       } catch (_) {}
-      console.log('[nac-chat] snapshot plugins (' + plugins.length + '):',
+      _dbg('[nac-chat] snapshot plugins (' + plugins.length + '):',
         plugins.map(function (p) { return p.plugin; }).join(', '));
       if (out.data_tables && out.data_tables.length) {
-        console.log('[nac-chat] data_tables:',
+        _dbg('[nac-chat] data_tables:',
           out.data_tables.map(function (t) {
             return t.table_id + ' (' + t.subkind + ')';
           }).join(', '));
@@ -517,8 +554,12 @@
        returned so 'chat says X but nothing happens' is
        distinguishable from 'chat dispatched X but it failed
        silently'. If the LLM only emits a {message} with no
-       actions, this log makes it obvious. */
-    console.log('[nac-chat] backend response: message="' + message
+       actions, this log makes it obvious.
+
+       Behind NacChat.debug since 2026-11-24: `message` is the model's
+       reply to the user, so this line published user-facing content to
+       the console of every page that embedded the client. */
+    _dbg('[nac-chat] backend response: message="' + message
       + '" actions=' + JSON.stringify(actions));
     if (message) {
       _bubble('bot', message);
@@ -557,11 +598,11 @@
       if (NacChat._sttFlushTimer) { clearTimeout(NacChat._sttFlushTimer); NacChat._sttFlushTimer = null; }
       if (!text) return;
       if (_isBotEcho(text)) {
-        console.log('[nac-chat-stt] dropping bot-echo:', text);
+        _dbg('[nac-chat-stt] dropping bot-echo:', text);
         return;
       }
       if ('speechSynthesis' in window && window.speechSynthesis.speaking) {
-        console.log('[nac-chat-stt] dropping during TTS:', text);
+        _dbg('[nac-chat-stt] dropping during TTS:', text);
         return;
       }
       NacChat.send(text);

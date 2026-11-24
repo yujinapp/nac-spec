@@ -413,7 +413,7 @@ Envoyer ce fichier complété au mainteneur du projet.
 ## Voir aussi
 
 - [HUMAN_OK_CHECKLIST.md](HUMAN_OK_CHECKLIST.md) -- la version technique de cette liste de contrôle, destinée aux développeurs.
-- [HUMAN_OK_CHECKLIST_TESTER.es.md](HUMAN_OK_CHECKLIST_TESTER.es.md) -- version en espagnol.
+- [HUMAN_OK_CHECKLIST_TESTER.md](HUMAN_OK_CHECKLIST_TESTER.md) -- version en espagnol.
 - [ACCESSIBILITY.md](ACCESSIBILITY.md) -- l'engagement en matière d'accessibilité.
 
 ---

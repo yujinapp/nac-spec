@@ -1,25 +1,46 @@
 /**
- * Stage 3 (Intencion) -- backend smoke against the live Yujin
- * chat intermediary at /crm/api/v1/yujin/nac-demo.
+ * Stage 3 (Intencion) -- backend smoke against the Yujin chat
+ * intermediary. OPT-IN: this suite does nothing unless it is asked
+ * for, explicitly, with a key supplied by whoever asks.
  *
- * Sends 15 canonical prompts with a hand-crafted minimal NAC
- * snapshot. Asserts the response shape (ok + message string +
- * actions array). Does NOT assert specific action contents
- * because the LLM is non-deterministic.
+ * WHY IT IS OPT-IN, and it is not a convenience. Measured 2026-11-24,
+ * three things were true of this file at once:
  *
- * Local-only test: hits the production endpoint but uses an
- * isolated session_id so it doesn't pollute usage counters too
- * much. Requires the api_key from crm_desa/config/config.json.
+ *   1. it read an API key out of ANOTHER REPOSITORY on the author's
+ *      machine -- ../../../crm_desa/config/config.json, resolved with
+ *      path.resolve so no Windows separator was ever involved -- and
+ *      exited 2 before asserting anything anywhere else. That is why
+ *      it was one of the five suites the battery never named: it could
+ *      not have passed in CI, on a fresh clone, or on any machine but
+ *      one.
+ *   2. when it DID start it sent 45 requests to the PRODUCTION
+ *      endpoint (44 prompts plus the anti-bug check -- the header used
+ *      to say 15, which had been wrong for a while), with a real key,
+ *      against a service billed per call.
+ *   3. what it asserts is the response SHAPE of a language model, so
+ *      a green run is weaker than it looks and a red run may be the
+ *      model having a bad day rather than a regression.
+ *
+ * And the structural reason this cannot be a normal battery suite:
+ * the chat intermediary is a CONSUMER EXAMPLE, not this product
+ * (CLAUDE.md sec 1, owner decision 2026-10-24 -- "el CRM y el
+ * intermediario de chat son ejemplos de consumidor, no el producto").
+ * A suite in the runtime's battery that fails when someone else's
+ * service is down is a battery that stops meaning anything.
+ *
+ * So: with nothing set it prints what it would have done and exits 0,
+ * which lets it sit in the battery honestly instead of sitting outside
+ * it unrun. To really run it:
+ *
+ *   NAC3_STAGE3_LIVE=1 NAC3_STAGE3_API_KEY=<key> node test/stage3-backend.mjs
+ *   # and optionally NAC3_STAGE3_ENDPOINT=<url> to aim it elsewhere
+ *
+ * The key comes from the environment and is never read off the disk of
+ * a repository that is not this one, and never printed.
  */
 
-import fs from 'node:fs';
-import path from 'node:path';
-import url  from 'node:url';
-
-const __dirname = path.dirname(url.fileURLToPath(import.meta.url));
-const ENDPOINT  = 'https://yujin.app/crm/api/v1/yujin/nac-demo';
-const CONFIG    = path.resolve(__dirname, '..', '..', '..',
-  'crm_desa', 'config', 'config.json');
+const ENDPOINT = process.env.NAC3_STAGE3_ENDPOINT
+  || 'https://yujin.app/crm/api/v1/yujin/nac-demo';
 
 let failures = 0;
 function assert(name, ok, detail) {
@@ -27,22 +48,10 @@ function assert(name, ok, detail) {
   else { failures++; console.error('FAIL', name, detail || ''); }
 }
 
-/* ---------- Read API key (NEVER printed) ---------- */
-/* The config.json may have trailing comments or be otherwise
-   not strict-JSON. Grep the api_key line directly. */
-let apiKey = null;
-try {
-  const raw = fs.readFileSync(CONFIG, 'utf8');
-  const m = raw.match(/"api_key"\s*:\s*"([^"]+)"/);
-  if (m) apiKey = m[1];
-} catch (e) {
-  console.error('[stage3] cannot read config.json:', e.message);
-  process.exit(2);
-}
-if (!apiKey || apiKey.length < 20) {
-  console.error('[stage3] api_key missing or too short');
-  process.exit(2);
-}
+/* ---------- The gate, part one: the key, read before anything else
+   so nothing below can run without it. ---------- */
+const LIVE   = process.env.NAC3_STAGE3_LIVE === '1';
+const apiKey = process.env.NAC3_STAGE3_API_KEY || '';
 
 /* ---------- Canonical minimal snapshot ---------- */
 const SNAPSHOT = {
@@ -180,6 +189,22 @@ const PROMPTS = [
   { lang: 'ar', text: 'اذهب إلى الصلاحيات',            label: 'ar-tab-perm' },
   { lang: 'ar', text: 'ضع علي في الاسم',               label: 'ar-fill-name' }
 ];
+
+/* ---------- The gate, part two: with nothing set, say exactly what
+   was skipped and what it would have cost, and leave green. The count
+   is READ off the table above, not typed: the header carried the
+   literal 15 while the table said 44, for long enough that nobody
+   knew which one to believe. ---------- */
+if (!LIVE || apiKey.length < 20) {
+  console.log('[stage3] SKIPPED -- this suite talks to a live third-party service.');
+  console.log('[stage3] reason: ' + (!LIVE
+    ? 'NAC3_STAGE3_LIVE is not 1'
+    : 'NAC3_STAGE3_API_KEY is missing or too short'));
+  console.log('[stage3] it would have sent ' + (PROMPTS.length + 1) + ' request(s) to ' + ENDPOINT);
+  console.log('[stage3] to run it: NAC3_STAGE3_LIVE=1 NAC3_STAGE3_API_KEY=<key> node test/stage3-backend.mjs');
+  console.log('STAGE-3 SKIP');
+  process.exit(0);
+}
 
 async function callBackend(prompt) {
   const body = {

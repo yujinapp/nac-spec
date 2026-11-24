@@ -455,7 +455,7 @@
 .v13-empty-kanji {
   font-size: 36px;
   color: #d6d2cb;
-  font-family: 'Noto Serif JP', serif;
+  font-family: 'Noto Serif JP','Yu Mincho','Hiragino Mincho ProN','MS PMincho',serif;
 }
 .v13-empty-text {
   margin: 8px 0 12px;

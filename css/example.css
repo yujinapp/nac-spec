@@ -262,7 +262,7 @@ a:hover { text-decoration: underline; }
   border: 1px solid var(--border-default);
   border-radius: var(--radius-md);
   padding: 28px 8px;
-  font-family: 'Noto Serif JP', serif;
+  font-family: 'Noto Serif JP','Yu Mincho','Hiragino Mincho ProN','MS PMincho',serif;
   font-weight: 400;
   font-size: 36px;
   line-height: 1;

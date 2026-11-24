@@ -57,21 +57,48 @@ const ROOT = path.resolve(__dirname, '..');
 const MOUNT = '/nac-spec/';
 const SURVEY = process.argv.includes('--survey');
 
-/* Directories that are not part of what the site serves. */
+/* Directories that are not part of what the site serves. Matched by
+   NAME, at any depth. */
 const SKIP_DIRS = new Set([
   'node_modules', '.git', '.tmp', '.translation-parts', 'dist',
   '.forge', '.yujin-forge', 'test-results', 'playwright-report',
+]);
+
+/* Directories skipped by their PATH relative to the tree root, not by
+   their name. The distinction matters: 'internal' as a name would also
+   silence a future i18n/<loc>/internal/, which this gate has no reason
+   to stop watching.
+
+   docs/internal/ -- measured 2026-11-24: ten of this gate's 67 broken
+   references came from ONE file, docs/internal/MANUAL_BUGS_EVOLUTIVOS_
+   NAC3.html, and all ten are `src=../../../dist/nac.browser.js` written
+   INSIDE example blocks -- code a reader is meant to copy, not a link
+   the page follows. That directory is excluded from the deploy by a
+   single anchored rsync rule and git stopped tracking it on 2026-11-15,
+   so those ten references are not reachable from the site and cannot
+   404 for anyone. Counting them made PND-085's acceptance criterion
+   ('0 broken references') unreachable by construction: the only way to
+   satisfy it was to stop writing example markup in internal documents.
+   A gate that cannot go green is not a gate.
+
+   The scope is deliberately narrow -- ONE path. A document written
+   directly under docs/ is still watched, which is what keeps this from
+   silencing the published companion docs. */
+const SKIP_PATHS = new Set([
+  'docs/internal',
 ]);
 
 export function pagesOf(root = ROOT) {
   const out = [];
   (function walk(dir) {
     for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, e.name);
       if (e.isDirectory()) {
         if (SKIP_DIRS.has(e.name)) continue;
-        walk(path.join(dir, e.name));
+        if (SKIP_PATHS.has(path.relative(root, full).split(path.sep).join('/'))) continue;
+        walk(full);
       } else if (/\.(html|php)$/i.test(e.name)) {
-        out.push(path.join(dir, e.name));
+        out.push(full);
       }
     }
   })(root);

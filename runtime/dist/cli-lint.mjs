@@ -4,12 +4,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-const CANONICAL_ROLES = new Set([
-  'plugin','section','region','action','field','option','tab',
-  'breadcrumb-item','accordion-toggle','step','pagination-item',
-  'confirm-button','sort-control','filter-control','data-table',
-  'navigation','confirm-dialog','button'
-]);
+// The canonical roles, DERIVED from the normative table in SPEC.md
+// section 1 by scripts/spec-levels.mjs -- the same module that gives
+// this build its levels and its locales. Until 2026-11-24 this was a
+// hand-typed set of 18 of the 20, missing draggable and drop-target,
+// so the lint reported manifest_role_unknown on pages that follow the
+// specification exactly. Never type this list again.
+const CANONICAL_ROLES = new Set(["plugin","section","region","action","field","option","tab","breadcrumb-item","accordion-toggle","step","pagination-item","confirm-button","sort-control","filter-control","data-table","navigation","confirm-dialog","draggable","drop-target","button"]);
 
 function walk(dir, exts) {
   const out = [];

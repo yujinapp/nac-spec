@@ -5,9 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>NAC3 v2.3 — Benchmark · 600 runs across 3 protocols</title>
 <link rel="icon" type="image/svg+xml" href="/nac-spec/assets/favicon.svg">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500;9..144,700;9..144,900&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<!-- No webfont is requested from a third party. Removed 2026-11-24
+     (PND-069 / TF-E07): every visit to this page was announcing itself
+     to fonts.googleapis.com and fonts.gstatic.com and loading an
+     unpinned stylesheet from them -- on a site whose whole argument is
+     a contract you can verify, and which pins its own runtime with a
+     sha384 two lines below. The faces fall back to the local stacks
+     already declared in the :root block, which were written for this.
+     Restoring the exact typeface means self-hosting the three families;
+     that is a design call with a binary-asset cost and is registered as
+     such, not decided here. -->
 <style>
   :root {
     --ink: #18181b;
@@ -28,7 +35,7 @@
   body {
     background: var(--paper);
     color: var(--ink);
-    font-family: 'Source Serif 4', Georgia, serif;
+    font-family: 'Source Serif 4','Iowan Old Style',Georgia,'Times New Roman',serif;
     font-size: 17px;
     line-height: 1.6;
     font-feature-settings: 'kern' 1, 'liga' 1, 'onum' 1;
@@ -53,7 +60,7 @@
     border-bottom: 1px solid var(--rule);
     padding: 18px 0 16px;
     display: flex; justify-content: space-between; align-items: baseline;
-    font-family: 'JetBrains Mono', monospace; font-size: 12px;
+    font-family: 'JetBrains Mono','Cascadia Mono',Consolas,'SF Mono',Menlo,monospace; font-size: 12px;
     text-transform: uppercase; letter-spacing: 0.12em;
   }
   .topbar a { color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--ink); }
@@ -65,12 +72,12 @@
     border-bottom: 2px solid var(--rule);
   }
   .eyebrow {
-    font-family: 'JetBrains Mono', monospace;
+    font-family: 'JetBrains Mono','Cascadia Mono',Consolas,'SF Mono',Menlo,monospace;
     font-size: 12px; text-transform: uppercase; letter-spacing: 0.18em;
     color: var(--accent); margin-bottom: 28px;
   }
   h1 {
-    font-family: 'Fraunces', serif;
+    font-family: 'Fraunces','Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif;
     font-weight: 300; font-size: clamp(48px, 7vw, 88px);
     line-height: 1.02; letter-spacing: -0.02em;
     margin-bottom: 32px; font-variation-settings: 'opsz' 144;
@@ -82,13 +89,13 @@
   .standfirst {
     font-size: 22px; line-height: 1.5;
     max-width: 760px; color: var(--ink-soft);
-    font-family: 'Source Serif 4', Georgia, serif;
+    font-family: 'Source Serif 4','Iowan Old Style',Georgia,'Times New Roman',serif;
   }
   .standfirst strong { color: var(--ink); font-weight: 600; }
   .hero-meta {
     margin-top: 48px; display: grid;
     grid-template-columns: repeat(4, 1fr); gap: 28px;
-    font-family: 'JetBrains Mono', monospace; font-size: 12px;
+    font-family: 'JetBrains Mono','Cascadia Mono',Consolas,'SF Mono',Menlo,monospace; font-size: 12px;
     color: var(--ink-mute); border-top: 1px dashed var(--ink-mute);
     padding-top: 28px;
   }
@@ -101,7 +108,7 @@
   }
   .cta {
     display: inline-block; padding: 14px 28px;
-    font-family: 'JetBrains Mono', monospace; font-size: 13px;
+    font-family: 'JetBrains Mono','Cascadia Mono',Consolas,'SF Mono',Menlo,monospace; font-size: 13px;
     text-transform: uppercase; letter-spacing: 0.1em;
     text-decoration: none; transition: all 0.18s;
   }
@@ -127,12 +134,12 @@
     padding-top: 16px;
   }
   .bignum .label {
-    font-family: 'JetBrains Mono', monospace; font-size: 11px;
+    font-family: 'JetBrains Mono','Cascadia Mono',Consolas,'SF Mono',Menlo,monospace; font-size: 11px;
     text-transform: uppercase; letter-spacing: 0.1em;
     color: var(--ink-mute); margin-bottom: 12px;
   }
   .bignum .value {
-    font-family: 'Fraunces', serif; font-weight: 400;
+    font-family: 'Fraunces','Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif; font-weight: 400;
     font-size: clamp(36px, 5vw, 56px); line-height: 1;
     letter-spacing: -0.02em; color: var(--ink);
     margin-bottom: 8px; font-variation-settings: 'opsz' 144;
@@ -146,12 +153,12 @@
   .body { padding: 80px 0; }
   .section-head { margin-bottom: 36px; }
   .section-head .number {
-    font-family: 'JetBrains Mono', monospace; font-size: 12px;
+    font-family: 'JetBrains Mono','Cascadia Mono',Consolas,'SF Mono',Menlo,monospace; font-size: 12px;
     color: var(--accent); text-transform: uppercase; letter-spacing: 0.18em;
     margin-bottom: 16px;
   }
   .section-head h2 {
-    font-family: 'Fraunces', serif; font-weight: 300;
+    font-family: 'Fraunces','Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif; font-weight: 300;
     font-size: clamp(36px, 4.5vw, 52px); line-height: 1.05;
     letter-spacing: -0.015em; font-variation-settings: 'opsz' 144;
   }
@@ -180,12 +187,12 @@
     box-shadow: 6px 6px 0 var(--rule);
   }
   .doc-card .doc-eyebrow {
-    font-family: 'JetBrains Mono', monospace; font-size: 11px;
+    font-family: 'JetBrains Mono','Cascadia Mono',Consolas,'SF Mono',Menlo,monospace; font-size: 11px;
     color: var(--accent); text-transform: uppercase; letter-spacing: 0.15em;
     margin-bottom: 14px;
   }
   .doc-card h3 {
-    font-family: 'Fraunces', serif; font-weight: 400;
+    font-family: 'Fraunces','Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif; font-weight: 400;
     font-size: 32px; line-height: 1.1; margin-bottom: 18px;
     font-variation-settings: 'opsz' 100;
   }
@@ -195,7 +202,7 @@
     flex-grow: 1;
   }
   .doc-card .doc-cta {
-    font-family: 'JetBrains Mono', monospace; font-size: 13px;
+    font-family: 'JetBrains Mono','Cascadia Mono',Consolas,'SF Mono',Menlo,monospace; font-size: 13px;
     text-transform: uppercase; letter-spacing: 0.1em;
     color: var(--ink); text-decoration: none;
     border-bottom: 1px solid var(--ink); padding-bottom: 2px;
@@ -210,7 +217,7 @@
     border-radius: 0;
   }
   .download-block h3 {
-    font-family: 'Fraunces', serif; font-weight: 400;
+    font-family: 'Fraunces','Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif; font-weight: 400;
     font-size: 28px; margin-bottom: 16px; color: var(--teal);
     font-variation-settings: 'opsz' 100;
   }
@@ -228,19 +235,19 @@
   .download-block ol li::before {
     content: counter(stepc);
     position: absolute; left: 0; top: 12px;
-    font-family: 'JetBrains Mono', monospace; font-size: 12px;
+    font-family: 'JetBrains Mono','Cascadia Mono',Consolas,'SF Mono',Menlo,monospace; font-size: 12px;
     color: var(--accent); font-weight: 700;
     width: 32px; text-align: right;
   }
   .download-block code {
-    font-family: 'JetBrains Mono', monospace; font-size: 13px;
+    font-family: 'JetBrains Mono','Cascadia Mono',Consolas,'SF Mono',Menlo,monospace; font-size: 13px;
     background: var(--paper); padding: 2px 8px;
     border: 1px solid var(--ink-mute); color: var(--accent);
   }
   .download-block .codeblock {
     display: block; padding: 16px 20px;
     background: var(--ink); color: var(--paper);
-    font-family: 'JetBrains Mono', monospace; font-size: 13px;
+    font-family: 'JetBrains Mono','Cascadia Mono',Consolas,'SF Mono',Menlo,monospace; font-size: 13px;
     line-height: 1.6; margin: 14px 0; overflow-x: auto;
     border: none;
   }
@@ -258,7 +265,7 @@
   .foot {
     padding: 60px 0 40px;
     border-top: 2px solid var(--rule);
-    font-family: 'JetBrains Mono', monospace; font-size: 12px;
+    font-family: 'JetBrains Mono','Cascadia Mono',Consolas,'SF Mono',Menlo,monospace; font-size: 12px;
     color: var(--ink-mute); text-align: left;
   }
   .foot a {

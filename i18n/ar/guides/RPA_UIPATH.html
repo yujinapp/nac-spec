@@ -46,8 +46,6 @@
   <span class="badge">NAC3 v2.2</span>
   <a href="/nac-spec/" data-nac-id="rpa_uipath.toolbar.home"
      data-nac-role="action" data-nac-action="open">Spec home</a>
-  <a href="audio:/nac-spec/audio/en/rpa_uipath.mp3" data-nac-id="rpa_uipath.toolbar.audio"
-     data-nac-role="action" data-nac-action="play_audio_version">Audio</a>
   <a href="#" onclick="window.scrollTo(0,0); return false;"
      data-nac-id="rpa_uipath.toolbar.top"
      data-nac-role="action" data-nac-action="scroll_to_top">Top</a>
@@ -110,7 +108,7 @@ window.__NAC_ALLOW_UNTRUSTED__ = [&#x27;invoice.save&#x27;, &#x27;invoice.send&#
 <h2 data-nac-id="rpa_uipath.h2.مصفوفة-الاختبار" data-nac-role="heading" data-nac-level="2" id="مصفوفة-الاختبار">مصفوفة الاختبار</h2>
 <p data-nac-id="rpa_uipath.p.43" data-nac-role="paragraph">نختبر التكامل مقابل <a href="https://yujin.app/nac-spec/example-v21-data-table.php" data-nac-id="rpa_uipath.link.1" data-nac-role="action" data-nac-action="open">عرض جدول البيانات v21</a> عبر UiPath 23.10 في CI. سير العمل المرجعي موجود في <code data-nac-role="code-inline">tools/rpa/uipath/InvoiceFromCSV.xaml</code> من هذا المستودع (قريباً).</p>
 <h2 data-nac-id="rpa_uipath.h2.انظر-أيضا" data-nac-role="heading" data-nac-level="2" id="انظر-أيضا">انظر أيضاً</h2>
-<ul data-nac-id="rpa_uipath.list.45" data-nac-role="list"><li data-nac-id="rpa_uipath.list.45.item.1" data-nac-role="list-item"><a href="../SPEC.md#5-public-api" data-nac-id="rpa_uipath.link.2" data-nac-role="action" data-nac-action="open">SPEC.md القسم 5</a> -- واجهة NAC.* الكاملة.</li><li data-nac-id="rpa_uipath.list.45.item.2" data-nac-role="list-item"><a href="../SECURITY.md" data-nac-id="rpa_uipath.link.3" data-nac-role="action" data-nac-action="open">SECURITY.md</a> -- نموذج تهديد isTrusted.</li><li data-nac-id="rpa_uipath.list.45.item.3" data-nac-role="list-item"><a href="LLM_WIRING.md" data-nac-id="rpa_uipath.link.4" data-nac-role="action" data-nac-action="open">LLM_WIRING.md</a> -- إذا كان تدفق RPA لديك يحتاج أيضاً إدخالاً صوتياً أو محادثةً، اربط وسيط LLM في المقدمة.</li><li data-nac-id="rpa_uipath.list.45.item.4" data-nac-role="list-item"><a href="../docs/NAC_TEST_MANUAL.md" data-nac-id="rpa_uipath.link.5" data-nac-role="action" data-nac-action="open">NAC_TEST_MANUAL.md</a> -- كيف تختبر Yujin هذا العقد من البداية إلى النهاية.</li></ul>
+<ul data-nac-id="rpa_uipath.list.45" data-nac-role="list"><li data-nac-id="rpa_uipath.list.45.item.1" data-nac-role="list-item"><a href="../SPEC.md#5-public-api" data-nac-id="rpa_uipath.link.2" data-nac-role="action" data-nac-action="open">SPEC.md القسم 5</a> -- واجهة NAC.* الكاملة.</li><li data-nac-id="rpa_uipath.list.45.item.2" data-nac-role="list-item"><a href="../SECURITY.md" data-nac-id="rpa_uipath.link.3" data-nac-role="action" data-nac-action="open">SECURITY.md</a> -- نموذج تهديد isTrusted.</li><li data-nac-id="rpa_uipath.list.45.item.3" data-nac-role="list-item"><a href="LLM_WIRING.md" data-nac-id="rpa_uipath.link.4" data-nac-role="action" data-nac-action="open">LLM_WIRING.md</a> -- إذا كان تدفق RPA لديك يحتاج أيضاً إدخالاً صوتياً أو محادثةً، اربط وسيط LLM في المقدمة.</li><li data-nac-id="rpa_uipath.list.45.item.4" data-nac-role="list-item"><a href="../../../docs/NAC_TEST_MANUAL.md" data-nac-id="rpa_uipath.link.5" data-nac-role="action" data-nac-action="open">NAC_TEST_MANUAL.md</a> -- كيف تختبر Yujin هذا العقد من البداية إلى النهاية.</li></ul>
 <h2 data-nac-id="rpa_uipath.h2.الرخصة" data-nac-role="heading" data-nac-level="2" id="الرخصة">الرخصة</h2>
 <p data-nac-id="rpa_uipath.p.47" data-nac-role="paragraph">Apache-2.0.</p>
 <hr />
@@ -130,9 +128,6 @@ window.__NAC_ALLOW_UNTRUSTED__ = [&#x27;invoice.save&#x27;, &#x27;invoice.send&#
       { id: "rpa_uipath.toolbar.home",  role: "action",
          actions: [{ verb: "open" }],
          label_i18n: { es: "Inicio", en: "Home", pt: "Inicio", fr: "Accueil", it: "Home", de: "Start", ja: "ホーム", zh: "首页", hi: "घर", ar: "الرئيسية" } },
-      { id: "rpa_uipath.toolbar.audio", role: "action",
-         actions: [{ verb: "play_audio_version" }],
-         label_i18n: { es: "Audio", en: "Audio", pt: "Audio", fr: "Audio", it: "Audio", de: "Audio", ja: "オーディオ", zh: "音频", hi: "ऑडियो", ar: "صوت" } },
       { id: "rpa_uipath.toolbar.top",   role: "action",
          actions: [{ verb: "scroll_to_top" }],
          label_i18n: { es: "Arriba", en: "Top", pt: "Topo", fr: "Haut", it: "Alto", de: "Oben", ja: "トップ", zh: "顶部", hi: "ऊपर", ar: "أعلى" } },

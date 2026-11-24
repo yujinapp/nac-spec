@@ -71,9 +71,16 @@ $assetVersion = 'v72-2026-05-09-ack-emit';
 <title>NAC v2.0 -- live demo</title>
 <meta name="description" content="Live demo of NAC v2.0 -- a public spec for making web UIs drivable by AI assistants, voice runners, and accessibility tools. Drive this page with your voice or with a chat agent.">
 <link rel="icon" type="image/svg+xml" href="/nac-spec/assets/favicon.svg">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Serif+JP:wght@300;400;700&display=swap" rel="stylesheet">
+<!-- No webfont is requested from a third party. Removed 2026-11-24
+     (PND-069 / TF-E07): every visit to this page was announcing itself
+     to fonts.googleapis.com and fonts.gstatic.com and loading an
+     unpinned stylesheet from them -- on a site whose whole argument is
+     a contract you can verify, and which pins its own runtime with a
+     sha384 two lines below. The faces fall back to the local stacks
+     already declared in the :root block, which were written for this.
+     Restoring the exact typeface means self-hosting the three families;
+     that is a design call with a binary-asset cost and is registered as
+     such, not decided here. -->
 <link rel="stylesheet" href="css/example.css?v=<?php echo htmlspecialchars($assetVersion); ?>">
 </head>
 <body>
@@ -1170,7 +1177,7 @@ $assetVersion = 'v72-2026-05-09-ack-emit';
        data-nac-state="idle"
        aria-label="NAC v2.0 introspection panel"
        style="position:fixed;bottom:0;right:0;width:360px;max-height:60vh;
-       background:#1A1A1A;color:#fff;font-family:'Fira Code',monospace;font-size:11px;
+       background:#1A1A1A;color:#fff;font-family:'Fira Code','Cascadia Mono',Consolas,'SF Mono',Menlo,monospace;font-size:11px;
        border-radius:10px 0 0 0;padding:12px;overflow-y:auto;box-shadow:-4px -4px 16px rgba(0,0,0,.3);
        z-index:2147483000;line-height:1.5;">
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;border-bottom:1px solid #333;padding-bottom:6px;">

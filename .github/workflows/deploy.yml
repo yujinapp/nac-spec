@@ -279,6 +279,144 @@ jobs:
         # markup and kept the script satisfied it.
         run: node scripts/smoke-live-landing.mjs --selftest
 
+      - name: Tree link gate
+        # PND-085 / TF-E01. Measured 2026-11-07 by crawling the live
+        # site: pages were naming files the tree does not contain, and
+        # every gate we had read a DIFFERENT thing -- the version
+        # literal, the mount literal, the stylesheet links, the
+        # published tarball. Nobody asked the simplest question: does
+        # the file this page names exist? It did not, 67 times across
+        # 22 targets.
+        #
+        # It was deliberately kept OUT of the chain until it was green,
+        # because wiring a red gate in only blocks every push. It went
+        # green on 2026-11-24 (324 pages, 1779 in-tree references, zero
+        # broken) and joins the chain the same day, which is what its
+        # own header promised.
+        run: node scripts/check-tree-links.mjs
+
+      - name: Tree link gate goes red when it should
+        # The two production defects of 2026-11-07 rebuilt in a
+        # throwaway tree, plus the four things it must stay quiet
+        # about, plus the PAIR that pins the docs/internal/ skip: the
+        # skip must silence an untracked, undeployed internal document
+        # AND must keep watching a document written straight into
+        # docs/. Either assertion alone could be satisfied by "skip
+        # docs/", which would blind the gate to the published
+        # companion docs.
+        run: node scripts/test-tree-links.mjs
+
+      - name: Spec translation gate
+        # Ran only in check:release until 2026-11-24, so CI deployed a
+        # tree the local gate would have refused -- the mirror image of
+        # the six reds that ran only here. Both lists now carry the
+        # same battery and scripts/check-chain-coherence.mjs refuses a
+        # tree where they drift apart again.
+        run: node scripts/build-spec-translations.mjs
+
+      - name: Spec translation gate goes red when it should
+        run: node scripts/test-spec-translations.mjs
+
+      - name: Chain coherence gate
+        # TF-C06. The two definitions of "the battery" -- this file and
+        # `npm run check:release` -- are two hand-maintained lists of
+        # the same fact, and on 2026-11-24 they disagreed in both
+        # directions at once: six gates ran only here, two ran only
+        # locally, and the runtime's own 564-assertion battery ran in
+        # neither. This refuses a tree where they stop being the same
+        # battery, and makes any legitimate one-sided step declare
+        # itself in writing with a reason.
+        run: node scripts/check-chain-coherence.mjs
+
+      - name: Chain coherence gate goes red when it should
+        run: node scripts/test-chain-coherence.mjs
+
+      - name: Set up Node and the browser the last gates need
+        # Added 2026-11-24 for TF-C07. Five gates in this repository
+        # need a real browser, and none of them ran in the chain: they
+        # were protected only by whoever remembered to run them. That
+        # is the same shape as the stylesheet defect that shipped for
+        # four months -- the browser gate found it by LOADING a page,
+        # not by reading one.
+        #
+        # The counterweight is real and worth naming: the chain runs
+        # BEFORE the upload, so these are new ways for a correct
+        # release not to ship, including a Chromium download failing.
+        # That trade was taken deliberately -- a deploy that does not
+        # happen is recoverable, a page that silently refuses to run is
+        # what this project exists to argue against. Only chromium is
+        # installed, and only its own dependencies.
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies and Chromium
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+
+      - name: Runtime battery
+        # TF-C06. The publishable runtime's own battery -- 22 suites,
+        # 564 assertions -- ran in NEITHER chain: only inside
+        # `prepublishOnly` or by hand. So the package could be
+        # deployed, and its site updated, with its own tests never
+        # having run on any push.
+        #
+        # It also grew by 111 assertions on 2026-11-24 without a single
+        # new test being written, because five suites (96 assertions)
+        # were on disk and named by nothing. runtime/test/
+        # battery-coverage.mjs now refuses a sixth orphan.
+        run: npm --prefix runtime test
+
+      - name: CLI level gate (needs a browser)
+        # The validator half that can report a conformance level, which
+        # is only decidable by DRIVING a page. Stays after the cheap
+        # gates so a browser problem cannot mask a byte-level one.
+        run: node scripts/test-cli-levels.mjs
+
+      - name: Landing limits in a real browser
+        # The browser half of the owner's limits verification: visible
+        # text and zero console errors, in two locales. The byte half
+        # (smoke-live-landing) has run in this chain for a while; this
+        # is the half that was missing.
+        run: node e2e/landing-limits-check.mjs
+
+      - name: The landing keeps its own NAC contract
+        # PND-038 + PND-048 in one gate, because both are the same
+        # claim and both are only answerable by LOADING the page.
+        #
+        # It drives every control the landing declares. The id gap
+        # (PND-038) was recorded as 116 painted against 50 declared,
+        # then 130 against 64; re-measured in a browser on 2026-11-24 it
+        # was ZERO. The likely reason for the old figures is that the
+        # declared side was read from NAC.describe(), which returns only
+        # the ACTIVE plugin -- 7 of this page's 63 ids. So the item that
+        # remained was not the gap but that nothing measured it.
+        #
+        # And the confirmations (PND-048): the page declared 34 actions
+        # and emitted nac:action:succeeded zero times. Twenty-six of
+        # those leave the document, so their navigation is their
+        # outcome; eight stay, and all eight now confirm inside the
+        # protocol timeout. The list this came from said five -- driving
+        # the page found six, which is the difference between reading
+        # markup and running it.
+        run: node e2e/landing-nac-contract-check.mjs
+
+      - name: The published install snippet actually works
+        run: node e2e/snippet-install-check.mjs
+
+      - name: fill() still goes through the native setter
+        # A framework-controlled input ignores a direct .value write.
+        # Nothing but a browser can tell you whether this still holds.
+        run: node e2e/fill-native-setter-check.mjs
+
+      - name: The nine translations load and declare themselves
+        run: node e2e/translations-check.mjs
+
+      - name: The integrity hash the page advertises really loads
+        run: node scripts/test-integrity-load.mjs
+
       - name: Stage files for upload
         # Strip junk that should never land on the live server.
         #

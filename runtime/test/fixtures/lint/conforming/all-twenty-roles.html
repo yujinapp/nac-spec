@@ -1,0 +1,100 @@
+<!doctype html>
+<!-- =====================================================================
+     A page that does everything the specification says, using ALL
+     TWENTY canonical roles of SPEC.md section 1 -- in the DOM and in
+     the manifest it registers.
+
+     This fixture exists because of one defect: until 2026-11-24 the
+     static lint carried a hand-typed set of 18 of the 20 roles and
+     reported
+
+       [ERROR] manifest_role_unknown ... unknown role="draggable"
+       [ERROR] manifest_role_unknown ... unknown role="drop-target"
+
+     against a page like this one. The expected result here is ZERO
+     findings, and the two roles that were missing are near the end on
+     purpose, so a future shortened copy of the list fails here first.
+
+     It is also the lint target the package's own smoke test uses, so
+     that suite no longer reaches outside the package for ../demos --
+     a directory `files` does not publish.
+     ===================================================================== -->
+<html lang="en">
+<head><meta charset="utf-8"><title>NAC3 lint fixture -- conforming</title></head>
+<body>
+
+<article data-nac-id="fixture" data-nac-role="plugin" data-nac-plugin="fixture">
+
+  <nav data-nac-id="fixture.nav" data-nac-role="navigation">
+    <a data-nac-id="fixture.crumb.home" data-nac-role="breadcrumb-item" href="#">Home</a>
+  </nav>
+
+  <section data-nac-id="fixture.head" data-nac-role="section">
+    <div data-nac-id="fixture.cards" data-nac-role="region">
+      <button data-nac-id="fixture.save" data-nac-role="action" data-nac-action="save">Save</button>
+      <button data-nac-id="fixture.legacy" data-nac-role="button">Legacy</button>
+      <input  data-nac-id="fixture.name" data-nac-role="field" name="name">
+      <ul>
+        <li data-nac-id="fixture.name.opt.a" data-nac-role="option">Alpha</li>
+      </ul>
+      <button data-nac-id="fixture.more" data-nac-role="accordion-toggle">More</button>
+    </div>
+  </section>
+
+  <button data-nac-id="tab.lines" data-nac-role="tab">Lines</button>
+  <button data-nac-id="tab.permissions" data-nac-role="tab">Permissions</button>
+
+  <ol>
+    <li data-nac-id="fixture.step.one" data-nac-role="step">One</li>
+  </ol>
+  <button data-nac-id="fixture.page.2" data-nac-role="pagination-item">2</button>
+
+  <table data-nac-id="fixture.grid" data-nac-role="data-table">
+    <thead><tr>
+      <th data-nac-id="fixture.grid.sort.name" data-nac-role="sort-control">Name</th>
+    </tr></thead>
+  </table>
+  <button data-nac-id="fixture.grid.filter.name" data-nac-role="filter-control">Filter</button>
+
+  <div data-nac-id="fixture.confirm" data-nac-role="confirm-dialog">
+    <button data-nac-id="fixture.confirm.yes" data-nac-role="confirm-button">Yes</button>
+  </div>
+
+  <!-- The two the hand-typed copy forgot. -->
+  <li data-nac-id="fixture.card.1" data-nac-role="draggable" data-nac-drag-type="card">Card</li>
+  <ul data-nac-id="fixture.lane.todo" data-nac-role="drop-target" data-nac-drag-accept="card"></ul>
+
+</article>
+
+<script>
+NAC.register({
+  plugin_slug: 'fixture',
+  nac_version: '2.6',
+  elements: [
+    { id: 'fixture', role: 'plugin' },
+    { id: 'fixture.nav', role: 'navigation' },
+    { id: 'fixture.crumb.home', role: 'breadcrumb-item' },
+    { id: 'fixture.head', role: 'section' },
+    { id: 'fixture.cards', role: 'region' },
+    { id: 'fixture.save', role: 'action' },
+    { id: 'fixture.legacy', role: 'button' },
+    { id: 'fixture.name', role: 'field' },
+    { id: 'fixture.name.opt.a', role: 'option' },
+    { id: 'fixture.more', role: 'accordion-toggle' },
+    { id: 'tab.lines', role: 'tab' },
+    { id: 'tab.permissions', role: 'tab' },
+    { id: 'fixture.step.one', role: 'step' },
+    { id: 'fixture.page.2', role: 'pagination-item' },
+    { id: 'fixture.grid', role: 'data-table' },
+    { id: 'fixture.grid.sort.name', role: 'sort-control' },
+    { id: 'fixture.grid.filter.name', role: 'filter-control' },
+    { id: 'fixture.confirm', role: 'confirm-dialog' },
+    { id: 'fixture.confirm.yes', role: 'confirm-button' },
+    { id: 'fixture.card.1', role: 'draggable' },
+    { id: 'fixture.lane.todo', role: 'drop-target' }
+  ]
+});
+</script>
+
+</body>
+</html>

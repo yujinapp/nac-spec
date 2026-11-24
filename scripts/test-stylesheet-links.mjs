@@ -39,7 +39,16 @@ function page(body) {
 }
 
 /* A scratch tree that passes the gate: one page, one stylesheet that
-   exists, one remote stylesheet. Each case mutates it. */
+   exists, one remote stylesheet that is DECLARED and PINNED. Each case
+   mutates it.
+
+   The remote link here used to be fonts.googleapis.com, and on
+   2026-11-24 the gate learned to refuse exactly that -- an undeclared
+   third-party stylesheet origin -- which turned three of this file's
+   green cases red at once. The fixture was describing the defect. It
+   now carries the shape that IS allowed: an origin named in the gate's
+   allow-list with a reason, pinned with an sha384 the browser checks.
+   The two shapes that are not allowed have their own cases below. */
 function sandbox() {
   const dir = mkdtempSync(join(tmpdir(), 'nac3-css-'));
   mkdirSync(join(dir, 'scripts'), { recursive: true });
@@ -48,7 +57,9 @@ function sandbox() {
   writeFileSync(join(dir, 'css', 'example.css'), 'body { color: #1f1f1f; }\n', 'utf8');
   writeFileSync(join(dir, 'SPEC.html'), page(
     '<link rel="stylesheet" href="/nac-spec/css/example.css" />\n'
-    + '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces" />'
+    + '<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"'
+    + ' integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H"'
+    + ' crossorigin="anonymous" />'
   ), 'utf8');
   return dir;
 }
@@ -115,10 +126,33 @@ testCase('a stylesheet link with no href at all is refused, not skipped', 'red',
     '<link rel="stylesheet" />'), 'utf8'),
   'no href');
 
-testCase('a remote stylesheet is not demanded to resolve on disk', 'green',
+testCase('a declared, pinned remote stylesheet is not demanded to resolve on disk', 'green',
   (dir) => writeFileSync(join(dir, 'docs.html'), page(
-    '<link rel="stylesheet" href="https://cdn.example.com/x.css" />\n'
-    + '<link rel="stylesheet" href="//cdn.example.com/y.css" />'), 'utf8'));
+    '<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"'
+    + ' integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H" />'), 'utf8'));
+
+/* The 2026-11-24 defect, verbatim: fifteen published pages announced
+   every visit to a third party and pulled an UNPINNED stylesheet from
+   it (PND-069 / TF-E07). The previous version of this gate counted
+   that and printed "1 remote (not fetched)" -- it answered the easier
+   half of the question for four months. */
+testCase('the font stylesheet 15 published pages really shipped is refused', 'red',
+  (dir) => writeFileSync(join(dir, 'docs.html'), page(
+    '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans&display=swap">'), 'utf8'),
+  'third-party origin fonts.googleapis.com');
+
+testCase('a protocol-relative third-party stylesheet is refused too', 'red',
+  (dir) => writeFileSync(join(dir, 'docs.html'), page(
+    '<link rel="stylesheet" href="//cdn.example.com/y.css" />'), 'utf8'),
+  'third-party origin cdn.example.com');
+
+/* And the allow-list is not a rubber stamp: a DECLARED origin still has
+   to be pinned, or the browser runs whatever the CDN returns. Without
+   this case the fix could have been "allow unpkg" and looked done. */
+testCase('a declared origin with no integrity attribute is still refused', 'red',
+  (dir) => writeFileSync(join(dir, 'docs.html'), page(
+    '<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />'), 'utf8'),
+  'with no integrity attribute');
 
 testCase('a query string or fragment does not break a link that resolves', 'green',
   (dir) => writeFileSync(join(dir, 'docs.html'), page(

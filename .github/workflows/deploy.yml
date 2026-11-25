@@ -306,6 +306,35 @@ jobs:
         # companion docs.
         run: node scripts/test-tree-links.mjs
 
+      - name: Page id gate
+        # Added 2026-11-25. Section 2 of the specification says an id
+        # names ONE element and find() returns the first match, so two
+        # elements under one id do not error: they make an agent operate
+        # whichever one the document lists first, and reordering the
+        # markup changes what the agent does with nobody finding out.
+        #
+        # The probe that 2.7.0 added to validate_global found 211 of
+        # them across 36 of this project's own pages. 82 were in the ten
+        # GENERATED spec pages and are gone -- three repeated h4 titles
+        # in SPEC.md, plus the slug of a heading written in Arabic,
+        # Hindi, Japanese or Chinese coming out EMPTY, which put
+        # seventeen Arabic headings under the single name `spec.h4.`.
+        # The other 129 are in 26 pages this repository does not
+        # generate; they are declared in the gate with their reason and
+        # registered as a pending, and the gate REFUSES a page that is
+        # not on that list -- and refuses a listed page that turns out
+        # clean, so the exemption cannot outlive its reason.
+        run: node scripts/check-page-ids.mjs
+
+      - name: Page id gate goes red when it should
+        # The four defect shapes rebuilt in a throwaway tree, plus the
+        # three things the gate must stay quiet about, plus the two
+        # rules that keep the exemption list honest. Three entries
+        # written from memory while building the gate were caught by the
+        # stale-exemption rule before the list was measured, which is
+        # the case that assertion exists for.
+        run: node scripts/test-page-ids.mjs
+
       - name: Spec translation gate
         # Ran only in check:release until 2026-11-24, so CI deployed a
         # tree the local gate would have refused -- the mirror image of

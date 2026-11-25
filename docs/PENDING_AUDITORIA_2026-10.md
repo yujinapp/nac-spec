@@ -14,6 +14,67 @@
 
 ---
 
+## ESTADO AL 2026-11-25, MEDIDO (no leido)
+
+Esta seccion la escribio la task force de bugs al cerrar **PND-030**, cuyo
+criterio de cierre era: *toda entrada N-NN esta cerrada o tiene un pendiente
+vivo que la nombre, y el tally global del encabezado dice la verdad del dia*.
+Las lineas de arriba son de octubre y se dejan como historia; el tally que
+vale es este.
+
+**52 entradas. 19 ya estaban cerradas en el documento. Hoy se midieron las 33
+restantes, una por una.**
+
+**CERRADAS HOY POR LA TASK FORCE** (trabajo de las tandas 1 a 5, con su
+decision escrita en `docs/DECISIONS.md` y su recibo):
+
+| Entrada | Que era | Donde quedo |
+|---|---|---|
+| N-26 | `payload_schema` normativo que el runtime no lee nunca | **D-15**: queda informativo, la pregunta abierta de la seccion 13 se cierra en «no» |
+| N-31 | la portada pintaba 116 ids y declaraba 50 | **PND-038**: re-medido en navegador, 63 y 63; el candado que lo mide es `e2e/landing-nac-contract-check.mjs` |
+| N-32 | el generador del SPEC pintaba un rol sin id en los enlaces | **PND-041**: medido hoy, 3 enlaces con rol y los 3 con id |
+| N-35 | `probe` normativo que `validate_global` no leia | **D-17**: implementado y definido; `api/latest/findings.json` publica los dos codigos nuevos |
+| N-36 | el nivel 3 pedia manifiestos firmados y el runtime no sabia firmar | **D-17**: `sign_manifest` / `verify_manifest` / `manifest_provenance`, con rechazo sincronico en `register()` |
+| N-37 | el nivel 2 pedia la forma heredada del manifiesto | **D-18**: la frase acepta las dos formas publicadas |
+| N-38 | el nivel 1 pedia un evento que un enlace no puede emitir | **D-18**: la navegacion queda exceptuada, y el requisito gemelo del clic con ella |
+| N-39 | seis acciones de la portada que no confirmaban | **PND-048**: re-medido, 8 de 34 emiten y 26 navegan; las 8 confirman dentro del timeout |
+
+**CERRADAS HOY POR MEDICION** (nadie las habia cerrado y ya no se reproducen):
+
+| Entrada | Lo que se midio hoy |
+|---|---|
+| N-01 | el dist-tag `latest` apunta a **2.6.0 estable**, no a un alpha (`npm run check:npm`) |
+| N-08 | era un puntero: se reencuadro en N-19, que se cierra abajo |
+| N-14 | la garantia de estabilidad SI es verificable: `api/latest/findings.json` publica los **siete** codigos con su severidad, asi que la promesa 4 de la seccion 12 cubre un conjunto real |
+| N-16 | `LICENSE` y `runtime/LICENSE` son los dos Apache-2.0, leidos hoy |
+| N-19 | las nueve traducciones **no son parciales**: 301/301 unidades y 85/85 secciones en los nueve idiomas (`npm run stats:translations`) |
+| N-23 | **cero** roles aceptados por el runtime fuera de la tabla normativa (`api/latest/contract.json`: 20 roles, 20 declarados) |
+| N-24 | el tercer testigo EXISTE: `runtime/contract-head.json`, y el candado del contrato lo verifica en cada corrida |
+
+**ABIERTAS, cada una con un pendiente vivo que la nombra:**
+
+| Entrada | Pendiente | Por que sigue abierta |
+|---|---|---|
+| N-10 | -- | cerrada en la parte que vive en este repositorio (`sitemap.xml`, 63 urls, con `/nac-spec/` entre ellas, medido hoy). Lo que falta es el sitemap de la RAIZ `yujin.app`, que no esta en este arbol |
+| N-11 | **PND-040** | los dos bloques de evidencia de la portada ya traen su fecha de corrida ("Run 2026-05-19", "Run 2026-05-22", medido hoy); lo que no hay es una linea de «ultima revision», y las cifras siguen siendo de mayo |
+| N-12 | **PND-040** | las cifras de la portada siguen sin recibo al lado |
+| N-28 | **PND-122** | medida hoy de nuevo y es peor de lo que decia: los ids derivados del titulo producian **211 elementos con un id que otro elemento tambien tenia**, en 36 paginas. 82 estaban en las diez paginas generadas del SPEC y **ya no estan** (el generador desambigua y ya no deja en blanco el slug de un titulo sin caracteres latinos); los otros 129, en 26 paginas que este repositorio no genera, quedan registrados en PND-122 y declarados en `scripts/check-page-ids.mjs`. La pregunta de DISENO -- que un id derive del titulo, asi que renombrar un encabezado renombra el id -- sigue abierta y es del dueno |
+| N-47 | **PND-056** | la clave de firma sin frase de paso |
+
+**LO QUE ESTA SECCION NO MIDIO, dicho de frente.** Las entradas **N-15** y
+**N-40 a N-54** quedaron como estaban: sus propios titulos y cuerpos declaran
+«CERRADO el mismo dia» o «hecho y en cola», y no se volvieron a medir una por
+una hoy. No se cuentan como verdes en el tally de arriba y no se tocan: un
+estado leido no es un estado medido, y esta seccion existe precisamente por
+eso.
+
+**Tally honesto del 2026-11-25:** 19 cerradas de antes + 8 cerradas por la task
+force + 7 cerradas por medicion = **34 cerradas**; **5 abiertas con pendiente
+vivo**; **13 sin re-medir** (N-15 y N-40 a N-54, que el documento declara
+hechas y esta seccion no verifico).
+
+---
+
 ## 0. Como leer esto
 
 Cada entrada lleva los nueve campos pedidos. Los cuatro hallazgos marcados **DECISION DEL DUENO** no estan resueltos: van con opciones y costo, sin eleccion.

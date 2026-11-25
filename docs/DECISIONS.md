@@ -1009,6 +1009,66 @@ severidad. Queda como pendiente con su evidencia.
 
 ---
 
+## D-19 -- Un id que nombra dos elementos se arregla donde hay generador, y se registra donde no
+
+**Traída al dueño:** no se trajo. Delegación del 2026-11-24 (**D-14**). Salió de
+cerrar **PND-030** y es el primer hallazgo del sondeo que **D-17** construyó,
+apuntado a las páginas de este mismo proyecto.
+
+**Lo medido, con la lista de excepciones vacía:** **211 elementos en 36 páginas**
+llevaban un `data-nac-id` que otro elemento de la MISMA página también llevaba.
+La sección 2 dice que un id nombra UN elemento y `find()` devuelve el primero,
+así que esto no da error: hace que un agente opere el que el documento liste
+primero, y reordenar el marcado cambia lo que hace el agente sin que nadie se
+entere. Es, textualmente, el daño silencioso que el protocolo promete eliminar,
+adentro del protocolo mismo.
+
+**Dos causas, y la segunda es la fea.** Tres títulos `h4` se repiten dentro de
+`SPEC.md` -- «Manifest declaration», «Why this matters», «Demos and tests» --, y
+`slugify()` conservaba sólo `[a-z0-9]`, así que un encabezado escrito en árabe,
+hindi, japonés o chino quedaba con el slug **vacío** y todos se llamaban
+`spec.h4.`: diecisiete elementos bajo un nombre en la página árabe, quince en
+otras tres.
+
+**La decisión, en dos mitades, y la línea entre ellas es dónde hay un
+productor.**
+
+* **Donde hay generador, se arregla el generador.** `scripts/build-spec-html.mjs`
+  desambigua ahora -- la PRIMERA aparición de un slug se queda con su id, así que
+  ningún id que ya era único se mueve, y una repetición recibe `-2` -- y, cuando
+  el título no tiene un solo carácter latino, cae a un hash corto **del texto del
+  título**: lo único estable que hay, porque sobrevive a un reordenamiento del
+  documento, que un contador posicional no. Las diez páginas generadas del SPEC
+  pasaron de 82 elementos ambiguos a **cero**.
+* **Donde no hay generador, se registra.** Los 129 restantes están en 26 páginas
+  -- los manuales y las guías en nueve y diez idiomas, más dos demos -- que
+  renderizó una herramienta que **no está en este repositorio**. Arreglarlas a
+  mano produciría veintiséis artefactos que nadie puede regenerar, que es la
+  forma exacta de las traducciones huérfanas de mayo que D-05 tuvo que limpiar.
+  Quedan en **PND-122** con sus tres salidas y su medición.
+
+**Lo que esta decisión NO toca,** y conviene que se vea: que un id **derive** del
+título, de modo que renombrar un encabezado renombre el id. Esa es la auditoría
+**N-28** en su forma original, es una pregunta de diseño del dueño, y sigue
+abierta.
+
+**Recibo.** `scripts/check-page-ids.mjs` + su rojo `scripts/test-page-ids.mjs`,
+los dos dentro de `npm run check:release` **y** del workflow de despliegue -- el
+candado de coherencia de la cadena no deja entrar uno sin el otro, y lo refutó en
+el primer intento. Cubre 275 páginas y 33.122 ids. Verifica tres cosas: ningún id
+repetido, ningún id que sea un prefijo y nada más (`spec.h4.` no es un nombre), y
+ningún ancla HTML duplicada o vacía en un encabezado -- que es HTML inválido y
+rompe el índice de la propia página. Y las dos reglas que mantienen honesta la
+lista de excepciones: una página que no esté declarada y no esté limpia falla, y
+una página declarada que resulte LIMPIA **también** falla. Tres entradas escritas
+de memoria mientras construía el candado -- `ACCESSIBILITY`, `NAC_INTEROP_MCP`,
+`NAC_V22_ROADMAP` -- las refutó esa segunda regla antes de que la lista se
+midiera, que es exactamente para lo que está.
+
+---
+
+---
+
 ---
 
 *Producido en la estación N2 de la escalera Urazuke. Una entrada de este archivo

@@ -52,7 +52,24 @@ Measured 2026-11-25 on the staged 2.7.0 tree, every command run.
 | In-tree link lock | `npm run check:tree-links` | **GREEN** 2026-11-25 -- 326 pages, 1779 in-tree references, every one resolving. It was 57 references across 21 missing targets on 2026-11-07; it is now **inside `check:release`**, which is what PND-085 asked for |
 | The five browser gates | `test:limits`, `test:landing-contract`, `test:snippet`, `test:fill-setter`, `test:translations` | **green** 2026-11-25, run by hand on Windows -- **and they run in CI too**, since 2026-11-24 (TF-C07): `.github/workflows/deploy.yml` installs Chromium and runs all five plus the runtime battery and the CLI level gate, before the upload. That closes **PND-049**, which this file claimed was still open until it was measured today |
 
+| Section 15 against a real app | `npm run demo:v26-leaflet-plugin` | **green 37/37** 2026-11-25, runtime 2.7.0, Leaflet 1.9.4 -- and it was **33/37 until today**. This is the only receipt that the plugin contract closes against a real application, and the one that proves E-5 (subscribing to an unpainted virtualised row is REFUSED, not answered with a dead handle). Two defects of the demo itself: an assertion pinned to the literal `2.6.0`, which goes red on every minor bump, and an E-5 step that SLEPT 600 ms waiting for an event -- Leaflet fires `moveend` from a requestAnimationFrame callback, a headless browser throttles rAF, and the assertion read a stale DOM. Measured on the previous commit too, so pre-existing rather than a 2.7.0 regression (PND-124) |
 | Deploy staging list | the `rsync` of `.github/workflows/deploy.yml`, dry, against a clean checkout of HEAD | **green** 2026-11-25, and measured here for the first time: `rsync` turned out to be reachable through WSL, which is what closed a blind spot this file had been carrying. **1182 files** stage; **zero** from `docs/internal/`, `/e2e/`, `/packages/`; none of the six named documents. With its positive control (`docs/ELIGIBILITY.md` DOES stage, which is what proves the probe sees `docs/`) and its red (without the rules, 52 more files). Two findings came out of it and both were fixed: `lista-tmp.txt` -- 46 KB of an internal working document, tracked at the root and published at a guessable URL -- was deleted, and `/.forge/` was excluded (D-23) |
+
+**The blind spot the previous turn declared, closed with a measurement.**
+Thirteen entries of `docs/internal/CANVAS_HOOKS_AUDIT_2026-11-11.md` were
+reported as delivered and had not been re-measured. They were, on
+2026-11-25, against this tree: the six hooks are all in the runtime and
+exported (E-1 `list_registered_plugins` + `describe`; E-2 `label` /
+`hint` / `params` / `unit` validated per verb and per state; E-3 the
+ninth backend `emitter-listen`; E-4 `args_order` plus
+`registerApiHandle` for an object that never lands on `window`; E-5
+`synthetic-mutation` failing CLOSED on a selector that resolves to
+nothing; E-6 the plugin error-code namespace), `NAC.set_source` exists
+(D-09), and the whole runtime battery is green. **Twelve of the
+thirteen held. The thirteenth did not:** the Leaflet demo that is
+PND-095's receipt reported 33 of 37, not 37 of 37 -- see the row above.
+That is what re-measuring is for, and it is the reason the previous
+turn said so instead of counting it as green.
 
 **What "green" does not mean, said once:** the contract signature is a manual
 step the owner has to take, so a tree that passes everything above is still

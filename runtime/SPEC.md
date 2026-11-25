@@ -1,6 +1,6 @@
 # NAC3 -- Native Agent Contract
 
-**Version:** 2.6.1 (stable -- the v2.5 surface plus the v2.6 plugin extension hooks: discovery, self-description, emitter-listen)
+**Version:** 2.7.0 (stable -- the v2.5 surface, the v2.6 plugin extension hooks (discovery, self-description, emitter-listen), and the v2.7 authenticity surface: HMAC-verified manifests, dispatch provenance, and the probing validator)
 **Status:** Stable release. The npm dist-tag `latest` points here; section 9.1 states what that guarantees and what a prerelease does not. This document states its version in exactly one place, the line above. The shipped RFCs and their Layer 2 + Layer 3 evidence are listed in `README.md` and `runtime/CHANGELOG.md`.
 **License:** Apache-2.0
 **Editor:** Yujin (yujin.app)
@@ -177,6 +177,19 @@ es, en, pt, fr, ja, zh, hi, ar, de, it
 `i18n_strict: 'permissive'` on `NAC.autoRegister.watch()` allows
 partial coverage during brownfield migration; production manifests
 should ship 10 locales.
+
+**The fallback chain, when coverage is partial (normative since
+2.7.0).** A manifest that covers the 10 locales never reaches this
+rule; one that does not, does. Asked for a label in a locale the map
+does not carry, the runtime answers in this order: **the requested
+locale, then `es`, then `en`, then the first locale the map
+carries**, and only then the key itself. The order is not alphabetical
+and not English-first: it is the order the reference runtime has
+resolved since 2.0, written down here because for two years it was
+only in the code, and an undocumented resolution order is a coin flip
+an adopter discovers in production (decision D-14). It does not
+contradict section 4.3.2: that section is about the language of THIS
+DOCUMENT, not about which string a host's own catalogue serves.
 
 #### 4.3.1 What the ten locales are a requirement ON
 
@@ -374,9 +387,12 @@ release, to formalise the schema grammar and make enforcement
 the default. **That did not happen in 2.4 and has not happened
 through 2.5.** The sentence is removed rather than re-dated: a
 promise with a version number attached, left standing past that
-version, reads to an agent as a capability it can expect. Formalising the
-grammar and wiring enforcement is tracked as an open question in
-section 13, where it is listed as open and undated.
+version, reads to an agent as a capability it can expect.
+**As of 2.7.0 the question is closed, not open**: `payload_schema`
+stays informational, enforcement is not part of the protocol, and
+the row in section 13 records the decision and its reasons. An agent
+reads the field as DOCUMENTATION of what a host expects, never as a
+guarantee that anything checked it.
 
 #### Disabled-state semantics (v2.3 hotfix from alpha.2)
 
@@ -1203,6 +1219,7 @@ without parsing a message:
 {
   ok:         boolean,       // false when any error-severity finding exists
   has_errors: boolean,
+  probed:     boolean,       // the echo of opts.probe (since 2.7.0)
   duplicates: [{ code: 'nac_id_duplicate_across_plugins',
                  severity: 'error', nac_id, plugins: string[] }],
   orphans:    [{ code: 'nac_id_orphan_in_dom',
@@ -1211,6 +1228,11 @@ without parsing a message:
   unmounted:  [{ code: 'nac_id_declared_not_mounted',
                  severity: 'warn', nac_id, in_manifest, in_dom,
                  plugin }],
+  ambiguous:  [{ code: 'nac_id_ambiguous_in_dom',
+                 severity: 'error', nac_id, count, plugin, hint }],
+  unreachable:
+              [{ code: 'nac_id_declared_not_reachable',
+                 severity: 'warn', nac_id, reason, plugin, hint }],
   convention_violations:
               [{ code: 'nac_id_missing_plugin_prefix',
                  severity: 'warn', nac_id, plugin, hint }],
@@ -1224,11 +1246,29 @@ without parsing a message:
 }
 ```
 
-The five codes, their severity and what to do about each are
+The seven codes, their severity and what to do about each are
 published as data at `api/latest/findings.json`, under
 `global_buckets`. Finding codes are stable across patch releases;
 new codes only in minor bumps, and a code is never reused for a
-different condition (section 12, promise 4).
+different condition (section 12, promise 4). The last two arrived in
+2.7.0 and are reported only when the validator is asked to probe.
+
+**The `probe` option (2.7.0).** `probe: false` is the default and is
+the whole of what 2.5 did: compare the registered manifests against
+the ids present in the DOM, which is a comparison of two lists.
+`probe: true` also asks whether each declared element can be
+OPERATED, and that question is what the two new buckets answer:
+`ambiguous` -- the same id on more than one node, so `find()`
+resolves it by document order and re-ordering the markup changes
+what an agent does -- and `unreachable` -- mounted, but behind
+`aria-hidden="true"`, behind `inert`, or not displayed, which is
+exactly what `NAC.click()` refuses with `NacError('hidden')`.
+Probing reads the DOM and the computed style; it clicks nothing and
+mutates nothing. Through 2.6 the reference runtime declared this
+function with NO parameters and ignored `probe` entirely, so the
+level 3 check of section 8 was the level 2 check with a stricter
+threshold rather than the deeper inspection the sentence implies
+(audit N-35, closed in 2.7.0).
 
 **Versions before 2.5.0 attached no code to these buckets**, and
 this section described a flat array of findings that the reference
@@ -1334,7 +1374,7 @@ to make about `payload_schema`.
 | Should `data-nac-role="navigation"` ever resolve to a tab? | **DECIDED: no** | v2.5 | Decided in 2.2.0 and enforced since: a `tab.`-prefixed id with role `navigation` raises `tab_id_manifest_role_drift`, and with `STRICT_VALIDATION` (default `true` since 2.3.0) `NAC.register` throws. `tab_by_label` resolves tabs only from `m.tabs[]` and `elements[role=='tab']`. `navigation` is a landmark region, never a switchable panel. See sections 1 and 10. |
 | Should `NAC.click()` accept relative ids (e.g. `'./save'`)? | **OPEN, not implemented** | v2.5 | The resolver matches `data-nac-id` exactly and scopes by plugin -- the active one, or `opts.plugin`. That scoping already covers the case the question was asking for (`NAC.click('save', {plugin:'invoice'})`), so the pressure for a relative syntax is low and nothing is in progress. Deciding it would mean adding a path grammar to section 2, where ids are declared opaque to the runtime. |
 | Should manifests support inheritance / extension across plugins (one base manifest extended by a tenant)? | **OPEN, candidate for the next major** | v2.5 | Not implemented. **Not to be confused with section 15**, "plugin extension contract": that shipped in v2.5 and is a backend-routing mechanism (`registerPlugin` / `call` / `read` / `subscribe`), not manifest inheritance. The question here is about one manifest deriving from another, which touches the id-uniqueness rules of section 2 and is why it is held for a major. |
-| Should `payload_schema` enforcement be formalised and turned on? | **OPEN, undated** | v2.5 | Moved here from section 5, which promised it for v2.4. It did not land in v2.4 and has not landed through v2.5; the reference runtime does not read the field. See section 5 for exactly what is and is not validated today. |
+| Should `payload_schema` enforcement be formalised and turned on? | **DECIDED: no -- it stays informational** | v2.7.0 | Decided in 2.7.0 (D-15), after three releases of being open and undated. Three reasons, in order of weight. (1) An agent cannot tell a host that validates from one that does not, so a schema that is enforced by SOME runtimes is worse than one enforced by none: the agent must validate before sending either way, which is what section 5 already tells it to do. (2) Turning enforcement on would make every manifest in the field a candidate for rejection on upgrade -- the field was accepted and never checked since 2.3, so nobody's schema has ever had to be right. (3) The grammar is a JSON-Schema-shaped subset precisely so a runtime need not ship a validator; formalising it walks that back. A host that wants payload validation does it in its `nac:action:requested` listener, where it also has the application context the schema does not. |
 | Should `validate_global()` findings carry a code from the published catalogue? | **DECIDED: yes, shipped in 2.5.0** | v2.5 | Every item of every bucket carries `code` + `severity`, so section 12 promise 4 now covers a real set instead of an empty one. The five codes are published under `global_buckets` in `api/latest/findings.json`, and the generator READS them off a fixture that provokes each bucket rather than writing them by hand -- the previous version wrote `code: null` for a bucket that had carried a code since 2.5.0 and published both claims in the same file. Building that fixture is also what found audit N-33: the validator could not see a manifest written in the canonical shape. See 10.1. |
 
 ---
@@ -1766,7 +1806,16 @@ is one of:
 - `state_unreadable` -- every binding in a state chain failed; see
   15.6.
 - `timeout` -- a backend did not respond within its declared
-  `timeout_ms` (default 5000 for verbs, 1000 for state reads).
+  `timeout_ms`. The default is **5000 for verbs and 5000 for state
+  reads**, and a binding sets its own with `timeout_ms`. Through 2.6
+  this line published "1000 for state reads", which no release ever
+  implemented: the one backend that can time out (`script-bridge`)
+  reads `binding.timeout_ms || 5000` and never looks at who called it. The text is corrected
+  rather than the code (D-16): cutting a read's default to 1000 would
+  make a backend that answers in 1.4 s start timing out on upgrade,
+  with nothing changed in the adopter's own code, and a read that
+  fails slower than advertised costs latency where the other
+  direction costs correctness.
 - `invalid` -- argument shape is wrong (bad slug, malformed
   manifest at register time, etc).
 

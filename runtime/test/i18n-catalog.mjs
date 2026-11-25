@@ -22,7 +22,12 @@
  *           accident.
  */
 
+import fs from 'node:fs';
+import path from 'node:path';
+import url from 'node:url';
 import { loadRuntime, el } from './lib/dom-harness.mjs';
+
+const ROOT = path.resolve(path.dirname(url.fileURLToPath(import.meta.url)), '..', '..');
 
 let failures = 0;
 function check(name, cond, detail) {
@@ -185,6 +190,51 @@ function fresh() {
     N.t('k.missing', { locale: 'en', fallback: 'FB' }) === 'FB');
   check('TF-A10: and with no fallback, the key itself',
     N.t('k.missing', { locale: 'en' }) === 'k.missing');
+}
+
+/* ==================================================================
+   TF-A10, the other half (2.7.0): the order is now NORMATIVE, so the
+   lock has to be on both ends of it.
+
+   Until 2.7.0 the chain was a behaviour with a test and no published
+   rule, which is half a contract: a second implementation could pick
+   another order and still claim conformance. SPEC.md section 4.3
+   publishes it now, and this is the producer/consumer symmetry -- the
+   sentence and the code, enforced against each other. A sentence that
+   drifts from the resolver is worse than no sentence, because an
+   adopter would have a published reason to be wrong.
+   ================================================================== */
+{
+  const specPath = path.join(ROOT, 'SPEC.md');
+  const spec = fs.readFileSync(specPath, 'utf8');
+  const m = /the requested\s+locale, then `([a-z]{2})`, then `([a-z]{2})`, then the first locale the map\s+carries/.exec(spec);
+  check('TF-A10: section 4.3 publishes the chain at all', !!m,
+    'the normative sentence is missing -- the order would be folklore again');
+  if (m) {
+    check('TF-A10: and it publishes the order the runtime resolves (es before en)',
+      m[1] === 'es' && m[2] === 'en', m[1] + ' then ' + m[2]);
+
+    /* Drive the published order against the runtime, reading the two
+       locale codes OUT OF THE SENTENCE rather than retyping them: if
+       the sentence is edited, this test follows it and fails on the
+       code instead of agreeing with the edit. */
+    const h2 = fresh();
+    const N2 = h2.NAC;
+    N2.setSupportedLocales(['es', 'en', 'pt', 'fr']);
+    const both = {};
+    both[m[1]] = 'FIRST';
+    both[m[2]] = 'SECOND';
+    N2.registerCatalog({ 'k.chain': both });
+    check('TF-A10: asked for an absent locale, the runtime answers with the first of the two the sentence names',
+      N2.t('k.chain', { locale: 'fr' }) === 'FIRST',
+      N2.t('k.chain', { locale: 'fr' }));
+    const second = {};
+    second[m[2]] = 'SECOND';
+    N2.registerCatalog({ 'k.chain2': second });
+    check('TF-A10: and with the first absent, with the second one',
+      N2.t('k.chain2', { locale: 'fr' }) === 'SECOND',
+      N2.t('k.chain2', { locale: 'fr' }));
+  }
 }
 
 /* ==================================================================

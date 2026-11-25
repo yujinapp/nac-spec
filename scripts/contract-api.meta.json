@@ -163,6 +163,16 @@
       "what": "A declared nac_id does not start with its plugin slug followed by a dot, so it loses the namespacing that keeps two plugins from colliding.",
       "fix": "Rename the id to slug.element. Renaming an id breaks every caller that used the old one, so do it with the same care as changing a URL.",
       "since": "2.5.0"
+    },
+    "nac_id_ambiguous_in_dom": {
+      "what": "Two or more elements of the DOM carry the same data-nac-id under one manifest. find() returns the first match, so which element an agent clicks depends on document order -- and changing the order of the markup changes what the agent does, with nothing to warn anybody.",
+      "fix": "Make the id unique per element. If the repetition is a list, give each row its own id (plugin.row.<key>) instead of repeating the template id. Reported only by validate_global({probe: true}).",
+      "since": "2.7.0"
+    },
+    "nac_id_declared_not_reachable": {
+      "what": "A manifest declares an id whose element is in the DOM but cannot be operated by an agent: an aria-hidden=\"true\" or inert ancestor, or a box that is not displayed. NAC.click() refuses exactly these with NacError('hidden'), so the manifest advertises a surface the protocol cannot drive.",
+      "fix": "Either reveal the element when it is advertised, or stop declaring it while it is hidden (a manifest can be synced with syncPlugin when the view opens). Reported only by validate_global({probe: true}).",
+      "since": "2.7.0"
     }
   },
   "global_buckets": {
@@ -185,6 +195,14 @@
     "plugin_instance_violations": {
       "severity": "error",
       "what": "Plugin slug uniqueness is broken: the same slug is mounted more than once without distinct instance ids. Reported in its own bucket so CI can gate on it separately."
+    },
+    "ambiguous": {
+      "severity": "error",
+      "what": "The same nac_id is on two or more elements of the DOM under one manifest, so find() resolves it by document order and an agent cannot know which element it operates. Reported only when validate_global is asked to probe; the duplicates bucket does not cover it, because that one compares manifests to each other and never the DOM to itself."
+    },
+    "unreachable": {
+      "severity": "warn",
+      "what": "A manifest declares an id whose element is mounted but cannot be operated: an aria-hidden or inert ancestor, or a box that is not displayed. click() refuses exactly these with NacError('hidden'), so the manifest advertises a surface the protocol cannot drive. Reported only when validate_global is asked to probe."
     }
   },
   "level_requirements": {
@@ -261,7 +279,7 @@
       "machine_checkable": true,
       "check": "static",
       "falsified_by": [],
-      "note": "Decidable only in the NEGATIVE, and that is the whole of it. A manifest that carries no provenance block definitively does not satisfy this, so the validator can FAIL it. Whether a block that IS present is authentic cannot be decided: the validator has no tenant secret, and -- measured while building the validator for audit N-18 -- the runtime exposes no manifest verification at all. NAC.sign_provenance / NAC.verify_provenance operate on an event's detail.source, never on a manifest, so there is nothing on the page that can say 'I verified this'. Tracked as audit N-36. Until that exists, this requirement reports fail or unverified and never pass, which is why no tool can assert level 3 today.",
+      "note": "Decidable in the POSITIVE since 2.7.0, which is new. A manifest that carries no provenance block definitively does not satisfy this, so the validator FAILS it -- that half always worked. The other half did not exist: the runtime exposed no manifest verification at all, so a block that WAS present could only be reported unverified and no tool could ever assert level 3 (audit N-36). 2.7.0 implements section 7.2: register() verifies the signature against the tenant secret the host registered and records the answer, and NAC.manifest_provenance(slug) publishes it on the page. The decider now separates three answers -- verified (pass), present and REFUSED by the runtime (fail), present with no secret registered so nobody on the page can tell (unverified). The validator still holds no tenant secret and never will: what changed is that it can ask the page what the page could verify. Audit N-36 is closed.",
       "decider": "manifest_hmac_block_present",
       "requires_drive": false
     },
@@ -277,7 +295,7 @@
       "machine_checkable": true,
       "check": "static",
       "falsified_by": [],
-      "note": "Same call as the level 2 requirement above with a stricter threshold: zero findings of ANY severity. Gap measured while building the validator for audit N-18: validate_global() takes NO arguments and never reads `probe`, although SPEC.md section 10.1 publishes the signature as validate_global(opts?: {probe?: boolean}). So passing {probe: true} is accepted and ignored, and this check is exactly the level 2 one with a stricter threshold rather than the deeper probing the sentence implies. Tracked as audit N-35.",
+      "note": "Same call as the level 2 requirement above with a stricter threshold: zero findings of ANY severity. Through 2.6 that was ALL it was, because validate_global() took no arguments and never read `probe` although SPEC.md published the signature as validate_global(opts?: {probe?: boolean}) -- so passing {probe: true} was accepted and ignored and this check was the level 2 check with a higher bar rather than the deeper inspection the sentence implies (audit N-35). 2.7.0 defines and implements probing: two further buckets, `ambiguous` (one declared id on 2+ DOM nodes, so find() resolves it by document order) and `unreachable` (mounted but behind aria-hidden / inert / not displayed, which is what click() refuses). Both are empty unless asked for, so the level 2 requirement is unaffected. Audit N-35 is closed.",
       "decider": "validate_global_no_findings",
       "requires_drive": false
     }

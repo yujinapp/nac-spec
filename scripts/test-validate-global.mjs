@@ -61,8 +61,8 @@ ok('the validator returns named buckets, not a flat array',
 ok('a manifest in the canonical elements[] shape is seen at all',
   result.total_ids > 0, 'total_ids = ' + result.total_ids);
 
-ok('the canonical ids are all counted (4 from alpha, 1 shared, 1 legacy)',
-  result.total_ids === 5, 'total_ids = ' + result.total_ids);
+ok('the canonical ids are all counted (6 from alpha, 1 shared, 1 legacy)',
+  result.total_ids === 7, 'total_ids = ' + result.total_ids);
 
 ok('a manifest in the legacy nac_id shape is still read',
   result.unmounted.some((i) => i.nac_id === 'legacy.old_style'));
@@ -103,6 +103,70 @@ ok('each bucket uses its own code, never another condition\'s',
   new Set(firstCodes).size === FIXTURE_BUCKETS.length && firstCodes.every(Boolean),
   FIXTURE_BUCKETS.map((b, i) => b + '=' + firstCodes[i]).join(' '));
 
+/* ------------------------------------------------- 2.7.0: the probe pass
+   TF-A16 / audit N-35. The signature validate_global(opts?: {probe?:
+   boolean}) has been published since 2.5 and the function took no
+   arguments: {probe:true} was accepted and IGNORED, so the level 3 check
+   of section 8 was the level 2 check with a stricter threshold. These
+   assertions are about the argument being read at all, and about the two
+   buckets it turns on being the two conditions a comparison of lists
+   cannot see.
+   ---------------------------------------------------------------------- */
+
+const plain = loadRuntimeInFixtureDom({ probe: false }).result;
+
+ok('called with no opts, the report says it did not probe',
+  plain.probed === false, String(plain.probed));
+
+ok('called with no opts, the two probe buckets exist and are empty',
+  Array.isArray(plain.ambiguous) && plain.ambiguous.length === 0
+  && Array.isArray(plain.unreachable) && plain.unreachable.length === 0,
+  JSON.stringify([plain.ambiguous, plain.unreachable]));
+
+ok('a 2.5 caller reads the same verdict as before: the probe buckets do not move ok',
+  plain.ok === false && plain.has_errors === true,
+  'ok=' + plain.ok + ' has_errors=' + plain.has_errors);
+
+ok('asked to probe, the report says so',
+  result.probed === true, String(result.probed));
+
+ok('the ambiguity is the id painted twice, and it says how many times',
+  result.ambiguous.length === 1
+  && result.ambiguous[0].nac_id === 'alpha.twin'
+  && result.ambiguous[0].count === 2,
+  JSON.stringify(result.ambiguous));
+
+ok('an ambiguous id is an error, because it does not resolve to one element',
+  result.ambiguous.every((i) => i.severity === 'error'));
+
+ok('the unreachable one is the declared id behind aria-hidden, with the reason',
+  result.unreachable.length === 1
+  && result.unreachable[0].nac_id === 'alpha.buried'
+  && result.unreachable[0].reason === 'aria_hidden',
+  JSON.stringify(result.unreachable));
+
+ok('unreachable is a warning: a view that is closed is not a defect',
+  result.unreachable.every((i) => i.severity === 'warn'));
+
+ok('a declared id that is mounted and reachable is in neither probe bucket',
+  !result.ambiguous.some((i) => i.nac_id === 'alpha.ok')
+  && !result.unreachable.some((i) => i.nac_id === 'alpha.ok'));
+
+ok('an id nothing declares is not probed: it is already an orphan',
+  !result.unreachable.some((i) => i.nac_id === 'nobody.declares.me')
+  && !result.ambiguous.some((i) => i.nac_id === 'nobody.declares.me'));
+
+/* Probing reads the DOM and the computed style and must touch neither.
+   Two runs over the same document, compared field by field minus the
+   clock, is the cheapest honest proof of that. */
+{
+  const a = loadRuntimeInFixtureDom({ probe: true }).result;
+  const b = loadRuntimeInFixtureDom({ probe: true }).result;
+  const strip = (r) => JSON.stringify({ ...r, timestamp: 0 });
+  ok('probing twice produces the same report: it mutates nothing',
+    strip(a) === strip(b));
+}
+
 /* -------------------------------------------------------------- RED CASES */
 
 /* 1. The N-33 defect itself: the collector stops reading elements[]. */
@@ -118,7 +182,7 @@ ok('each bucket uses its own code, never another condition\'s',
      exactly the asymmetry N-33 was -- the documented shape invisible, the
      legacy one fine. */
   redOk('a collector blind to elements[] is refused: only the legacy id survives',
-    broken.total_ids === 1 && result.total_ids === 5,
+    broken.total_ids === 1 && result.total_ids === 7,
     'total_ids = ' + broken.total_ids + ' (whole runtime: ' + result.total_ids + ')');
   redOk('a collector blind to elements[] is refused: declared ids turn into orphans',
     (broken.orphans || []).some((i) => i.nac_id === 'alpha.ok'));
@@ -161,6 +225,78 @@ for (const [code, bucket] of [
     loadRuntimeInFixtureDom({ mutate: (src) => src.replace('a pattern that is not in the runtime', 'x') });
   } catch (e) { threw = /matched nothing/.test(String(e.message)); }
   redOk('a mutation that matches nothing is refused instead of passing green', threw);
+}
+
+/* 5. The N-35 defect itself, planted back: the argument stops being read. */
+{
+  const run = planted((src) => src.replace(
+    "    const probe = !!(opts && opts.probe);",
+    "    const probe = false;"));
+  const broken = run.result || {};
+  redOk('a validator that ignores opts.probe is refused',
+    !run.unavailable && broken.probed === false
+      && (broken.ambiguous || []).length === 0
+      && (broken.unreachable || []).length === 0,
+    run.unavailable || 'probed=' + broken.probed);
+}
+
+/* 6. The ambiguity finding, removed: the fixture still paints the id twice. */
+{
+  const run = planted((src) => src.replace(
+    "            code:     'nac_id_ambiguous_in_dom',", "            code: null,"));
+  const broken = run.result || {};
+  redOk('an ambiguous item with no code is refused',
+    !run.unavailable && (broken.ambiguous || []).length > 0
+      && broken.ambiguous.every((i) => !i.code),
+    run.unavailable || JSON.stringify((broken.ambiguous || []).map((i) => i.code)));
+}
+
+/* 7. The reachability predicate, blinded. */
+{
+  const run = planted((src) => src.replace(
+    "      if (el.closest && el.closest('[aria-hidden=\"true\"]')) return 'aria_hidden';",
+    "      if (false) return 'aria_hidden';"));
+  const broken = run.result || {};
+  redOk('a probe blind to aria-hidden is refused: the buried id disappears',
+    !run.unavailable && (broken.unreachable || []).length === 0
+      && result.unreachable.length === 1,
+    run.unavailable || JSON.stringify(broken.unreachable));
+}
+
+/* 8. The whole predicate answering "reachable" to everything. */
+{
+  const run = planted((src) => src.replace(
+    "  function _probeUnreachable(el) {\n    if (!el) return null;",
+    "  function _probeUnreachable(el) {\n    if (el) return null;"));
+  const broken = run.result || {};
+  redOk('a predicate that always answers reachable is refused',
+    !run.unavailable && (broken.unreachable || []).length === 0,
+    run.unavailable || JSON.stringify(broken.unreachable));
+}
+
+/* 9. The hard-error gate: ambiguity must count as an error on its own.
+      Two defects at once on purpose -- duplicates silenced AND ambiguity
+      dropped from the gate -- because with duplicates firing the fixture
+      cannot tell the two sources of has_errors apart. */
+{
+  const runA = planted((src) => src.replace(
+    "        out.duplicates.push({", "        [].push({"));
+  const brokenA = runA.result || {};
+  redOk('with duplicates silenced, an ambiguous id still raises has_errors',
+    !runA.unavailable && (brokenA.duplicates || []).length === 0
+      && (brokenA.ambiguous || []).length === 1
+      && brokenA.has_errors === true && brokenA.ok === false,
+    runA.unavailable || 'has_errors=' + brokenA.has_errors + ' ok=' + brokenA.ok);
+
+  const runB = planted((src) => src
+    .replace("        out.duplicates.push({", "        [].push({")
+    .replace("out.has_errors = out.duplicates.length > 0 || out.ambiguous.length > 0;",
+             "out.has_errors = out.duplicates.length > 0;"));
+  const brokenB = runB.result || {};
+  redOk('an ambiguous id dropped from the gate is refused',
+    !runB.unavailable && (brokenB.ambiguous || []).length === 1
+      && brokenB.has_errors === false,
+    runB.unavailable || 'has_errors=' + brokenB.has_errors);
 }
 
 console.log('');

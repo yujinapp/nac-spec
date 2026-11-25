@@ -7,7 +7,7 @@ const _g = typeof globalThis !== 'undefined' ? globalThis : (typeof window !== '
    =====================================================================
 
    AUTHORITATIVE VERSION CONSTANT: see the global.NAC export at the
-   bottom of this file. `version: '2.6.1', spec_version: '2.6'`
+   bottom of this file. `version: '2.7.0', spec_version: '2.7'`
    is the normative declaration. The dated changelog sections below are
    historical notes; if they ever drift from the export, the export
    wins.
@@ -727,7 +727,7 @@ const _g = typeof globalThis !== 'undefined' ? globalThis : (typeof window !== '
 
   /* ONE definition of "visible" (TF-A12).
 
-     Until 2.6.1 there were two, both published, and they disagreed:
+     Until 2.7.0 there were two, both published, and they disagreed:
 
        _hashIsEffectivelyVisible  fed the `visible` key of the
                                   concurrency hash. Looked at
@@ -1299,6 +1299,26 @@ const _g = typeof globalThis !== 'undefined' ? globalThis : (typeof window !== '
      of identical warnings per session. Key by (event_type, field).
      Reset by calling NAC.__resetLegacyWarnDedup() (test-only). */
   const _legacyWarnSeen = Object.create(null);
+  /* 2.7.0 (TF-A03) -- THE REMOVAL PROMISE IS WITHDRAWN, and this
+     message is where it was being made. It said "Will be removed in
+     v2.0" to every adopter's console; v2.0 shipped, so did 2.1
+     through 2.6, and the fields are all still here. A promise that
+     outlives three majors is not a deprecation, it is noise that
+     teaches authors to ignore the warning.
+
+     It is withdrawn rather than kept and honoured because the fields
+     are LOAD-BEARING, which no document noticed: the event matcher
+     that decides whether an event belongs to an element READS
+     from_nac_id / target_nac_id / over_nac_id / nac_id / id /
+     step_id as resolution keys (see _eventMatchesElement below).
+     Removing them would not retire six lines, it would silently
+     break wait_for() and assert_event_fired() on any host that
+     emits only the alias -- which is exactly the shape of host the
+     aliases exist for.
+
+     So: the alias stays, the canonical is still the one to write,
+     and the warning says that without naming a version it cannot
+     keep. Decision D-12, owner delegation of 2026-11-24. */
   function _legacyWarn(eventType, field, canonical) {
     const key = eventType + '::' + field;
     if (_legacyWarnSeen[key]) return;
@@ -1306,7 +1326,9 @@ const _g = typeof globalThis !== 'undefined' ? globalThis : (typeof window !== '
     if (typeof console !== 'undefined' && console.warn) {
       console.warn('[NAC] legacy_event_field: ' + eventType +
         ' detail.' + field + ' is a legacy alias. Use detail.' +
-        canonical + ' instead. Will be removed in v2.0.');
+        canonical + ' instead. The alias is frozen, not scheduled ' +
+        'for removal: the event matcher resolves it (SPEC 7.4, ' +
+        'decision D-12).');
     }
   }
 
@@ -2190,7 +2212,7 @@ const _g = typeof globalThis !== 'undefined' ? globalThis : (typeof window !== '
 
       /* OFF UNTIL THE HOST SAYS WHERE (TF-A11).
 
-         What this did before 2.6.1: it POSTed the ENTIRE contents of
+         What this did before 2.7.0: it POSTed the ENTIRE contents of
          the edited textarea to
 
            (window.NacChat && window.NacChat._endpoint)
@@ -2329,17 +2351,36 @@ const _g = typeof globalThis !== 'undefined' ? globalThis : (typeof window !== '
     let manifest;
     if (typeof arg1 === 'string' && arg2 && typeof arg2 === 'object') {
       manifest = arg2;
-      if (!manifest.plugin_slug) manifest.plugin_slug = arg1;
     } else {
       manifest = arg1;
     }
     if (!manifest || typeof manifest !== 'object') {
       throw NacError('invalid', 'manifest object required');
     }
+    /* 2.7.0 (sec 7.2): the signed body is the manifest AS THE HOST
+       BUILT IT. Snapshot it here, before the three defaults below
+       change the bytes -- a host that signs {plugin_slug, elements}
+       and calls register('invoice', m) would otherwise sign one
+       object and have the runtime verify another, and the failure
+       would look like a bad secret. */
+    const _signedBody = (manifest.provenance && manifest.provenance.signature)
+      ? _manifestCanonicalString(manifest)
+      : null;
+    if (typeof arg1 === 'string' && arg2 === manifest && !manifest.plugin_slug) {
+      manifest.plugin_slug = arg1;
+    }
     const slug = String(manifest.plugin_slug || '').trim();
     if (!slug) throw NacError('invalid', 'manifest.plugin_slug required');
     if (!manifest.version) manifest.version = '1.0.0';
     if (!manifest.nac_version) manifest.nac_version = '1.0';
+
+    /* 2.7.0 (sec 7.2, TF-A17): manifest authenticity. Throws when a
+       provenance.signature is present and no registered tenant secret
+       matches it; records what it could tell either way, so a
+       validator can ask NAC.manifest_provenance(slug) instead of
+       assuming. No secret registered = no check and no change for
+       every adopter who never set one. */
+    _recordManifestProvenance(slug, manifest, _signedBody);
 
     /* v2.5 / RFC V24-01 -- synchronous slug uniqueness gate.
        Throws NacError('duplicate_plugin_no_instance_id', ...) when
@@ -2543,6 +2584,12 @@ const _g = typeof globalThis !== 'undefined' ? globalThis : (typeof window !== '
   function unregister(slug) {
     delete _manifests[slug];
     delete _instances[slug];
+    /* 2.7.0 (sec 7.2): the authenticity record is about the manifest
+       that WAS registered. Leaving it behind would let a validator
+       read "verified" for a plugin that is no longer mounted. */
+    if (typeof _manifestProvenance !== 'undefined') {
+      delete _manifestProvenance[slug];
+    }
   }
 
   function manifest(slug) {
@@ -2574,17 +2621,24 @@ const _g = typeof globalThis !== 'undefined' ? globalThis : (typeof window !== '
      in one atomic step. Single source of truth for OCC. */
   function syncPlugin(arg1, arg2) {
     let m;
+    let twoArg = false;
     if (typeof arg1 === 'string' && arg2 && typeof arg2 === 'object') {
       /* (slug, manifest) form -- match register's calling convention. */
       m = Object.assign({}, arg2);
-      if (!m.plugin_slug) m.plugin_slug = arg1;
+      twoArg = true;
+      /* 2.7.0 (sec 7.2): plugin_slug used to be injected HERE, which
+         changed the bytes of a signed manifest before register() could
+         hash them -- a host that signed {elements} and called
+         syncPlugin('invoice', m) got a signature_mismatch that looked
+         like a wrong secret. register() injects it now, after taking
+         its snapshot, and both call forms go through that one place. */
     } else if (arg1 && typeof arg1 === 'object') {
       m = arg1;
     } else {
       throw NacError('invalid',
         'syncPlugin: requires (manifest) or (slug, manifest)');
     }
-    const slug = m.plugin_slug;
+    const slug = m.plugin_slug || (twoArg ? arg1 : null);
     if (!slug || typeof slug !== 'string') {
       throw NacError('invalid',
         'syncPlugin: manifest.plugin_slug required (non-empty string)');
@@ -2600,7 +2654,7 @@ const _g = typeof globalThis !== 'undefined' ? globalThis : (typeof window !== '
     /* Delegate to register() so validation + storage code-path stays
        exactly one place. If register throws (strict validation), the
        prior entry is GONE -- caller's responsibility to handle. */
-    register(m);
+    if (twoArg) register(arg1, m); else register(m);
     /* Bump V24-04 OCC version on REPLACE only. First-add is a normal
        register: the boot tree_version already reflects the new plugin
        and subscribers do not need to refresh anything that did not
@@ -3026,7 +3080,7 @@ const _g = typeof globalThis !== 'undefined' ? globalThis : (typeof window !== '
   }
 
   /* The agent-facing `visible`. One predicate with the hash since
-     2.6.1 -- see the long note on _isPerceivable for why the two used
+     2.7.0 -- see the long note on _isPerceivable for why the two used
      to disagree and which way the disagreement was settled. This also
      stops throwing in an environment with no defaultView. */
   function _isVisible(el) {
@@ -3288,7 +3342,7 @@ const _g = typeof globalThis !== 'undefined' ? globalThis : (typeof window !== '
        column_nac_id and filter_nac_id as nac_id matches. */
     'sort-control':     ['nac:table:sort_changed'],
     'filter-control':   ['nac:table:filter_changed'],
-    /* v2.6.1: `button` made EXPLICIT. SPEC.md section 1 says the
+    /* v2.7.0: `button` made EXPLICIT. SPEC.md section 1 says the
        runtime treats this role as `action`, and it did -- but only by
        falling through the `||` below, which is indistinguishable from
        a role nobody thought about. The fallback was right for this one
@@ -3450,7 +3504,7 @@ const _g = typeof globalThis !== 'undefined' ? globalThis : (typeof window !== '
     const successEvents = [family[0]];
     const failureEvents = family.length > 1 ? [family[1]] : [];
     if (role !== 'action') {
-      /* Deduplicated since 2.6.1. A role with no family of its own
+      /* Deduplicated since 2.7.0. A role with no family of its own
          falls back to the action family above and then had it pushed
          again, so the timeout message read "did not emit any of
          [nac:action:succeeded, nac:action:succeeded,
@@ -3598,7 +3652,13 @@ const _g = typeof globalThis !== 'undefined' ? globalThis : (typeof window !== '
               d.stepper_id === nac_id || d.carousel_id === nac_id ||
               d.timeline_id === nac_id || d.option_id === nac_id ||
               d.table_id === nac_id ||
-              /* v1.6.x legacy aliases (deprecated, removed in v2.0). */
+              /* v1.6.x legacy aliases. NOT deprecated-with-a-date any
+                 more (D-12, 2026-11-24): these six are RESOLUTION KEYS
+                 -- this is the code that reads them -- so the v2.0
+                 removal the comment used to announce would have broken
+                 event resolution for any host emitting only an alias.
+                 Frozen: they resolve for good, the canonical field is
+                 still the one to emit. */
               d.nac_id === nac_id || d.from_nac_id === nac_id ||
               d.target_nac_id === nac_id || d.id === nac_id ||
               d.column_nac_id === nac_id || d.filter_nac_id === nac_id ||
@@ -4908,13 +4968,54 @@ const _g = typeof globalThis !== 'undefined' ? globalThis : (typeof window !== '
      emission.)
 
      A NAC-3 codebase that wants drift to be a CI blocker should run
-     this in addition to the per-plugin validate(slug) loop. */
-  function validate_global() {
+     this in addition to the per-plugin validate(slug) loop.
+
+     THE opts ARGUMENT (2.7.0, audit N-35 / TF-A16). SPEC.md section
+     5.2 has published the signature as
+     validate_global(opts?: {probe?: boolean}) since 2.5, and section
+     8 keys two conformance levels on it: level 2 wants
+     validate_global({probe: false}) with zero error findings, level 3
+     wants validate_global({probe: true}) with zero findings of ANY
+     severity. This function TOOK NO ARGUMENTS. Passing {probe:true}
+     was accepted and ignored, so the level 3 check was the level 2
+     check with a stricter threshold and the word "probe" meant
+     nothing -- measured while building the reference validator, and
+     written into scripts/contract-api.meta.json as the reason no tool
+     could decide that requirement.
+
+     What probing IS, now that it is defined: the static half of this
+     validator compares two LISTS -- the manifests and the ids present
+     in the DOM. It never asks whether a declared element can actually
+     be reached, so the two failures an agent hits most do not appear
+     in the report:
+
+       ambiguous    the same nac_id is on 2+ DOM nodes under ONE
+                    manifest. find() takes the first, so click()
+                    silently operates on whichever node the document
+                    happens to list first. The duplicates bucket does
+                    NOT cover this: it compares manifests to each
+                    other, not the DOM to itself.
+       unreachable  the element is mounted but an agent cannot touch
+                    it -- an aria-hidden or inert ancestor, or a box
+                    that is not displayed. click() would reject it
+                    with NacError('hidden'), so the manifest declares
+                    a surface the protocol cannot operate.
+
+     Both buckets exist in the report ALWAYS, and are empty unless
+     probe is true: a consumer reading the shape does not have to
+     branch on the argument, and a caller who never passes opts gets
+     exactly the report 2.5 gave them. Probing reads the DOM and
+     reads computed style; it clicks nothing and mutates nothing. */
+  function validate_global(opts) {
+    const probe = !!(opts && opts.probe);
     const out = {
       ok: true,
+      probed: probe,
       duplicates: [],
       orphans:    [],
       unmounted:  [],
+      ambiguous:  [],
+      unreachable: [],
       convention_violations: [],
       /* v2.5 / RFC V24-01: plugin slug uniqueness findings live in
          their own bucket so CI integrations can gate on them
@@ -4974,12 +5075,15 @@ const _g = typeof globalThis !== 'undefined' ? globalThis : (typeof window !== '
        - if not in idIndex, it is an orphan.
        - track DOM-side seen ids to compute unmounted = manifest \ DOM. */
     const inDom = Object.create(null);
+    const domNodes = Object.create(null);
     if (typeof document !== 'undefined') {
       const all = document.querySelectorAll('[data-nac-id]');
       Array.prototype.forEach.call(all, function (el) {
         const id = el.getAttribute('data-nac-id');
         if (!id) return;
         inDom[id] = true;
+        if (!domNodes[id]) domNodes[id] = [];
+        domNodes[id].push(el);
         if (!idIndex[id]) {
           /* Orphan in DOM but not in any manifest. Note: tabs
              frequently are declared in DOM-only because the host
@@ -5010,6 +5114,38 @@ const _g = typeof globalThis !== 'undefined' ? globalThis : (typeof window !== '
       }
     }
 
+    /* 2.7.0: the probe pass (opts.probe). Only declared ids are
+       probed: an id nothing declares is already reported as an
+       orphan, and a brownfield page full of them is the normal case
+       this validator was built to tolerate. */
+    if (probe && typeof document !== 'undefined') {
+      for (const id in idIndex) {
+        const nodes = domNodes[id] || [];
+        if (nodes.length >= 2) {
+          out.ambiguous.push({
+            code:     'nac_id_ambiguous_in_dom',
+            severity: 'error',
+            nac_id: id, count: nodes.length,
+            plugin: idIndex[id][0],
+            hint:   'find() resolves the first match, so which element an '
+                  + 'agent operates depends on document order',
+          });
+        }
+        if (nodes.length === 1) {
+          const why = _probeUnreachable(nodes[0]);
+          if (why) {
+            out.unreachable.push({
+              code:     'nac_id_declared_not_reachable',
+              severity: 'warn',
+              nac_id: id, reason: why,
+              plugin: idIndex[id][0],
+              hint:   'click() would reject this id with NacError(hidden)',
+            });
+          }
+        }
+      }
+    }
+
     /* v1.6.1: tolerated_violations support. Hosts retiring historic
        findings incrementally can register a tolerated set via
        NAC.set_validation_tolerance({tolerated:[...]}); each finding
@@ -5027,7 +5163,8 @@ const _g = typeof globalThis !== 'undefined' ? globalThis : (typeof window !== '
         const k = String(t.kind || '') + '::' + String(t.nac_id || '');
         tolSet[k] = t.until || true;
       });
-      ['duplicates', 'orphans', 'unmounted', 'convention_violations'].forEach(function (kind) {
+      ['duplicates', 'orphans', 'unmounted', 'ambiguous', 'unreachable',
+       'convention_violations'].forEach(function (kind) {
         const kept = [];
         out[kind].forEach(function (item) {
           const k = kind + '::' + item.nac_id;
@@ -5044,13 +5181,47 @@ const _g = typeof globalThis !== 'undefined' ? globalThis : (typeof window !== '
       });
     }
 
-    out.ok = !out.duplicates.length;
+    /* 2.7.0: ambiguous joins duplicates in the hard-error gate. Both
+       mean the same thing to an agent -- an id that does not resolve
+       to one element -- and the bucket is empty unless the caller
+       asked to probe, so a 2.5 caller sees the same booleans. */
+    out.ok = !out.duplicates.length && !out.ambiguous.length;
     /* v1.6.1: explicit has_errors flag for CI integration. Drift
        findings (duplicates) are hard-errors per spec sec 7.3.2;
        orphans + unmounted + convention_violations stay informative
        unless the host explicitly opts in via tolerance config. */
-    out.has_errors = out.duplicates.length > 0;
+    out.has_errors = out.duplicates.length > 0 || out.ambiguous.length > 0;
     return out;
+  }
+
+  /* Why an element a manifest declares cannot be operated, or null.
+     The three reasons are the ones click() itself refuses on, so the
+     probe and the verb agree: a probe that reported something click()
+     accepts, or missed something it rejects, would be worse than no
+     probe. Everything is in a try: a host whose getComputedStyle
+     throws gets a report without this bucket, not an exception out of
+     a validator. */
+  function _probeUnreachable(el) {
+    if (!el) return null;
+    try {
+      if (el.closest && el.closest('[aria-hidden="true"]')) return 'aria_hidden';
+    } catch (_) {}
+    try {
+      if (el.closest && el.closest('[inert]')) return 'inert_ancestor';
+    } catch (_) {}
+    try {
+      const view = (el.ownerDocument && el.ownerDocument.defaultView)
+        || (typeof window !== 'undefined' ? window : null);
+      if (view && typeof view.getComputedStyle === 'function') {
+        const st = view.getComputedStyle(el);
+        if (st) {
+          if (st.display === 'none') return 'not_displayed';
+          if (st.visibility === 'hidden') return 'not_displayed';
+          if (String(st.opacity) === '0') return 'not_displayed';
+        }
+      }
+    } catch (_) {}
+    return null;
   }
 
   /* v1.6.1: tolerance config storage + setter. The shape:
@@ -6609,6 +6780,8 @@ const _g = typeof globalThis !== 'undefined' ? globalThis : (typeof window !== '
 
     source.setAttribute('data-nac-state', 'dragging');
     /* v1.7.0: emit canonical source_id + legacy from_nac_id alias.
+       The alias is frozen, not pending removal (D-12): the matcher
+       resolves events by it.
        Plugin scope from the source's data-nac-plugin ancestor so
        sec 6.2.1 universal base (plugin + plugin_instance_id) is
        satisfied. v1.7 round 3 conformance FAILed without these. */
@@ -6621,7 +6794,7 @@ const _g = typeof globalThis !== 'undefined' ? globalThis : (typeof window !== '
     };
     _emit('nac:drag:started', Object.assign({}, dragPluginCtx, {
       source_id:   source_nac_id,
-      from_nac_id: source_nac_id, /* legacy, removed v2.0 */
+      from_nac_id: source_nac_id, /* legacy alias, frozen (D-12) */
     }));
 
     /* The settle delay, now the HOST's choice (TF-A02).
@@ -6656,12 +6829,12 @@ const _g = typeof globalThis !== 'undefined' ? globalThis : (typeof window !== '
           _emit('nac:drag:over', Object.assign({}, dragPluginCtx, {
             source_id:   source_nac_id,           /* v1.7.0 canonical */
             target_id:   target_nac_id,           /* v1.7.0 canonical */
-            from_nac_id: source_nac_id,           /* legacy, drop v2.0 */
-            over_nac_id: target_nac_id,           /* legacy, drop v2.0 */
+            from_nac_id: source_nac_id,           /* legacy, frozen D-12 */
+            over_nac_id: target_nac_id,           /* legacy, frozen D-12 */
           }));
           /* Remove a "drop here" placeholder, IF THE HOST DECLARED ONE.
 
-             TF-A01. Until 2.6.1 this line was:
+             TF-A01. Until 2.7.0 this line was:
 
                var empty = target.querySelector('.ne-drag-empty');
                if (empty) empty.parentNode.removeChild(empty);
@@ -6728,8 +6901,8 @@ const _g = typeof globalThis !== 'undefined' ? globalThis : (typeof window !== '
           _emit('nac:drag:dropped', Object.assign({}, dragPluginCtx, {
             source_id:     source_nac_id,         /* v1.7.0 canonical */
             target_id:     target_nac_id,         /* v1.7.0 canonical */
-            from_nac_id:   source_nac_id,         /* legacy, drop v2.0 */
-            target_nac_id: target_nac_id,         /* legacy, drop v2.0 */
+            from_nac_id:   source_nac_id,         /* legacy, frozen D-12 */
+            target_nac_id: target_nac_id,         /* legacy, frozen D-12 */
             value:         opts.value !== undefined ? opts.value : null,
           }));
           resolve({ ok: true, source: source_nac_id, target: target_nac_id });
@@ -6738,7 +6911,7 @@ const _g = typeof globalThis !== 'undefined' ? globalThis : (typeof window !== '
           target.setAttribute('data-nac-state', 'idle');
           _emit('nac:drag:cancelled', Object.assign({}, dragPluginCtx, {
             source_id:   source_nac_id,           /* v1.7.0 canonical */
-            from_nac_id: source_nac_id,           /* legacy, drop v2.0 */
+            from_nac_id: source_nac_id,           /* legacy, frozen D-12 */
             reason:      'aborted',
             error:       err && err.message ? err.message : String(err),
           }));
@@ -7209,6 +7382,413 @@ const _g = typeof globalThis !== 'undefined' ? globalThis : (typeof window !== '
     }
     return hex;
   }
+
+  /* ---------- 2.7.0: manifest authenticity (sec 7.2) ------------
+
+     WHAT THIS CLOSES. Section 7.2 has published, since 1.9, a worked
+     example of an HMAC-signed manifest: set the tenant secret, pass a
+     provenance block to register(), and "the runtime computes the
+     expected HMAC over a stable serialisation of the manifest
+     (excluding the signature itself) and rejects manifests whose
+     signature does not match". None of that existed. sign_provenance /
+     verify_provenance (above) sign an EVENT's detail.source and have
+     never looked at a manifest, and register() stored whatever object
+     it was handed. So conformance level 3 -- whose first requirement
+     is "carries HMAC-signed manifests" -- could not be asserted by any
+     tool, which is the measured finding audit N-36 / PND-045 records
+     and what scripts/contract-api.meta.json says in the note on that
+     requirement: "the runtime exposes no manifest verification at all
+     ... which is why no tool can assert level 3 today".
+
+     WHY A HAND-WRITTEN SHA-256 AND NOT SubtleCrypto. Because
+     register() is SYNCHRONOUS and throws -- that is its whole
+     contract, and STRICT_VALIDATION made it a hard gate in 2.3.
+     crypto.subtle.sign returns a Promise, so a register() built on it
+     could only verify AFTER returning: the manifest would already be
+     live, the host would already have gone on to click things, and the
+     rejection would arrive as a console message in a later tick. That
+     is silent damage with extra steps. A synchronous digest is ~70
+     lines, has fixed test vectors anybody can check (FIPS 180-4 for
+     the digest, RFC 4231 for the HMAC -- both are in
+     runtime/test/manifest-hmac.mjs), needs no DOM, no network and no
+     Node built-in, and lets the signature be refused at the only
+     moment where refusing costs nothing.
+
+     WHAT IT DOES NOT DO, said plainly: it does not make a manifest
+     trustworthy. The secret lives in the page, so an agent with
+     user-level access reads it (sec 7.3 says exactly this). What it
+     buys is the multi-tenant case 7.2 names -- tenant A cannot hand
+     tenant B's host a manifest it did not sign -- and an answer to
+     "can anything here say it verified this?" that is not "no". */
+
+  const _SHA256_K = [
+    0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5,
+    0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+    0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3,
+    0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+    0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc,
+    0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+    0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7,
+    0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+    0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13,
+    0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+    0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3,
+    0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+    0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5,
+    0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+    0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208,
+    0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2,
+  ];
+
+  function _rotr32(x, n) { return ((x >>> n) | (x << (32 - n))) >>> 0; }
+
+  /* UTF-8 bytes without TextEncoder, so the digest works in any host
+     that can run the rest of this file (old WebViews included). */
+  function _utf8Bytes(str) {
+    str = String(str);
+    if (typeof TextEncoder !== 'undefined') {
+      return new TextEncoder().encode(str);
+    }
+    const out = [];
+    for (let i = 0; i < str.length; i++) {
+      let c = str.charCodeAt(i);
+      if (c < 0x80) { out.push(c); continue; }
+      if (c < 0x800) {
+        out.push(0xc0 | (c >> 6), 0x80 | (c & 0x3f));
+        continue;
+      }
+      if (c >= 0xd800 && c <= 0xdbff && i + 1 < str.length) {
+        const lo = str.charCodeAt(i + 1);
+        if (lo >= 0xdc00 && lo <= 0xdfff) {
+          c = 0x10000 + ((c - 0xd800) << 10) + (lo - 0xdc00);
+          i++;
+          out.push(0xf0 | (c >> 18), 0x80 | ((c >> 12) & 0x3f),
+                   0x80 | ((c >> 6) & 0x3f), 0x80 | (c & 0x3f));
+          continue;
+        }
+      }
+      out.push(0xe0 | (c >> 12), 0x80 | ((c >> 6) & 0x3f),
+               0x80 | (c & 0x3f));
+    }
+    return new Uint8Array(out);
+  }
+
+  /* SHA-256 over bytes -> Uint8Array(32). FIPS 180-4. */
+  function _sha256Bytes(bytes) {
+    const H = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a,
+               0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];
+    const len = bytes.length;
+    const padded = new Uint8Array((Math.floor((len + 8) / 64) + 1) * 64);
+    padded.set(bytes);
+    padded[len] = 0x80;
+    const n = padded.length;
+    const hiBits = Math.floor(len / 536870912);   /* (len * 8) >> 32 */
+    const loBits = (len * 8) >>> 0;
+    padded[n - 8] = (hiBits >>> 24) & 0xff;
+    padded[n - 7] = (hiBits >>> 16) & 0xff;
+    padded[n - 6] = (hiBits >>> 8) & 0xff;
+    padded[n - 5] = hiBits & 0xff;
+    padded[n - 4] = (loBits >>> 24) & 0xff;
+    padded[n - 3] = (loBits >>> 16) & 0xff;
+    padded[n - 2] = (loBits >>> 8) & 0xff;
+    padded[n - 1] = loBits & 0xff;
+    const w = new Array(64);
+    for (let off = 0; off < n; off += 64) {
+      for (let i = 0; i < 16; i++) {
+        const j = off + i * 4;
+        w[i] = ((padded[j] << 24) | (padded[j + 1] << 16)
+              | (padded[j + 2] << 8) | padded[j + 3]) >>> 0;
+      }
+      for (let i = 16; i < 64; i++) {
+        const x = w[i - 15], y = w[i - 2];
+        const s0 = (_rotr32(x, 7) ^ _rotr32(x, 18) ^ (x >>> 3)) >>> 0;
+        const s1 = (_rotr32(y, 17) ^ _rotr32(y, 19) ^ (y >>> 10)) >>> 0;
+        w[i] = (((w[i - 16] + s0) >>> 0) + ((w[i - 7] + s1) >>> 0)) >>> 0;
+      }
+      let a = H[0], b = H[1], c = H[2], d = H[3];
+      let e = H[4], f = H[5], g = H[6], h = H[7];
+      for (let i = 0; i < 64; i++) {
+        const S1 = (_rotr32(e, 6) ^ _rotr32(e, 11) ^ _rotr32(e, 25)) >>> 0;
+        const ch = ((e & f) ^ (~e & g)) >>> 0;
+        const t1 = (((h + S1) >>> 0) + ((ch + _SHA256_K[i]) >>> 0)
+                   + w[i]) >>> 0;
+        const S0 = (_rotr32(a, 2) ^ _rotr32(a, 13) ^ _rotr32(a, 22)) >>> 0;
+        const maj = ((a & b) ^ (a & c) ^ (b & c)) >>> 0;
+        const t2 = (S0 + maj) >>> 0;
+        h = g; g = f; f = e; e = (d + t1) >>> 0;
+        d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+      }
+      H[0] = (H[0] + a) >>> 0; H[1] = (H[1] + b) >>> 0;
+      H[2] = (H[2] + c) >>> 0; H[3] = (H[3] + d) >>> 0;
+      H[4] = (H[4] + e) >>> 0; H[5] = (H[5] + f) >>> 0;
+      H[6] = (H[6] + g) >>> 0; H[7] = (H[7] + h) >>> 0;
+    }
+    const out = new Uint8Array(32);
+    for (let i = 0; i < 8; i++) {
+      out[i * 4] = (H[i] >>> 24) & 0xff;
+      out[i * 4 + 1] = (H[i] >>> 16) & 0xff;
+      out[i * 4 + 2] = (H[i] >>> 8) & 0xff;
+      out[i * 4 + 3] = H[i] & 0xff;
+    }
+    return out;
+  }
+
+  function _bytesToHex(arr) {
+    let hex = '';
+    for (let i = 0; i < arr.length; i++) {
+      const b = arr[i].toString(16);
+      hex += b.length === 1 ? '0' + b : b;
+    }
+    return hex;
+  }
+
+  /* HMAC-SHA256, synchronous. RFC 2104 / tested against RFC 4231. */
+  function _hmacSha256Hex(secret, message) {
+    const BLOCK = 64;
+    let key = _utf8Bytes(secret);
+    if (key.length > BLOCK) key = _sha256Bytes(key);
+    const k0 = new Uint8Array(BLOCK);
+    k0.set(key);
+    const msg = _utf8Bytes(message);
+    const inner = new Uint8Array(BLOCK + msg.length);
+    const outer = new Uint8Array(BLOCK + 32);
+    for (let i = 0; i < BLOCK; i++) {
+      inner[i] = k0[i] ^ 0x36;
+      outer[i] = k0[i] ^ 0x5c;
+    }
+    inner.set(msg, BLOCK);
+    outer.set(_sha256Bytes(inner), BLOCK);
+    return _bytesToHex(_sha256Bytes(outer));
+  }
+
+  /* Stable serialisation: keys sorted at every depth, undefined
+     dropped, so two hosts that build the same manifest in a different
+     key order sign the same bytes. */
+  function _stableStringify(v) {
+    if (v === undefined) return 'null';
+    if (v === null || typeof v !== 'object') return JSON.stringify(v);
+    if (Array.isArray(v)) {
+      const items = [];
+      for (let i = 0; i < v.length; i++) items.push(_stableStringify(v[i]));
+      return '[' + items.join(',') + ']';
+    }
+    const keys = Object.keys(v).filter(function (k) {
+      return v[k] !== undefined && typeof v[k] !== 'function';
+    }).sort();
+    const parts = keys.map(function (k) {
+      return JSON.stringify(k) + ':' + _stableStringify(v[k]);
+    });
+    return '{' + parts.join(',') + '}';
+  }
+
+  /* The signed body: the whole manifest, with provenance.signature
+     removed and everything else of the provenance block KEPT -- the
+     signature covers signed_at and signed_by, so a replay cannot
+     relabel who signed it or when. */
+  function _manifestCanonicalString(m) {
+    const clone = {};
+    Object.keys(m).forEach(function (k) {
+      if (k === 'provenance') return;
+      clone[k] = m[k];
+    });
+    if (m.provenance && typeof m.provenance === 'object') {
+      const p = {};
+      Object.keys(m.provenance).forEach(function (k) {
+        if (k === 'signature') return;
+        p[k] = m.provenance[k];
+      });
+      clone.provenance = p;
+    }
+    return _stableStringify(clone);
+  }
+
+  /* Tenant secrets for MANIFEST verification. Separate store from the
+     extensions module's event-provenance secrets, and deliberately so:
+     register() lives in this file and cannot reach into that closure.
+     NAC.set_provenance_secret (extensions) FORWARDS here, so the
+     example published in section 7.2 works exactly as written. */
+  let _manifestSecrets = [];
+
+  function set_manifest_secret(s) {
+    if (typeof s === 'string') _manifestSecrets = [s];
+    else if (Array.isArray(s)) _manifestSecrets = s.slice();
+    else if (s == null) _manifestSecrets = [];
+    else {
+      throw NacError('invalid',
+        'NAC.set_manifest_secret expects a string, an array of strings, or null');
+    }
+    return _manifestSecrets.length;
+  }
+
+  /* NAC.sign_manifest(manifest, secret?) -> hex signature.
+     Sign the object you are about to hand to register(): the digest
+     covers it as you built it, BEFORE register() fills in its
+     defaults (version, nac_version, plugin_slug from the two-argument
+     form), which is why register() takes its snapshot first. */
+  function sign_manifest(manifest, secret) {
+    if (!manifest || typeof manifest !== 'object') {
+      throw NacError('invalid', 'NAC.sign_manifest: manifest object required');
+    }
+    const key = (secret != null) ? secret : _manifestSecrets[0];
+    if (typeof key !== 'string' || !key) {
+      throw NacError('invalid',
+        'NAC.sign_manifest: no secret. Pass one, or call NAC.set_manifest_secret first');
+    }
+    return _hmacSha256Hex(key, _manifestCanonicalString(manifest));
+  }
+
+  /* NAC.verify_manifest(manifest, secret?) -> boolean.
+     Constant-time compare against every registered secret, so a
+     tenant rotating a secret can hold both for the window. */
+  function verify_manifest(manifest, secret) {
+    if (!manifest || typeof manifest !== 'object') return false;
+    const prov = manifest.provenance;
+    if (!prov || typeof prov !== 'object' || !prov.signature) return false;
+    const keys = (secret != null) ? [secret] : _manifestSecrets;
+    if (!keys.length) return false;
+    const body = _manifestCanonicalString(manifest);
+    const provided = String(prov.signature);
+    let any = false;
+    for (let i = 0; i < keys.length; i++) {
+      if (typeof keys[i] !== 'string' || !keys[i]) continue;
+      const expected = _hmacSha256Hex(keys[i], body);
+      if (provided.length !== expected.length) continue;
+      let diff = 0;
+      for (let j = 0; j < provided.length; j++) {
+        diff |= provided.charCodeAt(j) ^ expected.charCodeAt(j);
+      }
+      if (diff === 0) any = true;
+    }
+    return any;
+  }
+
+  /* What register() recorded about each manifest's provenance, so a
+     validator on the page can ask instead of guessing. Shape:
+       { signed, verified, reason, signed_by, signed_at }
+     verified is true / false / null, and null is not a synonym for
+     false: it means NOBODY COULD TELL (no secret registered). A tool
+     that reports level 3 off this MUST treat null as unverified. */
+  const _manifestProvenance = Object.create(null);
+
+  function manifest_provenance(slug) {
+    if (slug === undefined) {
+      const out = {};
+      Object.keys(_manifestProvenance).forEach(function (k) {
+        out[k] = Object.assign({}, _manifestProvenance[k]);
+      });
+      return out;
+    }
+    const rec = _manifestProvenance[String(slug)];
+    return rec ? Object.assign({}, rec) : null;
+  }
+
+  /* Called from register() with the canonical string captured BEFORE
+     any default was applied. Throws when a signature is present and a
+     secret says it is wrong; stays silent when there is no signature
+     (section 7.2: a manifest MAY carry a provenance block) or no
+     secret (nothing to check against, and an adopter who never set
+     one must keep working exactly as before). */
+  function _recordManifestProvenance(slug, manifest, canonical) {
+    const prov = manifest && manifest.provenance;
+    if (!prov || typeof prov !== 'object' || !prov.signature) {
+      _manifestProvenance[slug] = {
+        signed: false, verified: null, reason: 'no_provenance_block',
+        signed_by: (prov && prov.signed_by) || null,
+        signed_at: (prov && prov.signed_at) || null,
+      };
+      return;
+    }
+    if (!_manifestSecrets.length) {
+      _manifestProvenance[slug] = {
+        signed: true, verified: null, reason: 'no_secret_registered',
+        signed_by: prov.signed_by || null,
+        signed_at: prov.signed_at || null,
+      };
+      return;
+    }
+    const provided = String(prov.signature);
+    let ok = false;
+    for (let i = 0; i < _manifestSecrets.length; i++) {
+      const key = _manifestSecrets[i];
+      if (typeof key !== 'string' || !key) continue;
+      const expected = _hmacSha256Hex(key, canonical);
+      if (provided.length !== expected.length) continue;
+      let diff = 0;
+      for (let j = 0; j < provided.length; j++) {
+        diff |= provided.charCodeAt(j) ^ expected.charCodeAt(j);
+      }
+      if (diff === 0) ok = true;
+    }
+    if (!ok) {
+      delete _manifestProvenance[slug];
+      throw NacError('invalid',
+        'manifest "' + slug + '" carries a provenance.signature that does not '
+        + 'match the HMAC of its body under any registered tenant secret '
+        + '(SPEC.md sec 7.2). Either the manifest was altered after signing, '
+        + 'or it was signed for another tenant.');
+    }
+    _manifestProvenance[slug] = {
+      signed: true, verified: true, reason: 'verified',
+      signed_by: prov.signed_by || null,
+      signed_at: prov.signed_at || null,
+    };
+  }
+
+  /* ---------- 2.7.0: NAC.set_source (sec 15.7) ------------------
+
+     Section 15.7 has published, since 2.5, that source on
+     nac:plugin:invoked / :read / :event "defaults to 'agent'; hosts
+     that wrap the runtime in a user-facing UI MAY override via the
+     existing NAC.set_source(...) mechanism (sec 7)". The mechanism
+     was not existing: there were zero occurrences of set_source in
+     js/, so every dispatch from a host where a HUMAN pressed the
+     button was sealed source:'agent', trusted:false, and an auditor
+     reading the log could not tell the two apart (D-09).
+
+     It is an ATTESTATION BY THE HOST, not a measurement, and the
+     threat model (7.3) already says an agent with user-level access
+     can do anything the user can -- including calling this. What it
+     buys is the honest case: a host with a confirmation UI in front
+     of the dispatch can say so, and every change of the claim emits
+     nac:source_changed so the override is itself in the log. */
+
+  let _dispatchSource = { source: 'agent', trusted: false };
+
+  function set_source(src) {
+    let next;
+    if (src == null) {
+      next = { source: 'agent', trusted: false };
+    } else if (typeof src === 'string') {
+      if (!src.trim()) {
+        throw NacError('invalid', 'NAC.set_source: source string must not be empty');
+      }
+      next = { source: src, trusted: false };
+    } else if (typeof src === 'object') {
+      const label = src.source !== undefined ? src.source : src.type;
+      if (typeof label !== 'string' || !label.trim()) {
+        throw NacError('invalid',
+          'NAC.set_source: {source} must be a non-empty string');
+      }
+      next = { source: label, trusted: !!src.trusted };
+    } else {
+      throw NacError('invalid',
+        'NAC.set_source expects a string, {source, trusted}, or null to reset');
+    }
+    const prev = _dispatchSource;
+    _dispatchSource = next;
+    try {
+      document.dispatchEvent(new CustomEvent('nac:source_changed', {
+        detail: {
+          source: next.source, trusted: next.trusted,
+          previous_source: prev.source, previous_trusted: prev.trusted,
+        },
+        bubbles: true, composed: true,
+      }));
+    } catch (_) { /* no document: the setter still took effect */ }
+    return Object.assign({}, next);
+  }
+
+  function get_source() { return Object.assign({}, _dispatchSource); }
 
   /* ---------- v1.9.0: recommended_remediation (sec 6.2.30) ----- */
 
@@ -8327,8 +8907,11 @@ const _g = typeof globalThis !== 'undefined' ? globalThis : (typeof window !== '
       plugin:      plugin,
       backend:     backend || null,
       request_id:  request_id,
-      source:      'agent',
-      trusted:     false,
+      /* 2.7.0 (TF-A19): sec 15.7 publishes 'agent' as the DEFAULT and
+         an override through NAC.set_source. _dispatchSource holds
+         exactly that default until a host says otherwise. */
+      source:      _dispatchSource.source,
+      trusted:     _dispatchSource.trusted,
       duration_ms: duration_ms,
       ok:          !!ok,
       error:       error || null,
@@ -8581,7 +9164,7 @@ const _g = typeof globalThis !== 'undefined' ? globalThis : (typeof window !== '
     /* Use attribute selector with CSS-safe escape via JSON.stringify
        to avoid injection when nac_id contains weird chars. */
     const safeId = '"' + String(nac_id).replace(/["\\]/g, '\\$&') + '"';
-    /* The ROOT ITSELF counts (fixed 2.6.1, found by the first test
+    /* The ROOT ITSELF counts (fixed 2.7.0, found by the first test
        this verb ever had).
 
        querySelector searches DESCENDANTS, so when `plugin` was given
@@ -8736,7 +9319,7 @@ const _g = typeof globalThis !== 'undefined' ? globalThis : (typeof window !== '
           catch (_) { matches = false; }
           if (matches) { resolve(cur); return; }
           if (Date.now() >= deadline) {
-            /* The last value is rendered DEFENSIVELY (fixed 2.6.1,
+            /* The last value is rendered DEFENSIVELY (fixed 2.7.0,
                found by the first test this verb ever had).
 
                It used to be a bare JSON.stringify(cur), and `cur` is
@@ -8826,8 +9409,8 @@ const _g = typeof globalThis !== 'undefined' ? globalThis : (typeof window !== '
 
   global.NAC = {
     __nac_v1_installed: true,
-    version:      '2.6.1',
-    spec_version: '2.6',
+    version:      '2.7.0',
+    spec_version: '2.7',
     /* v2.2.0 (V22-01) -- strict validation toggle. When true,
        NAC.register throws on findings (manifest_role_unknown,
        tab_id_manifest_role_drift, manifest_dom_role_mismatch).
@@ -8841,7 +9424,18 @@ const _g = typeof globalThis !== 'undefined' ? globalThis : (typeof window !== '
        on the first slug uniqueness violation; the boot-time pass
        paints a red banner + dispatches nac:fatal. Set false BEFORE
        any register() call to opt out for a single migration window.
-       The flag is removed in v2.6 (enforcement becomes unconditional). */
+
+       2.7.0 (TF-A13) -- "The flag is removed in v2.6 (enforcement
+       becomes unconditional)" is what this comment said while running
+       INSIDE 2.6 with the flag present and consulted in four places.
+       The removal is WITHDRAWN (D-13, owner delegation of
+       2026-11-24), for two measured reasons: a host that set it false
+       to get through a migration would start throwing on upgrade with
+       no code change of its own -- the plainest form of breaking an
+       adopter -- and the escape hatch is load-bearing in this
+       repository too (runtime/test/stage11-plugin-id-dedup.mjs drives
+       the opt-out path). The hatch is PERMANENT. What stays true is
+       the default: enforcement is on unless a host says otherwise. */
     HARD_DEDUP: true,
     /* registry */
     register:        register,
@@ -8870,7 +9464,17 @@ const _g = typeof globalThis !== 'undefined' ? globalThis : (typeof window !== '
        verb (click/fill/select/invoke/tab/tab_by_label) honours the
        gate, so STRICT_VERSIONING default flips to true: callers
        MUST pass at least one expected_* or set STRICT_VERSIONING
-       =false explicitly. Removed in v2.6 (becomes unconditional). */
+       =false explicitly.
+
+       2.7.0 (TF-A13) -- "Removed in v2.6 (becomes unconditional)" was
+       written here and is withdrawn (D-13, owner delegation of
+       2026-11-24), same reasoning as HARD_DEDUP above and one more
+       that is specific to this one: made unconditional, every caller
+       of every mutating verb MUST carry an expected_* snapshot, so an
+       adopter driving click() without optimistic concurrency stops
+       working on upgrade. The flag is PERMANENT and the default stays
+       true. runtime/test/stage12-snapshot-versioning.mjs drives both
+       sides of it. */
     STRICT_VERSIONING:   true,
     eager_hashing:       false,
     /* v2.4 (RFC V24-04 sec 5.11) -- the runtime's self-described tier.
@@ -8899,18 +9503,18 @@ const _g = typeof globalThis !== 'undefined' ? globalThis : (typeof window !== '
        in the versioning gate used to carry its own copy of this
        string literal, which is audit N-17's shape in miniature. */
     conformance_tier:    DEFAULT_CONFORMANCE_TIER,
-    /* v2.6.1 (TF-A01). The selector drag_drop() removes from INSIDE a
+    /* v2.7.0 (TF-A01). The selector drag_drop() removes from INSIDE a
        drop target before dropping. null = remove nothing, which is
        the default because a library may not delete a node out of a
        document it did not write. A target can override it with
        data-nac-drop-placeholder, which wins over this. */
     drop_placeholder_selector: null,
-    /* v2.6.1 (TF-A02). The settle delay of drag_drop(), in ms. 80 is
+    /* v2.7.0 (TF-A02). The settle delay of drag_drop(), in ms. 80 is
        what this repository's demo UX needed and what every adopter
        paid; it stays the default so no existing drop changes timing,
        and opts.settle_ms overrides it per call. */
     drag_settle_ms:      80,
-    /* v2.6.1 (TF-A11). Where the editor's "fix my grammar" control
+    /* v2.7.0 (TF-A11). Where the editor's "fix my grammar" control
        POSTs the text being edited. null = the feature is off and
        nothing is sent; the control reports that instead of guessing a
        path. It lives on THIS export on purpose: the only way to
@@ -9097,6 +9701,17 @@ const _g = typeof globalThis !== 'undefined' ? globalThis : (typeof window !== '
     /* v1.9.0 -- provenance authenticity (sec 6.2.1) */
     sign_provenance:             sign_provenance,
     verify_provenance:           verify_provenance,
+    /* 2.7.0 -- manifest authenticity (sec 7.2). set_manifest_secret
+       is the core entry point; NAC.set_provenance_secret in the
+       extensions module forwards here so the example published in
+       7.2 works as written. */
+    set_manifest_secret:         set_manifest_secret,
+    sign_manifest:               sign_manifest,
+    verify_manifest:             verify_manifest,
+    manifest_provenance:         manifest_provenance,
+    /* 2.7.0 -- dispatch provenance override (sec 15.7) */
+    set_source:                  set_source,
+    get_source:                  get_source,
     /* v1.9.0 -- recommended remediation (sec 6.2.30) */
     recommended_remediation:     recommended_remediation,
     /* v1.2 -- error codes */

@@ -127,7 +127,7 @@
           "falsified_by": [],
           "id": "L3-cc540e31",
           "machine_checkable": true,
-          "note": "Decidable only in the NEGATIVE, and that is the whole of it. A manifest that carries no provenance block definitively does not satisfy this, so the validator can FAIL it. Whether a block that IS present is authentic cannot be decided: the validator has no tenant secret, and -- measured while building the validator for audit N-18 -- the runtime exposes no manifest verification at all. NAC.sign_provenance / NAC.verify_provenance operate on an event's detail.source, never on a manifest, so there is nothing on the page that can say 'I verified this'. Tracked as audit N-36. Until that exists, this requirement reports fail or unverified and never pass, which is why no tool can assert level 3 today.",
+          "note": "Decidable in the POSITIVE since 2.7.0, which is new. A manifest that carries no provenance block definitively does not satisfy this, so the validator FAILS it -- that half always worked. The other half did not exist: the runtime exposed no manifest verification at all, so a block that WAS present could only be reported unverified and no tool could ever assert level 3 (audit N-36). 2.7.0 implements section 7.2: register() verifies the signature against the tenant secret the host registered and records the answer, and NAC.manifest_provenance(slug) publishes it on the page. The decider now separates three answers -- verified (pass), present and REFUSED by the runtime (fail), present with no secret registered so nobody on the page can tell (unverified). The validator still holds no tenant secret and never will: what changed is that it can ask the page what the page could verify. Audit N-36 is closed.",
           "requires_drive": false,
           "text": "Carries HMAC-signed manifests.",
           "text_sha384": "sha384-SCzRE3480NmJW1pwZDYGdd4BND5eO/hWImjUMV3YijdWwMNaYeFVX9/0af9SSHAF"
@@ -149,7 +149,7 @@
           "falsified_by": [],
           "id": "L3-4bdc1b16",
           "machine_checkable": true,
-          "note": "Same call as the level 2 requirement above with a stricter threshold: zero findings of ANY severity. Gap measured while building the validator for audit N-18: validate_global() takes NO arguments and never reads `probe`, although SPEC.md section 10.1 publishes the signature as validate_global(opts?: {probe?: boolean}). So passing {probe: true} is accepted and ignored, and this check is exactly the level 2 one with a stricter threshold rather than the deeper probing the sentence implies. Tracked as audit N-35.",
+          "note": "Same call as the level 2 requirement above with a stricter threshold: zero findings of ANY severity. Through 2.6 that was ALL it was, because validate_global() took no arguments and never read `probe` although SPEC.md published the signature as validate_global(opts?: {probe?: boolean}) -- so passing {probe: true} was accepted and ignored and this check was the level 2 check with a higher bar rather than the deeper inspection the sentence implies (audit N-35). 2.7.0 defines and implements probing: two further buckets, `ambiguous` (one declared id on 2+ DOM nodes, so find() resolves it by document order) and `unreachable` (mounted but behind aria-hidden / inert / not displayed, which is what click() refuses). Both are empty unless asked for, so the level 2 requirement is unaffected. Audit N-35 is closed.",
           "requires_drive": false,
           "text": "Passes `NAC.validate_global({probe: true})` with zero findings.",
           "text_sha384": "sha384-LsrEiYGyTKFsR2QbpYaAkZLnHunuHKScq0LLlRHPIRSw/7mAkVCKAtE1Mp5vAzQz"
@@ -171,7 +171,7 @@
     "note": "A validator MAY report a level only when every machine_checkable requirement of that level and of every lower level passes. Requirements with machine_checkable=false cannot be decided by a tool and MUST be reported as unverified rather than assumed.",
     "reference_validator": "npx nac3 validate <url>  (add --drive to decide the behavioural requirements)"
   },
-  "spec_version": "2.6",
+  "spec_version": "2.7",
   "surface": "levels",
-  "version": "2.6.1"
+  "version": "2.7.0"
 }

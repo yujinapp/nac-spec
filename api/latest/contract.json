@@ -175,6 +175,10 @@
       },
       {
         "arity": 0,
+        "name": "get_source"
+      },
+      {
+        "arity": 0,
         "name": "get_validation_tolerance"
       },
       {
@@ -248,6 +252,10 @@
       {
         "arity": 1,
         "name": "manifest"
+      },
+      {
+        "arity": 1,
+        "name": "manifest_provenance"
       },
       {
         "arity": 4,
@@ -403,6 +411,10 @@
       },
       {
         "arity": 1,
+        "name": "set_manifest_secret"
+      },
+      {
+        "arity": 1,
         "name": "set_mode"
       },
       {
@@ -415,11 +427,19 @@
       },
       {
         "arity": 1,
+        "name": "set_source"
+      },
+      {
+        "arity": 1,
         "name": "set_system_map_provider"
       },
       {
         "arity": 1,
         "name": "set_validation_tolerance"
+      },
+      {
+        "arity": 2,
+        "name": "sign_manifest"
       },
       {
         "arity": 2,
@@ -538,8 +558,12 @@
         "name": "validate_event_conformance"
       },
       {
-        "arity": 0,
+        "arity": 1,
         "name": "validate_global"
+      },
+      {
+        "arity": 2,
+        "name": "verify_manifest"
       },
       {
         "arity": 2,
@@ -782,6 +806,7 @@
     "nac:shadow_blocked",
     "nac:shadow_protocol_violation",
     "nac:slider:value_changed",
+    "nac:source_changed",
     "nac:state:changed",
     "nac:step:advanced",
     "nac:step:back",
@@ -806,11 +831,11 @@
   ],
   "generated_by": "scripts/build-contract-api.mjs",
   "generated_from": {
-    "runtime_bytes": 395025,
+    "runtime_bytes": 422819,
     "runtime_path": "js/nac.js",
-    "runtime_sha384": "sha384-59RuYx4pX0FO/0jyB54awceJdktGxohSe4ozcbtpIuXCe492JNts8EzgyY90FaDS",
+    "runtime_sha384": "sha384-mMTr8WfwOzpwxqguIXp4iu46sWZheWuHEe69eTsCSHl6arfJFzaLnq87sgqa4V2T",
     "spec_path": "SPEC.md",
-    "spec_sha384": "sha384-c1+cHys/vdpxp9CMg0gf7HE/TxXbvnj+GetqvU6RpqYwD8pA9Jk6MqnF2lBJy/9M"
+    "spec_sha384": "sha384-bzW4ASOuzWpFOmJ/70vN8dYHEqaHek0CAcVz+p0CVJwigVYO2+l6ejQNtYDz9QSM"
   },
   "locales": {
     "note": "Every label_i18n MUST cover all 10 locales (SPEC.md section 4.3). This is a requirement on the adopter manifest, not on the language of the specification.",
@@ -958,7 +983,7 @@
       "role": "button"
     }
   ],
-  "spec_version": "2.6",
+  "spec_version": "2.7",
   "surface": "contract",
-  "version": "2.6.1"
+  "version": "2.7.0"
 }

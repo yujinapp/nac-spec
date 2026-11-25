@@ -1,5 +1,5 @@
 ---
-translation_source_hash: 52c4608e9a4fce4cc32f25cf70c72c1427be978e52977ade47db1d4f0c2cd8c4
+translation_source_hash: 95fe0ef9c4578a5458f9e4eadd8d76cf1847c4142bc94624e5085499c3c5351f
 translation_quality: machine_v1
 translation_date: 2026-10-27
 translation_engine: anthropic/claude-opus-5 (Yujin Forge)
@@ -7,18 +7,18 @@ translation_normative: false
 translation_status: complete
 translation_lang: de
 translation_source: SPEC.md
-translation_source_version: 2.6.1
+translation_source_version: 2.7.0
 translation_source_date: 2026-10-27
 translation_sections: 85
 translation_sections_canonical: 85
-translation_units: 299
-translation_units_canonical: 299
+translation_units: 301
+translation_units_canonical: 301
 translation_canonical_url: /nac-spec/SPEC.html
 ---
 
 <!-- translation-banner: produced by scripts/build-translation-banners.mjs -->
 
-> **Maschinelle Übersetzung, nicht normativ.** Sie übersetzt die englische Fassung vom 2026-10-27 (NAC3 v2.6.1) und deckt 85 von 85 Abschnitten des heutigen Originals ab. Der normative Text ist der englische: bei Abweichungen gilt der englische Text.
+> **Maschinelle Übersetzung, nicht normativ.** Sie übersetzt die englische Fassung vom 2026-10-27 (NAC3 v2.7.0) und deckt 85 von 85 Abschnitten des heutigen Originals ab. Der normative Text ist der englische: bei Abweichungen gilt der englische Text.
 >
 > *Non-normative machine translation. The normative text of NAC3 is the English one.*
 >
@@ -28,7 +28,7 @@ translation_canonical_url: /nac-spec/SPEC.html
 
 # NAC3 -- Native Agent Contract
 
-**Version:** 2.6.1 (stabil -- die v2.5-Oberfläche plus die Plugin-Erweiterungshaken der v2.6: Entdeckung, Selbstbeschreibung, emitter-listen)
+**Version:** 2.7.0 (stabil -- die v2.5-Oberfläche, die Plugin-Erweiterungshaken der v2.6 (Entdeckung, Selbstbeschreibung, emitter-listen) und die Authentizitätsoberfläche der v2.7: HMAC-geprüfte Manifeste, Versandherkunft und der sondierende Validator)
 **Status:** Stabile Veröffentlichung. Der npm-dist-tag `latest` zeigt hierher; Abschnitt 9.1 sagt, was das garantiert und was eine Vorabversion nicht garantiert. Dieses Dokument nennt seine Version an genau einer Stelle, in der Zeile darüber. Die veröffentlichten RFCs und ihre Nachweise auf Schicht 2 + Schicht 3 sind in `README.md` und `runtime/CHANGELOG.md` aufgeführt.
 **Lizenz:** Apache-2.0
 **Herausgeber:** Yujin (yujin.app)
@@ -216,6 +216,22 @@ es, en, pt, fr, ja, zh, hi, ar, de, it
 `i18n_strict: 'permissive'` bei `NAC.autoRegister.watch()` erlaubt
 während einer Brownfield-Migration eine teilweise Abdeckung;
 Produktionsmanifeste sollten alle 10 Locales ausliefern.
+
+**Die Rückfallkette, wenn die Abdeckung unvollständig ist (normativ
+seit 2.7.0).** Ein Manifest, das die 10 Locales abdeckt, erreicht
+diese Regel nie; eines, das sie nicht abdeckt, schon. Wird eine
+Bezeichnung in einer Locale verlangt, die die Karte nicht führt,
+antwortet die runtime in dieser Reihenfolge: **die verlangte Locale,
+dann `es`, dann `en`, dann die erste Locale, die die Karte führt** --
+und erst dann der Schlüssel selbst. Die Reihenfolge ist nicht
+alphabetisch und stellt das Englische nicht voran: es ist die
+Reihenfolge, die die Referenz-runtime seit 2.0 auflöst, hier
+niedergeschrieben, weil sie zwei Jahre lang nur im Code stand, und
+eine undokumentierte Auflösungsreihenfolge ist ein Münzwurf, den ein
+Adopter in der Produktion entdeckt (Entscheidung D-14). Das
+widerspricht Abschnitt 4.3.2 nicht: jener Abschnitt handelt von der
+Sprache DIESES DOKUMENTS, nicht davon, welche Zeichenkette der eigene
+Katalog eines Hosts liefert.
 
 #### 4.3.1 Worauf sich die Anforderung der zehn Locales bezieht
 
@@ -420,15 +436,18 @@ JSON-Schema), damit ein Runtime prüfen kann, ohne einen vollständigen
 JSON-Schema-Prüfer mitzuliefern, und das bleibt die Entwurfsabsicht für
 den Tag, an dem die Prüfung erzwungen wird.
 
-Eine frühere Fassung dieses Abschnitts versprach für die Version 2.4,
-die Grammatik des Schemas zu formalisieren und die Erzwingung zum
-Standard zu machen. **Das ist in 2.4 nicht passiert und ist es bis zur
-2.5 nicht.** Der Satz wird entfernt statt neu datiert: ein Versprechen
-mit einer angeklebten Versionsnummer, das über diese Version hinaus
-stehen bleibt, liest sich für einen Agenten wie eine Fähigkeit, mit der
-er rechnen kann. Die Grammatik zu formalisieren und die Erzwingung
-anzuschließen, wird als offene Frage in Abschnitt 13 geführt, wo sie
-als offen und ohne Datum steht.
+Eine frühere Revision dieses Abschnitts versprach für die Version
+2.4, die Grammatik des Schemas zu formalisieren und die Erzwingung
+zum Standard zu machen. **Das geschah nicht in 2.4 und ist bis 2.5
+nicht geschehen.** Der Satz wird entfernt statt neu datiert: ein
+Versprechen mit einer Versionsnummer daran, über diese Version hinaus
+stehen gelassen, liest ein Agent als eine Fähigkeit, auf die er sich
+verlassen kann. **Seit 2.7.0 ist die Frage geschlossen, nicht
+offen**: `payload_schema` bleibt informativ, seine Erzwingung ist
+nicht Teil des Protokolls, und die Zeile in Abschnitt 13 hält die
+Entscheidung und ihre Gründe fest. Ein Agent liest das Feld als
+DOKUMENTATION dessen, was ein Host erwartet, niemals als Garantie,
+dass es jemand geprüft hat.
 
 #### Semantik des deaktivierten Zustands (v2.3-Korrektur aus alpha.2)
 
@@ -1283,6 +1302,7 @@ kann, ohne eine Meldung zu zerlegen:
 {
   ok:         boolean,       // false when any error-severity finding exists
   has_errors: boolean,
+  probed:     boolean,       // the echo of opts.probe (since 2.7.0)
   duplicates: [{ code: 'nac_id_duplicate_across_plugins',
                  severity: 'error', nac_id, plugins: string[] }],
   orphans:    [{ code: 'nac_id_orphan_in_dom',
@@ -1291,6 +1311,11 @@ kann, ohne eine Meldung zu zerlegen:
   unmounted:  [{ code: 'nac_id_declared_not_mounted',
                  severity: 'warn', nac_id, in_manifest, in_dom,
                  plugin }],
+  ambiguous:  [{ code: 'nac_id_ambiguous_in_dom',
+                 severity: 'error', nac_id, count, plugin, hint }],
+  unreachable:
+              [{ code: 'nac_id_declared_not_reachable',
+                 severity: 'warn', nac_id, reason, plugin, hint }],
   convention_violations:
               [{ code: 'nac_id_missing_plugin_prefix',
                  severity: 'warn', nac_id, plugin, hint }],
@@ -1304,12 +1329,31 @@ kann, ohne eine Meldung zu zerlegen:
 }
 ```
 
-Die fünf Codes, ihre Schwere und was man mit jedem tut, werden als
-Daten unter `api/latest/findings.json` veröffentlicht, im Abschnitt
-`global_buckets`. Befundcodes sind über Patch-Veröffentlichungen
-hinweg stabil; neue Codes nur bei Minor-Sprüngen, und ein Code wird
-niemals für eine andere Bedingung wiederverwendet (Abschnitt 12,
-Versprechen 4).
+Die sieben Codes, ihre Schwere und was bei jedem zu tun ist, werden
+als Daten unter `api/latest/findings.json` im Abschnitt
+`global_buckets` veröffentlicht. Befundcodes sind über
+Patch-Releases hinweg stabil; neue Codes nur in Minor-Sprüngen, und
+ein Code wird nie für eine andere Bedingung wiederverwendet
+(Abschnitt 12, Zusage 4). Die letzten zwei kamen in 2.7.0 und werden
+nur gemeldet, wenn der Validator zum Sondieren aufgefordert wird.
+
+**Die Option `probe` (2.7.0).** `probe: false` ist der Standard und
+ist alles, was 2.5 tat: die registrierten Manifeste mit den im DOM
+vorhandenen Ids vergleichen, was ein Vergleich zweier Listen ist.
+`probe: true` fragt zusätzlich, ob jedes deklarierte Element BEDIENT
+werden kann, und genau diese Frage beantworten die zwei neuen
+Gruppen: `ambiguous` -- dieselbe Id an mehr als einem Knoten, sodass
+`find()` sie nach Dokumentreihenfolge auflöst und ein Umsortieren des
+Markups ändert, was ein Agent tut -- und `unreachable` -- montiert,
+aber hinter `aria-hidden="true"`, hinter `inert` oder nicht
+dargestellt, also genau das, was `NAC.click()` mit
+`NacError('hidden')` abweist. Sondieren liest das DOM und den
+berechneten Stil; es klickt nichts an und verändert nichts. Bis 2.6
+deklarierte die Referenz-runtime diese Funktion OHNE PARAMETER und
+ignorierte `probe` vollständig, sodass die Prüfung für Stufe 3 aus
+Abschnitt 8 die Prüfung für Stufe 2 mit strengerer Schwelle war statt
+der tieferen Untersuchung, die der Satz nahelegt (Audit N-35, in
+2.7.0 geschlossen).
 
 **Versionen vor 2.5.0 hefteten diesen Gruppen keinen Code an**, und
 dieser Abschnitt beschrieb ein flaches Array von Befunden, das das
@@ -1421,7 +1465,7 @@ der Fehler, den Abschnitt 5 bei `payload_schema` machte.
 | Sollte `data-nac-role="navigation"` jemals auf einen Tab auflösen? | **ENTSCHIEDEN: nein** | v2.5 | In 2.2.0 entschieden und seither durchgesetzt: eine id mit Präfix `tab.` und der Rolle `navigation` löst `tab_id_manifest_role_drift` aus, und mit `STRICT_VALIDATION` (Vorgabe `true` seit 2.3.0) wirft `NAC.register`. `tab_by_label` löst Tabs nur aus `m.tabs[]` und `elements[role=='tab']` auf. `navigation` ist ein Orientierungsbereich, niemals ein umschaltbares Panel. Siehe die Abschnitte 1 und 10. |
 | Sollte `NAC.click()` relative ids annehmen (zum Beispiel `'./save'`)? | **OFFEN, nicht umgesetzt** | v2.5 | Der Auflöser passt `data-nac-id` genau ab und grenzt nach Plugin ein: dem aktiven, oder dem aus `opts.plugin`. Diese Eingrenzung deckt den Fall, nach dem die Frage fragte, schon ab (`NAC.click('save', {plugin:'invoice'})`), also ist der Druck für eine relative Schreibweise gering, und es läuft nichts. Sie zu entscheiden hieße, Abschnitt 2 eine Pfadgrammatik hinzuzufügen -- dort, wo ids für das Runtime ausdrücklich undurchsichtig sind. |
 | Sollten Manifeste Vererbung / Erweiterung über Plugins hinweg unterstützen (ein Basismanifest, das ein Mandant erweitert)? | **OFFEN, Kandidat für die nächste Major** | v2.5 | Nicht umgesetzt. **Nicht mit Abschnitt 15 zu verwechseln**, dem "Vertrag zur Plugin-Erweiterung": der ist in v2.5 erschienen und ist ein Mechanismus zum Weiterleiten an ein Backend (`registerPlugin` / `call` / `read` / `subscribe`), keine Manifestvererbung. Die Frage hier geht darum, dass ein Manifest von einem anderen abgeleitet wird, was die Eindeutigkeitsregeln für ids aus Abschnitt 2 berührt -- und deshalb für eine Major zurückgehalten wird. |
-| Sollte die Erzwingung von `payload_schema` formalisiert und eingeschaltet werden? | **OFFEN, ohne Datum** | v2.5 | Von Abschnitt 5 hierher verschoben, der sie für v2.4 versprach. Sie kam nicht in v2.4 und ist bis v2.5 nicht gekommen; das Referenz-Runtime liest das Feld nicht. Siehe Abschnitt 5 dafür, was heute genau geprüft wird und was nicht. |
+| Sollte die Erzwingung von `payload_schema` formalisiert und eingeschaltet werden? | **ENTSCHIEDEN: nein -- sie bleibt informativ** | v2.7.0 | Entschieden in 2.7.0 (D-15), nach drei Releases als offen und ohne Datum. Drei Gründe, nach Gewicht. (1) Ein Agent kann einen Host, der validiert, nicht von einem unterscheiden, der es nicht tut; ein Schema, das MANCHE runtimes erzwingen, ist deshalb schlechter als eines, das keine erzwingt: der Agent muss in beiden Fällen vor dem Senden validieren, was Abschnitt 5 ihm bereits sagt. (2) Die Erzwingung einzuschalten würde jedes Manifest im Feld beim Update zu einem Ablehnungskandidaten machen: das Feld wurde seit 2.3 angenommen und nie geprüft, also musste niemandes Schema jemals richtig sein. (3) Die Grammatik ist gerade deshalb eine Teilmenge in JSON-Schema-Form, damit eine runtime keinen Validator mitbringen muss; sie zu formalisieren macht das zunichte. Ein Host, der die Nutzlast validieren will, tut es in seinem Listener für `nac:action:requested`, wo er zusätzlich den Anwendungskontext hat, den das Schema nicht hat. |
 | Sollten die Befunde von `validate_global()` einen Code aus dem veröffentlichten Katalog tragen? | **ENTSCHIEDEN: ja, in 2.5.0 erschienen** | v2.5 | Jeder Posten jeder Gruppe trägt `code` + `severity`, sodass Versprechen 4 aus Abschnitt 12 jetzt eine echte Menge abdeckt statt einer leeren. Die fünf Codes sind unter `global_buckets` in `api/latest/findings.json` veröffentlicht, und der Generator LIEST sie aus einem Prüffall, der jede Gruppe provoziert, statt sie von Hand zu schreiben: die vorige Fassung schrieb `code: null` für eine Gruppe, die seit 2.5.0 einen Code trug, und veröffentlichte beide Behauptungen in derselben Datei. Diesen Prüffall zu bauen ist auch das, was Audit N-33 gefunden hat: der Prüfer konnte ein in der kanonischen Form geschriebenes Manifest nicht sehen. Siehe 10.1. |
 
 ---
@@ -1882,9 +1926,20 @@ dessen `code` einer der folgenden ist:
   iframe fremden Ursprungs versucht.
 - `state_unreadable` -- jede Bindung einer Zustandskette ist
   gescheitert; siehe 15.6.
-- `timeout` -- ein Backend hat nicht innerhalb seines angegebenen
-  `timeout_ms` geantwortet (Vorgabe 5000 für Verben, 1000 für
-  Zustandslesungen).
+- `timeout` -- ein Backend hat nicht innerhalb des von ihm
+  deklarierten `timeout_ms` geantwortet. Der Standard ist **5000 für
+  Verben und 5000 für Zustandslesungen**, und eine Bindung setzt
+  ihren eigenen mit `timeout_ms`. Bis 2.6 veröffentlichte diese Zeile
+  „1000 für Zustandslesungen“, was kein Release je umgesetzt hat:
+  das einzige Backend, das in den Timeout laufen kann
+  (`script-bridge`), liest `binding.timeout_ms || 5000` und schaut nie,
+  wer es aufgerufen hat. Korrigiert wird der
+  Text und nicht der Code (D-16): den Standard einer Lesung auf 1000
+  zu kürzen würde ein Backend, das in 1.4 s antwortet, beim Update in
+  den Timeout laufen lassen, ohne dass sich im Code des Adopters
+  etwas ändert -- und eine Lesung, die langsamer fehlschlägt als
+  angekündigt, kostet Latenz, wo die andere Richtung Korrektheit
+  kostet.
 - `invalid` -- die Form des Arguments ist falsch (ungültiger Slug,
   fehlerhaftes Manifest bei der Registrierung usw).
 

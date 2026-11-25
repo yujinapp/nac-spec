@@ -668,7 +668,19 @@ await section('E-6 plugin error code space', async () => {
 
 /* ====== the version this surface belongs to ====== */
 
-assert('runtime declares spec version 2.6', NAC.spec_version === '2.6', NAC.spec_version);
+/* 2.7.0: this used to demand spec_version === '2.6' exactly, so the
+   first spec bump after it broke a suite that has nothing to do with
+   the version -- a test asserting a CONSTANT where it meant a FLOOR.
+   What this surface actually requires is the spec it landed in or
+   later: v2.6 is where RFC V26-01 was published (15.10 / 15.11 /
+   emitter-listen), and a page written against it keeps working on
+   every spec after. */
+{
+  const [maj, min] = String(NAC.spec_version).split('.').map(Number);
+  assert('runtime declares spec version 2.6 or later, which is where this surface landed',
+    Number.isFinite(maj) && Number.isFinite(min) && (maj > 2 || (maj === 2 && min >= 6)),
+    NAC.spec_version);
+}
 
 console.log('\n' + (failures === 0 ? 'STAGE-13 PASS' : 'STAGE-13 FAIL (' + failures + ')'));
 process.exit(failures === 0 ? 0 : 1);

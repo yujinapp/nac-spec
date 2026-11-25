@@ -675,6 +675,256 @@ comentario público en nombre del dueño.
 
 ---
 
+## Nota sobre la numeración, antes de seguir
+
+Este archivo salta de **D-09** a **D-14**. No falta nada: los números D-10 a
+D-13 que aparecen citados en la prosa de D-09 son entradas de
+`docs/DISCREPANCIES.md`, que tiene su propio espacio de numeración D-nn. Las
+cinco entradas de abajo (D-12, D-13, D-15, D-16, D-17) son de **este** archivo
+y las cita el código por esos nombres. Dos espacios de numeración con el mismo
+prefijo es una trampa que ya estaba puesta; lo que se puede hacer sin romper
+citas es decir dónde está.
+
+---
+
+## D-12 -- Los seis campos de evento heredados se congelan: la promesa de borrado se retira
+
+**Traída al dueño:** no se trajo. Sale de la delegación del 2026-11-24 (**D-14**),
+alcance TF-A03.
+
+**Lo medido.** Seis campos de `detail` -- `from_nac_id` (cuatro sitios),
+`over_nac_id`, `target_nac_id`, más los alias viejos `nac_id`, `id`, `step_id`,
+`column_nac_id` y `filter_nac_id` -- venían con la promesa **«Will be removed in
+v2.0»** impresa en la consola de cada adoptante. La v2.0 salió, y después la
+2.1, la 2.2, la 2.3, la 2.4, la 2.5 y la 2.6: los campos siguen todos. Una
+promesa que sobrevive tres majors no es una deprecación, es ruido que le enseña
+al autor a ignorar el aviso.
+
+**Lo que ningún documento había notado, y es la razón de la decisión:** los
+campos **son claves de resolución**. El matcher que decide si un evento
+pertenece a un elemento (`_eventMatchesElement`) los LEE. Borrarlos no retira
+seis líneas: rompe en silencio `click()`, `wait_for()` y
+`assert_event_fired()` en cualquier anfitrión que emita sólo el alias -- que es
+exactamente el anfitrión para el que los alias existen.
+
+**Qué se decidió.** Los ocho alias **quedan para siempre**. El canónico sigue
+siendo el campo que hay que emitir, y el aviso lo dice **sin nombrar una versión
+que no puede cumplir**. Cambió el texto del aviso y los comentarios de los tres
+sitios; no cambió una sola línea de comportamiento.
+
+**Recibo.** `runtime/test/frozen-promises.mjs`, sección 1: los ocho alias, uno
+por uno, cada uno resolviendo un `click()` cuyo evento de completitud lleva
+**sólo ese campo** y se dispara sobre el documento, así que `event.target`
+tampoco puede resolverlo. Tres de ellos con su mutante: quitado el alias del
+matcher, el click deja de resolver y muere por timeout. Más un candado de texto
+sobre `js/nac.js`: ningún comentario ni mensaje promete ya el borrado en v2.0.
+
+---
+
+## D-13 -- Los dos interruptores de migración son permanentes
+
+**Traída al dueño:** no se trajo. Delegación del 2026-11-24 (**D-14**), alcance
+TF-A13.
+
+**Lo medido.** `NAC.HARD_DEDUP` decía «The flag is removed in v2.6 (enforcement
+becomes unconditional)» y `NAC.STRICT_VERSIONING` decía «Removed in v2.6
+(becomes unconditional)». Las dos frases estaban escritas **corriendo dentro de
+la 2.6**, con las banderas presentes y consultadas en ocho lugares.
+
+**Qué se decidió: el borrado se retira, los dos escapes son PERMANENTES**, y los
+dos defaults quedan en `true`. Dos razones medidas:
+
+* Un anfitrión que puso `HARD_DEDUP = false` para pasar una migración empezaría
+  a recibir excepciones **al actualizar, sin haber cambiado una línea propia** --
+  la forma más limpia de romper a un adoptante.
+* `STRICT_VERSIONING` incondicional obliga a que **toda** llamada a **todo**
+  verbo mutante lleve un `expected_*`. Un adoptante que hoy maneja `click()` sin
+  concurrencia optimista deja de funcionar en la actualización.
+
+Y el escape es portante en este mismo árbol: `stage11-plugin-id-dedup.mjs` y
+`stage12-snapshot-versioning.mjs` manejan los dos lados del interruptor, y
+`roles-click.mjs` apaga `STRICT_VERSIONING` para poder manejar un click.
+
+**Nota de corrección, y conviene que se vea.** La entrada **D-14** dejó escrito
+que TF-A13 era «cambio del texto normativo publicado, con RFC, catorce días de
+comentario público y nueve traducciones», y por eso la dejó esperando. Medido
+hoy: **las dos banderas no aparecen en `SPEC.md`** (cero ocurrencias de
+`HARD_DEDUP` y de `STRICT_VERSIONING` en el texto normativo). La promesa de
+borrado vivía en comentarios de código y en el aviso de consola, no en la
+especificación, así que retirarla **no es un cambio del texto normativo** y no
+necesitaba el período de comentario. La afirmación de D-14 era falsa por no
+haber medido; queda corregida acá en vez de editada allá.
+
+**Recibo.** `runtime/test/frozen-promises.mjs`, sección 2: los dos defaults; el
+escape de dedup manejado en los dos sentidos (con la bandera encendida la
+página con dos raíces es rechazada, apagada registra); el escape de concurrencia
+en los dos sentidos (`version_required` encendido, el click aterriza apagado); y
+el candado de texto. Cuatro mutantes: cada default dado vuelta, el escape
+soldado, y el aviso.
+
+---
+
+## D-15 -- `payload_schema` queda informativo: la pregunta abierta se cierra en «no»
+
+**Traída al dueño:** no se trajo. Delegación del 2026-11-24 (**D-14**), alcance
+TF-A15.
+
+**Lo medido.** `payload_schema` se declara en los manifiestos y **nunca se
+valida**: cero lecturas en `js/nac.js`, cero en `js/nac-v2-extensions.js`, seis
+menciones en `SPEC.md`. La sección 5 ya lo declaraba informativo; la sección 13
+lo tenía como pregunta **ABIERTA y sin fecha**, prometida para la 2.4 y nunca
+entregada.
+
+**Qué se decidió: no. Queda informativo, exigirlo no es parte del protocolo.**
+Tres razones, por peso:
+
+1. Un agente **no puede distinguir** un anfitrión que valida de uno que no, así
+   que un esquema que exigen ALGUNOS runtimes es peor que uno que no exige
+   ninguno: el agente tiene que validar antes de enviar en los dos casos -- que
+   es lo que la sección 5 ya le dice.
+2. Activarlo volvería **candidato al rechazo, al actualizar, a cada manifiesto
+   que ya está en campo**: el campo se aceptó y nunca se verificó desde la 2.3,
+   así que el esquema de nadie tuvo que estar bien nunca.
+3. La gramática es un subconjunto con forma de JSON-Schema **justamente** para
+   que un runtime no tenga que traerse un validador. Formalizarla deshace la
+   razón por la que tiene esa forma.
+
+**Lo mismo que D-13: la nota de D-14 decía que esto necesitaba RFC con catorce
+días de comentario público.** Medido: el período de comentario que la sección
+13.5 exige es «for any change that affects the public API or wire formats». Esta
+decisión **no cambia** ni la API ni el formato: deja el campo exactamente como
+está y cierra una pregunta, que es lo contrario de agregar una exigencia. Lo que
+cambió en el texto es la fila de la sección 13 (de ABIERTA a DECIDIDA) y la
+frase de la sección 5 que apuntaba a esa fila **como abierta** -- que al cerrarla
+pasaba a ser falsa. Si el dueño considera que cerrar una pregunta abierta
+igualmente merecía el período público, esta entrada es el lugar donde revertirlo
+cuesta una línea.
+
+**Recibo.** `runtime/test/frozen-promises.mjs`, sección 3: el esquema viaja
+intacto por `NAC.manifest()`; `invoke()` despacha una carga que viola **todas**
+las reglas declaradas (requerido ausente, largo excedido, enum ignorado, clave
+no declarada) y el anfitrión la recibe textual; la llamada resuelve. Mutante: un
+runtime con la validación puesta -- que es el futuro contra el que este candado
+existe -- rechaza la carga y la prueba lo detecta.
+
+---
+
+## D-16 -- El tiempo de espera de una lectura de estado: se corrige el texto, no el código
+
+**Traída al dueño:** no se trajo. Delegación del 2026-11-24 (**D-14**), alcance
+TF-A20. Cierra la discrepancia **D-11** de `docs/DISCREPANCIES.md`.
+
+**Lo medido.** La sección 15.9 publicaba «`timeout_ms` (default 5000 for verbs,
+1000 for state reads)». **Ninguna versión implementó nunca los 1000.** El único
+backend que puede dar timeout (`script-bridge`) lee
+`binding.timeout_ms || 5000` y no mira quién lo llamó.
+
+**Qué se decidió: gana el código.** Bajar el default de una lectura a 1000 haría
+que un backend que contesta en 1.4 s **empiece a dar timeout sólo por
+actualizar**, sin que cambie nada en el código del adoptante -- daño silencioso,
+que la regla SQ 0.3 prohíbe. Al revés, una lectura que falla más lento de lo
+anunciado cuesta **latencia**; la otra dirección cuesta **corrección**. Y es la
+regla 10 del contrato aplicada tal cual: el comportamiento actual es la
+especificación. El anfitrión que necesita que una lectura falle rápido lo declara
+por binding (`timeout_ms`), que es donde la decisión le pertenece.
+
+**Recibo.** `runtime/test/frozen-promises.mjs`, sección 4: el plazo que el
+runtime **arma** se captura (se reemplaza `setTimeout` por un espía), así que los
+5000 están medidos y no leídos de un comentario -- un verbo arma 5000, una
+lectura de estado arma 5000 y nunca 1000. Un binding con `timeout_ms: 40` falla
+en 40 ms, manejado de punta a punta. Mutante: el default de la lectura cortado a
+1000 pone la prueba en rojo.
+
+---
+
+## D-17 -- El código alcanza al texto publicado: firma de manifiestos, `set_source` y el validador que sondea
+
+**Traída al dueño:** no se trajo. Delegación del 2026-11-24 (**D-14**), alcance
+TF-A16, TF-A17 y TF-A19. Cierra la discrepancia **D-09** de
+`docs/DISCREPANCIES.md`.
+
+**El patrón de las tres, y es el mismo:** la especificación publicaba una
+capacidad y el runtime no la tenía. No son tres discrepancias de opinión: son
+tres promesas incumplidas, y la única salida que no le miente a un adoptante es
+**construirlas**, porque la otra -- borrar la promesa del texto -- le quita algo
+que ya podía estar usando.
+
+* **TF-A17 -- manifiestos firmados con HMAC (sección 7.2, publicada desde la
+  1.9).** Ejemplo trabajado y todo: registrar el secreto del inquilino, pasar un
+  bloque `provenance`, «el runtime calcula el HMAC esperado ... y rechaza los
+  manifiestos cuya firma no coincide». Nada de eso existía.
+  `sign_provenance` / `verify_provenance` firman el `detail.source` de un
+  **evento** y nunca miraron un manifiesto. Ahora:
+  `set_manifest_secret`, `sign_manifest`, `verify_manifest` y
+  `manifest_provenance`, con la verificación **sincrónica** dentro de
+  `register()`. El SHA-256 está escrito a mano a propósito: `register()` es
+  sincrónico y lanza, así que montado sobre `crypto.subtle` sólo podría rechazar
+  **después** de haber dejado el manifiesto vivo, que es daño silencioso con
+  pasos intermedios. Seguridad del adoptante: sin secreto registrado no se
+  verifica nada y `manifest_provenance()` contesta `verified: null`, que
+  significa **nadie pudo saber** y no es sinónimo de `false`. Cierra la
+  auditoría **N-36** y **PND-045**: una herramienta ya puede decidir el primer
+  requisito del nivel 3.
+* **TF-A19 -- `NAC.set_source(...)` (sección 15.7, publicada desde la 2.5).**
+  El texto decía que un anfitrión «MAY override via the existing
+  `NAC.set_source(...)` mechanism» y el mecanismo no existía: cero ocurrencias
+  en `js/`. Toda llamada quedaba sellada `source:'agent', trusted:false`, así que
+  un auditor no podía distinguir una persona de un robot. Es una **atestación
+  del anfitrión**, no una medición -- el modelo de amenaza (7.3) ya concede que
+  un agente con acceso de usuario puede hacer todo lo que el usuario puede,
+  incluido llamar a esto --, así que cada cambio de la declaración emite
+  `nac:source_changed` y el override queda él mismo en el registro. El default
+  no se movió.
+* **TF-A16 -- `validate_global(opts)` lee `probe` (secciones 5.2 y 10.1).** La
+  firma publicada llevaba `opts?: {probe?: boolean}` desde la 2.5 y la función
+  **no tomaba argumentos**: `{probe:true}` se aceptaba y se ignoraba, así que el
+  chequeo de nivel 3 era el de nivel 2 con un umbral más estricto (auditoría
+  **N-35**). `probe` ahora está **definido** e implementado, con dos grupos
+  nuevos: `ambiguous` (un id declarado sobre dos o más nodos, así que `find()`
+  lo resuelve por orden del documento) y `unreachable` (montado pero detrás de
+  `aria-hidden`, de `inert`, o sin mostrarse, que es lo que `click()` rechaza).
+  Los dos grupos existen siempre y están vacíos si no se sondea, así que un
+  consumidor de la 2.5 lee el mismo informe.
+
+**Consecuencia que no era opcional: la versión es 2.7.0 y la especificación
+2.7.** Los dos códigos de hallazgo nuevos no pueden salir en un parche -- la
+sección 10.1 publica que «finding codes are stable across patch releases; new
+codes only in minor bumps» --, y seis funciones nuevas tampoco. El trabajo de
+las tandas 1 a 4 estaba preparado como **2.6.1** y **nunca se publicó**: la
+renumeración es anterior a cualquier `npm publish`. La entrada 2.6.1 **queda en
+la cadena del contrato** en `api/v/2.6.1/`, porque la cadena es append-only
+contra git HEAD y un candado refuta el purgado; así que la cadena lee
+2.6.0 -> 2.6.1 -> 2.7.0 y la del medio es una entrada que nadie pudo instalar.
+
+**Y el período de comentario público de catorce días.** La sección 13.5 lo exige
+«for any change that affects the public API or wire formats». Medido contra ese
+criterio: las tres **no cambian** la API publicada, la **implementan** -- las
+tres firmas estaban publicadas (5.2, 7.2, 15.7) y lo que faltaba era el código.
+Lo que el texto normativo ganó es la **semántica de `probe`**, que define un
+parámetro ya publicado, y la cadena de respaldo de idiomas de la sección 4.3,
+que escribe un comportamiento que el runtime resuelve desde la 2.0. Ninguna
+agrega una exigencia nueva a un anfitrión. Las funciones de runtime que **no**
+están en el texto (`set_manifest_secret`, `sign_manifest`, `verify_manifest`,
+`manifest_provenance`, `get_source`) son superficie del runtime de referencia,
+no del protocolo. Si el dueño lee el criterio más ancho que esto, lo que
+corresponde es un RFC retroactivo antes de publicar a npm -- y conviene decirlo
+ahora, porque **la publicación todavía no ocurrió** (PND-067, PND-119).
+
+**Recibo.** `runtime/test/manifest-hmac.mjs` (60 verificaciones, 11 mutantes en
+rojo: el dígito contrastado contra un vector fijo escrito en el archivo, contra
+`node:crypto` y contra una reimplementación independiente de la serialización
+estable; fail-closed; el adoptante sin secreto; las dos formas de llamada y
+`syncPlugin`; el reenvío del secreto desde el módulo de extensiones).
+`runtime/test/dispatch-source.mjs` (27 verificaciones, 6 mutantes).
+`scripts/test-validate-global.mjs` (56 verificaciones, 11 mutantes).
+`scripts/test-cli-levels.mjs` (34, con un navegador real: una página que firma
+su manifiesto hace **pasar** el requisito de nivel 3, y una firma alterada no le
+gana nada porque `register()` la rechaza en el navegador).
+
+---
+
+---
+
 ---
 
 *Producido en la estación N2 de la escalera Urazuke. Una entrada de este archivo

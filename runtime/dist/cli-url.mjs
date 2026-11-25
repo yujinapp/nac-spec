@@ -108,12 +108,27 @@ function pageObservation() {
       plugin_slug: m.plugin_slug || null,
       element_count: Array.isArray(m.elements) ? m.elements.length : null,
       groups: { tabs: groupLen('tabs'), fields: groupLen('fields'), actions: groupLen('actions') },
-      /* "Carries HMAC-signed manifests": the only thing a validator
-         without the tenant secret can see is whether a provenance
+      /* "Carries HMAC-signed manifests": a validator holds no tenant
+         secret, so what it can see on its own is whether a provenance
          block is there at all. */
       provenance_block: !!(m.provenance || m.signature
         || (m.source && m.source.signature)
         || (m.provenance_source && m.provenance_source.signature)),
+      /* 2.7.0 (audit N-36, closed): and now what the RUNTIME could
+         tell. register() verifies a signature against the tenant
+         secret the host registered and records the answer, so the page
+         can say "I verified this" instead of leaving a tool to guess.
+         true = verified, false = present and WRONG, null = nobody
+         could tell (no secret on the page), which is not a synonym for
+         false and is reported as unverified. */
+      provenance_verified: (typeof N.manifest_provenance === 'function'
+        && m.plugin_slug)
+        ? ((N.manifest_provenance(m.plugin_slug) || {}).verified)
+        : undefined,
+      provenance_reason: (typeof N.manifest_provenance === 'function'
+        && m.plugin_slug)
+        ? ((N.manifest_provenance(m.plugin_slug) || {}).reason || null)
+        : null,
       labels: labelMaps(m),
     };
   });
@@ -389,13 +404,34 @@ const DECIDERS = {
     if (withBlock.length === 0) {
       return failV('no registered manifest carries a provenance block, so none can be HMAC-signed');
     }
-    /* Present, and that is as far as any tool gets. The validator has
-       no tenant secret, and the runtime exposes no manifest
-       verification to ask -- sign_provenance / verify_provenance cover
-       an event's detail.source, never a manifest (audit N-36). */
+    /* 2.7.0: until this release the answer stopped here -- block
+       present, authenticity unknowable, so this requirement could
+       never pass and no tool could assert level 3 (audit N-36). The
+       runtime verifies manifests now and records what it could tell,
+       so the three answers are separable. */
+    const refused = withBlock.filter((m) => m.provenance_verified === false);
+    if (refused.length) {
+      return failV(refused.length + ' manifest(s) carry a provenance signature the runtime '
+        + 'REFUSED: it does not match the HMAC of the manifest body under any registered '
+        + 'tenant secret (SPEC.md sec 7.2)');
+    }
+    const verified = withBlock.filter((m) => m.provenance_verified === true);
+    if (verified.length === withBlock.length) {
+      return pass(verified.length + ' of ' + ctx.obs.manifests.length
+        + ' manifest(s) carry a provenance signature the runtime verified against the '
+        + "host's registered tenant secret");
+    }
+    if (verified.length) {
+      return unverified(verified.length + ' of ' + withBlock.length
+        + ' signed manifest(s) were verified by the runtime; the rest carry a block the page '
+        + 'cannot check because no tenant secret is registered for them');
+    }
+    /* The pre-2.7.0 answer, and still the right one for a page that
+       registers no secret: the block is there and nobody on the page
+       can say whether it is authentic. */
     return unverified(withBlock.length + ' of ' + ctx.obs.manifests.length
-      + ' manifest(s) carry a provenance block, and no tool can confirm it is authentic: '
-      + 'the validator holds no tenant secret and the runtime exposes no manifest verification (audit N-36)');
+      + ' manifest(s) carry a provenance block and no tenant secret is registered on the '
+      + 'page, so neither the runtime nor this validator can confirm it is authentic');
   },
 
   action_completion_events(ctx) {

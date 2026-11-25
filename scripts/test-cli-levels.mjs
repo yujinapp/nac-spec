@@ -214,6 +214,64 @@ check('REFUSES: and the behavioural requirement is the one that failed, measured
   verdictsOf(r3).some((v) => v.requirement_id === 'L1-fc278d09' && v.verdict === 'fail'),
   (verdictsOf(r3).find((v) => v.requirement_id === 'L1-fc278d09') || {}).detail);
 
+/* ===================== group LEVEL 3 ================================= */
+
+/* 2.7.0 / audit N-36. Until this release the first requirement of level
+   3 -- "Carries HMAC-signed manifests" -- could not PASS for any page
+   on earth: the validator holds no tenant secret and the runtime
+   exposed no manifest verification, so the honest verdict was always
+   `unverified`. These cases are the proof that the three answers are
+   now separable, driven through the real CLI against a real page. */
+
+const unsignedVerdict = verdictsOf(good)
+  .find((v) => v.requirement_id === 'L3-cc540e31') || {};
+check('LEVEL 3: a page with no provenance block FAILS the HMAC requirement, as before',
+  unsignedVerdict.verdict === 'fail',
+  unsignedVerdict.verdict + ' -- ' + unsignedVerdict.detail);
+
+/* A page that registers a tenant secret and a manifest it signed with
+   it. Nothing here is faked: the page calls the published API, and the
+   runtime verifies the signature inside register(). */
+const SIGNED_SNIPPET = [
+  "  NAC.set_manifest_secret('tenant-X');",
+  "  var __m = { plugin_slug: 'signed_fixture',",
+  "    elements: [{ id: 'signed_fixture.one', role: 'region' }],",
+  "    provenance: { signed_by: 'tenant-X', signed_at: '2026-11-25T00:00:00Z' } };",
+  '  __m.provenance.signature = NAC.sign_manifest(__m);',
+  '  NAC.register(__m);',
+  '  window.__fixtureReady = true;',
+].join('\n');
+
+const hmacOk = variant('hmac-verified', (s) => s.replace(
+  '  window.__fixtureReady = true;', SIGNED_SNIPPET));
+const r4 = await jsonReport(hmacOk, ['--drive']);
+const okVerdict = verdictsOf(r4).find((v) => v.requirement_id === 'L3-cc540e31') || {};
+check('LEVEL 3: a signed manifest the runtime verified PASSES, measured through the CLI',
+  okVerdict.verdict === 'pass', okVerdict.verdict + ' -- ' + okVerdict.detail);
+check('LEVEL 3: and the detail says the runtime verified it, not that a block looks present',
+  /verified against/.test(String(okVerdict.detail)), String(okVerdict.detail));
+
+/* And a signature that does not match: register() REFUSES it, so the
+   signed plugin never reaches the registry -- which is fail-closed
+   proven in a browser, not only in the battery. */
+const TAMPERED_SNIPPET = [
+  "  NAC.set_manifest_secret('tenant-X');",
+  "  var __m = { plugin_slug: 'signed_fixture',",
+  "    provenance: { signed_by: 'tenant-X', signature: 'deadbeef' } };",
+  '  window.__hmacThrew = false;',
+  '  try { NAC.register(__m); } catch (e) { window.__hmacThrew = e.code; }',
+  '  window.__fixtureReady = true;',
+].join('\n');
+
+const hmacBad = variant('hmac-tampered', (s) => s.replace(
+  '  window.__fixtureReady = true;', TAMPERED_SNIPPET));
+const r5 = await jsonReport(hmacBad, ['--drive']);
+check('LEVEL 3: a tampered signature costs the page nothing it had, and gains it nothing',
+  summary(r5).level === 2, 'level ' + JSON.stringify(summary(r5).level));
+check('LEVEL 3: and the refused manifest is nowhere in the report -- fail closed in a browser',
+  !(r5.report && JSON.stringify(r5.report).includes('signed_fixture')),
+  'the refused manifest leaked into the report');
+
 /* ===================== group HONEST ================================== */
 
 for (const [label, res] of [['the conformant fixture', good], ['a page with no manifest', r1]]) {
@@ -251,7 +309,15 @@ check('HONEST: every machine-checkable requirement names the decider that judged
   verdictsOf(good).length > 0
     && verdictsOf(good).filter((v) => v.machine_checkable).every((v) => !!v.decider));
 
-check('HONEST: level 3 is not asserted while no tool can confirm a manifest signature (N-36)',
+/* Rewritten in 2.7.0, and the old wording is worth keeping in view:
+   it said "level 3 is not asserted while NO TOOL CAN CONFIRM a
+   manifest signature (N-36)", which was true of the world and is no
+   longer -- the runtime verifies manifests now. What survives, and is
+   the part that was ever about honesty, is that THIS page does not get
+   the requirement for free: it registers no provenance block, so the
+   verdict must not be a pass. The positive case is in the LEVEL 3
+   group above, on a page that signs. */
+check('HONEST: a page that signs nothing does not get the HMAC requirement passed for it',
   verdictsOf(good).some((v) => v.requirement_id === 'L3-cc540e31' && v.verdict !== 'pass'));
 
 /* The directory mode used to print a finding count and stop, which a

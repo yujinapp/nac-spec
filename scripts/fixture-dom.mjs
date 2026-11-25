@@ -33,13 +33,19 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
-/* The five conditions, named once so the test and the generator agree. */
+/* The conditions, named once so the test and the generator agree. The
+   last two arrived with the probe pass of 2.7.0 (TF-A16): validate_global
+   takes an opts argument now, and the fixture calls it with
+   {probe: true} precisely so the two new buckets are not published with
+   an invented code -- the same reason the other five are provoked. */
 export const FIXTURE_BUCKETS = [
   'duplicates',
   'orphans',
   'unmounted',
   'convention_violations',
   'plugin_instance_violations',
+  'ambiguous',
+  'unreachable',
 ];
 
 function makeEl(attrs) {
@@ -50,13 +56,23 @@ function makeEl(attrs) {
     setAttribute(n, v) { attrs[n] = String(v); },
     hasAttribute(n) { return Object.prototype.hasOwnProperty.call(attrs, n); },
     removeAttribute(n) { delete attrs[n]; },
+    /* closest() used to answer exactly one selector. The probe pass of
+       2.7.0 asks for [aria-hidden="true"] and [inert] as well, and an
+       element that answers null to a selector it did not understand
+       makes the probe look clean instead of unmeasured -- so this
+       parses the attribute selector and walks the parent chain. */
     closest(sel) {
-      if (sel === '[data-nac-plugin]'
-          && Object.prototype.hasOwnProperty.call(attrs, 'data-nac-plugin')) {
-        return el;
+      const m = /^\[([\w-]+)(?:=["']?([^"'\]]*)["']?)?\]$/.exec(String(sel).trim());
+      if (!m) return null;
+      let cur = el;
+      while (cur) {
+        const v = cur.getAttribute(m[1]);
+        if (v !== null && (m[2] === undefined || v === m[2])) return cur;
+        cur = cur._parent || null;
       }
       return null;
     },
+    _parent: null,
     querySelectorAll() { return []; },
     querySelector() { return null; },
     addEventListener() {}, removeEventListener() {}, dispatchEvent() { return true; },
@@ -81,6 +97,14 @@ function makeEl(attrs) {
  *   unmounted                  'alpha.ghost' declared and never painted
  *   convention_violations      'no_prefix_here' declared under slug 'alpha'
  *   plugin_instance_violations two roots with data-nac-plugin="twice", no ids
+ *   ambiguous                  'alpha.twin' painted TWICE in the DOM, so
+ *                              find() resolves by document order
+ *   unreachable                'alpha.buried' painted inside an
+ *                              aria-hidden="true" ancestor, which is what
+ *                              click() refuses with NacError('hidden')
+ *
+ * The last two only appear when validate_global is asked to probe, which is
+ * why this fixture passes {probe: true}.
  *
  * Strict validation and the hard dedup gate are switched off on purpose: the
  * point is to let the invalid manifests through so the VALIDATOR can report
@@ -104,9 +128,16 @@ export function loadRuntimeInFixtureDom(opts) {
   const dupRootB = makeEl({ 'data-nac-plugin': 'twice' });
   const mounted  = makeEl({ 'data-nac-id': 'alpha.ok', 'data-nac-role': 'action' });
   const orphan   = makeEl({ 'data-nac-id': 'nobody.declares.me', 'data-nac-role': 'action' });
+  /* One declared id, two nodes: the ambiguity the probe pass reports. */
+  const twinA    = makeEl({ 'data-nac-id': 'alpha.twin', 'data-nac-role': 'action' });
+  const twinB    = makeEl({ 'data-nac-id': 'alpha.twin', 'data-nac-role': 'action' });
+  /* Mounted, declared, and unreachable: an aria-hidden ancestor. */
+  const hiddenBox = makeEl({ 'aria-hidden': 'true' });
+  const buried    = makeEl({ 'data-nac-id': 'alpha.buried', 'data-nac-role': 'action' });
+  buried._parent = hiddenBox;
 
   const nodes = {
-    '[data-nac-id]': [mounted, orphan],
+    '[data-nac-id]': [mounted, orphan, twinA, twinB, buried],
     '[data-nac-plugin]': [dupRootA, dupRootB],
   };
 
@@ -144,6 +175,8 @@ export function loadRuntimeInFixtureDom(opts) {
     elements: [
       { id: 'alpha.ok', role: 'action' },
       { id: 'alpha.ghost', role: 'action' },
+      { id: 'alpha.twin', role: 'action' },
+      { id: 'alpha.buried', role: 'action' },
       { id: 'shared.collision', role: 'action' },
       { id: 'no_prefix_here', role: 'action' },
     ],
@@ -164,7 +197,13 @@ export function loadRuntimeInFixtureDom(opts) {
     actions: [{ nac_id: 'legacy.old_style', verb: 'save' }],
   });
 
-  const result = NAC.validate_global();
+  /* Probe on BY DEFAULT: the two 2.7.0 buckets have no items to read a code
+     off otherwise, and the generator refuses to invent one. Passing
+     {probe:false} calls the validator with NO argument at all, which is how
+     scripts/test-validate-global.mjs checks that a 2.5 caller still reads
+     the report 2.5 produced. */
+  const probing = !(opts && opts.probe === false);
+  const result = probing ? NAC.validate_global({ probe: true }) : NAC.validate_global();
 
   return { NAC, result, nodes, selectors_asked: Array.from(asked).sort() };
 }

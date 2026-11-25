@@ -1,7 +1,8 @@
 # STATUS -- nac-spec (NAC3), living state
 
-**Refreshed: 2026-11-11** by Forge (sections 1 and 2 only -- the 2.6.0 release;
-every other section still carries its own measurement date).
+**Refreshed: 2026-11-25** by Forge (sections 1 and 2 only -- the 2.7.0 release
+staged by the bug task force; every other section still carries its own
+measurement date).
 Map: `docs/SEMANTIC_TREE.md` · Discrepancies: `docs/DISCREPANCIES.md` ·
 Owner's decisions: `docs/DECISIONS.md` ·
 Contract: `docs/WORKING_AGREEMENT.md` · Session bootstrap: `CLAUDE.md`.
@@ -14,47 +15,43 @@ and no date does not belong in this file (working agreement rules 5 and 14).
 
 ## 1. What is published right now
 
+**Read the first two rows together.** The tree and the registry do not say the
+same thing today, on purpose and visibly: the work is staged and unpublished.
+
 | Thing | Value | How it was checked |
 |---|---|---|
-| Authoritative version | **2.6.0** (2026-11-11) | the `version:` constant of the `NAC` export at the end of `js/nac.js` |
-| Spec version | **2.6** (normative text declares 2.6.0) -- moved by RFC V26-01: 15.4 requires a spec bump for a new backend, and `emitter-listen` is one | `SPEC.md` line 3 |
-| npm package | `@nac3/runtime@2.6.0`, Apache-2.0, channel `latest` | `npm run check:npm` at release, then `npm run verify:npm` in `postpublish` -- the published tarball fetched back and compared file by file against the tree of that version |
-| Site | `https://yujin.app/nac-spec/` serving this tree, **under the mount `/nac-spec/`, which is now a written rule** (owner decision D-02) | post-deploy smoke check inside CI run 41061305762 |
-| Contract API | `api/latest/` mirrors 2.6.0 (stable), 5 entries in the chain, signed by the owner key `nac3-contract-2026` on 2026-11-11 | `api/latest.json`, `node scripts/build-contract-api.mjs` |
-| Pinned runtime copies | `js/2.5.0`, `js/2.5.0-alpha.5`, `js/2.5.1`, `js/2.5.2`, `js/2.6.0`, each with its SRI hash | `js/integrity.json`, `npm run check:integrity` |
-| Last commit on `main` | `d045a67` (2026-10-30) | `git log` |
-| Last CI run | **41061305762 -- success**, 46 s, on `d045a67` | `gh run list` |
+| Authoritative version IN THE TREE | **2.7.0** (2026-11-25) | the `version:` constant of the `NAC` export at the end of `js/nac.js` |
+| Last version PUBLISHED to npm | **2.6.0** (2026-11-11) | `node scripts/verify-npm-publication.mjs --mode release --witness-release` -- "the npm channel has nothing to contradict: 2.7.0 is not published yet" |
+| Spec version | **2.7** -- moved with the runtime minor (this repository aligns the two rather than inventing a second convention). 2.7 carries the probe semantics of 10.1, the `label_i18n` fallback chain of 4.3, the corrected 15.9 timeout and the closed question of 13 | `SPEC.md` line 3, `npm run check:version` |
+| Why a minor and not 2.6.1 | 2.6.1 was staged on 2026-11-24 and **never published**. The release then grew two new `validate_global` finding codes -- and 10.1 publishes that new codes arrive only in minor bumps -- plus six new runtime functions. Renumbered before any `npm publish` | `runtime/CHANGELOG.md` 2.7.0, `docs/DECISIONS.md` D-17 |
+| Site | `https://yujin.app/nac-spec/` serving this tree, **under the mount `/nac-spec/`, which is a written rule** (owner decision D-02). The tree at 2.7.0 is **not deployed yet**: deploy runs on push to `main` | `node scripts/check-mount-path.mjs` -- green 2026-11-25, every page and declaration agrees |
+| Contract API | `api/latest/` mirrors 2.7.0 (stable), **7 entries** in the chain, head `sha384-/GvGfDkb+E0H...`. **The index is NOT signed for this head**: the last signature covers 5 entries up to 2.6.0 | `node scripts/build-contract-api.mjs` -- one FAIL, the signature, which is **PND-119** and is the owner's offline key |
+| Pinned runtime copies | `js/2.5.0`, `js/2.5.0-alpha.5`, `js/2.5.1`, `js/2.5.2`, `js/2.6.0`, `js/2.6.1`, `js/2.7.0`, each with its SRI hash. `js/2.6.1` is a frozen copy of a version that was never published | `js/integrity.json`, `npm run check:integrity` -- green 2026-11-25 |
+| Last commit on `main` | `32057a5` (2026-11-24, tanda 4 of the task force) | `git log` |
 
 ---
 
 ## 2. The chain (which is the characterization battery -- there is no test environment)
 
+Measured 2026-11-25 on the staged 2.7.0 tree, every command run.
+
 | Gate | Command | Last result |
 |---|---|---|
-| Full pre-push gate | `npm run check:release` | **green** 2026-11-11, 14 scripts |
-| Runtime suites | `cd runtime && npm test` | **green** 2026-11-11 -- 15 suites, **453 PASS, 0 FAIL** (the 15th is `stage13-plugin-hooks.mjs`, 67 of them, which also carries its red proof against the 2.5.2 bytes) |
-| Published-package lock | `npm run check:npm` | **green** 2026-11-07 -- 22 of 22 files identical, and its red proof `npm run test:npm-gate` passes **42 of 42** checks (13 cases; 12 and 13 were added 2026-11-07 with the fix to how the red counts lines and names its witness) |
-| Spec translations | `npm run stats:translations` | **green** 2026-11-11 -- canonical 299 units / 85 sections; all nine locales 299/299, 85/85, no orphans |
-| Integrity, stylesheets, mount path, version coherence, contract API, landing i18n, translation banners | each in `check:release`, each with its own red proof | **green** |
-| Mount path lock | `npm run check:mount` | **green** 2026-10-30 -- 321 pages, 812 references under the mount, 57 relative `<script>` srcs resolved, 10 of 10 declaration sites agreeing; its red proof `npm run test:mount-gate` passes **21 of 21** cases |
-| In-tree link lock | `npm run check:tree-links` | **57 references across 21 missing targets** 2026-11-07 -- all in the May-era translated companion docs and guides (27 of one shape: `i18n/<loc>/{CONTRIBUTING,README_DEMOS,SECURITY}.html` linking `../SPEC.md`, which from two levels down names `i18n/SPEC.md`). **Deliberately NOT in `check:release`** until it is green, because several missing targets are documents whose existence is an owner decision; its red proof `npm run test:tree-links` passes **10 of 10** assertions, rebuilding the two defects it was written for |
-| Full deploy chain | push to `main` | **green**, 24 steps, run 41061305762 |
+| Full pre-push gate | `npm run check:release` | **34 of 35 steps green, 1 red** -- the red is the contract signature (PND-119) and nothing else. The chain stops there, so the 20 steps after it were run one by one by hand: all green (list below) |
+| Runtime suites | `npm --prefix runtime test` | **green** 2026-11-25 -- **33 suites, 1048 assertions, 0 failing** (1021 PASS + 27 RED proofs). The count is the PASS/RED lines the battery prints; the badge said 565 until today, which was a stale number from a smaller surface |
+| New suites of 2.7.0 | `test:hmac`, `test:source`, `test:frozen` | **green** -- 60 + 27 + 39 verifications, **27 mutants confirmed red** between them |
+| Global validator gate | `npm run test:validate-global` | **green** -- 56 verifications, 11 of them red cases, 7 buckets provoked by one fixture |
+| CLI conformance levels | `npm run test:cli-levels` | **green** -- 34 verifications in a real browser, including the case that could not exist before 2.7.0: a page that signs its manifest makes the first requirement of level 3 **pass** |
+| Published-package lock | `npm run check:npm` | **green** 2026-11-25 -- "the npm channel has nothing to contradict: 2.7.0 is not published yet", and its red proof `npm run test:npm-gate` refuses every case |
+| Spec translations | `npm run stats:translations` | **green** 2026-11-25 -- canonical **301 units / 85 sections**; all nine locales 301/301, 85/85, no orphans. The seven units tanda 5 moved were translated, not left behind |
+| Integrity, stylesheets, mount path, version coherence, contract surfaces, landing i18n, translation banners, code hygiene, chain coherence | each in `check:release`, each with its own red proof | **green** 2026-11-25 |
+| In-tree link lock | `npm run check:tree-links` | **GREEN** 2026-11-25 -- 326 pages, 1779 in-tree references, every one resolving. It was 57 references across 21 missing targets on 2026-11-07; it is now **inside `check:release`**, which is what PND-085 asked for |
+| The five browser gates | `test:limits`, `test:landing-contract`, `test:snippet`, `test:fill-setter`, `test:translations` | **green** 2026-11-25, run by hand on Windows. They still do **not** run in CI (**PND-049**), and that is the declared hole |
 
-**Not in the chain**, declared so nobody reads "green" as "everything here is
-tested":
-
-* `test:limits` and `test:cli-levels` need a browser and do not run in CI (PND-049).
-* Five suites exist under `runtime/test/` and are **not** in `npm test`:
-  `stage1-audio`, `stage3-backend`, `stage4-calls`, `stage6-ack`,
-  `stage6b-longtail` (finding F-4; waiting for a decision as D-03).
-* The Playwright demo runners and the Pilot runners (17 scripts under `scripts/`)
-  are never called by CI; what exists is dated evidence under `evidence/`
-  (waiting for a decision as D-07). The newest one,
-  `run-demo-v26-leaflet-plugin.mjs`, is the only one that serves the repository
-  itself and needs nothing started first -- and the only one that drives a
-  third-party library (Leaflet 1.9.4 from unpkg), so it needs network and says
-  so instead of reporting a green it did not measure. Last run 2026-11-11:
-  **37 of 37**, evidence in `evidence/v26-leaflet-plugin/2026-11-11/`.
+**What "green" does not mean, said once:** the chain does not run the five
+browser gates in CI, and the contract signature is a manual step the owner has
+to take. A tree that passes everything above is still **unpublished and
+unsigned**.
 
 ---
 
@@ -95,17 +92,25 @@ their red proofs, and the Urazuke documents.
 
 ## 5. What is red today, in one list
 
+0. **The staged 2.7.0 is unsigned and unpublished, and that is the top of this
+   list.** One command, and it is the owner's: `node
+   scripts/sign-contract-api.mjs --sign` (**PND-119**). The private key is not a
+   repository secret and lives offline by the owner's own decision (PND-034), so
+   CI verifies signatures and cannot make them. Until it is signed, the deploy
+   workflow stops at the contract gate.
 1. **The npm channel is published by hand.** The lock now refuses a divergent
    publication from three places, so a divergence cannot pass unnoticed -- but it
    can still happen. Needs an `NPM_TOKEN` repository secret (PND-067, owner).
-2. **Six of the eight discrepancies are waiting for a decision**
-   (`docs/DISCREPANCIES.md`). D-01 and D-02 were decided by the owner on
-   2026-10-30 (`docs/DECISIONS.md`); what they left open is PND-072 (D-01) and
-   PND-074 plus PND-075 (D-02). None of the other six is being worked until the
-   owner decides it.
+2. **Six of the thirteen discrepancies are waiting for a decision**
+   (`docs/DISCREPANCIES.md`, 7 of 13 decided). D-01 and D-02 were decided by the
+   owner on 2026-10-30; D-10, D-12 and D-13 were closed by his decision D-09 on
+   2026-11-11; and **D-09 and D-11 were closed on 2026-11-25** by the task
+   force under his delegation of 2026-11-24 (decisions D-17 and D-16). What the
+   first two left open is PND-072 (D-01) and PND-074 plus PND-075 (D-02).
 3. **The landing does not declare half of its own surface**: 116 painted ids
-   against 50 declared in its manifest (PND-038), and six declared actions never
-   confirm, so an agent calling them eats a five-second timeout (PND-048).
+   against 50 declared in its manifest (PND-038), and **five** declared actions
+   never confirm, so an agent calling them eats a five-second timeout (PND-048 --
+   the count was re-measured as five, not six, on 2026-11-24).
 4. **The signing key of the contract API lives without a passphrase** on a
    machine where several agent sessions run, so the signature is not technically
    attributable to the owner (PND-056, owner).
@@ -114,6 +119,10 @@ their red proofs, and the Urazuke documents.
    documents are excluded from the upload; everything else is live.
 6. **The benchmark numbers have not been re-run** on the current release, and the
    landing says so out loud (PND-040).
+7. **The five browser gates do not run in CI** (PND-049), so only whoever
+   remembers to run them locally protects them. They were run by hand on
+   2026-11-25 and are green; "the chain is green" still does not mean
+   "everything here is tested", and this file does not say it does.
 
 ---
 

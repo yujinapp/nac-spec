@@ -339,6 +339,11 @@ function extractFindingCodes(src) {
    contract. */
 const BUCKET_META_KEYS = new Set([
   'ok', 'has_errors', 'plugin_count', 'total_ids', 'timestamp', 'tolerated',
+  /* 2.7.0: `probed` is the echo of opts.probe, not a bucket of findings.
+     Without this line the generator would treat a boolean as a bucket and
+     refuse the build for a bucket that "is not an array" -- which is the
+     right refusal, aimed at the wrong key. */
+  'probed',
 ]);
 
 function readGlobalBuckets() {

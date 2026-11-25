@@ -4,13 +4,39 @@
 > agents, voice runners, RPA bots, and accessibility tools --
 > without per-app glue code.
 
-[![Status: stable](https://img.shields.io/badge/status-2.6.1_stable-green)](https://yujin.app/nac-spec/)
-[![Spec: v2.6](https://img.shields.io/badge/spec-v2.6-blue)](SPEC.md)
+[![Status: stable](https://img.shields.io/badge/status-2.7.0_stable-green)](https://yujin.app/nac-spec/)
+[![Spec: v2.7](https://img.shields.io/badge/spec-v2.7-blue)](SPEC.md)
 [![License: Apache 2.0](https://img.shields.io/badge/license-Apache--2.0-green)](LICENSE)
 [![npm: @nac3/runtime](https://img.shields.io/npm/v/@nac3/runtime?label=npm)](https://www.npmjs.com/package/@nac3/runtime)
-[![Tests: passing](https://img.shields.io/badge/tests-565_passing-success)](runtime/test/)
+[![Tests: passing](https://img.shields.io/badge/tests-1048_passing-success)](runtime/test/)
 
-> **2.6.1 shipped** (2026-11-24) -- a PATCH release, three corrections to defects that were already out. `nac validate <dir>` stopped reporting `[ERROR] manifest_role_unknown` against pages that follow the specification exactly: the static lint carried a hand-typed copy of eighteen of the twenty canonical roles and was missing `draggable` and `drop-target`, declared in SPEC.md section 1 since 1.6.2. The role set is now DERIVED from that table. The chat client stopped writing to the host console uninvited -- three of its five unconditional `console.log` calls printed content, including the text the microphone had just transcribed -- and is now behind `NacChat.debug`, off by default; `warn` and `error` are untouched. And `conformance_tier` now says where the value lives that **a tier is not a level**, which the published catalogue had stated since 2.5.0 while the runtime export said nothing. A manifest written against 2.6.0 needs no changes. The 2.6.0 note below is the release before this one.
+> **2.7.0 staged** (2026-11-25) -- a MINOR release that makes three published
+> promises true, and it carries the corrections that were staged as 2.6.1 on
+> 2026-11-24 (**2.6.1 was never published**; the renumbering is earlier than any
+> `npm publish`, and the reason is in `runtime/CHANGELOG.md`). The three:
+> **HMAC-verified manifests**, which section 7.2 of the specification has
+> described with a worked example since 1.9 while the runtime looked at no
+> manifest at all -- `NAC.register()` now verifies a signature against the
+> tenant secret the host registered, synchronously, and refuses the manifest if
+> it does not match, which is what finally lets a tool decide the first
+> requirement of conformance level 3 (audit N-36); **`NAC.set_source()`**, which
+> section 15.7 told hosts to use since 2.5 and which did not exist, so a
+> dispatch a person made was indistinguishable in the log from one an agent
+> made; and **`validate_global({probe: true})`**, whose signature was published
+> in 2.5 and whose argument the function never read -- probing is defined now,
+> and it reports the two failures a comparison of lists cannot see: one id on
+> two DOM nodes, and a declared element that is mounted but cannot be touched.
+> Four published promises that could not be kept are withdrawn in writing
+> instead of being left standing: the "removed in v2.0" on six legacy event
+> fields that the event matcher actually READS, the "removed in v2.6" on the two
+> migration switches (both escape hatches are permanent now), the undated open
+> question about `payload_schema` (decided: it stays informational), and the
+> state-read timeout the text put at 1000 ms and no release ever implemented.
+> **A manifest written against 2.6.0 registers and runs unmodified.** Receipts:
+> 1048 assertions in the runtime battery, 0 failing, 33 suites -- the three new
+> ones carry 27 red proofs between them, and the level-3 case is driven through
+> a real browser. Not yet published to npm and not yet signed: the contract
+> index needs the owner's offline key.
 
 > **2.6.0 shipped** (2026-11-11) -- a MINOR release that completes the plugin extension contract of section 15 for surfaces that live OUTSIDE this repository. Six hooks (RFC V26-01): an agent can now **discover** a plugin it did not register (`NAC.plugins`, `NAC.describePlugin`) and **understand** what its verbs take (`label`, `hint`, typed `params` with units and ranges); `emitter-listen` is the ninth backend and the first real event source that is not postMessage; `sdk-call` reaches an API object that never lands on `window` (`NAC.registerApiHandle`) and can pass **positional** arguments; a plugin raises its own errors under the reserved `plugin.` code space; and `synthetic-mutation` **fails closed** instead of returning a subscription that never fires. The receipt is a real third-party library, not a mock of ours: `demos/v26-leaflet-plugin/` drives Leaflet 1.9.4. A manifest written against 2.5.2 needs no changes. The 2.5.2 note below is the release before this one.
 

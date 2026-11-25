@@ -26,8 +26,11 @@ siguen esperando su palabra y **ninguna se tocó**.
 extensión de la sección 15 (el camino por el que una superficie nueva vive en
 otro repositorio). Aparecieron midiendo los enganches que faltan a pedido del
 dueño; la medición completa está en
-`docs/internal/CANVAS_HOOKS_AUDIT_2026-11-11.md`. Total hoy: **13 entradas, 2
-decididas**.
+`docs/internal/CANVAS_HOOKS_AUDIT_2026-11-11.md`. Total hoy: **13 entradas, 7
+decididas** -- las dos del dueño (D-01, D-02), las tres que cerró su decisión
+D-09 (D-10, D-12, D-13) y las dos que cerró la task force bajo la delegación del
+2026-11-24: **D-09** (por la decisión D-17) y **D-11** (por la D-16), las dos el
+2026-11-25.
 
 **Lo que no está acá.** Los hallazgos donde **una sola punta tiene razón** no
 son discrepancias: son hallazgos, y por la regla 9 van al registro de pendientes
@@ -315,11 +318,22 @@ mismo.
 **Qué hay que decidir.** Se implementa `set_source` (y entonces el texto queda
 cumplido), o se corrige 15.7 para que no prometa un mecanismo que no existe.
 
-**Mi recomendación: corregir el texto ahora y registrar el mecanismo como
-pendiente.** Implementar una API nueva sin adoptante que la pida es construir
-de más; prometerla por escrito ya es deuda.
+**Mi recomendación del 2026-11-11 era corregir el texto ahora y registrar el
+mecanismo como pendiente** -- implementar una API nueva sin adoptante que la
+pida es construir de más; prometerla por escrito ya es deuda.
 
-**Estado:** traída el 2026-11-11, sin decidir.
+**Estado: CERRADA el 2026-11-25 por la decisión D-17**, bajo la delegación del
+dueño del 2026-11-24 (`docs/DECISIONS.md` D-14), y **al revés de esa
+recomendación**: se implementó `NAC.set_source(...)`. La razón del cambio de
+criterio, que es el dato útil: la recomendación trataba la promesa como deuda de
+texto, y medida de nuevo es una promesa que un adoptante **ya pudo leer durante
+dos releases**. Borrarla le quita algo que creía tener; construirla no le quita
+nada a nadie, y el default no se movió. Es una atestación del anfitrión, no una
+medición -- el modelo de amenaza de 7.3 ya concede que un agente con acceso de
+usuario puede llamarla --, así que cada cambio de la declaración emite
+`nac:source_changed` y queda en el registro. Recibos:
+`runtime/test/dispatch-source.mjs`, 27 verificaciones y 6 mutantes en rojo.
+Entregada en 2.7.0.
 
 ---
 
@@ -364,7 +378,17 @@ confirmación.
 **Qué hay que decidir.** El código honra los 1000 ms de las lecturas, o el
 texto pasa a declarar 5000 para las dos cosas.
 
-**Estado:** traída el 2026-11-11, sin decidir.
+**Estado: CERRADA el 2026-11-25 por la decisión D-16**, bajo la delegación del
+dueño del 2026-11-24 (`docs/DECISIONS.md` D-14): **gana el código**, el texto de
+15.9 pasa a declarar 5000 para las dos cosas y nombra el `timeout_ms` por
+binding como la forma de pedir menos. Lo que decidió la dirección: bajar el
+default de una lectura a 1000 haría que un backend que contesta en 1.4 s empiece
+a dar timeout **sólo por actualizar**, sin que cambie nada en el código del
+adoptante -- daño silencioso. Al revés sólo cuesta latencia. Recibo:
+`runtime/test/frozen-promises.mjs` sección 4, donde el plazo que el runtime
+**arma** se captura con un espía sobre `setTimeout`, así que los 5000 de las dos
+rutas están medidos y no leídos de un comentario; con su mutante en rojo.
+Entregada en 2.7.0.
 
 ---
 

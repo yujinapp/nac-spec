@@ -1,7 +1,7 @@
 <!-- nac3-translation-store
 locale: it
 source: SPEC.md
-source_version: 2.6.1
+source_version: 2.7.0
 pass_date: 2026-10-27
 engine: anthropic/claude-opus-5 (Yujin Forge)
 -->
@@ -9,8 +9,8 @@ engine: anthropic/claude-opus-5 (Yujin Forge)
 <!-- u 5e3e86e7f989 | 1 NAC3 -- Native Agent Contract | heading -->
 # NAC3 -- Native Agent Contract
 
-<!-- u 95b0c5822b44 | 1 NAC3 -- Native Agent Contract | prose -->
-**Versione:** 2.6.1 (stabile -- la superficie v2.5 più i ganci di estensione plugin della v2.6: scoperta, autodescrizione, emitter-listen)
+<!-- u 78e61a372f35 | 1 NAC3 -- Native Agent Contract | prose -->
+**Versione:** 2.7.0 (stabile -- la superficie v2.5, i ganci di estensione plugin della v2.6 (scoperta, autodescrizione, emitter-listen) e la superficie di autenticità della v2.7: manifest verificati con HMAC, provenienza della spedizione e il validatore che sonda)
 **Stato:** Versione stabile. Il dist-tag npm `latest` punta qui; la sezione 9.1 dice che cosa garantisce e che cosa non garantisce una prerelease. Questo documento dichiara la propria versione in esattamente un posto, la riga qui sopra. Gli RFC pubblicati e le loro prove di Livello 2 + Livello 3 sono elencati in `README.md` e `runtime/CHANGELOG.md`.
 **Licenza:** Apache-2.0
 **Curatore:** Yujin (yujin.app)
@@ -186,6 +186,21 @@ Ogni `label_i18n` DEVE coprire tutte le 10 locale di NAC3:
 copertura parziale durante una migrazione brownfield; i manifesti di
 produzione dovrebbero pubblicare tutte le 10 locale.
 
+<!-- u 8e091f9449e8 | 9 4.3 i18n | prose -->
+**La catena di fallback, quando la copertura è parziale (normativa
+dalla 2.7.0).** Un manifest che copre i 10 locale non arriva mai a
+questa regola; uno che non li copre, sì. Quando gli si chiede
+un'etichetta in un locale che la mappa non porta, il runtime risponde
+in quest'ordine: **il locale richiesto, poi `es`, poi `en`, poi il
+primo locale che la mappa porta**, e solo allora la chiave stessa.
+L'ordine non è alfabetico e non mette l'inglese per primo: è l'ordine
+che il runtime di riferimento risolve dalla 2.0, scritto qui perché
+per due anni è vissuto solo nel codice, e un ordine di risoluzione
+non documentato è un lancio di moneta che un adottante scopre in
+produzione (decisione D-14). Non contraddice la sezione 4.3.2: quella
+sezione parla della lingua di QUESTO DOCUMENTO, non di quale stringa
+serve il catalogo proprio di un host.
+
 <!-- u 672b32007192 | 10 4.3.1 What the ten locales are a requirement ON | heading -->
 #### 4.3.1 Su che cosa ricade il requisito delle dieci locale
 
@@ -338,16 +353,19 @@ JSON-Schema) perché un runtime possa validare senza imbarcare un
 validatore JSON-Schema completo, e quella resta l'intenzione di
 progetto per quando il requisito verrà applicato.
 
-<!-- u 5ca132eea4a7 | 17 Manifest declaration | prose -->
-Una revisione precedente di questa sezione prometteva, per la versione
-2.4, di formalizzare la grammatica dello schema e di renderne
-obbligatoria l'applicazione. **Non è avvenuto nella 2.4 e non è
-avvenuto fino alla 2.5.** La frase viene rimossa invece di essere
-ridatata: una promessa con un numero di versione attaccato, lasciata in
-piedi oltre quella versione, per un agente si legge come una capacità
-su cui può contare. Formalizzare la grammatica e collegare
-l'applicazione è tracciato come domanda aperta nella sezione 13, dove
-risulta aperta e senza data.
+<!-- u ae2f311ea77f | 17 Manifest declaration | prose -->
+Una revisione precedente di questa sezione prometteva, per la release
+2.4, di formalizzare la grammatica dello schema e di rendere
+l'imposizione il comportamento predefinito. **Non è accaduto nella
+2.4 e non è accaduto fino alla 2.5.** La frase viene rimossa invece
+che ridatata: una promessa con un numero di versione attaccato,
+lasciata in piedi oltre quella versione, un agente la legge come una
+capacità su cui può contare. **Dalla 2.7.0 la domanda è chiusa, non
+aperta**: `payload_schema` resta informativo, imporlo non fa parte
+del protocollo, e la riga della sezione 13 registra la decisione e le
+sue ragioni. Un agente legge il campo come DOCUMENTAZIONE di ciò che
+un host si aspetta, mai come garanzia che qualcuno l'abbia
+verificato.
 
 <!-- u a8a904fe4f7c | 18 Disabled-state semantics (v2.3 hotfix from alpha.2) | heading -->
 #### Semantica dello stato disabilitato (correzione v2.3 arrivata da alpha.2)
@@ -1167,12 +1185,32 @@ array di riscontri. Dalla 2.5.0 ogni riscontro di ogni gruppo porta
 `code` e `severity`, così un'integrazione di CI può bloccare su un
 codice senza analizzare un messaggio:
 
-<!-- u ac96fbc7a1f3 | 64 10.1 Runtime: `NAC.validate_global()` | prose -->
-I cinque codici, la loro severità e cosa fare con ciascuno sono
+<!-- u b9bd03908f2b | 64 10.1 Runtime: `NAC.validate_global()` | prose -->
+I sette codici, la loro severità e cosa fare per ciascuno sono
 pubblicati come dato in `api/latest/findings.json`, sotto
-`global_buckets`. I codici di riscontro sono stabili fra le versioni di
-patch; codici nuovi soltanto nei salti minori, e un codice non viene
-mai riutilizzato per un'altra condizione (sezione 12, promessa 4).
+`global_buckets`. I codici di segnalazione sono stabili tra le
+release di patch; codici nuovi solo negli scatti minori, e un codice
+non viene mai riusato per un'altra condizione (sezione 12, promessa
+4). Gli ultimi due sono arrivati nella 2.7.0 e vengono segnalati solo
+quando si chiede al validatore di sondare.
+
+<!-- u ffa48b4fd1d1 | 64 10.1 Runtime: `NAC.validate_global()` | prose -->
+**L'opzione `probe` (2.7.0).** `probe: false` è il valore predefinito
+ed è tutto ciò che faceva la 2.5: confrontare i manifest registrati
+con gli id presenti nel DOM, che è un confronto tra due elenchi.
+`probe: true` chiede inoltre se ogni elemento dichiarato può essere
+OPERATO, e a questa domanda rispondono i due nuovi gruppi:
+`ambiguous` -- lo stesso id su più di un nodo, così `find()` lo
+risolve per ordine del documento e riordinare il markup cambia ciò
+che fa un agente -- e `unreachable` -- montato, ma dietro
+`aria-hidden="true"`, dietro `inert`, o non visualizzato, che è
+esattamente ciò che `NAC.click()` rifiuta con `NacError('hidden')`.
+Sondare legge il DOM e lo stile calcolato; non clicca nulla e non
+muta nulla. Fino alla 2.6 il runtime di riferimento dichiarava questa
+funzione SENZA PARAMETRI e ignorava `probe` del tutto, così il
+controllo di livello 3 della sezione 8 era quello di livello 2 con
+una soglia più stretta invece dell'ispezione più profonda che la
+frase suggerisce (audit N-35, chiuso nella 2.7.0).
 
 <!-- u ab93934bfc7f | 64 10.1 Runtime: `NAC.validate_global()` | prose -->
 **Le versioni precedenti alla 2.5.0 non attaccavano nessun codice a
@@ -1289,13 +1327,13 @@ così chi legge distingue una domanda viva da una abbandonata.
 data che supera la sua data è peggio di una senza data, che è
 l'errore che la sezione 5 commetteva su `payload_schema`.
 
-<!-- u 5bc638bb20cd | 68 13. Open questions | prose -->
+<!-- u 7ba7f85b6358 | 68 13. Open questions | prose -->
 | Domanda | Stato | Ultima valutazione | Come sta |
 |----------|-------|---------------|-----------------|
 | `data-nac-role="navigation"` dovrebbe mai risolvere a una scheda? | **DECISO: no** | v2.5 | Deciso nella 2.2.0 e imposto da allora: un id con prefisso `tab.` e ruolo `navigation` solleva `tab_id_manifest_role_drift`, e con `STRICT_VALIDATION` (predefinito `true` dalla 2.3.0) `NAC.register` solleva. `tab_by_label` risolve le schede soltanto da `m.tabs[]` ed `elements[role=='tab']`. `navigation` è una regione di riferimento, mai un pannello commutabile. Vedi le sezioni 1 e 10. |
 | `NAC.click()` dovrebbe accettare id relativi (per esempio `'./save'`)? | **APERTA, non implementata** | v2.5 | Il risolutore fa corrispondere `data-nac-id` in modo esatto e delimita per plugin: quello attivo, o quello di `opts.plugin`. Quella delimitazione copre già il caso che la domanda chiedeva (`NAC.click('save', {plugin:'invoice'})`), quindi la pressione per una sintassi relativa è bassa e niente è in corso. Deciderla vorrebbe dire aggiungere una grammatica di percorsi alla sezione 2, dove gli id sono dichiarati opachi per il runtime. |
 | I manifesti dovrebbero supportare ereditarietà / estensione fra plugin (un manifesto di base esteso da un inquilino)? | **APERTA, candidata per la prossima maggiore** | v2.5 | Non implementata. **Non va confusa con la sezione 15**, il "contratto di estensione di plugin": quello è stato pubblicato nella v2.5 ed è un meccanismo di instradamento verso il backend (`registerPlugin` / `call` / `read` / `subscribe`), non ereditarietà di manifesti. La domanda qui riguarda un manifesto che deriva da un altro, cosa che tocca le regole di unicità degli id della sezione 2 ed è il motivo per cui resta riservata a una maggiore. |
-| L'applicazione di `payload_schema` dovrebbe essere formalizzata e attivata? | **APERTA, senza data** | v2.5 | Spostata qui dalla sezione 5, che la prometteva per la v2.4. Non è arrivata nella v2.4 e non è arrivata fino alla v2.5; il runtime di riferimento non legge il campo. Vedi la sezione 5 per sapere esattamente cosa viene validato oggi e cosa no. |
+| L'imposizione di `payload_schema` dovrebbe essere formalizzata e attivata? | **DECISO: no -- resta informativo** | v2.7.0 | Deciso nella 2.7.0 (D-15), dopo tre release da aperta e senza data. Tre ragioni, per peso. (1) Un agente non può distinguere un host che valida da uno che non valida, quindi uno schema che ALCUNI runtime impongono è peggio di uno che nessuno impone: l'agente deve validare prima di inviare in entrambi i casi, che è ciò che la sezione 5 gli dice già. (2) Attivare l'imposizione renderebbe candidato al rifiuto, all'aggiornamento, ogni manifest già in campo: il campo è stato accettato e mai verificato dalla 2.3, quindi lo schema di nessuno ha mai dovuto essere giusto. (3) La grammatica è un sottoinsieme con la forma di JSON-Schema proprio perché un runtime non debba portarsi un validatore; formalizzarla disfa questo. Un host che vuole validare il payload lo fa nel suo ascoltatore di `nac:action:requested`, dove ha anche il contesto applicativo che lo schema non ha. |
 | I riscontri di `validate_global()` dovrebbero portare un codice dal catalogo pubblicato? | **DECISO: sì, pubblicato nella 2.5.0** | v2.5 | Ogni voce di ogni gruppo porta `code` + `severity`, quindi la promessa 4 della sezione 12 ora copre un insieme reale invece di uno vuoto. I cinque codici sono pubblicati sotto `global_buckets` in `api/latest/findings.json`, e il generatore li LEGGE da un caso di prova che provoca ogni gruppo, invece di scriverli a mano: la versione precedente scriveva `code: null` per un gruppo che portava un codice dalla 2.5.0 e pubblicava entrambe le affermazioni nello stesso file. Costruire quel caso di prova è anche ciò che ha trovato l'audit N-33: il validatore non riusciva a vedere un manifesto scritto nella forma canonica. Vedi 10.1. |
 
 <!-- u 1ba12333695c | 69 13.5 Governance | heading -->
@@ -1624,7 +1662,7 @@ L'agente non sa mai e non gli interessa mai quale fonte ha risposto.
 `NAC.call` / `read` / `subscribe` rifiutano con un `NacError` il cui
 `code` è uno di questi:
 
-<!-- u f6eceddeaf5f | 80 15.9 Errors | prose -->
+<!-- u c2d69c35d4cf | 80 15.9 Errors | prose -->
 - `plugin_not_registered` -- lo slug non ha manifesto v2.5.
 - `verb_not_declared` -- il percorso del verbo non è nel manifesto.
 - `state_not_declared` -- il percorso dello stato non è nel manifesto.
@@ -1640,8 +1678,18 @@ L'agente non sa mai e non gli interessa mai quale fonte ha risposto.
 - `state_unreadable` -- tutti i legami di una catena di stato hanno
   fallito; vedi 15.6.
 - `timeout` -- un backend non ha risposto entro il suo `timeout_ms`
-  dichiarato (5000 per impostazione predefinita per i verbi, 1000 per
-  le letture di stato).
+  dichiarato. Il valore predefinito è **5000 per i verbi e 5000 per
+  le letture di stato**, e un binding imposta il proprio con
+  `timeout_ms`. Fino alla 2.6 questa riga pubblicava «1000 per le
+  letture di stato», che nessuna release ha mai implementato: il
+  solo backend che può andare in timeout (`script-bridge`) legge
+  `binding.timeout_ms || 5000` e non guarda mai chi lo ha chiamato. Si corregge il testo e non
+  il codice (D-16): tagliare a 1000 il valore predefinito di una
+  lettura farebbe sì che un backend che risponde in 1.4 s inizi ad
+  andare in timeout all'aggiornamento, senza che nulla cambi nel
+  codice dell'adottante, e una lettura che fallisce più lentamente di
+  quanto annunciato costa latenza dove la direzione opposta costa
+  correttezza.
 - `invalid` -- la forma dell'argomento è sbagliata (slug non valido,
   manifesto mal formato al momento della registrazione, ecc).
 

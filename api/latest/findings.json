@@ -191,6 +191,19 @@
       "what": "An id the manifest advertises has no element in the DOM, so an agent that trusts the manifest will fail to operate it."
     },
     {
+      "code": "nac_id_ambiguous_in_dom",
+      "emitted_by": [
+        "validate_global"
+      ],
+      "fix": "Make the id unique per element. If the repetition is a list, give each row its own id (plugin.row.<key>) instead of repeating the template id. Reported only by validate_global({probe: true}).",
+      "severity": "error",
+      "shapes": [
+        "finding_object"
+      ],
+      "since": "2.7.0",
+      "what": "Two or more elements of the DOM carry the same data-nac-id under one manifest. find() returns the first match, so which element an agent clicks depends on document order -- and changing the order of the markup changes what the agent does, with nothing to warn anybody."
+    },
+    {
       "code": "nac_id_declared_not_mounted",
       "emitted_by": [
         "validate_global"
@@ -202,6 +215,19 @@
       ],
       "since": "2.5.0",
       "what": "A manifest declares an id that is not currently in the DOM."
+    },
+    {
+      "code": "nac_id_declared_not_reachable",
+      "emitted_by": [
+        "validate_global"
+      ],
+      "fix": "Either reveal the element when it is advertised, or stop declaring it while it is hidden (a manifest can be synced with syncPlugin when the view opens). Reported only by validate_global({probe: true}).",
+      "severity": "warn",
+      "shapes": [
+        "finding_object"
+      ],
+      "since": "2.7.0",
+      "what": "A manifest declares an id whose element is in the DOM but cannot be operated by an agent: an aria-hidden=\"true\" or inert ancestor, or a box that is not displayed. NAC.click() refuses exactly these with NacError('hidden'), so the manifest advertises a surface the protocol cannot drive."
     },
     {
       "code": "nac_id_duplicate_across_plugins",
@@ -379,6 +405,12 @@
   "global_buckets": {
     "buckets": [
       {
+        "bucket": "ambiguous",
+        "code": "nac_id_ambiguous_in_dom",
+        "severity": "error",
+        "what": "The same nac_id is on two or more elements of the DOM under one manifest, so find() resolves it by document order and an agent cannot know which element it operates. Reported only when validate_global is asked to probe; the duplicates bucket does not cover it, because that one compares manifests to each other and never the DOM to itself."
+      },
+      {
         "bucket": "convention_violations",
         "code": "nac_id_missing_plugin_prefix",
         "severity": "warn",
@@ -407,12 +439,18 @@
         "code": "nac_id_declared_not_mounted",
         "severity": "warn",
         "what": "A manifest declares an id that is not currently in the DOM. Expected while a view is closed; a defect when the manifest claims a permanent surface."
+      },
+      {
+        "bucket": "unreachable",
+        "code": "nac_id_declared_not_reachable",
+        "severity": "warn",
+        "what": "A manifest declares an id whose element is mounted but cannot be operated: an aria-hidden or inert ancestor, or a box that is not displayed. click() refuses exactly these with NacError('hidden'), so the manifest advertises a surface the protocol cannot drive. Reported only when validate_global is asked to probe."
       }
     ],
     "note": "validate_global() reports findings as named buckets of objects, not as a flat array. Since 2.5.0 every item of every bucket carries code + severity, so section 12 promise 4 covers a real set. The code and the severity below are READ off items a fixture provokes on purpose (scripts/fixture-dom.mjs), not written here: the previous version of this generator wrote them by hand and published a null for a bucket that had carried a code since 2.5.0 (audit N-14)."
   },
   "protocol": "NAC3",
-  "spec_version": "2.6",
+  "spec_version": "2.7",
   "stability": {
     "codes_are_append_only": true,
     "note": "SPEC.md section 12 promise 4: finding codes are not reused for a different condition across minor versions. This catalogue is the artefact that promise is checked against: compare two published versions and a reused code is visible.",
@@ -423,5 +461,5 @@
     "buckets": [],
     "note": "Kept for schema compatibility with 2.5.0-alpha.5 and earlier, where validate_global attached no code to any bucket. Empty since 2.5.0: every bucket is coded, and the codes are in global_buckets above (audit N-14, closed)."
   },
-  "version": "2.6.1"
+  "version": "2.7.0"
 }

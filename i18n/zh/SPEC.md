@@ -1,5 +1,5 @@
 ---
-translation_source_hash: 52c4608e9a4fce4cc32f25cf70c72c1427be978e52977ade47db1d4f0c2cd8c4
+translation_source_hash: 95fe0ef9c4578a5458f9e4eadd8d76cf1847c4142bc94624e5085499c3c5351f
 translation_quality: machine_v1
 translation_date: 2026-10-27
 translation_engine: anthropic/claude-opus-5 (Yujin Forge)
@@ -7,18 +7,18 @@ translation_normative: false
 translation_status: complete
 translation_lang: zh
 translation_source: SPEC.md
-translation_source_version: 2.6.1
+translation_source_version: 2.7.0
 translation_source_date: 2026-10-27
 translation_sections: 85
 translation_sections_canonical: 85
-translation_units: 299
-translation_units_canonical: 299
+translation_units: 301
+translation_units_canonical: 301
 translation_canonical_url: /nac-spec/SPEC.html
 ---
 
 <!-- translation-banner: produced by scripts/build-translation-banners.mjs -->
 
-> **机器翻译，非规范性文本。** 本文翻译的是 2026-10-27 的英文版 (NAC3 v2.6.1)，覆盖当前原文的 85 / 85 节。规范性文本为英文版；本译文与英文版不一致时，以英文版为准。
+> **机器翻译，非规范性文本。** 本文翻译的是 2026-10-27 的英文版 (NAC3 v2.7.0)，覆盖当前原文的 85 / 85 节。规范性文本为英文版；本译文与英文版不一致时，以英文版为准。
 >
 > *Non-normative machine translation. The normative text of NAC3 is the English one.*
 >
@@ -28,7 +28,7 @@ translation_canonical_url: /nac-spec/SPEC.html
 
 # NAC3 -- Native Agent Contract
 
-**版本:** 2.6.1 (稳定版 -- v2.5 的全部表面, 加上 v2.6 的插件扩展挂钩: 发现、自我描述、emitter-listen)
+**版本:** 2.7.0 (稳定版 -- v2.5 的全部表面, v2.6 的插件扩展挂钩 (发现、自我描述、emitter-listen), 以及 v2.7 的真实性表面: 经 HMAC 校验的清单、派发出处, 以及会探查的校验器)
 **状态:** 稳定发布。npm 的 dist-tag `latest` 指向这里; 9.1 节说明它保证什么、预发布版不保证什么。本文档只在一个地方写明自己的版本, 就是上面那一行。已发布的 RFC 及其第 2 层 + 第 3 层证据列在 `README.md` 和 `runtime/CHANGELOG.md` 中。
 **许可:** Apache-2.0
 **编者:** Yujin (yujin.app)
@@ -189,6 +189,16 @@ es, en, pt, fr, ja, zh, hi, ar, de, it
 
 在 `NAC.autoRegister.watch()` 上使用 `i18n_strict: 'permissive'` 允许在
 棕地迁移期间只做部分覆盖; 生产用的清单应当提供全部 10 个区域设置。
+
+**覆盖不完整时的回退链(自 2.7.0 起为规范)。** 覆盖了 10 个 locale 的
+清单永远走不到这条规则;没有覆盖的会走到。当被要求给出某个 locale 的
+标签而映射里没有时,运行时按这个顺序回答:**请求的 locale,然后 `es`,
+然后 `en`,然后映射里的第一个 locale**,最后才是键本身。这个顺序不是
+字母序,也不是把英语放在前面:它就是参考运行时自 2.0 起一直采用的解
+析顺序。写在这里,是因为两年来它只存在于代码里,而一个没有文档的解析
+顺序是一次抛硬币,采用者会在生产环境里发现它(决定 D-14)。这并不与
+4.3.2 节相矛盾:那一节讲的是「本文档」的语言,而不是宿主自己的目录提
+供哪一个字符串。
 
 #### 4.3.1 十个区域设置这项要求落在谁身上
 
@@ -363,11 +373,13 @@ NAC.register({
 不必携带完整的 JSON-Schema 校验器就能校验, 而这仍然是将来真正强制时的
 设计意图。
 
-本节较早的一版曾承诺, 在 2.4 这个版本里把模式的文法正式化, 并把强制
-作为默认。**那在 2.4 没有发生, 直到 2.5 也没有发生。**那句话被删掉而
-不是改个日期: 一个贴着版本号的承诺, 过了那个版本还立在那里, 在代理
-看来就像是一项可以指望的能力。把文法正式化并接上强制, 作为未决的问题
-记在第 13 节, 在那里它被标为未决且没有日期。
+本节此前的一次修订曾承诺,在 2.4 版把模式的语法形式化,并把强制作为
+默认行为。**这在 2.4 没有发生,直到 2.5 也没有发生。** 这句话是被删
+除,而不是重新标注日期:一个带着版本号的承诺,过了那个版本还立在那
+里,代理会把它读成一项可以依赖的能力。**自 2.7.0 起,这个问题是关闭
+的,不是开放的**:`payload_schema` 保持为信息性字段,强制它不属于协
+议,第 13 节的那一行记录了决定及其理由。代理把这个字段读作宿主期待什
+么的「文档」,绝不读作有人检查过的保证。
 
 #### 禁用状态的语义 (来自 alpha.2 的 v2.3 热修复)
 
@@ -1101,6 +1113,7 @@ NPM 包的版本映射规范的版本: `@nac3/runtime@X.Y.Z` 实现 NAC3 vX.Y,
 {
   ok:         boolean,       // false when any error-severity finding exists
   has_errors: boolean,
+  probed:     boolean,       // the echo of opts.probe (since 2.7.0)
   duplicates: [{ code: 'nac_id_duplicate_across_plugins',
                  severity: 'error', nac_id, plugins: string[] }],
   orphans:    [{ code: 'nac_id_orphan_in_dom',
@@ -1109,6 +1122,11 @@ NPM 包的版本映射规范的版本: `@nac3/runtime@X.Y.Z` 实现 NAC3 vX.Y,
   unmounted:  [{ code: 'nac_id_declared_not_mounted',
                  severity: 'warn', nac_id, in_manifest, in_dom,
                  plugin }],
+  ambiguous:  [{ code: 'nac_id_ambiguous_in_dom',
+                 severity: 'error', nac_id, count, plugin, hint }],
+  unreachable:
+              [{ code: 'nac_id_declared_not_reachable',
+                 severity: 'warn', nac_id, reason, plugin, hint }],
   convention_violations:
               [{ code: 'nac_id_missing_plugin_prefix',
                  severity: 'warn', nac_id, plugin, hint }],
@@ -1122,10 +1140,23 @@ NPM 包的版本映射规范的版本: `@nac3/runtime@X.Y.Z` 实现 NAC3 vX.Y,
 }
 ```
 
-这五个编码、它们的严重度以及各自该怎么处理, 都作为数据发布在
-`api/latest/findings.json` 的 `global_buckets` 之下。发现项的编码跨
-补丁发布保持稳定; 新编码只在次版本跃进时出现, 而且一个编码绝不会被
-重新用于另一个条件 (第 12 节, 承诺 4)。
+这七个代码、它们的严重程度以及对每一个该做什么,作为数据发布在
+`api/latest/findings.json` 的 `global_buckets` 之下。发现代码在补丁版
+本之间是稳定的;新代码只在次版本跃迁时出现,并且一个代码永远不会被
+重用于另一种条件(第 12 节,承诺 4)。最后两个在 2.7.0 加入,只有在
+请求校验器进行探查时才会报告。
+
+**`probe` 选项(2.7.0)。** `probe: false` 是默认值,也是 2.5 所做的全
+部:把注册的清单与 DOM 中存在的 id 相比较,这是两个列表之间的比较。
+`probe: true` 还会问,每个被声明的元素是否可以「被操作」,而回答这个
+问题的正是两个新分组:`ambiguous` —— 同一个 id 出现在多于一个节点
+上,于是 `find()` 按文档顺序解析它,重排标记就会改变代理的行为;
+`unreachable` —— 已挂载,但处在 `aria-hidden="true"` 之后、`inert`
+之后,或者没有被显示,而这正是 `NAC.click()` 用 `NacError('hidden')`
+拒绝的情形。探查读取 DOM 和计算后的样式;它不点击任何东西,也不改动
+任何东西。直到 2.6,参考运行时都把这个函数声明为「没有参数」,并完全
+忽略 `probe`,因此第 8 节里等级 3 的检查只是等级 2 的检查加上更严的阈
+值,而不是那句话所暗示的更深的检查(审计 N-35,已在 2.7.0 关闭)。
 
 **2.5.0 之前的版本不给这些分组附上任何编码**, 而本节描述的是一个扁平
 的发现项数组 -- 参考运行时从未返回过那种形状 (审计 N-14、N-34)。
@@ -1217,7 +1248,7 @@ NAC3 只标准化第 2 步的输入 / 输出形状 (`NAC.describe()` 的快照 +
 | `data-nac-role="navigation"` 是否应该在某些情况下解析到选项卡? | **已决定: 不** | v2.5 | 在 2.2.0 决定, 此后一直强制: 带 `tab.` 前缀而角色为 `navigation` 的 id 会触发 `tab_id_manifest_role_drift`, 而在 `STRICT_VALIDATION` (自 2.3.0 起默认为 `true`) 之下 `NAC.register` 会抛出。`tab_by_label` 只从 `m.tabs[]` 和 `elements[role=='tab']` 解析选项卡。`navigation` 是一个地标区域, 绝不是可切换的面板。见第 1 节和第 10 节。 |
 | `NAC.click()` 是否应该接受相对的 id (例如 `'./save'`)? | **未决, 未实现** | v2.5 | 解析器完全匹配 `data-nac-id` 并按插件限定范围: 当前活动的插件, 或 `opts.plugin` 指定的那个。那种限定已经覆盖了这个问题当初要解决的场景 (`NAC.click('save', {plugin:'invoice'})`), 所以对相对写法的压力很低, 也没有任何进行中的工作。要决定它, 就意味着给第 2 节加上一套路径文法 -- 而在那一节里, id 被明确声明为对运行时不透明。 |
 | 清单是否应该支持跨插件的继承 / 扩展 (一份基础清单被某个租户扩展)? | **未决, 下一个主版本的候选** | v2.5 | 未实现。**不要与第 15 节混淆**, 那个"插件扩展契约"在 v2.5 已经发布, 是一套面向 backend 的路由机制 (`registerPlugin` / `call` / `read` / `subscribe`), 不是清单的继承。这里的问题是一份清单派生自另一份, 它触及第 2 节关于 id 唯一性的规则, 这也是它被留到主版本的原因。 |
-| `payload_schema` 的强制是否应该正式化并打开? | **未决, 无日期** | v2.5 | 从第 5 节移到这里, 那一节曾把它承诺给 v2.4。它没有在 v2.4 落地, 直到 v2.5 也没有落地; 参考运行时不读这个字段。今天究竟什么被校验、什么没有, 见第 5 节。 |
+| `payload_schema` 的强制是否应当被形式化并开启? | **已决定:不 —— 它保持为信息性** | v2.7.0 | 在 2.7.0 决定(D-15),此前它开放且无日期地过了三个版本。按分量排列的三条理由。(1) 代理无法把会校验的宿主和不会校验的宿主区分开,因此一个只有「某些」运行时会强制的模式,比谁都不强制的模式更糟:两种情况下代理都必须在发送前自行校验,而这正是第 5 节已经告诉它的。(2) 开启强制会让每一个已经在现场的清单在升级时都成为被拒绝的候选:这个字段自 2.3 起一直被接受却从未被检查过,所以谁的模式都不必是对的。(3) 语法之所以是一个 JSON-Schema 形状的子集,正是为了让运行时不必自带一个校验器;把它形式化就毁掉了这一点。想校验负载的宿主在自己的 `nac:action:requested` 监听器里做,那里还有模式所没有的应用上下文。 |
 | `validate_global()` 的发现项是否应该带上已发布目录里的编码? | **已决定: 是, 在 2.5.0 发布** | v2.5 | 每个分组的每一项都带着 `code` + `severity`, 于是第 12 节的承诺 4 现在覆盖的是一个真实的集合, 而不是一个空集。这五个编码发布在 `api/latest/findings.json` 的 `global_buckets` 之下, 而生成器是从一个会触发每个分组的测试样例里**读出**它们的, 不是手写: 上一版给一个自 2.5.0 起就带编码的分组写了 `code: null`, 并把两种说法发布在同一个文件里。构造那个样例也正是发现审计 N-33 的过程: 那个校验器看不见一份按规范形状写成的清单。见 10.1。 |
 
 ---
@@ -1606,8 +1637,14 @@ v2.5 不支持组合; 一个抽取器就恰好是上面的某一行。需要复�
 - `cross_origin_blocked` -- 对一个跨源的 iframe 尝试了
   `same-origin-window`。
 - `state_unreadable` -- 一条状态链上的每个绑定都失败了; 见 15.6。
-- `timeout` -- 某个 backend 没有在它所声明的 `timeout_ms` 内回应
-  (动词默认 5000, 状态读取默认 1000)。
+- `timeout` —— 后端没有在它声明的 `timeout_ms` 之内响应。默认值是
+  **动词 5000,状态读取 5000**,而一个绑定用 `timeout_ms` 设定自己的
+  值。直到 2.6,这一行发布的都是「状态读取 1000」,而没有任何一个版本
+  实现过它:唯一会超时的后端 (`script-bridge`) 读的是
+  `binding.timeout_ms || 5000`,而且从不去看是谁调用的。被纠正的是文本而不是代码(D-16):把一次读取的默
+  认值砍到 1000,会让一个在 1.4 s 内回答的后端仅仅因为升级就开始超
+  时,而采用者自己的代码什么都没改;一个比公布的更慢失败的读取,付出
+  的是延迟,而相反的方向付出的是正确性。
 - `invalid` -- 参数的形状不对 (slug 无效、注册时清单格式错乱等)。
 
 **插件代码空间 (v2.6)。** 上面那十个代码就是契约的全部词汇, 而且它们

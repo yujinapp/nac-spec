@@ -23,7 +23,7 @@ const _g = typeof globalThis !== 'undefined' ? globalThis : (typeof window !== '
      - NAC.locale(code?)                    locale getter/setter
      - NAC.setSupportedLocales(arr)         extend supported list
      - NAC.registerCatalog(obj[, {replace}]) merge translations; the
-       option restores the pre-2.6.1 whole-entry replacement
+       option restores the pre-2.7.0 whole-entry replacement
      - NAC.setRTLLocales(arr)               extend RTL list
      - NAC.set_provenance_secret(secret)    HMAC secret registration
 
@@ -201,7 +201,25 @@ const _g = typeof globalThis !== 'undefined' ? globalThis : (typeof window !== '
     var entry = _catalog[key];
     if (!entry) return opts.fallback || key;
     if (entry[loc]) return entry[loc];
-    /* Fallback chain: requested -> es -> en -> first available */
+    /* Fallback chain: requested -> es -> en -> first available.
+
+       2.7.0 (TF-A10) -- WHY es BEFORE en, written down because for
+       two years it was not, and an undocumented resolution order is a
+       coin flip an adopter discovers in production. SPEC.md section
+       3 now publishes this chain normatively; this comment says what
+       the sentence there cannot.
+
+       The order is DELIBERATE and it is kept (D-14, owner delegation
+       of 2026-11-24). It does NOT contradict "the English is
+       normative": that rule is about the SPECIFICATION DOCUMENT, not
+       about which string a host's own catalogue serves. Flipping it
+       to en-first would change, with no bug fixed, what every adopter
+       with a Spanish-authored catalogue and an incomplete locale map
+       renders today -- a visible, silent change, which rule 7 of the
+       working agreement forbids and nothing in the list asked for.
+       A host that wants another order declares its own locales: a
+       catalogue covering the 10 locales (which section 8 level 2
+       REQUIRES) never reaches this line at all. */
     if (entry.es) return entry.es;
     if (entry.en) return entry.en;
     var firstKey = Object.keys(entry)[0];
@@ -216,6 +234,17 @@ const _g = typeof globalThis !== 'undefined' ? globalThis : (typeof window !== '
     else if (Array.isArray(s)) _provenanceSecrets = s.slice();
     else if (s == null) _provenanceSecrets = [];
     else throw new Error('[NAC v2] set_provenance_secret expects string|string[]');
+    /* 2.7.0 (TF-A17): SPEC.md section 7.2 publishes the HMAC-signed
+       manifest example as set_provenance_secret() followed by
+       register(). Manifest verification had to land in the CORE
+       runtime -- register() lives there and is synchronous -- and the
+       core cannot see this closure, so the secret is pushed across.
+       Without this line the published example would set a secret the
+       verifier never receives, and a correctly signed manifest would
+       be recorded as "nobody could tell". */
+    if (NAC && typeof NAC.set_manifest_secret === 'function') {
+      try { NAC.set_manifest_secret(_provenanceSecrets.slice()); } catch (_) {}
+    }
     /* v2.0-rc3 (Claude T6-F2): warm the crypto path now that we
        have a secret registered; first agent sign won't pay the
        cold-start cost. */

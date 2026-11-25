@@ -1,19 +1,115 @@
 # Changelog
 
-## 2.6.1 -- 2026-11-24
+## 2.7.0 -- 2026-11-25
 
-A PATCH release. Every change here is the correction of a defect that
-was already shipped; nothing in the v2.6 surface changed shape and a
-manifest written against 2.6.0 registers and runs unmodified. The spec
-version stays at **2.6**: no normative text moved.
+A MINOR release, and it carries the work that was staged as 2.6.1 on
+2026-11-24. **2.6.1 was never published**: the renumbering happened
+before any `npm publish`, and the reason is written here rather than
+left to be inferred.
 
-Why these are patches and not a minor, since two of them change what an
-adopter can observe. In both cases the previous behaviour was the
-defect: a library that printed the end user's dictated speech to the
-host console had no business doing it, and a runtime whose static lint
-reported an error against a page that follows the specification exactly
-was wrong, not strict. The one genuinely additive thing is a debug
-switch on a non-protocol helper, which is named below.
+Why it is a minor. The 2.6.1 work was all correction, and a patch was
+right for it. The release then grew three things a patch may not carry:
+two NEW `validate_global` finding codes -- and section 10.1 says in
+print that finding codes are stable across patch releases and new ones
+arrive only in minor bumps -- plus six new runtime functions, plus
+normative text in SPEC.md (sections 4.3, 10.1, 13, 15.9). The spec
+version moves with it, **2.6 -> 2.7**, because this repository aligns
+the runtime minor with the spec minor instead of inventing a second
+convention. The 2.6.1 entry stays in the contract chain at
+`api/v/2.6.1/`: the chain is append-only against git HEAD and a
+published entry is never purged, so the chain reads 2.6.0 -> 2.6.1 ->
+2.7.0 and 2.6.1 is an entry nobody could have installed.
+
+**A manifest written against 2.6.0 registers and runs unmodified**, and
+every addition below is off until a host asks for it. The one change in
+observable behaviour is that `NAC.register` now REFUSES a manifest
+whose `provenance.signature` does not verify -- which can only happen
+to a host that both registered a tenant secret and signed its manifest,
+neither of which was possible before this release.
+
+### Added
+
+- **HMAC-verified manifests (SPEC.md section 7.2), nine releases after
+  the section was written.** 7.2 has published a worked example since
+  1.9 -- set the tenant secret, pass a `provenance` block, "the runtime
+  computes the expected HMAC ... and rejects manifests whose signature
+  does not match" -- and none of it existed. `sign_provenance` /
+  `verify_provenance` sign an EVENT's `detail.source` and have never
+  looked at a manifest. Now: `NAC.set_manifest_secret(secret|secret[])`,
+  `NAC.sign_manifest(m, secret?)`, `NAC.verify_manifest(m, secret?)`,
+  and `NAC.manifest_provenance(slug)` for what `register()` could
+  actually tell. `NAC.set_provenance_secret` (extensions) forwards to
+  the core, so the example in 7.2 works exactly as written.
+  Verification is SYNCHRONOUS -- a hand-written SHA-256 / HMAC, tested
+  against the FIPS 180-4 and RFC 4231 vectors and against node's own
+  `crypto` -- because `register()` is synchronous: built on
+  `crypto.subtle` it could only have rejected a manifest AFTER making
+  it live, which is silent damage with extra steps.
+  Adopter safety: with no secret registered nothing is verified and
+  nothing changes, and `manifest_provenance()` reports `verified: null`,
+  which means NOBODY COULD TELL and is not a synonym for false. Closes
+  audit N-36 / PND-045: a tool can now decide the first requirement of
+  conformance level 3 instead of reporting it unverified forever.
+- **`NAC.set_source(src)` / `NAC.get_source()` (SPEC.md section
+  15.7).** 15.7 has told hosts since 2.5 that `source` defaults to
+  `'agent'` and that they "MAY override via the existing
+  `NAC.set_source(...)` mechanism". There were zero occurrences of
+  `set_source` in `js/`, so a dispatch a HUMAN pressed was sealed
+  `source: 'agent', trusted: false` and no auditor could tell the two
+  apart (discrepancy D-09, now closed). It is an attestation BY THE
+  HOST, not a measurement -- the threat model of 7.3 already says an
+  agent with user-level access can do anything the user can -- so every
+  change of the claim emits `nac:source_changed` and the override is
+  itself in the log. The default is untouched.
+- **`validate_global(opts)` honours `probe` (SPEC.md sections 5.2 and
+  10.1).** The published signature has carried
+  `opts?: {probe?: boolean}` since 2.5 and the function took no
+  arguments at all, so `{probe: true}` was accepted and ignored and the
+  level 3 check of section 8 was the level 2 check with a stricter
+  threshold (audit N-35). `probe` is now DEFINED and implemented: two
+  new buckets, `ambiguous` (code `nac_id_ambiguous_in_dom`, error --
+  the same id on 2+ DOM nodes, so `find()` resolves it by document
+  order and re-ordering the markup changes what an agent does) and
+  `unreachable` (code `nac_id_declared_not_reachable`, warn -- mounted
+  but behind `aria-hidden="true"`, behind `inert`, or not displayed,
+  which is exactly what `click()` refuses with `NacError('hidden')`).
+  Both buckets are always present and empty unless probing, so a 2.5
+  consumer reads the same report, plus `probed` echoing the argument.
+  The two codes are the first new finding codes since 2.5.0 and the
+  reason this release is a minor.
+
+### Changed
+
+- **Two removal promises are withdrawn, in writing.** `HARD_DEDUP` and
+  `STRICT_VERSIONING` each documented "removed in v2.6" while running
+  inside 2.6, consulted in eight places. The removals are withdrawn
+  (decision D-13): a host that set either one false to get through a
+  migration would start throwing on upgrade with no change of its own.
+  Both escape hatches are PERMANENT; both defaults stay `true`.
+- **The legacy event-field warning stops promising a removal it cannot
+  keep.** Six fields (`from_nac_id`, `over_nac_id`, `target_nac_id`,
+  `nac_id`, `id`, `step_id`) told every adopter's console "Will be
+  removed in v2.0" through five releases past v2.0. They are frozen
+  instead (decision D-12), and the reason no document had noticed: the
+  event matcher READS them as resolution keys, so removing them would
+  have broken `wait_for()` and `assert_event_fired()` for any host that
+  emits only the alias.
+- **`payload_schema` is settled: it stays informational.** The open,
+  undated question of section 13 is closed as DECIDED-no (D-15), and
+  section 5 no longer points at it as open. Nothing in the runtime
+  changes -- the field was never read and still is not.
+- **The published state-read timeout matches the code.** Section 15.9
+  said "default 5000 for verbs, 1000 for state reads"; no release ever
+  implemented the 1000 and all three backend paths read
+  `binding.timeout_ms || 5000`. The TEXT is corrected (D-16): cutting a
+  read's default would make a backend that answers in 1.4 s start
+  timing out on upgrade with nothing changed in the adopter's code.
+- **The `label_i18n` fallback chain is normative instead of folklore.**
+  Section 4.3 now publishes what the runtime has resolved since 2.0 --
+  requested locale, then `es`, then `en`, then the first locale the map
+  carries -- and the order is kept rather than changed (D-14.1 / D-14),
+  because flipping it would change the visible string for any adopter
+  with a Spanish-authored catalogue and an incomplete map.
 
 ### Fixed
 

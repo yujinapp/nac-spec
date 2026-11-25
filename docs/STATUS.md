@@ -27,7 +27,8 @@ same thing today, on purpose and visibly: the work is staged and unpublished.
 | Site | `https://yujin.app/nac-spec/` serving this tree, **under the mount `/nac-spec/`, which is a written rule** (owner decision D-02). The tree at 2.7.0 is **not deployed yet**: deploy runs on push to `main` | `node scripts/check-mount-path.mjs` -- green 2026-11-25, every page and declaration agrees |
 | Contract API | `api/latest/` mirrors 2.7.0 (stable), **7 entries** in the chain, head `sha384-/GvGfDkb+E0H...`. **The index is NOT signed for this head**: the last signature covers 5 entries up to 2.6.0 | `node scripts/build-contract-api.mjs` -- one FAIL, the signature, which is **PND-119** and is the owner's offline key |
 | Pinned runtime copies | `js/2.5.0`, `js/2.5.0-alpha.5`, `js/2.5.1`, `js/2.5.2`, `js/2.6.0`, `js/2.6.1`, `js/2.7.0`, each with its SRI hash. `js/2.6.1` is a frozen copy of a version that was never published | `js/integrity.json`, `npm run check:integrity` -- green 2026-11-25 |
-| Last commit on `main` | `32057a5` (2026-11-24, tanda 4 of the task force) | `git log` |
+| Last commit on `main` | `2d745de` (2026-11-25, the section-8 half of tanda 5) | `git log` |
+| Deployed surface | 40 files fewer per deploy since 2026-11-25: `/e2e/` and `/packages/` are excluded (PND-075). Three of them were HTML pages reaching the live server -- a CLI fixture and two source entries of the demos | `.github/workflows/deploy.yml`, step *Stage files for upload* |
 
 ---
 
@@ -47,12 +48,14 @@ Measured 2026-11-25 on the staged 2.7.0 tree, every command run.
 | Spec translations | `npm run stats:translations` | **green** 2026-11-25 -- canonical **301 units / 85 sections**; all nine locales 301/301, 85/85, no orphans. The seven units tanda 5 moved were translated, not left behind |
 | Integrity, stylesheets, mount path, version coherence, contract surfaces, landing i18n, translation banners, code hygiene, chain coherence | each in `check:release`, each with its own red proof | **green** 2026-11-25 |
 | In-tree link lock | `npm run check:tree-links` | **GREEN** 2026-11-25 -- 326 pages, 1779 in-tree references, every one resolving. It was 57 references across 21 missing targets on 2026-11-07; it is now **inside `check:release`**, which is what PND-085 asked for |
-| The five browser gates | `test:limits`, `test:landing-contract`, `test:snippet`, `test:fill-setter`, `test:translations` | **green** 2026-11-25, run by hand on Windows. They still do **not** run in CI (**PND-049**), and that is the declared hole |
+| The five browser gates | `test:limits`, `test:landing-contract`, `test:snippet`, `test:fill-setter`, `test:translations` | **green** 2026-11-25, run by hand on Windows -- **and they run in CI too**, since 2026-11-24 (TF-C07): `.github/workflows/deploy.yml` installs Chromium and runs all five plus the runtime battery and the CLI level gate, before the upload. That closes **PND-049**, which this file claimed was still open until it was measured today |
 
-**What "green" does not mean, said once:** the chain does not run the five
-browser gates in CI, and the contract signature is a manual step the owner has
-to take. A tree that passes everything above is still **unpublished and
-unsigned**.
+**What "green" does not mean, said once:** the contract signature is a manual
+step the owner has to take, so a tree that passes everything above is still
+**unpublished and unsigned**. And a correction worth leaving visible: the line
+above said the browser gates did not run in CI, which was copied from the
+pending item's text instead of measured. The workflow has been running them
+since 2026-11-24. Rule 14 exists for exactly this, and this file broke it.
 
 ---
 
@@ -120,10 +123,13 @@ their red proofs, and the Urazuke documents.
    documents are excluded from the upload; everything else is live.
 6. **The benchmark numbers have not been re-run** on the current release, and the
    landing says so out loud (PND-040).
-7. **The five browser gates do not run in CI** (PND-049), so only whoever
-   remembers to run them locally protects them. They were run by hand on
-   2026-11-25 and are green; "the chain is green" still does not mean
-   "everything here is tested", and this file does not say it does.
+7. **Nothing, where this list used to name the browser gates.** They DO run in
+   CI since 2026-11-24 (TF-C07) -- Chromium is installed in the deploy workflow
+   and all five run before the upload, together with the runtime battery and
+   the CLI level gate. PND-049 is closed. The entry stays here, crossed out
+   rather than deleted, because the lesson is the one this project keeps paying
+   for: the claim was still in this file two tandas after it stopped being
+   true, because it was read instead of measured.
 
 ---
 

@@ -473,9 +473,26 @@ jobs:
         # ('/docs/internal/') so it cannot match a directory of that name
         # somewhere else in the tree.
         #
+        # The eighth and ninth exclusions are also DIRECTORIES, added
+        # 2026-11-25 for PND-075: /e2e/ and /packages/ are TEST AND SOURCE,
+        # not product, and two of their pages were reaching the live server
+        # on every deploy -- e2e/fixtures/level-2-page.html, the fixture of
+        # scripts/test-cli-levels.mjs, and packages/nac-react-demo/index.html,
+        # the Vite dev entry of the React demo's SOURCE. Both load
+        # root-absolute paths that only exist outside this mount
+        # (/js/nac.js and /src/main.tsx), so served from
+        # yujin.app/nac-spec/ they asked the server for files that are not
+        # part of this site: a page published broken by nobody's decision.
+        # Measured before excluding: no page of this tree links either one,
+        # and the built React demo lives at demos/react/ and references
+        # nothing under packages/. Directory rules again rather than two
+        # names, so the next fixture is excluded by DEFAULT. The two pages
+        # stay declared in the mount gate's OFF_MOUNT_EXCEPTIONS, which is
+        # about what the TREE may contain and is still true.
+        #
         # The six names above are still maintained BY HAND and nothing
         # verifies them (measured 2026-10-30, when DECISIONS.md needed the
-        # sixth manual entry). The directory rule narrows that gap but does
+        # sixth manual entry). The directory rules narrow that gap but do
         # NOT close it: a new internal document written straight into docs/
         # -- not under docs/internal/ -- is still published by default. No
         # gate was built here on purpose: the open question is WHAT must be
@@ -506,6 +523,8 @@ jobs:
             --exclude='DISCREPANCIES.md' \
             --exclude='DECISIONS.md' \
             --exclude='/docs/internal/' \
+            --exclude='/e2e/' \
+            --exclude='/packages/' \
             ./ _deploy_stage/
           echo "Staged $(find _deploy_stage -type f | wc -l) files / $(du -sh _deploy_stage | cut -f1)"
 

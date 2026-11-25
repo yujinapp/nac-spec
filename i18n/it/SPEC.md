@@ -1,5 +1,5 @@
 ---
-translation_source_hash: d67ede1174470a32f2f3973629c3e4cae87fbfad179498af4cb365af2282a934
+translation_source_hash: 4037faab88b2499d87b46187a3ea298eae464bac828017df440c6df62b784b98
 translation_quality: machine_v1
 translation_date: 2026-10-27
 translation_engine: anthropic/claude-opus-5 (Yujin Forge)
@@ -9,16 +9,16 @@ translation_lang: it
 translation_source: SPEC.md
 translation_source_version: 2.7.0
 translation_source_date: 2026-10-27
-translation_sections: 93
-translation_sections_canonical: 93
-translation_units: 344
-translation_units_canonical: 344
+translation_sections: 101
+translation_sections_canonical: 101
+translation_units: 383
+translation_units_canonical: 383
 translation_canonical_url: /nac-spec/SPEC.html
 ---
 
 <!-- translation-banner: produced by scripts/build-translation-banners.mjs -->
 
-> **Traduzione automatica, non normativa.** Traduce la versione inglese come era il 2026-10-27 (NAC3 v2.7.0) e copre 93 delle 93 sezioni dell'originale di oggi. Il testo normativo è l'inglese: in caso di divergenza tra questa traduzione e l'inglese, prevale l'inglese.
+> **Traduzione automatica, non normativa.** Traduce la versione inglese come era il 2026-10-27 (NAC3 v2.7.0) e copre 101 delle 101 sezioni dell'originale di oggi. Il testo normativo è l'inglese: in caso di divergenza tra questa traduzione e l'inglese, prevale l'inglese.
 >
 > *Non-normative machine translation. The normative text of NAC3 is the English one.*
 >
@@ -1477,6 +1477,38 @@ NAC3 standardizza soltanto la forma di ingresso e uscita del passo 2
 (lo scatto di `NAC.describe()` + la forma delle azioni). I passi 1, 3 e
 4 sono fuori dalla specifica; componi quello che preferisci.
 
+### 11.1 Un assistente senza schermo passa per l'intermediario (v2.7)
+
+Chi chiama senza schermo -- un IVR web, un assistente incorporato in un
+dispositivo, un interprete vocale senza nessuna pagina aperta -- usa le
+stesse quattro pezze. Cambiano esattamente due cose, e nessuna delle
+due è un primitivo nuovo:
+
+1. **L'ingresso del passo 2 è il MANIFESTO.** Non c'è pagina da
+   fotografare, quindi l'istantanea delle capacità è
+   `NAC.describePlugin(slug)` più lo stato dichiarato letto con
+   `NAC.read` -- non `NAC.describe()`. Le etichette, i suggerimenti, i
+   parametri e le unità di 15.11 sono ciò che rende dicibile
+   quell'istantanea, ed è per questo che esistono.
+2. **Il dispacciatore usa `NAC.call` / `read` / `subscribe`** dove una
+   pagina avrebbe usato `click` / `fill` / `tab`. Cambia il verbo; il
+   contratto no.
+
+L'USCITA del passo 2 non cambia: la stessa forma di intenzione
+strutturata. I passi 1 e 4 -- il riconoscitore e il sintetizzatore --
+restano fuori da questa specifica, e questa sezione non li porta
+dentro.
+
+L'applicazione dall'altra parte deve stare nel profilo senza schermo
+(sezione 19) perché la chiamata sia verificabile: senza documento e
+senza canale di eventi non c'è nessuno che riceva la riga di
+provenienza, e 19.4 rifiuta invece di agire senza testimone.
+
+Riferimento: `demos/v27-headless-voice/voice-broker.mjs`, la cui
+intestazione dice quale delle quattro pezze un dispiegamento sostituisce
+e quale conserva. La decisione del proprietario D-26 (2026-11-25) ha
+scritto questa porta; esisteva prima, senza documentazione.
+
 ---
 
 ## 12. Garanzie di stabilità
@@ -1678,6 +1710,12 @@ NAC.describePlugin(slug: string): PluginDescriptor
 NAC.registerApiHandle(name: string, obj: object): void
 NAC.unregisterApiHandle(name: string): boolean
 NAC.apiHandles(): string[]
+
+/* v2.7 -- the headless profile (sec 19) */
+NAC.profile(slug: string): PluginProfile
+NAC.setEventSink(fn: ((row: ProvenanceRow) => void) | null): typeof fn
+NAC.eventSink(): ((row: ProvenanceRow) => void) | null
+NAC.provenanceStatus(): ProvenanceStatus
 ```
 
 - `registerPlugin(slug, manifest)` registra un plugin v2.5. Uno stesso
@@ -1708,6 +1746,15 @@ NAC.apiHandles(): string[]
   nome che un manifesto può referenziare con `handle`. L'oggetto in sé
   non entra mai nel manifesto -- i manifesti restano JSON puro.
 
+- `profile(slug)` risponde se un plugin registrato ha bisogno di un
+  documento, MISURATO dai suoi binding e non da ciò che ha dichiarato
+  (sez 19.1). `setEventSink(fn)` installa l'unico canale che non è il
+  DOM, così la famiglia `nac:plugin:*` sopravvive dove nessun documento
+  esiste; `provenanceStatus()` riferisce quali canali sono vivi e conta
+  ogni riga che non è arrivata a nessuno (sez 19.4). Tutte e quattro
+  sono SINCRONE: leggono o scrivono stato locale e non raggiungono
+  nessuna superficie.
+
 `call`, `read` e `subscribe` raggiungono una superficie e perciò sono
 asincrone (restituiscono una Promise). `unsubscribe`, `plugins`,
 `describePlugin` e il registro degli handle toccano solo stato locale e
@@ -1720,6 +1767,9 @@ interface PluginManifest {
   slug: string;
   label?: string;          /* v2.6 -- human name of the surface */
   hint?:  string;          /* v2.6 -- one line on what it is for */
+  headless?: boolean;      /* v2.7 -- the profile of sec 19: every
+                              binding reaches its surface with no
+                              document. Absent means false. */
   verbs:  { [verb_path: string]: VerbBinding };
   state:  { [state_path: string]: StateBinding[] };
   events: { [event_path: string]: EventBinding };
@@ -1783,6 +1833,12 @@ interpreta i nomi dei backend a partire da un vocabolario fisso.
 I verbi e gli eventi hanno **esattamente un** legame. Lo stato ha un
 **array ordinato** di legami: il runtime percorre la catena in ordine e
 restituisce la prima fonte che si è risolta con successo.
+
+Anche `headless` (v2.7) è opzionale, e dichiararlo è l'UNICO modo di
+entrare nel profilo della sezione 19 -- non viene mai dedotto. Quando è
+dichiarato, ogni binding viene verificato contro il profilo al momento
+della registrazione (19.1); quando è assente, il manifesto si comporta
+esattamente come in 2.5 e 2.6.
 
 Ogni campo marcato `v2.6` è OPZIONALE: un manifesto scritto contro la
 v2.5 resta valido senza modifiche. Quello che non è opzionale è essere
@@ -2001,8 +2057,21 @@ L'agente non sa mai e non gli interessa mai quale fonte ha risposto.
   correttezza.
 - `invalid` -- la forma dell'argomento è sbagliata (slug non valido,
   manifesto mal formato al momento della registrazione, ecc).
+- `no_document` (v2.7) -- è stato dispacciato un backend che raggiunge
+  la sua superficie ATTRAVERSO il documento dove non c'è documento: non
+  c'è pagina, non c'è iframe, non c'è selettore da risolvere. Lo
+  sollevano i sei backend di 15.4 che hanno bisogno del DOM e -- fuori
+  da questo contratto -- i primitivi del DOM delle sezioni da 1 a 14,
+  che fino alla 2.6 lasciavano passare un `ReferenceError` crudo. Vedi
+  19.3.
+- `provenance_unobservable` (v2.7) -- è stato raggiunto un plugin che
+  dichiara `headless: true` dove la sua riga `nac:plugin:*` non può
+  arrivare in nessun posto: non c'è documento NÉ ricevitore di eventi.
+  Viene rifiutato PRIMA dell'effetto, perché un'azione che nessuno può
+  verificare è il danno silenzioso che questo protocollo esiste per
+  eliminare. Vedi 19.4.
 
-**Lo spazio di codici di plugin (v2.6).** I dieci codici qui sopra sono
+**Lo spazio di codici di plugin (v2.6).** I dodici codici qui sopra sono
 tutto il vocabolario del contratto, e riguardano deliberatamente
 l'INSTRADAMENTO: dicono che il protocollo non è riuscito ad arrivare,
 mai perché l'applicazione ha detto di no. Un plugin che ha bisogno di
@@ -2018,12 +2087,12 @@ throw e;                       /* inside the backend the manifest routes to */
 ```
 
 `NAC.call` e `NAC.subscribe` espongono un codice simile tale e quale su
-`err.code`. Un codice che NON è nessuno dei dieci NÉ sta sotto il
+`err.code`. Un codice che NON è nessuno dei dodici NÉ sta sotto il
 prefisso `plugin.` viene rifiutato come `invalid`, con la stringa
 rifiutata conservata su `err.offending_code`: un codice non dichiarato
 che ha viaggiato lo stesso è esattamente il modo in cui un vocabolario
-smette di essere un vocabolario. Il prefisso è riservato -- i dieci
-codici del contratto non lo prenderanno mai, così un codice di plugin
+smette di essere un vocabolario. Il prefisso è riservato -- i codici del
+contratto non lo prenderanno mai, così un codice di plugin
 non può mai entrare in collisione con uno futuro.
 
 ### 15.10 Scoperta del registro (v2.6)
@@ -2197,14 +2266,11 @@ Ci sono tre porte e solo tre:
 | PDF incorporato in un visore basato sul DOM (pdf.js e parenti) | contratto di estensione | 15.12.5 |
 | PDF incorporato nel visore interno del browser | fuori portata | 15.12.5 |
 | Scene XR e 3D (WebXR, Three.js, Babylon, Unity WebGL) | fuori portata | 15.12.6 |
+| Interfacce di sola voce senza documento (un IVR web, un assistente senza schermo, un dispositivo vocale) | contratto di estensione, nel profilo senza schermo della sezione 19 -- e l'intermediario di 11.1 | 15.12.7 |
 
-Una superficie è deliberatamente assente da quella tabella:
-un'interfaccia di sola voce, senza un solo nodo da marcare. Non è una
-questione di routing -- chiede se il manifest da solo basti a operare
-un'applicazione, cosa che farebbe di questo un'interfaccia di capacità
-e non uno strato di markup -- ed è indecisa. La tabella continuerà a
-dirlo finché non sarà decisa, perché a un valutatore serve più un «non
-l'abbiamo deciso» che il silenzio.
+L'ultima riga è quella che questa tabella non è riuscita a riempire
+quando è uscita, e la ragione per cui si è presa una decisione a sé sta
+in 15.12.7: non è mai stata una domanda di instradamento.
 
 #### 15.12.1 Collezioni virtualizzate
 
@@ -2413,6 +2479,47 @@ non una promessa fatta qui. Spendere il budget del protocollo sulla
 superficie più rara prima che sulla più comune (15.12.1) sarebbe
 l'ordine sbagliato.
 
+#### 15.12.7 Interfacce di sola voce, senza alcun documento
+
+Un'interfaccia di sola voce non ha nulla da marcare: un IVR web, un
+assistente incorporato in un dispositivo, un interprete vocale senza
+nessuna pagina aperta. Fino alla 2.7 questo protocollo si parlava CON la
+voce sopra un documento -- la voce era il canale di ingresso e la pagina
+restava la superficie.
+
+Era l'unica riga che la tabella 15.12 non è riuscita a riempire quando è
+uscita, e non perché l'instradamento fosse difficile. Chiede se un
+MANIFESTO da solo basti per operare un'applicazione, e le due risposte
+possibili sono due definizioni di NAC3 che non possono essere vere
+insieme: uno strato di markup per documenti, oppure un contratto sulle
+capacità la cui incarnazione più comune è un documento. La decisione del
+proprietario D-26 (2026-11-25) ha scelto la seconda e ha chiesto che
+entrambe le porte fossero costruite.
+
+Quindi questa superficie entra da due porte insieme, cosa che nessun'altra
+riga della tabella fa:
+
+- **Il lato applicazione** entra da questo contratto di estensione, nel
+  **profilo senza schermo** della sezione 19. Il manifesto è la
+  superficie; ogni binding la raggiunge senza documento; e la
+  provenienza che prima svaniva dove nessun documento esisteva ora
+  viaggia su un canale che non è il DOM.
+- **Il lato agente** entra dall'**intermediario** della sezione 11.1.
+  L'istantanea delle capacità è il manifesto e non una pagina, e il
+  dispacciatore chiama `call` dove una pagina avrebbe chiamato
+  `click`.
+
+Ciò che questo NON porta dentro è il parlato. Un riconoscitore e un
+sintetizzatore stanno fuori da questa specifica (sezione 11) e lì
+restano: un protocollo che promettesse di trascrivere starebbe
+promettendo qualcosa che non implementa, e la 15.12 esiste per fermare
+esattamente questo.
+
+Plugin di riferimento e ricevuta: `demos/v27-headless-voice/`, guidato
+da `scripts/run-demo-v27-headless-voice.mjs` -- senza browser, senza
+rete e senza microfono, perché l'assenza di schermo è la superficie
+sotto prova.
+
 ---
 
 ## 16. Navigazione ad albero (v2.5 -- PUBBLICATA in 2.5.0-alpha.5 / RFC V25-02)
@@ -2527,8 +2634,192 @@ valore preciso a un certo punto".
 
 ---
 
+## 19. Profilo senza schermo -- il manifesto come superficie (v2.7)
+
+Le sezioni da 1 a 14 indirizzano nodi. La sezione 15 indirizza una
+superficie che un nodo non può raggiungere. Nessuna delle due dice cosa
+accade quando non c'è ALCUN documento, e la 15.12.7 manda quel caso
+qui.
+
+Questa sezione non aggiunge alcun primitivo e alcun backend. Quello che
+dice è che il contratto di estensione È GIÀ un'interfaccia di capacità:
+un plugin i cui binding raggiungono tutti la loro superficie senza
+documento è operabile senza documento, e `plugins()` +
+`describePlugin()` sono la superficie di risoluzione, perché leggono il
+manifesto e mai la pagina. Quello che mancava non era l'instradamento.
+Era la dichiarazione, i rifiuti, e una cosa che davvero non c'era: un
+canale di provenienza che non sia il DOM.
+
+**Cosa decide questo sul protocollo**, perché le due affermazioni non
+possono essere vere insieme: NAC3 è un contratto sulle CAPACITÀ. Il
+documento è la sua incarnazione più comune, quella che scrivono tutte le
+sezioni precedenti alla 15, e quella a cui un adottante dovrebbe
+continuare a rivolgersi quando una pagina esiste -- ma non è la
+definizione. Un nome si risolve contro quello che il contratto dice: un
+nodo, dove c'è un documento; un percorso dichiarato di verbo, stato o
+evento, dove non c'è.
+
+### 19.1 Il profilo si dichiara, e il predicato è meccanico
+
+Un manifesto entra nel profilo dichiarandolo:
+
+```json
+{ "slug": "clinic", "headless": true, "verbs": { }, "state": { }, "events": { } }
+```
+
+Dei nove backend di 15.4, tre raggiungono la loro superficie senza
+documento e sei no. Questa è una proprietà di ciò che ognuno fa, non una
+politica:
+
+| Backend | Nel profilo? | Perché |
+|---|---|---|
+| `sdk-call` | sì | percorre un percorso con punti su un handle di API registrato, o sull'oggetto globale |
+| `emitter-listen` | sì | si iscrive all'emittente propria della libreria |
+| `synthetic-poll` | eredita | rilegge i percorsi di stato che osserva; senza DOM esattamente quando lo sono tutti |
+| `postmessage` | no | posta al `contentWindow` di un iframe che un selettore CSS ha trovato |
+| `postmessage-listen` | no | filtra `window.message` per quello stesso iframe |
+| `script-bridge` | no | posta al `contentWindow` di un iframe che un selettore CSS ha trovato |
+| `dom-mirror` | no | legge un elemento del DOM che un selettore CSS ha trovato |
+| `same-origin-window` | no | legge dentro il `contentWindow` di un iframe |
+| `synthetic-mutation` | no | osserva le mutazioni del DOM con un `MutationObserver` |
+
+Le regole:
+
+1. **Il profilo non viene mai dedotto.** `headless` assente significa
+   fuori, cioè ogni manifesto scritto prima della 2.7. Dichiarato, DEVE
+   essere un booleano: la stringa `"true"` è un errore di battitura che
+   lascerebbe il plugin in silenzio fuori dal profilo in cui voleva
+   entrare, quindi viene rifiutata e non convertita.
+2. **Un manifesto dichiarato viene VERIFICATO al momento della
+   registrazione.** `registerPlugin` DEVE rifiutare con `invalid`
+   quando un binding ha bisogno di un documento, nominando quelli che
+   offendono -- il runtime di riferimento restituisce anche la lista
+   intera su `err.dom_required`. L'adottante lo scopre al banco, non su
+   un dispositivo senza schermo.
+3. **Una catena di stato viene verificata INTERA, non al suo primo
+   anello.** Una catena il cui ripiego è un `dom-mirror` funziona in un
+   browser e si degrada a nulla senza uno. Fuori dal profilo quella è
+   una catena di ripiego legittima (15.6); dentro, è un errore di
+   dichiarazione.
+4. **`synthetic-poll` eredita la domanda** da ogni percorso di stato
+   che osserva, e un percorso osservato che il manifesto non dichiara
+   viene rifiutato di per sé: un sondaggio su uno stato non dichiarato
+   si risolve e poi non scatta mai, che è la forma di guasto che la 15.4
+   già rifiuta.
+5. **`profile(slug)` risponde per QUALSIASI plugin registrato**,
+   dichiarato o no, e separa le due domande: `declared_headless` è
+   quello che il manifesto ha affermato; `headless` è quello che i suoi
+   binding misurano. Divergono quando un manifesto funzionerebbe senza
+   pagina e non lo ha mai detto, che è una cosa utile da scoprire per un
+   agente.
+6. **Il descrittore lo porta.** `plugins()` e `describePlugin()`
+   espongono `headless`, così un agente che ha scoperto un plugin non
+   ha bisogno di una seconda chiamata per sapere se gli serve una
+   pagina.
+
+### 19.2 Risoluzione senza documento
+
+Lo spazio di identificatori di questo profilo sono i percorsi propri del
+manifesto -- verbi, stato, eventi. Non ci sono attributi `data-nac-*`,
+perché non c'è dove metterli.
+
+Un agente, allora, risolve in tre passi, e tutti e tre esistevano già:
+`plugins()` per scoprire, `describePlugin(slug)` per leggere la forma
+(le etichette, i suggerimenti, i parametri e le unità di 15.11 sono ciò
+che la rende dicibile), `call` / `read` / `subscribe` per agire. Non
+c'è istantanea di `describe()`, perché non c'è nulla da fotografare: il
+manifesto È l'istantanea, e a differenza di una pagina non cambia
+mentre l'agente la legge.
+
+### 19.3 I primitivi del DOM rifiutano in chiuso
+
+Senza documento, i primitivi delle sezioni da 1 a 14 DEVONO rifiutare
+con `no_document` -- `find`, `click`, `fill`, `describe`, `narrate`,
+`tree`, `context`, `validate_global` e qualunque altro che risolva un
+nome interrogando il documento. Il rifiuto nomina la porta che invece
+esiste (`call` / `read` / `subscribe`).
+
+Due note, perché il comportamento precedente era peggio che inutile:
+
+- Fino alla 2.6 quei primitivi lanciavano un
+  `ReferenceError: document is not defined` crudo, dalla riga che per
+  caso toccava il documento per prima. Quello non è un codice su cui un
+  chiamante possa ramificare, e si legge come un difetto del runtime
+  anziché come un rifiuto.
+- `validate_global()` restituiva `{ok: true}` per un albero che non
+  esiste. Un verde falso è peggio di un crollo: un passo di compilazione
+  poteva riferire una pagina conforme dove non c'era nessuna pagina.
+
+Quello che questo NON cambia: importare il runtime dove nessun documento
+esiste -- Node, un worker, una compilazione SSR -- resta supportato e
+resta silenzioso, come dalla 2.2.1. Solo CHIAMARE un primitivo del DOM
+rifiuta, e rifiuta per nome.
+
+### 19.4 Conferma e provenienza senza eventi del DOM
+
+La famiglia `nac:plugin:*` di 15.7 viene dispacciata su `document`.
+Senza documento, tutte le release fino alla 2.6 la perdevano: il
+dispaccio stava dentro un `try/catch`, la chiamata riferiva successo, e
+da nessuna parte si diceva che una riga era stata buttata. Un'azione non
+verificabile è il danno silenzioso che la sezione 7 esiste per
+eliminare, e il runtime lo stava commettendo.
+
+- **`setEventSink(fn)` installa un canale che non è il DOM.** Il
+  ricevitore riceve `{type, detail}` con gli STESSI nomi di tipo e le
+  STESSE forme di dettaglio della famiglia del DOM: cambia il canale,
+  non il contratto. È ADDITIVO -- dove un documento esiste gli eventi
+  continuano ad arrivargli, quindi installare un ricevitore per
+  raccogliere un registro di audit non toglie nulla a nessun
+  consumatore esistente.
+- **Un ricevitore NON DEVE lanciare.** L'effetto è già avvenuto quando
+  la riga viene emessa, quindi un runtime NON DEVE disfarlo e NON DEVE
+  riprovare. Quello che deve al chiamante è il conteggio: una riga persa
+  per un ricevitore che lancia viene riferita in
+  `provenanceStatus().sink_errors`.
+- **Dentro il profilo, senza canale non c'è chiamata.** Quando un plugin
+  dichiara `headless: true` e non ci sono né documento né ricevitore,
+  `call` / `read` / `subscribe` DEVONO rifiutare con
+  `provenance_unobservable` PRIMA di dispacciare. Il rifiuto nomina
+  `setEventSink` come la via d'uscita.
+- **Fuori dal profilo, la perdita viene CONTATA.** Un manifesto che non
+  ha mai dichiarato il profilo conserva esattamente il comportamento
+  della 2.6 -- la chiamata passa e la riga viene buttata -- ma la
+  perdita cade in `provenanceStatus().dropped`. Contare è il pavimento;
+  rifiutare trasformerebbe un aggiornamento in un cambiamento che rompe
+  per ogni adottante che oggi esegue il runtime dal lato server.
+- **La conferma dell'effetto è di nuovo la regola di 15.12.2.**
+  L'effetto di un'azione si conferma con l'evento proprio della
+  superficie, via `emitter-listen`, o leggendo stato dichiarato con
+  `expect` / `diff` (sezione 18). Mai con un evento del DOM: non ce
+  n'è nessuno.
+
+### 19.5 Cosa non promette il profilo
+
+- **Niente parlato.** Il riconoscimento e la sintesi stanno fuori da
+  questa specifica (sezione 11) e questo profilo non li porta dentro.
+- **Niente trasporto.** Un plugin senza schermo non è automaticamente
+  remoto. Come l'agente e l'applicazione si raggiungono -- nello stesso
+  processo, su un socket, attraverso una coda -- è dell'adottante,
+  esattamente come era per una pagina.
+- **Non è un sistema di permessi**, per la stessa ragione per cui non lo
+  è il profilo del DOM: un verbo dichiarato è un segnale a livello di
+  intenzione e il server continua ad autorizzare ogni chiamata.
+- **Non dice che un'applicazione vocale DEBBA essere senza schermo.**
+  Una pagina che esiste ed è marcata è il caso comune e il più
+  economico. Questo profilo è per il caso in cui non c'è nessuna
+  pagina.
+
+Plugin di riferimento e ricevuta: `demos/v27-headless-voice/`, guidato
+da `scripts/run-demo-v27-headless-voice.mjs`. Prenota un appuntamento
+da un capo all'altro in un processo senza `document` e senza `window`,
+caricando il runtime dall'ingresso pubblicato del pacchetto; la ricevuta
+di una corsa senza schermo è una trascrizione e una traccia di audit,
+non uno screenshot.
+
+---
+
 *Questo documento è la specifica canonica di NAC3 v2.5. Le sezioni
 0-14 sono invariate rispetto alla v2.4 stabile. Le sezioni 15-18 sono
-pubblicate nella v2.5. Le modifiche a questo file costituiscono
+pubblicate nella v2.5; la sezione 19, nella v2.7. Le modifiche a questo file costituiscono
 cambiamenti della specifica e richiedono un RFC; vedi
 `CONTRIBUTING.md`.*

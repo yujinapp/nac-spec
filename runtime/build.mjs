@@ -236,6 +236,9 @@ export interface PluginDescriptor {
   slug: string;
   label: string | null;
   hint: string | null;
+  /** v2.7 (SPEC 19.1): does this plugin declare the headless profile --
+      every binding reachable with no document at all? */
+  headless: boolean;
   verbs: Array<{
     verb_path: string;
     backend: string | null;
@@ -259,6 +262,45 @@ export interface PluginDescriptor {
     observe: string[] | null;
     event?: string;
   }>;
+}
+
+/** What NAC.profile() answers (v2.7, SPEC 19.1). \`headless\` is
+    MEASURED from the manifest; \`declared_headless\` is what the
+    manifest claimed. They differ when a manifest would work with no
+    document but never said so. */
+export interface PluginProfile {
+  slug: string;
+  declared_headless: boolean;
+  headless: boolean;
+  dom_required: Array<{
+    kind: 'verb' | 'state' | 'event';
+    path: string;
+    backend: string | null;
+    why: string;
+    binding_index?: number;
+    observes?: string;
+  }>;
+}
+
+/** One provenance row as a sink receives it (v2.7, SPEC 19.4). Same
+    type names and same detail shape as the DOM event family of 15.7 --
+    the bus changes, the contract does not. */
+export interface ProvenanceRow {
+  type: string;
+  detail: Record<string, unknown>;
+}
+
+/** What NAC.provenanceStatus() answers (v2.7, SPEC 19.4). \`dropped\`
+    counts the rows that reached NEITHER bus, so a loss outside the
+    headless profile is readable instead of silent. */
+export interface ProvenanceStatus {
+  document: boolean;
+  sink: boolean;
+  observable: boolean;
+  to_document: number;
+  to_sink: number;
+  dropped: number;
+  sink_errors: number;
 }
 
 /** Subscription handle returned by NAC.subscribe (V25-01). */
@@ -339,7 +381,7 @@ export interface NACRuntime {
   revoke_authority(scope: string): void;
 
   /* v2.5 V25-01 Block A -- plugin extension contract (canvas + API) */
-  registerPlugin(slug: string, manifest: { label?: string; hint?: string; verbs?: object; state?: object; events?: object }): void;
+  registerPlugin(slug: string, manifest: { label?: string; hint?: string; headless?: boolean; verbs?: object; state?: object; events?: object }): void;
   call(plugin: string, verb_path: string, args?: unknown): Promise<unknown>;
   read(plugin: string, state_path: string): Promise<unknown>;
   subscribe(plugin: string, event_path: string, cb: (...args: unknown[]) => void): SubscriptionHandle;
@@ -353,6 +395,16 @@ export interface NACRuntime {
   registerApiHandle(name: string, obj: object): void;
   unregisterApiHandle(name: string): boolean;
   apiHandles(): string[];
+
+  /* v2.7 -- the headless profile (SPEC 19, decision D-26). The manifest
+     IS the surface where no document exists: profile() says whether a
+     plugin needs one, setEventSink() carries the nac:plugin:* family
+     over a bus that is not the DOM, and provenanceStatus() makes both
+     the delivery and any loss readable. */
+  profile(slug: string): PluginProfile;
+  setEventSink(fn: ((row: ProvenanceRow) => void) | null): ((row: ProvenanceRow) => void) | null;
+  eventSink(): ((row: ProvenanceRow) => void) | null;
+  provenanceStatus(): ProvenanceStatus;
 
   /* v2.5 V25-03 Block C -- asistive labels */
   narrate(plugin: string | null, nac_id: string): string | null;

@@ -103,7 +103,58 @@ neither of which was possible before this release.
   does not open is worse than no promise. Absent the field nothing
   changes. Four finding codes in this release now, not two.
 
+- **The headless profile: the manifest as the surface, where there is
+  no document at all (SPEC.md section 19, owner decision D-26).** The
+  seventh surface of 15.12 -- a voice-only interface, a web IVR, a
+  device with no screen -- enters here, and the answer is that the
+  extension contract already WAS a capability interface: a plugin whose
+  every binding is DOM-free is operable with no page. What was missing
+  was the declaration and two defects. New API, all four synchronous:
+  `NAC.profile(slug)` measures from the bindings whether a plugin needs
+  a document (`{declared_headless, headless, dom_required}`);
+  `NAC.setEventSink(fn)` / `NAC.eventSink()` carry the `nac:plugin:*`
+  family over a bus that is not the DOM, with the SAME type names and
+  detail shapes; `NAC.provenanceStatus()` reports which buses are live
+  and counts every row that reached neither. New OPTIONAL manifest field
+  `headless: true`, which is the only way into the profile -- it is
+  never inferred -- and which `registerPlugin` then CHECKS against every
+  binding, the whole state chain and not its first link, refusing with
+  `invalid` and naming what needs a page. `plugins()` and
+  `describePlugin()` carry `headless` so discovery can answer the
+  question too. Two codes join the closed list of 15.9, taking it from
+  ten to twelve: `no_document` and `provenance_unobservable`. Receipt:
+  `demos/v27-headless-voice/` books an appointment end to end in a
+  process with no `document` and no `window` -- 35 of 35 assertions, no
+  browser, no network -- plus `runtime/test/headless-profile.mjs`, 74
+  assertions of which 13 are red mutations.
+
 ### Changed
+
+- **BEHAVIOUR: a DOM primitive called where there is no document now
+  REFUSES by name instead of crashing (SPEC.md 19.3).** `find`,
+  `click`, `fill`, `describe`, `narrate`, `tree`, `context` and
+  `validate_global` threw a raw `ReferenceError: document is not
+  defined` from whichever line happened to touch it first, which is not
+  a code a caller can branch on. They now raise
+  `NacError('no_document')` naming the way in that does exist. The worst
+  of the eight was `validate_global()`, which returned `{ok: true}` for
+  a tree that does not exist -- a false green a build step could have
+  reported as a conformant page. Importing the runtime with no document
+  is still supported and still silent, as it has been since 2.2.1; only
+  CALLING one of those primitives refuses.
+
+- **BEHAVIOUR: a provenance row that reaches nobody is now COUNTED.**
+  Through 2.6 the `nac:plugin:*` emit did `document.dispatchEvent`
+  inside a bare `try/catch`, so with no document every row vanished and
+  the call still reported success -- the silent damage section 7 exists
+  to remove, committed by the runtime itself. The drop now lands in
+  `provenanceStatus().dropped`, and a row lost to a sink that throws in
+  `sink_errors`. The call itself is unchanged OUTSIDE the headless
+  profile: counting is the floor, and refusing for everybody would have
+  made an upgrade break every adopter running the runtime server-side.
+  INSIDE the profile (a manifest that declares `headless: true`) a call
+  with neither bus available is refused BEFORE the effect with
+  `provenance_unobservable`.
 
 - **BEHAVIOUR: `click()` now refuses a target hidden by an ANCESTOR,
   not only by itself.** Found on 2026-11-25 by the suite written for

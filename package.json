@@ -61,7 +61,8 @@
     "test:surfaces-gate": "node scripts/test-surface-doors.mjs",
     "bench:screenshot": "node scripts/bench-screenshot-vs-protocol.mjs",
     "demo:v27-virtual-grid": "node scripts/run-demo-v27-virtual-grid.mjs",
-    "demo:v27-media-player": "node scripts/run-demo-v27-media-player.mjs"
+    "demo:v27-media-player": "node scripts/run-demo-v27-media-player.mjs",
+    "demo:v27-headless-voice": "node scripts/run-demo-v27-headless-voice.mjs"
   },
   "devDependencies": {
     "playwright": "^1.60.0"

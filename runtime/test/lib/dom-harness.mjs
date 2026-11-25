@@ -500,6 +500,17 @@ export function loadRuntime(opts) {
   };
   win.console = console_;
 
+  /* 2.7.0 (SPEC sec 19) -- a sandbox with NO document at all. The
+     headless profile cannot be tested honestly against a stub that
+     answers "no elements": a stub IS a document, and the thing being
+     exercised is the absence of one. Opt-in and additive -- every
+     existing suite keeps the document it already has. A real screenless
+     host has no MutationObserver either, so that goes too. */
+  if (o.headless) {
+    delete win.document;
+    delete win.MutationObserver;
+  }
+
   const ctx = vm.createContext(win);
   vm.runInContext(src, ctx, { filename: 'js/nac.js' });
 

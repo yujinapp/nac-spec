@@ -42,10 +42,38 @@
 > one page nobody can call a convenient fixture: **the landing now reports NAC3
 > Conformance Level 2** under `npx nac3 validate <url> --drive`, where it used to
 > report level 1 with the level-2 requirement failing.
+> The release then grew the two owner decisions of 2026-11-25 about WHICH
+> SURFACES an adopter may bring. **D-25** wrote the door of each one into
+> `SPEC.md` 15.12 -- virtualised grids, map canvases and script-reachable media
+> players enter by the plugin extension contract, each with a reference plugin
+> and a run receipt; the browser's own control bar, its built-in PDF viewer and
+> XR/3D are declared out of scope rather than degraded; and agents that read
+> pixels are not a surface but the competing way in, so they are met with a
+> **measured** comparison instead of an argument. **D-26** then closed the one
+> row D-25 left open, the voice-only interface with no document at all, and it
+> was never a routing question: it asked whether a MANIFEST alone is enough to
+> operate an application. It is, and that settles what this protocol is --
+> **a contract about capabilities, whose most common incarnation is a document,
+> not its definition.** The application side enters by the **headless profile**
+> (`SPEC.md` 19: `headless: true`, opt-in and never inferred, checked against
+> every binding at register time) and the agent side by the **intermediary**
+> (11.1). What was actually missing were two defects of this very runtime,
+> measured before they were written up: with no document every `nac:plugin:*`
+> provenance row **vanished silently** while the call reported success, and a DOM
+> primitive crashed with a `ReferenceError` instead of refusing by name --
+> `validate_global()` went as far as answering `{ok: true}` for a tree that does
+> not exist. Both are closed: `NAC.setEventSink()` carries the same events over
+> a bus that is not the DOM, a row that reaches neither bus is **counted**, and
+> the eight DOM primitives now refuse with `no_document`.
+>
 > **A manifest written against 2.6.0 registers and runs unmodified.** Receipts:
-> 1048 assertions in the runtime battery, 0 failing, 33 suites -- the three new
-> ones carry 27 red proofs between them, and the level-3 case is driven through
-> a real browser. Not yet published to npm and not yet signed: the contract
+> **1149 assertions in the runtime battery, 0 failing, 35 suites**, the red
+> proofs among them included; the level-3 case is driven through a real browser;
+> and the surface doors carry four reference plugins -- `demos/v27-virtual-grid/`
+> (29/29), `demos/v27-media-player/` (25/25), `demos/v26-leaflet-plugin/`
+> (37/37 against a Leaflet this project does not control) and
+> `demos/v27-headless-voice/` (35/35 in a process with no `document` and no
+> `window` at all). Not yet published to npm and not yet signed: the contract
 > index needs the owner's offline key.
 
 > **2.6.0 shipped** (2026-11-11) -- a MINOR release that completes the plugin extension contract of section 15 for surfaces that live OUTSIDE this repository. Six hooks (RFC V26-01): an agent can now **discover** a plugin it did not register (`NAC.plugins`, `NAC.describePlugin`) and **understand** what its verbs take (`label`, `hint`, typed `params` with units and ranges); `emitter-listen` is the ninth backend and the first real event source that is not postMessage; `sdk-call` reaches an API object that never lands on `window` (`NAC.registerApiHandle`) and can pass **positional** arguments; a plugin raises its own errors under the reserved `plugin.` code space; and `synthetic-mutation` **fails closed** instead of returning a subscription that never fires. The receipt is a real third-party library, not a mock of ours: `demos/v26-leaflet-plugin/` drives Leaflet 1.9.4. A manifest written against 2.5.2 needs no changes. The 2.5.2 note below is the release before this one.

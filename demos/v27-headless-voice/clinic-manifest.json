@@ -1,0 +1,110 @@
+{
+  "slug": "clinic",
+  "headless": true,
+  "label": "Appointment line",
+  "hint": "Books one appointment. There is no screen: this manifest IS the surface.",
+  "verbs": {
+    "appointment.hold": {
+      "backend": "sdk-call",
+      "handle": "clinic",
+      "path": "hold",
+      "mode": "invoke",
+      "label": "Hold a slot",
+      "hint": "Holds one of the open slots for this caller. Does not book it.",
+      "params": [
+        {
+          "name": "slot",
+          "type": "string",
+          "required": true,
+          "label": "The slot to hold",
+          "hint": "one of the values of the state path appointment.open_slots, verbatim"
+        }
+      ]
+    },
+    "appointment.release": {
+      "backend": "sdk-call",
+      "handle": "clinic",
+      "path": "release",
+      "mode": "invoke",
+      "label": "Let the held slot go",
+      "hint": "Idempotent: releasing when nothing is held succeeds and changes nothing."
+    },
+    "appointment.confirm": {
+      "backend": "sdk-call",
+      "handle": "clinic",
+      "path": "confirm",
+      "mode": "invoke",
+      "label": "Confirm the appointment",
+      "hint": "Needs a held slot and a patient name. Refuses by code otherwise."
+    },
+    "patient.set_name": {
+      "backend": "sdk-call",
+      "handle": "clinic",
+      "path": "set_patient",
+      "mode": "invoke",
+      "label": "Record the patient name",
+      "params": [
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "label": "The patient name as the caller said it"
+        }
+      ]
+    }
+  },
+  "state": {
+    "appointment.open_slots": [
+      {
+        "backend": "sdk-call",
+        "handle": "clinic",
+        "path": "open_slots",
+        "mode": "read",
+        "label": "The slots on offer",
+        "hint": "The only place a slot name comes from. An agent never invents one."
+      }
+    ],
+    "appointment.held": [
+      {
+        "backend": "sdk-call",
+        "handle": "clinic",
+        "path": "held",
+        "mode": "read",
+        "label": "The slot being held right now"
+      }
+    ],
+    "appointment.confirmed": [
+      {
+        "backend": "sdk-call",
+        "handle": "clinic",
+        "path": "confirmed",
+        "mode": "read",
+        "label": "The confirmed appointment"
+      }
+    ],
+    "patient.name": [
+      {
+        "backend": "sdk-call",
+        "handle": "clinic",
+        "path": "patient",
+        "mode": "read",
+        "label": "The patient name on record"
+      }
+    ]
+  },
+  "events": {
+    "appointment.confirmed": {
+      "backend": "emitter-listen",
+      "handle": "clinic",
+      "event": "confirmed",
+      "label": "An appointment was confirmed",
+      "hint": "The application's own emitter. There is no DOM event anywhere in this profile."
+    },
+    "appointment.held": {
+      "backend": "emitter-listen",
+      "handle": "clinic",
+      "event": "held",
+      "label": "A slot was put on hold"
+    }
+  }
+}

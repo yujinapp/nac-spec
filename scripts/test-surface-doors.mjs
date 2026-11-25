@@ -3,9 +3,9 @@
    test-surface-doors.mjs -- behaviour tests for
    scripts/check-surface-doors.mjs.
 
-   WHY. The gate it tests carries an owner decision (D-25, 2026-11-25:
-   which surface enters by which door) that lives in five places at
-   once. A lock for a rule that has never been seen refusing is just a
+   WHY. The gate it tests carries two owner decisions of the same day
+   (D-25: which surface enters by which door, and D-26: the seventh
+   surface, which enters by two) that live in five places at once. A lock for a rule that has never been seen refusing is just a
    second way of writing the rule down -- so every case below plants ONE
    real violation in a throwaway tree and asserts the gate refuses it
    AND names what it refused.
@@ -29,7 +29,7 @@ import { spawnSync } from 'node:child_process';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const GATE = 'scripts/check-surface-doors.mjs';
-const EXPECTED_CASES = 20;
+const EXPECTED_CASES = 29;
 
 let passed = 0;
 const failures = [];
@@ -63,10 +63,14 @@ function sandbox() {
   copyFileSync(join(ROOT, 'docs/DECISIONS.md'), join(dir, 'docs/DECISIONS.md'));
   mkdirSync(join(dir, dirname(BENCH)), { recursive: true });
   copyFileSync(join(ROOT, BENCH), join(dir, BENCH));
-  for (const s of DOORS.filter((x) => x.door === 'extension-contract')) {
+  for (const s of DOORS.filter((x) => !!x.demo)) {
     mkdirSync(join(dir, s.demo), { recursive: true });
     copyFileSync(join(ROOT, s.demo, 'README.md'), join(dir, s.demo, 'README.md'));
-    writeFileSync(join(dir, s.runner), '/* the runner, reduced to its existence */\n');
+    /* Reduced to the two things the gate reads out of a runner: that it
+       exists, and that it is the thing that reports a count. */
+    writeFileSync(join(dir, s.runner),
+      '/* the runner, reduced to what the gate reads */\n'
+      + "console.log('0 of 0 assertions passed');\n");
   }
   return dir;
 }
@@ -139,9 +143,37 @@ testCase('the table sends XR to the extension contract instead of out of scope',
     '| XR and 3D scenes (WebXR, Three.js, Babylon, Unity WebGL) | extension contract | 15.12.6 |'),
   /xr-and-3d/);
 
-testCase('the voice-only surface stops being declared undecided', 'red',
-  (d) => patch(d, 'SPEC.md', 'and it is undecided', 'and it is settled'),
+testCase('the 15.12 table sends the voice-only surface somewhere else', 'red',
+  (d) => patch(d, 'SPEC.md',
+    'extension contract, in the headless profile of section 19',
+    'out of scope, declared'),
   /voice-only/);
+
+testCase('SPEC.md loses section 19 entirely', 'red',
+  (d) => patch(d, 'SPEC.md',
+    '## 19. Headless profile -- the manifest as the surface (v2.7)',
+    '## 19. (removed)'),
+  /Headless profile/);
+
+testCase('SPEC.md loses one subsection of section 19', 'red',
+  (d) => patch(d, 'SPEC.md',
+    '### 19.4 Confirmation and provenance without DOM events',
+    '### 19.4 Something else'),
+  /19\.4/);
+
+testCase('SPEC.md loses the broker half of the decision (11.1)', 'red',
+  (d) => patch(d, 'SPEC.md',
+    '### 11.1 A screenless assistant routes through the intermediary (v2.7)',
+    '### 11.1 Removed'),
+  /11\.1/);
+
+testCase('the SPEC goes back to calling the voice surface undecided', 'red',
+  (d) => patch(d, 'SPEC.md',
+    'The last row is the one this table could not fill when it shipped,',
+    'One surface is deliberately absent from that table: a voice-only\n'
+    + 'interface with no nodes to mark at all, and it is undecided.\n'
+    + 'The last row is the one this table could not fill when it shipped,'),
+  /undecided/);
 
 testCase('the SPEC stops citing the runner of a reference plugin', 'red',
   (d) => patch(d, 'SPEC.md', 'scripts/run-demo-v27-media-player.mjs', 'scripts/some-other-runner.mjs'),
@@ -160,10 +192,28 @@ testCase('the landing stops linking the raw bench data', 'red',
   (d) => patch(d, 'index.html', 'href="' + BENCH + '"', 'href="#nowhere"'),
   /links the bench raw data/);
 
-testCase('the landing starts claiming the surface that is not decided', 'red',
-  (d) => patch(d, 'index.html', '<h2 data-i18n="surf.h2">',
-    '<p>voice-only interfaces are covered</p><h2 data-i18n="surf.h2">'),
-  /voice-only/);
+testCase('the landing goes back to defining the protocol as DOM markup', 'red',
+  (d) => patch(d, 'index.html',
+    'NAC3 names what an application declares',
+    'NAC3 names what lives in the DOM. Everything here is outside that line. Also'),
+  /no longer says/);
+
+testCase('the landing stops linking section 19', 'red',
+  (d) => patch(d, 'index.html',
+    'SPEC.html#19-headless-profile-the-manifest-as-the-surface-v27', '#nowhere'),
+  /section 19/);
+
+testCase('the receipt the voice card quotes drifts from what the runner counts', 'red',
+  (d) => patchJson(d, 'i18n/en.json', (o) => {
+    o['surf.s4.p'] = o['surf.s4.p'].replace('Receipt: 35 of 35', 'Receipt: 35 of 40');
+  }),
+  /receipt of voice-only/);
+
+testCase('the voice card stops quoting a receipt at all', 'red',
+  (d) => patchJson(d, 'i18n/en.json', (o) => {
+    o['surf.s4.p'] = o['surf.s4.p'].replace('Receipt: 35 of 35', 'It works');
+  }),
+  /quotes a receipt for voice-only/);
 
 /* ---------------- the ten catalogues ---------------- */
 testCase('one catalogue loses a surface value', 'red',
@@ -198,6 +248,20 @@ testCase('a reference demo loses its README', 'red',
 testCase('a reference runner is not on disk', 'red',
   (d) => rmSync(join(d, 'scripts/run-demo-v26-leaflet-plugin.mjs')),
   /runner on disk/);
+
+testCase('the headless-voice runner is not on disk', 'red',
+  (d) => rmSync(join(d, 'scripts/run-demo-v27-headless-voice.mjs')),
+  /runner on disk/);
+
+testCase('the decision log stops naming the voice-only surface', 'red',
+  (d) => {
+    const p = join(d, 'docs/DECISIONS.md');
+    const src = readFileSync(p, 'utf8');
+    const i = src.indexOf('## D-25');
+    writeFileSync(p, src.slice(0, i)
+      + src.slice(i).replace(/s[o\u00f3]lo voz/g, 'interfaces de audio'), 'utf8');
+  },
+  /names the surface voice-only/);
 
 /* ---------------- the measured data ---------------- */
 testCase('the bench data disappears', 'red',

@@ -46,6 +46,9 @@ The repo ships two families of runnable demos:
 | `demos/v25-03-narrate/` | V25-03 assistive labels (`narrate`). |
 | `demos/v25-04-expect-diff/` | V25-04 effect detection (`expect` + `diff`). |
 | `demos/v26-leaflet-plugin/` | V26-01 the v2.6 plugin hooks against a real Leaflet 1.9.4 (discovery, typed params, `emitter-listen`, API handle, fail-closed observer, plugin error codes). |
+| `demos/v27-virtual-grid/` | V27-01 section 15.12.1: ten thousand rows over a hand-written virtualiser, where identity outlives the node. 29 of 29. |
+| `demos/v27-media-player/` | V27-02 sections 15.12.2 + 15.12.4: the instant as a declared argument, the `seeked` event as the confirmation, and the browser's own control bar measured at zero addressable nodes. 25 of 25. |
+| `demos/v27-headless-voice/` | V27-03 sections 19 + 11.1: a voice line with no document at all -- the manifest is the surface. The only demo that must NOT run in a browser. 35 of 35. |
 
 Plus the **Atlas Pro voice ad** under `ads-demo/atlas-pro/` -- a
 voice-driven advertisement that closes its own sale via NAC3.

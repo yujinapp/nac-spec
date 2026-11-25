@@ -205,7 +205,7 @@ body[data-chat-open="1"] .chat{transform:translateX(0)}
   <p class="eyebrow"><span class="dot"></span><span data-i18n="hero.eyebrow">Native Agent Contract</span></p>
   <h1 data-i18n-html="hero.h1">Stable names for the things an <em>agent</em> wants to act on.</h1>
   <p class="vbadge"><span data-i18n="hero.version">v2.7.0 &middot; stable</span></p>
-  <p class="lede" data-i18n="hero.lede">NAC3 is a small, free contract that lets a web UI you already shipped be driven by AI assistants, voice runners, RPA bots, accessibility tools and test runners — by name, not by brittle selectors. You add a few HTML attributes. Agents resolve names, click buttons, fill fields and switch tabs the way a person would, and the contract itself is published as data, with a hash you recompute.</p>
+  <p class="lede" data-i18n="hero.lede">NAC3 is a small, free contract that lets a web UI you already shipped be driven by AI assistants, voice runners, RPA bots, accessibility tools and test runners — by name, not by brittle selectors. Where there is a page, you add a few HTML attributes; where there is none — a voice line with no screen — the manifest alone is the surface. Agents resolve names, click buttons, fill fields and switch tabs the way a person would, and the contract itself is published as data, with a hash you recompute.</p>
   <div class="cta-row">
     <a class="btn btn-p" href="SPEC.md" data-nac-id="nac_landing.cta.spec" data-nac-role="action" data-nac-action="open_spec" data-i18n="hero.cta1">Read the spec →</a>
     <a class="btn btn-s" href="#demos" data-nac-id="nac_landing.cta.demo" data-nac-role="action" data-nac-action="open_demo" data-i18n="hero.cta2">Try a live demo</a>
@@ -226,7 +226,7 @@ body[data-chat-open="1"] .chat{transform:translateX(0)}
   <div class="sec-h">
     <p class="eyebrow"><span class="dot"></span><span data-i18n="what.eyebrow">How small it is</span></p>
     <h2 data-i18n="what.h2">A button you already shipped, with three extra attributes.</h2>
-    <p class="lede" data-i18n="what.lede">That is the whole adoption cost of one element. No framework to adopt, no build step to add, no runtime to rewrite your app around.</p>
+    <p class="lede" data-i18n="what.lede">That is the whole adoption cost of one element. No framework to adopt, no build step to add, no runtime to rewrite your app around. And where there is no button at all — a voice-only line — the same contract is declared as a manifest, and nothing else changes.</p>
   </div>
 <pre><code><span class="comment">&lt;!-- decorate the button --&gt;</span>
 &lt;button <span class="keyword">data-nac-id</span>=<span class="string">"invoice.save"</span>
@@ -243,7 +243,7 @@ await NAC.click_by_verb(<span class="string">'invoice'</span>, <span class="stri
 
 <span class="comment">// or via CDN, pinned and verified:</span>
 &lt;script src=<span class="string">"https://yujin.app/nac-spec/js/2.7.0/nac.js"</span>
-        integrity=<span class="string">"sha384-sDQUt0foTYqgPJunxehWLXa/VcImzNkn9fH4ws4YICO7izh9rgB69r9CU1uGH1lr"</span>
+        integrity=<span class="string">"sha384-43y8J54tw7FM0aYDemxHxgQUoax0HC4TeqQLWbFRRwaumUd97KOoQj18QErIPF17"</span>
         crossorigin=<span class="string">"anonymous"</span>&gt;&lt;/script&gt;
 
 <span class="comment"># do not take that hash on faith — recompute it. One line, no dependencies:</span>
@@ -398,7 +398,7 @@ node -e "const c=require('crypto'),f=require('fs');console.log('sha384-'+c.creat
 <section id="limits" data-nac-id="nac_landing.section.limits" data-nac-role="section"><div class="wrap">
   <div class="sec-h">
     <p class="eyebrow"><span class="dot"></span><span data-i18n="limits.eyebrow">What it does not cover</span></p>
-    <h2 data-i18n="limits.h2">NAC3 names what lives in the DOM. Everything here is outside that line.</h2>
+    <h2 data-i18n="limits.h2">NAC3 names what an application declares — a node where there is a document, a manifest where there is none. Everything here is outside that line.</h2>
     <p class="lede" data-i18n="limits.lede">We would rather you read this before you migrate than discover it after.</p>
   </div>
   <div class="grid g2">
@@ -416,15 +416,17 @@ node -e "const c=require('crypto'),f=require('fs');console.log('sha384-'+c.creat
 
   <div class="sec-h" style="margin-top:2.4rem">
     <p class="eyebrow"><span class="dot"></span><span data-i18n="surf.eyebrow">Reachable, but not by markup alone</span></p>
-    <h2 data-i18n="surf.h2">Three surfaces people actually bring, and the door each one enters by.</h2>
-    <p class="lede" data-i18n="surf.lede">Markup names what lives in the document. These three do not, and the extension contract says exactly how each one is reached — each with a reference plugin and a run receipt, not a promise.</p>
+    <h2 data-i18n="surf.h2">Four surfaces people actually bring, and the door each one enters by.</h2>
+    <p class="lede" data-i18n="surf.lede">A document is the common case, not the definition. These four surfaces are not markup, and the extension contract says exactly how each one is reached — each with a reference plugin and a run receipt, not a promise.</p>
   </div>
   <div class="grid g3">
     <div class="card" data-nac-id="nac_landing.surface.grid" data-nac-role="region"><h4 data-i18n="surf.s1.h">Virtualised grids</h4><p data-i18n="surf.s1.p">Row 4000 of a ten thousand row list is not in the DOM, so no name can resolve to it. The protocol answers “it exists and is not painted” with a different code from “there is no such row”, because an agent has to tell scroll-and-retry from stop. Receipt: 29 of 29 assertions.</p></div>
     <div class="card" data-nac-id="nac_landing.surface.map" data-nac-role="region"><h4 data-i18n="surf.s2.h">Map canvases</h4><p data-i18n="surf.s2.p">The controls are ordinary DOM, the tiles are always images, and the markers are DOM in Leaflet and pixels in Mapbox. A view is set with a coordinate and a zoom declared in degrees, and the move is confirmed by the library's own event. Receipt: 37 of 37 against Leaflet 1.9.4, which we do not control.</p></div>
     <div class="card" data-nac-id="nac_landing.surface.player" data-nac-role="region"><h4 data-i18n="surf.s3.h">Video and audio</h4><p data-i18n="surf.s3.p">A player reachable by script is in, because a media element is an API. The browser's own control bar is out, and we measured that it exposes zero nodes rather than asserting it. An instant travels as an argument in seconds, confirmed by the player's own seeked event. Receipt: 25 of 25.</p></div>
+    <div class="card" data-nac-id="nac_landing.surface.voice" data-nac-role="region"><h4 data-i18n="surf.s4.h">Voice-only, with no page</h4><p data-i18n="surf.s4.p">A voice line has nothing to mark: no page, no node, no attribute. The manifest itself becomes the surface — declared headless, every binding reaching the application's own API — and the provenance that used to vanish without a document now travels on a bus that is not the DOM. Receipt: 35 of 35, in a process with no document at all.</p></div>
   </div>
   <p style="margin-top:.9rem"><a href="SPEC.html#1512-which-surface-enters-by-which-door-v27" data-nac-id="nac_landing.surface.spec" data-nac-role="action" data-nac-action="open" data-i18n="surf.link">Read section 15.12: which surface enters by which door →</a></p>
+  <p style="margin-top:.3rem"><a href="SPEC.html#19-headless-profile-the-manifest-as-the-surface-v27" data-nac-id="nac_landing.surface.spec19" data-nac-role="action" data-nac-action="open" data-i18n="surf.link2">Read section 19: the headless profile →</a></p>
 
   <div class="receipt" data-nac-id="nac_landing.compare.screenshot" data-nac-role="region">
     <strong class="lbl" data-i18n="cmp.label">The other way in: agents that look at pixels</strong>
@@ -659,7 +661,7 @@ node -e "const c=require('crypto'),f=require('fs');console.log('sha384-'+c.creat
   </div>
 </aside>
 
-<script src="js/2.7.0/nac.js" integrity="sha384-sDQUt0foTYqgPJunxehWLXa/VcImzNkn9fH4ws4YICO7izh9rgB69r9CU1uGH1lr" crossorigin="anonymous"></script>
+<script src="js/2.7.0/nac.js" integrity="sha384-43y8J54tw7FM0aYDemxHxgQUoax0HC4TeqQLWbFRRwaumUd97KOoQj18QErIPF17" crossorigin="anonymous"></script>
 <script src="js/nac-v2-extensions.js" integrity="sha384-0c9WTQhKZUOOUuiAXhPGWKEVCvQpEEev5yL9QWQOsdSHPIS3xs3fExPMyhXwsYN2" crossorigin="anonymous"></script>
 <script src="js/nac-chat-client.js" integrity="sha384-kyfXGIR/+ie9XJX7oWH/Qio+/VaTWnpnQh83ZtdHqMNMoiS7FzzRuRYg4MI6M59Z" crossorigin="anonymous"></script>
 <script src="i18n.js" defer></script>
@@ -757,8 +759,12 @@ node -e "const c=require('crypto'),f=require('fs');console.log('sha384-'+c.creat
           label_i18n: li('Lienzos de mapa','Map canvases','Telas de mapa','Canvas de carte','Canvas di mappa','Karten-Canvas','地図キャンバス','地图画布','map canvases','لوحات الخرائط') },
         { id: 'nac_landing.surface.player', role: 'region',
           label_i18n: li('Video y audio','Video and audio','Video e audio','Video et audio','Video e audio','Video und Audio','動画と音声','视频与音频','video aur audio','الفيديو والصوت') },
+        { id: 'nac_landing.surface.voice', role: 'region',
+          label_i18n: li('Solo voz, sin pagina','Voice-only, with no page','Somente voz, sem pagina','Voix seule, sans page','Solo voce, senza pagina','Nur Stimme, ohne Seite','画面のない音声だけ','只有语音，没有页面','keval awaaz, koi panna nahin','صوت فقط، بلا صفحة') },
         { id: 'nac_landing.surface.spec', role: 'action', actions: [{ verb: 'open' }],
           label_i18n: li('Leer la seccion 15.12','Read section 15.12','Ler a secao 15.12','Lire la section 15.12','Leggi la sezione 15.12','Abschnitt 15.12 lesen','15.12 を読む','阅读 15.12 节','section 15.12 padhen','اقرأ القسم 15.12') },
+        { id: 'nac_landing.surface.spec19', role: 'action', actions: [{ verb: 'open' }],
+          label_i18n: li('Leer la seccion 19','Read section 19','Ler a secao 19','Lire la section 19','Leggi la sezione 19','Abschnitt 19 lesen','19 を読む','阅读 19 节','section 19 padhen','اقرأ القسم 19') },
         { id: 'nac_landing.compare.screenshot', role: 'region',
           label_i18n: li('Comparacion con agentes por captura de pantalla','Comparison against screenshot agents','Comparacao com agentes por captura de tela','Comparaison avec les agents par capture d ecran','Confronto con gli agenti a screenshot','Vergleich mit Screenshot-Agenten','スクリーンショット型エージェントとの比較','与截屏智能体的对比','screenshot agents se tulna','مقارنة مع وكلاء لقطة الشاشة') },
         { id: 'nac_landing.compare.data', role: 'action', actions: [{ verb: 'open' }],

@@ -1,6 +1,6 @@
 {
   "demo": "V27-02 media player (SPEC 15.12.2 + 15.12.4)",
-  "run_at": "2026-11-25T16:41:17.994Z",
+  "run_at": "2026-11-25T18:39:26.154Z",
   "runtime": {
     "v": "2.7.0",
     "s": "2.7"
@@ -174,8 +174,8 @@
       "name": "the media really played (the app says it was not paused)",
       "ok": true,
       "detail": {
-        "a": 0.500217,
-        "b": 0.816189,
+        "a": 0.5,
+        "b": 0.83615,
         "playing": true
       }
     },
@@ -183,8 +183,8 @@
       "name": "two reads of the same state give two DIFFERENT answers -- rule 3 measured",
       "ok": true,
       "detail": {
-        "a": 0.500217,
-        "b": 0.816189,
+        "a": 0.5,
+        "b": 0.83615,
         "playing": true
       }
     },

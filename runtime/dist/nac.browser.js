@@ -329,6 +329,29 @@
     return e;
   }
 
+  /* 2.7.0 (SPEC sec 19.3) -- fail closed where there is no document.
+
+     The DOM primitives of sections 1-14 address NODES: they resolve a
+     name by querying the document. Called where no document exists --
+     Node, a worker, an SSR build, a screenless assistant -- they used
+     to throw a raw "ReferenceError: document is not defined" from
+     whatever line happened to touch it first, which tells the caller
+     nothing about the contract and is not a code anybody can branch
+     on. validate_global was worse: it returned {ok: true} for a tree
+     that does not exist, which is a false green.
+
+     So they refuse by name. The headless profile (sec 19) is the other
+     half of the same rule: a surface with no document is reached
+     through the extension contract (sec 15), never through these. */
+  function _nac_requireDocument(where) {
+    if (typeof document !== 'undefined' && document) return;
+    throw NacError('no_document',
+      'NAC.' + where + ': no document in this context, so there is no node to resolve. ' +
+      'Reach a declared surface through the extension contract -- NAC.call / NAC.read / ' +
+      'NAC.subscribe (SPEC sec 15) -- and see the headless profile (SPEC sec 19).',
+      { primitive: where });
+  }
+
   /* ================================================================
      v2.5 / RFC V24-01: Plugin slug uniqueness gate (spec sec 7.4)
      ================================================================
@@ -3018,10 +3041,12 @@
   }
 
   function _allElements() {
+    _nac_requireDocument('find');
     return _deepQueryAll('[data-nac-id]', document, 0);
   }
 
   function _activePlugin() {
+    _nac_requireDocument('find');
     /* Most recently mounted plugin with state=ready wins. Falls back
        to topmost plugin root in the DOM order. */
     const plugins = Array.prototype.slice.call(
@@ -3143,6 +3168,7 @@
   /* ---------- Public read API ------------------------------------- */
 
   function describe() {
+    _nac_requireDocument('describe');
     const plugins = Array.prototype.slice.call(
       document.querySelectorAll('[data-nac-plugin]')
     ).map(function (root) {
@@ -5097,6 +5123,7 @@
      exactly the report 2.5 gave them. Probing reads the DOM and
      reads computed style; it clicks nothing and mutates nothing. */
   function validate_global(opts) {
+    _nac_requireDocument('validate_global');
     const probe = !!(opts && opts.probe);
     const out = {
       ok: true,
@@ -8009,6 +8036,34 @@
     'emitter-listen':      true,
   };
 
+  /* 2.7.0 (SPEC sec 19.1) -- which of those nine backends reach their
+     surface WITHOUT a document. This is the whole predicate of the
+     headless profile, and it is a property of the implementation, not
+     an opinion: sdk-call walks a registered API handle or the global
+     object, and emitter-listen subscribes to a library's own emitter.
+     Neither ever calls document.querySelector. The other six do, which
+     is why they are absent from this table.
+
+     'inherits' means the binding is DOM-free exactly when every state
+     path it observes is: synthetic-poll only calls read() on the state
+     paths it declares. */
+  const _V25_DOM_FREE_BACKENDS = {
+    'sdk-call':        true,
+    'emitter-listen':  true,
+    'synthetic-poll':  'inherits',
+  };
+
+  /* Why each DOM-requiring backend needs one -- named, so the refusal a
+     declared-headless manifest gets says what to change (sec 19.1). */
+  const _V25_DOM_REASON = {
+    'postmessage':         'posts to the contentWindow of an iframe matched by a CSS selector',
+    'postmessage-listen':  'filters window.message by the iframe a CSS selector matches',
+    'script-bridge':       'posts to the contentWindow of an iframe matched by a CSS selector',
+    'dom-mirror':          'reads a DOM element matched by a CSS selector',
+    'same-origin-window':  'reads into the contentWindow of an iframe matched by a CSS selector',
+    'synthetic-mutation':  'observes DOM mutations with a MutationObserver',
+  };
+
   /* The closed list of NacError codes the plugin contract raises
      (SPEC.md sec 15.9), plus the namespace a plugin uses for a code
      of its own (v2.6, RFC V26-01 hook E-6). Before this, `call` lifted
@@ -8027,6 +8082,16 @@
     'state_unreadable':       true,
     'timeout':                true,
     'invalid':                true,
+    /* 2.7.0 (sec 19.3 / 19.4). no_document: a DOM primitive was called
+       where there is no document, so there is nothing to resolve --
+       raised instead of the raw ReferenceError the reference runtime
+       used to let through. provenance_unobservable: a plugin that
+       declares headless: true was called with no document AND no event
+       sink, so its nac:plugin:* row would be dropped; refused before
+       the effect, because a surface nobody can audit is the silent
+       damage this protocol exists to remove. */
+    'no_document':            true,
+    'provenance_unobservable': true,
   };
   const _V25_PLUGIN_CODE_PREFIX = 'plugin.';
 
@@ -8235,6 +8300,8 @@
   }
 
   function _v25_backend_dom_mirror(binding /*, args*/) {
+    const miss = _v25_noDocument('dom-mirror');
+    if (miss) return Promise.reject(miss);
     const sel = binding.selector;
     if (!sel) return Promise.reject(new Error('dom-mirror requires `selector` string'));
     const el = document.querySelector(sel);
@@ -8259,6 +8326,8 @@
   /* postmessage (verb): post a structured message to the iframe.contentWindow
      of the target. `values` literal + `values_from_args` forward keys. */
   function _v25_backend_postmessage(binding, args) {
+    const miss = _v25_noDocument('postmessage');
+    if (miss) return Promise.reject(miss);
     const sel = binding.target;
     if (!sel) return Promise.reject(new Error('postmessage requires `target` selector'));
     const iframe = document.querySelector(sel);
@@ -8295,6 +8364,8 @@
      flag the test sets explicitly; in real browsers the property access
      throws a DOMException SecurityError which we map the same way. */
   function _v25_backend_same_origin_window(binding /*, args*/) {
+    const miss = _v25_noDocument('same-origin-window');
+    if (miss) return Promise.reject(miss);
     const sel = binding.target;
     if (!sel) return Promise.reject(new Error('same-origin-window requires `target`'));
     const iframe = document.querySelector(sel);
@@ -8339,6 +8410,8 @@
      CallPythonScript pattern; generalises to any app that exposes a
      RPC channel over postMessage. */
   function _v25_backend_script_bridge(binding, args) {
+    const miss = _v25_noDocument('script-bridge');
+    if (miss) return Promise.reject(miss);
     const sel = binding.target;
     if (!sel) return Promise.reject(new Error('script-bridge requires `target`'));
     const iframe = document.querySelector(sel);
@@ -8456,6 +8529,8 @@
      fall back to synthetic-poll for those cases (declared, not
      implicit). */
   function _v25_subscribe_synthetic_mutation(plugin, event_path, binding, cb) {
+    const miss = _v25_noDocument('synthetic-mutation');
+    if (miss) throw miss;
     if (typeof MutationObserver === 'undefined') {
       throw new Error('synthetic-mutation requires MutationObserver in scope');
     }
@@ -8714,6 +8789,8 @@
      on the host window, filter by source iframe + MessageId, run the
      extractor, fire the user callback. Returns a teardown closure. */
   function _v25_subscribe_postmessage_listen(plugin, event_path, binding, cb) {
+    const miss = _v25_noDocument('postmessage-listen');
+    if (miss) throw miss;
     const sel = binding.source;
     const wantMsgId = binding.message;
     if (!wantMsgId) throw new Error('postmessage-listen requires `message`');
@@ -8859,6 +8936,13 @@
     const events = manifest.events || {};
     _v25_validateText(manifest.label, 'manifest "' + slug + '"', 'label');
     _v25_validateText(manifest.hint,  'manifest "' + slug + '"', 'hint');
+    /* 2.7.0 (sec 19.1) -- headless is a boolean or it is absent. A
+       string "true" is a typo that would silently leave the plugin
+       outside the profile, so it is refused rather than coerced. */
+    if (manifest.headless !== undefined && typeof manifest.headless !== 'boolean') {
+      const e = new Error('manifest "' + slug + '": headless must be a boolean when declared');
+      e.code = 'invalid'; throw e;
+    }
     /* Verbs: single binding each, backend in vocabulary. */
     for (const vp in verbs) {
       const b = verbs[vp];
@@ -8918,6 +9002,28 @@
         e.code = 'invalid'; throw e;
       }
     }
+    /* 2.7.0 (sec 19.1) -- a manifest that DECLARES the headless
+       profile has to be in it. Checked here, at register time, so the
+       adopter learns on the bench instead of discovering it on a
+       device with no screen: every binding must reach its surface
+       without a document, and the refusal names the ones that do not. */
+    if (manifest.headless === true) {
+      const need = _v25_domRequired({
+        verbs: verbs, state: states, events: events,
+      });
+      if (need.length) {
+        const first = need[0];
+        const e = new Error('manifest "' + slug + '" declares headless: true but ' +
+          need.length + ' binding' + (need.length === 1 ? '' : 's') + ' need' +
+          (need.length === 1 ? 's' : '') + ' a document. First: ' + first.kind + ' "' +
+          first.path + '" -- ' + first.why + '. Declare a DOM-free backend (sdk-call, ' +
+          'emitter-listen, or synthetic-poll over DOM-free state) or drop the ' +
+          'declaration (SPEC sec 19.1).');
+        e.code = 'invalid';
+        e.dom_required = need;
+        throw e;
+      }
+    }
   }
 
   function registerPlugin(slug, manifest) {
@@ -8927,6 +9033,10 @@
       slug:     slug,
       label:    manifest.label != null ? manifest.label : null,
       hint:     manifest.hint  != null ? manifest.hint  : null,
+      /* 2.7.0 (sec 19.1) -- the headless profile is DECLARED, never
+         inferred. Absent means false, which is every manifest ever
+         written before today. */
+      headless: manifest.headless === true,
       verbs:    manifest.verbs  || {},
       state:    manifest.state  || {},
       events:   manifest.events || {},
@@ -8961,6 +9071,10 @@
       slug:   entry.slug,
       label:  entry.label != null ? entry.label : null,
       hint:   entry.hint  != null ? entry.hint  : null,
+      /* 2.7.0 (sec 19.1): an agent that discovers a plugin learns
+         from the descriptor whether it needs a page -- the same
+         question NAC.profile answers in full. */
+      headless: !!entry.headless,
       verbs:  [],
       state:  [],
       events: [],
@@ -9040,6 +9154,192 @@
     return _v25_describeEntry(_v25_plugins[slug]);
   }
 
+  /* ================================================================
+     19. Headless profile -- the manifest as the surface (v2.7)
+     ================================================================
+
+     Owner decision D-26 (2026-11-25). Sections 1-14 address nodes and
+     section 15 addresses a surface a node cannot reach. Neither says
+     what happens when there is no document AT ALL -- a screenless
+     assistant, an IVR, a voice device, a worker. The answer is that the
+     extension contract already IS a capability interface: a plugin
+     whose every binding is DOM-free is operable with no document, and
+     plugins() + describePlugin() are the resolution surface, because
+     they read the manifest and never the page.
+
+     What was missing was not routing. It was three things:
+
+       1. Nothing DECLARED it, so neither an agent nor the adopter could
+          tell a manifest that needs a page from one that does not.
+          profile() answers it from the manifest, mechanically.
+       2. Provenance was silently LOST. Until 2.7.0 the emit helper
+          below did document.dispatchEvent inside a try/catch, so with
+          no document every nac:plugin:* row vanished and the call
+          still reported success -- the exact silent damage section 7
+          exists to prevent. setEventSink gives the same events the
+          same shapes over a bus that is not the DOM.
+       3. A DOM primitive crashed with a ReferenceError instead of
+          refusing by name. _nac_requireDocument (sec 19.3) fixed that.
+
+     Nothing here is a new primitive and nothing here is implicit: a
+     manifest written against 2.5 or 2.6 keeps working untouched, and
+     the only way into the profile is to declare headless: true. */
+
+  /* The non-DOM provenance bus. Additive: when a document exists the
+     events still go to it, so installing a sink in a browser gives an
+     audit log without changing a single consumer. */
+  let _v25_event_sink = null;
+  const _v25_prov_stats = { to_document: 0, to_sink: 0, dropped: 0, sink_errors: 0 };
+
+  function setEventSink(fn) {
+    if (fn !== null && fn !== undefined && typeof fn !== 'function') {
+      throw _v25_buildNacError('invalid',
+        'NAC.setEventSink: expects a function or null');
+    }
+    _v25_event_sink = (typeof fn === 'function') ? fn : null;
+    return _v25_event_sink;
+  }
+
+  function eventSink() { return _v25_event_sink; }
+
+  /* Is a provenance row observable by anybody at all right now? Two
+     buses, and the answer is the OR of them. */
+  function _v25_provObservable() {
+    const hasDoc = (typeof document !== 'undefined' && !!document && !!document.dispatchEvent);
+    return hasDoc || !!_v25_event_sink;
+  }
+
+  function provenanceStatus() {
+    return {
+      document:    (typeof document !== 'undefined' && !!document && !!document.dispatchEvent),
+      sink:        !!_v25_event_sink,
+      observable:  _v25_provObservable(),
+      to_document: _v25_prov_stats.to_document,
+      to_sink:     _v25_prov_stats.to_sink,
+      /* A row nobody received. Counted instead of swallowed: outside
+         the headless profile the runtime does not refuse the call, so
+         the loss has to be READABLE or it is still silent. */
+      dropped:     _v25_prov_stats.dropped,
+      /* A sink that threw. The row is gone and the call is not undone;
+         what the runtime owes the caller is the count, not a retry. */
+      sink_errors: _v25_prov_stats.sink_errors,
+    };
+  }
+
+  function _v25_noDocument(backend) {
+    if (typeof document !== 'undefined' && document) return null;
+    return _v25_buildNacError('no_document',
+      'backend "' + backend + '" needs a document: it ' +
+      (_V25_DOM_REASON[backend] || 'reads the DOM') +
+      '. With no document there is nothing to reach -- declare a DOM-free ' +
+      'backend (sdk-call, emitter-listen) or run this plugin where a document exists ' +
+      '(SPEC sec 19.1).',
+      { backend: backend });
+  }
+
+  /* Classify ONE binding. Returns null when it is DOM-free, or the row
+     that goes into profile().dom_required when it is not. */
+  function _v25_bindingDomNeed(kind, path, binding, entry, seen) {
+    const backend = (binding && binding.backend) || null;
+    const free = backend ? _V25_DOM_FREE_BACKENDS[backend] : undefined;
+    if (free === true) return null;
+    if (free === 'inherits') {
+      /* synthetic-poll is DOM-free exactly when every state path it
+         observes is. Recursion is depth-guarded: a manifest may name
+         the same state from two events. */
+      const observe = Array.isArray(binding.observe) ? binding.observe : [];
+      for (let i = 0; i < observe.length; i++) {
+        const sp = observe[i];
+        const key = 'state:' + sp;
+        if (seen[key]) continue;
+        seen[key] = true;
+        const chain = (entry.state && entry.state[sp]) || null;
+        if (!chain || !chain.length) {
+          return { kind: kind, path: path, backend: backend, observes: sp,
+            why: 'observes the state path "' + sp + '", which this manifest does not declare' };
+        }
+        for (let j = 0; j < chain.length; j++) {
+          const need = _v25_bindingDomNeed('state', sp, chain[j], entry, seen);
+          if (need) {
+            return { kind: kind, path: path, backend: backend, observes: sp,
+              why: 'observes the state path "' + sp + '", which needs a document: ' + need.why };
+          }
+        }
+      }
+      return null;
+    }
+    return {
+      kind: kind, path: path, backend: backend,
+      why: backend
+        ? 'the ' + backend + ' backend ' + (_V25_DOM_REASON[backend] || 'reads the DOM')
+        : 'the binding declares no backend',
+    };
+  }
+
+  /* Every binding of a plugin that would need a document. The state
+     chain is checked WHOLE and not just its first link: a chain whose
+     fallback is a dom-mirror works in a browser and degrades to
+     nothing without one, which is a declaration error in a profile
+     whose entire claim is that no page is needed. */
+  function _v25_domRequired(entry) {
+    const out = [];
+    const seen = {};
+    const verbPaths = Object.keys(entry.verbs || {}).sort();
+    for (let i = 0; i < verbPaths.length; i++) {
+      const need = _v25_bindingDomNeed('verb', verbPaths[i], entry.verbs[verbPaths[i]], entry, seen);
+      if (need) out.push(need);
+    }
+    const statePaths = Object.keys(entry.state || {}).sort();
+    for (let i = 0; i < statePaths.length; i++) {
+      const chain = entry.state[statePaths[i]] || [];
+      for (let j = 0; j < chain.length; j++) {
+        const need = _v25_bindingDomNeed('state', statePaths[i], chain[j], entry, seen);
+        if (need) { need.binding_index = j; out.push(need); }
+      }
+    }
+    const eventPaths = Object.keys(entry.events || {}).sort();
+    for (let i = 0; i < eventPaths.length; i++) {
+      const need = _v25_bindingDomNeed('event', eventPaths[i], entry.events[eventPaths[i]], entry, seen);
+      if (need) out.push(need);
+    }
+    return out;
+  }
+
+  /* The public predicate. Answers for ANY registered plugin, declared
+     or not: an agent can discover that a manifest written without the
+     profile in mind happens to be operable with no page. */
+  function profile(slug) {
+    if (typeof slug !== 'string' || !slug) {
+      throw _v25_buildNacError('invalid', 'NAC.profile: slug must be a non-empty string');
+    }
+    const entry = _v25_plugins[slug];
+    if (!entry) {
+      throw _v25_buildNacError('plugin_not_registered',
+        'NAC.profile: plugin "' + slug + '" not registered');
+    }
+    const dom_required = _v25_domRequired(entry);
+    return {
+      slug:              slug,
+      declared_headless: !!entry.headless,
+      headless:          dom_required.length === 0,
+      dom_required:      _v25_copy(dom_required) || [],
+    };
+  }
+
+  /* The gate the profile buys: inside it, an unobservable call is
+     refused BEFORE the effect. Outside it nothing changes -- which is
+     why the profile is opt-in and not inferred. */
+  function _v25_provGate(op, plugin, entry) {
+    if (!entry || !entry.headless) return null;
+    if (_v25_provObservable()) return null;
+    return _v25_buildNacError('provenance_unobservable',
+      'NAC.' + op + ': plugin "' + plugin + '" declares headless: true and there is ' +
+      'neither a document nor an event sink, so its nac:plugin:* row would be dropped. ' +
+      'Install one with NAC.setEventSink(fn) before driving a headless surface ' +
+      '(SPEC sec 19.4).',
+      { plugin: plugin });
+  }
+
   /* Provenance emit helper -- the kind is one of 'invoked', 'read',
      'event'. Detail shape per SPEC.md sec 15.7. */
   function _v25_emitProvenance(kind, plugin, path, backend, request_id, ok, error, duration_ms, extra) {
@@ -9062,9 +9362,29 @@
     if (extra) {
       for (const k in extra) detail[k] = extra[k];
     }
+    /* 2.7.0 (sec 19.4): TWO buses, and a row that reached neither is
+       COUNTED. Before this the dispatch was a lone try/catch, so with
+       no document the row disappeared and nothing anywhere said so. */
+    const type = 'nac:plugin:' + kind;
+    let delivered = false;
     try {
-      document.dispatchEvent(new CustomEvent('nac:plugin:' + kind, { detail: detail, bubbles: true }));
-    } catch (_) { /* if document lacks dispatch, swallow */ }
+      document.dispatchEvent(new CustomEvent(type, { detail: detail, bubbles: true }));
+      delivered = true;
+      _v25_prov_stats.to_document++;
+    } catch (_) { /* no document, or a document without dispatchEvent */ }
+    if (_v25_event_sink) {
+      try {
+        _v25_event_sink({ type: type, detail: detail });
+        delivered = true;
+        _v25_prov_stats.to_sink++;
+      } catch (_) {
+        /* A sink that throws is a host defect. The effect already
+           happened, so the runtime does not undo it and does not
+           retry -- it counts the loss where a caller can read it. */
+        _v25_prov_stats.sink_errors++;
+      }
+    }
+    if (!delivered) _v25_prov_stats.dropped++;
   }
 
   function _v25_buildNacError(code, message, extra) {
@@ -9086,6 +9406,8 @@
       _v25_emitProvenance('invoked', plugin, verb_path, null, request_id, false, err.message, Date.now() - t0);
       return Promise.reject(err);
     }
+    const gated = _v25_provGate('call', plugin, _v25_plugins[plugin]);
+    if (gated) return Promise.reject(gated);
     const binding = _v25_plugins[plugin].verbs[verb_path];
     if (!binding) {
       const err = _v25_buildNacError('verb_not_declared',
@@ -9138,6 +9460,8 @@
       _v25_emitProvenance('read', plugin, state_path, null, request_id, false, err.message, Date.now() - t0);
       return Promise.reject(err);
     }
+    const gated = _v25_provGate('read', plugin, _v25_plugins[plugin]);
+    if (gated) return Promise.reject(gated);
     const chain = _v25_plugins[plugin].state[state_path];
     if (!chain) {
       const err = _v25_buildNacError('state_not_declared',
@@ -9207,6 +9531,8 @@
       throw _v25_buildNacError('plugin_not_registered',
         'NAC.subscribe: plugin "' + plugin + '" not registered');
     }
+    const gated = _v25_provGate('subscribe', plugin, _v25_plugins[plugin]);
+    if (gated) throw gated;
     const binding = _v25_plugins[plugin].events[event_path];
     if (!binding) {
       throw _v25_buildNacError('event_not_declared',
@@ -9292,6 +9618,7 @@
   }
 
   function narrate(plugin, nac_id) {
+    _nac_requireDocument('narrate');
     if (typeof nac_id !== 'string' || !nac_id) return null;
     /* Scope by plugin if provided -- look only inside [data-nac-plugin=plugin]
        subtree. If plugin is omitted, fall back to global search. */
@@ -9363,6 +9690,7 @@
   }
 
   function context(plugin) {
+    _nac_requireDocument('context');
     const out = { breadcrumb: [] };
     const root = _v25b_pluginRoot(plugin);
     if (!root) return out;
@@ -9518,6 +9846,7 @@
   }
 
   function tree(plugin, rootId) {
+    _nac_requireDocument('tree');
     const pluginRoot = _v25b_pluginRoot(plugin);
     if (!pluginRoot) return [];
     let start = pluginRoot;
@@ -9884,6 +10213,16 @@
        window (a React ref, a library instance held in a closure). */
     plugins:            plugins,
     describePlugin:     describePlugin,
+    /* v2.7 -- the headless profile (SPEC.md sec 19 / decision D-26).
+       profile() says whether a registered plugin needs a document at
+       all; setEventSink() carries the nac:plugin:* family over a bus
+       that is not the DOM, so a screenless host keeps its provenance;
+       provenanceStatus() makes the delivery -- and any loss --
+       readable instead of swallowed. */
+    profile:            profile,
+    setEventSink:       setEventSink,
+    eventSink:          eventSink,
+    provenanceStatus:   provenanceStatus,
     registerApiHandle:  registerApiHandle,
     unregisterApiHandle: unregisterApiHandle,
     apiHandles:         apiHandles,

@@ -4,12 +4,14 @@
    agreeing with each other.
 
    WHY THIS EXISTS. On 2026-11-25 the owner decided which door each
-   surface an adopter brings enters by (docs/DECISIONS.md D-25). That one
-   decision now lives in FIVE places at once: the normative text (SPEC.md
+   surface an adopter brings enters by (docs/DECISIONS.md D-25), and
+   later the same day closed the row that decision had left open: the
+   voice-only surface, which enters by TWO doors (D-26). That decision
+   now lives in FIVE places at once: the normative text (SPEC.md
    15.12), the published landing page (the limit cards, the surface
    cards, the comparison block), ten translation catalogues, the decision
-   log, and -- for the three surfaces that enter through the extension
-   contract -- a reference plugin with a run receipt. A decision spread
+   log, and -- for the four surfaces that are reachable -- a reference
+   plugin with a run receipt. A decision spread
    over five consumers with nothing comparing them is a decision that
    will drift, and the drift is invisible: every page still renders.
 
@@ -25,14 +27,17 @@
         manifest (producer/consumer symmetry, SQ 14)
      4. every i18n key exists and is non-empty in all ten catalogues
      5. docs/DECISIONS.md carries D-25 and names every surface
-     6. the three extension-contract surfaces have their demo, their
-        README and their runner on disk, and the SPEC cites the runner
+     6. the four reachable surfaces have their demo, their README and
+        their runner on disk, and the SPEC cites the runner
      7. the figures the landing QUOTES match bench/screenshot-vs-protocol.json
         -- the measured data is the producer of those numbers and the
         prose is a consumer of it
      8. the landing links the bench data and the file is really there
-     9. the one surface that is NOT decided (voice-only) is declared
-        undecided in the SPEC and is not sold as covered on the landing
+     9. the voice-only surface -- decided by D-26, after D-25 left it
+        open -- carries BOTH its doors: the headless profile is a
+        normative section of its own (SPEC 19) with its subsections, the
+        broker path is written down (SPEC 11.1), and the landing claims
+        it with the receipt its runner really produced
 
    WHAT IT DELIBERATELY DOES NOT CHECK: the TIMINGS the comparison
    paragraph quotes (5 ms, 19.5 s). Those are properties of the machine
@@ -123,6 +128,37 @@ export const SURFACE_DOORS = [
     decision_word: 'XR',
   },
   {
+    /* The row D-25 could not fill. It is the only surface in the table
+       with TWO doors, because the question was never routing: the
+       application side enters by the extension contract in the headless
+       profile (sec 19) and the agent side by the intermediary (11.1).
+       Owner decision D-26, textual: "Haz los dos por favor." */
+    slug: 'voice-only',
+    door: 'headless-profile',
+    spec: '15.12.7',
+    spec_row: /Voice-only interfaces with no document.*headless profile/,
+    landing_id: 'nac_landing.surface.voice',
+    i18n: ['surf.s4.h', 'surf.s4.p', 'surf.link2'],
+    demo: 'demos/v27-headless-voice',
+    runner: 'scripts/run-demo-v27-headless-voice.mjs',
+    decision_word: 'solo voz',
+    /* The two normative sections this door needs, and the subsections
+       that make each one more than a heading. A door declared in a
+       table and nowhere else is the drift this gate exists to refuse. */
+    spec_sections: [
+      '## 19. Headless profile -- the manifest as the surface (v2.7)',
+      '### 19.1 The profile is declared, and the predicate is mechanical',
+      '### 19.2 Resolution without a document',
+      '### 19.3 The DOM primitives fail closed',
+      '### 19.4 Confirmation and provenance without DOM events',
+      '### 19.5 What the profile does not promise',
+      '### 11.1 A screenless assistant routes through the intermediary (v2.7)',
+    ],
+    /* The receipt the landing card quotes, and where the runner writes
+       the number it really measured. */
+    receipt: { assertions: 35, i18n_key: 'surf.s4.p', re: /Receipt: (\d+) of (\d+)/ },
+  },
+  {
     slug: 'screenshot-agents',
     door: 'measured-comparison',
     spec: null,
@@ -138,10 +174,22 @@ export const LANGS = ['en', 'es', 'pt', 'fr', 'it', 'de', 'ja', 'zh', 'hi', 'ar'
 export const SPEC_SECTION = '### 15.12 Which surface enters by which door';
 export const BENCH_FILE = 'bench/screenshot-vs-protocol.json';
 export const DECISION_ID = 'D-25';
+export const DECISION_ID_VOICE = 'D-26';
 
 /* The figures the English comparison paragraphs quote. Each one names
    where the measured value lives in the bench data, so the prose cannot
    drift from the run that produced it. */
+/* The three sentences D-26 replaced. Each one defined this protocol as
+   markup over a document; the decision says it is a contract about what
+   an application DECLARES, with the document as its most common
+   incarnation. A tree where any of them came back is a tree that says
+   two different things about what it is. */
+export const OLD_FRAMES = [
+  'NAC3 names what lives in the DOM',
+  'Markup names what lives in the document',
+  'Three surfaces people actually bring',
+];
+
 export const QUOTED_FIGURES = [
   { label: 'coverage, named elements', key: 'cmp.p1', re: /(\d+) of (\d+) interactive elements/,
     from: (b) => [b.coverage_where_screenshots_win.carrying_a_nac3_name,
@@ -155,6 +203,10 @@ export const QUOTED_FIGURES = [
   { label: 'grid task, screenshot megapixels', key: 'cmp.p2', re: /(\d+) megapixels/,
     from: (b) => [Math.round(task(b, 'grid.open_row_4000').screenshot.pixels / 1e6)] },
 ];
+
+function deaccent(str) {
+  return str.normalize('NFD').replace(/[̀-ͯ]/g, '');
+}
 
 function task(bench, id) {
   const t = (bench.tasks || []).filter((x) => x.id === id)[0];
@@ -195,9 +247,16 @@ if (spec) {
     check('SPEC 15.12 table sends ' + s.slug + ' to ' + s.door, s.spec_row.test(spec),
       s.spec_row.source);
   }
-  /* 9: the surface that is NOT decided says so */
-  check('SPEC 15.12 declares the voice-only surface undecided',
-    /voice-only\s+interface with no nodes/.test(spec) && /undecided/.test(spec));
+  /* 9: the seventh surface carries both of its doors, as sections and
+     not only as a row in the table (D-26). */
+  for (const s of SURFACE_DOORS.filter((x) => Array.isArray(x.spec_sections))) {
+    for (const heading of s.spec_sections) {
+      check('SPEC carries "' + heading.replace(/^#+ /, '') + '" for ' + s.slug,
+        spec.includes(heading), heading);
+    }
+  }
+  check('SPEC no longer declares the voice-only surface undecided',
+    !/voice-only\s+interface with no nodes[\s\S]{0,400}undecided/.test(spec));
 }
 
 /* ---- 3: painted and declared on the landing ---- */
@@ -210,9 +269,22 @@ if (landing) {
   }
   check('landing links the bench raw data',
     landing.includes('href="' + BENCH_FILE + '"'), BENCH_FILE);
-  /* 9, the other half: the undecided surface is not sold as covered */
-  check('the landing does not claim the voice-only surface',
-    !/voice-only/i.test(landing));
+  /* 9, the other half: the landing CLAIMS it, and links the section
+     that makes the claim normative. */
+  check('the landing claims the voice-only surface',
+    /voice-only/i.test(landing));
+  check('and links section 19 by its real anchor',
+    landing.includes('SPEC.html#19-headless-profile-the-manifest-as-the-surface-v27'));
+  /* D-26 also rewrote the three sentences with which this product
+     DEFINED itself as a markup layer for documents. That reframing is a
+     consumer of the decision like any other, so a tree that reverts any
+     of the three is refused. Locked in English -- the catalogues are
+     translations of it, and a lock per language would be ten locks on
+     one sentence. */
+  for (const frame of OLD_FRAMES) {
+    check('the landing no longer says "' + frame.slice(0, 44) + '"',
+      !landing.includes(frame), frame);
+  }
 }
 
 /* ---- 4: the ten catalogues ---- */
@@ -234,14 +306,18 @@ for (const lang of Object.keys(cats)) {
 check('docs/DECISIONS.md carries ' + DECISION_ID, !!decisions && decisions.includes(DECISION_ID));
 if (decisions && decisions.includes(DECISION_ID)) {
   const block = decisions.slice(decisions.indexOf(DECISION_ID));
+  /* The decision log is the owner's Spanish, accents included; this
+     file is ASCII. Compare without diacritics so a word written
+     "solo voz" here matches "solo voz" written properly there. */
+  const flat = deaccent(block.toLowerCase());
   for (const s of SURFACE_DOORS) {
     check(DECISION_ID + ' names the surface ' + s.slug,
-      block.toLowerCase().includes(s.decision_word.toLowerCase()), s.decision_word);
+      flat.includes(deaccent(s.decision_word.toLowerCase())), s.decision_word);
   }
 }
 
 /* ---- 6: the reference plugins and their receipts ---- */
-for (const s of SURFACE_DOORS.filter((x) => x.door === 'extension-contract')) {
+for (const s of SURFACE_DOORS.filter((x) => !!x.demo)) {
   check(s.slug + ' has its demo on disk', fs.existsSync(path.join(ROOT, s.demo)), s.demo);
   check(s.slug + ' demo carries a README',
     fs.existsSync(path.join(ROOT, s.demo, 'README.md')));
@@ -249,6 +325,21 @@ for (const s of SURFACE_DOORS.filter((x) => x.door === 'extension-contract')) {
   if (spec) {
     check('SPEC 15.12 cites the runner of ' + s.slug, spec.includes(s.runner), s.runner);
   }
+}
+
+/* ---- 6b: a receipt the landing quotes is a number a runner produced ---- */
+for (const s of SURFACE_DOORS.filter((x) => x.receipt)) {
+  const text = String((cats.en || {})[s.receipt.i18n_key] || '');
+  const m = s.receipt.re.exec(text);
+  check('the landing quotes a receipt for ' + s.slug, !!m, s.receipt.i18n_key);
+  if (m) {
+    check('the receipt of ' + s.slug + ' is complete and is the measured count',
+      Number(m[1]) === s.receipt.assertions && Number(m[2]) === s.receipt.assertions,
+      'prose ' + m[1] + '/' + m[2] + ' vs declared ' + s.receipt.assertions);
+  }
+  const runner = read(s.runner);
+  check('the runner of ' + s.slug + ' is the one that produces it',
+    !!runner && runner.includes('assertions passed'), s.runner);
 }
 
 /* ---- 7: the quoted figures against the measured data ---- */
@@ -301,13 +392,15 @@ check('the file the landing links is the file the bench writes',
 console.log('');
 if (findings.length) {
   console.log('REFUSED -- ' + findings.length + ' of ' + checks + ' checks disagree.');
-  console.log('The surface doors are an owner decision (D-25) with five consumers. One of them');
+  console.log('The surface doors are an owner decision (D-25, extended by D-26) with five');
+  console.log('consumers. One of them');
   console.log('has drifted: fix the consumer, or change SURFACE_DOORS in this file if the');
   console.log('DECISION itself changed -- and then bring the other four along in the same commit.');
   process.exit(1);
 }
-console.log('OK -- the surface doors agree across SPEC 15.12, the landing, ten catalogues, the');
-console.log('decision log, three reference plugins and the measured bench (' + checks + ' checks).');
+console.log('OK -- the surface doors agree across SPEC 15.12 + 19 + 11.1, the landing, ten');
+console.log('catalogues, the decision log, four reference plugins and the measured bench ('
+  + checks + ' checks).');
 process.exit(0);
 }
 

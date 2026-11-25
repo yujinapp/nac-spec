@@ -82,8 +82,19 @@ ok('every line of SPEC.md lands in exactly one block (round trip)',
                      followed in the same commit as well: 39 new units
                      each -- the seven new sections plus the two header
                      units the decision reworded -- translated, with the
-                     two orphans dropped. 344 units per locale. */
-const CANONICAL_SECTIONS = 93;
+                     two orphans dropped. 344 units per locale.
+    101  2026-11-25  owner decision D-26: the voice-only surface, which is
+                     the only one that enters by TWO doors. Section 19 and
+                     its five subsections (the headless profile), 15.12.7,
+                     and 11.1 (the screenless broker). The nine stores
+                     followed in the same commit: 45 new units each -- the
+                     eight new sections plus the six units the decision
+                     reworded (the 15.9 error list, the two paragraphs that
+                     counted ten codes and now count twelve, the 15.12
+                     table, the paragraph that declared the surface
+                     undecided, and the closing note) -- translated, with
+                     the six orphans dropped. 383 units per locale. */
+const CANONICAL_SECTIONS = 101;
 ok('the canonical spec splits into the ' + CANONICAL_SECTIONS + ' sections every other gate counts',
   U.coverage(BLOCKS, new Map()).sectionsTotal === CANONICAL_SECTIONS,
   'got ' + U.coverage(BLOCKS, new Map()).sectionsTotal);

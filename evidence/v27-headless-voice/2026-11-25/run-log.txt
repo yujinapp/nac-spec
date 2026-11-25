@@ -1,0 +1,45 @@
+18:01:00.551 V27-03 headless voice -- SPEC 19 (the profile) + 11.1 (the broker)
+18:01:00.551 
+18:01:00.551   PASS  this process has no document at all
+18:01:00.560   PASS  the PUBLISHED package entry loads with no document
+18:01:00.565   PASS  and it is the version this tree declares
+18:01:00.565   PASS  the v2.7 headless surface is on the published artifact
+18:01:00.568   PASS  the manifest is pure JSON -- no callback, no closure
+18:01:00.569   PASS  profile() measures the manifest as headless, with nothing needing a page
+18:01:00.569   PASS  a declared-headless manifest with a DOM binding is refused on the bench
+18:01:00.570   PASS  provenance starts unobservable: no document and no sink
+18:01:00.570   PASS  a call on a headless plugin with nobody auditing is refused
+18:01:00.570   PASS  and the refusal landed before the effect: the clinic was not touched
+18:01:00.570   PASS  installing a sink makes provenance observable with no document
+18:01:00.570   PASS  the agent discovers the capability from the manifest, not from a page
+18:01:00.570   PASS  and the words it will speak come from the declaration
+18:01:00.571   caller: hello, what times do you have on tuesday
+18:01:00.572   line  : The slots on offer: tuesday 9 am, tuesday 11 30 am, wednesday 4 pm, thursday 8 15 am.
+18:01:00.572   caller: i will take the eleven thirty one
+18:01:00.586   line  : Holding tuesday 11 30 am. Who is it for?
+18:01:00.586   caller: my name is Ada Lovelace
+18:01:00.601   line  : Thank you, Ada Lovelace. Say confirm when you are ready.
+18:01:00.601   caller: go ahead and confirm
+18:01:00.618   line  : Booked: tuesday 11 30 am for Ada Lovelace.
+18:01:00.618   PASS  the appointment is really booked in the application state
+18:01:00.618   PASS  the slot left the offer, so the next caller cannot take it twice
+18:01:00.618   PASS  the confirmation came through the APPLICATION event, not a DOM event
+18:01:00.618   PASS  what the caller heard names the slot and the patient
+18:01:00.618   PASS  the clinic was driven only through declared verbs, in order
+18:01:00.619   PASS  an utterance naming no offered slot is not dispatched at all
+18:01:00.619   PASS  a slot the application does not offer answers with the plugin own code
+18:01:00.619   PASS  confirming with nothing held is refused by code, not by silence
+18:01:00.619   PASS  and none of the three refusals changed the application
+18:01:00.620   PASS  NAC.find refuses with no_document instead of a ReferenceError
+18:01:00.620   PASS  NAC.describe refuses with no_document instead of a ReferenceError
+18:01:00.620   PASS  NAC.validate_global refuses with no_document instead of a ReferenceError
+18:01:00.620   PASS  NAC.narrate refuses with no_document instead of a ReferenceError
+18:01:00.620   PASS  NAC.tree refuses with no_document instead of a ReferenceError
+18:01:00.621   PASS  NAC.context refuses with no_document instead of a ReferenceError
+18:01:00.621   PASS  NAC.click rejects with no_document
+18:01:00.621   PASS  every dispatched verb left a provenance row on the non-DOM bus
+18:01:00.621   PASS  every row carries the 15.7 shape -- request id, source, outcome
+18:01:00.621   PASS  the failures are in the trail too, with their message
+18:01:00.621   PASS  not one row was dropped once the sink was installed
+18:01:00.623   PASS  no file of this demo touches a document or a window
+18:01:00.623   PASS  and the broker reaches the surface only through call / read / subscribe

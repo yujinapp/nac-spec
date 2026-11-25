@@ -69,11 +69,29 @@ publicado, ya tiene adoptantes, y cada cambio sale a producción.
   portada; y los agentes por captura de pantalla no son una superficie sino el camino que
   compite, así que se los enfrenta con una **comparación medida**
   (`npm run bench:screenshot`, datos crudos en `bench/screenshot-vs-protocol.json`).
-  **No agrega ningún primitivo ni campo de manifiesto.** Lo único que quedó sin decidir
-  son las interfaces de **sólo voz** (PND-103). Un pedido de cubrir XR, el visor nativo o
-  los controles nativos contradice esta decisión y se le trae al dueño antes de
+  **No agrega ningún primitivo ni campo de manifiesto.** Un pedido de cubrir XR, el visor
+  nativo o los controles nativos contradice esta decisión y se le trae al dueño antes de
   ejecutarlo; el candado es `scripts/check-surface-doors.mjs` con su rojo
   `scripts/test-surface-doors.mjs`.
+* **La séptima superficie entra por DOS puertas --- decisión del dueño, 2026-11-25**
+  (D-26, textual: *"Haz los dos por favor."*, cerrando PND-103). Las interfaces de **sólo
+  voz** eran la fila que D-25 dejó abierta, y no por ruteo: preguntaban si el manifiesto
+  por sí solo alcanza para operar una aplicación. **Sí alcanza**, y eso decidió el
+  encuadre: **NAC3 es un contrato sobre capacidades, y el documento es su encarnación más
+  común, no su definición** --- las tres frases de la portada que lo definían como marcado
+  del DOM se reescribieron en los diez idiomas, y el candado **rechaza** un árbol que
+  traiga cualquiera de las tres de vuelta. La aplicación entra por el **perfil sin
+  pantalla** (`SPEC.md` **19**, `headless: true`, opt-in y nunca inferido) y el agente por
+  el **intermediario** (`SPEC.md` **11.1**). Lo que de verdad faltaba eran dos defectos del
+  runtime publicado, los dos medidos antes de escribirlos: sin documento la procedencia se
+  **perdía en silencio** (hoy hay un segundo canal, `NAC.setEventSink`, y lo que no llega a
+  ninguno se **cuenta**) y un primitivo del DOM se rompía con un `ReferenceError` en vez de
+  negar por nombre (hoy `no_document`; `validate_global()` devolvía `{ok: true}` para un
+  árbol que no existe). Recibo: `demos/v27-headless-voice/`, **35 de 35 en un proceso sin
+  `document` ni `window`**, y `runtime/test/headless-profile.mjs`, 74 aserciones con 13
+  mutaciones rojas. Un pedido de hacer el perfil automático (inferirlo en vez de
+  declararlo) o de traer el reconocimiento de voz adentro de la especificación contradice
+  esta decisión.
 * **Lo que NO es parte del sistema** (decisión del dueño, 2026-10-24): el CRM y el
   intermediario de chat son **ejemplos de consumidor**, no el producto. No se los toma, no
   se los audita como parte de esto.
@@ -131,7 +149,8 @@ entera **antes** del paso que despliega.
   `check-chain-coherence.mjs` **refuse** un árbol donde las dos listas de la batería
   ---la de `package.json` y la del workflow--- discrepen, así que agregar un candado a una
   sola de las dos ya no es posible. Re-medido el 2026-11-25 (después de D-24, que agregó
-  dos pasos, y de D-25, que agregó los dos del reparto de superficies): **41 en verde y uno
+  dos pasos, y de D-25, que agregó los dos del reparto de superficies; D-26 no agregó
+  ninguno, hizo crecer el de superficies de 71 a 94 comprobaciones): **41 en verde y uno
   rojo**, la firma del índice del contrato, que es del dueño (**PND-119**). Dato operativo:
   la cadena está unida por `&&`, así que ese rojo **tapa** a los pasos que vienen detrás
   --- para medir los 42 hay que correrlos de a uno.

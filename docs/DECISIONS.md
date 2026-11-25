@@ -1408,6 +1408,122 @@ una interfaz de capacidades), y se le pregunta aparte.
 
 ---
 
+## D-26 -- Las interfaces de sólo voz: el intermediario documentado **y** el manifiesto declarado como superficie
+
+**Traída al dueño:** 2026-11-25, como la decisión 3 de la ronda de 14
+(`PND-125`), y aparte de D-25 a propósito: es la séptima superficie de la
+compuerta `PND-096`, la única que D-25 dejó sin asignar, y la razón de dejarla
+sola es que **no era una pregunta de ruteo**. Pregunta si el manifiesto por sí
+solo alcanza para operar una aplicación sin ver nada; si alcanza, NAC3 deja de
+ser una capa de marcado del documento y pasa a ser una **interfaz de
+capacidades** con el documento como una de sus encarnaciones. Las dos
+definiciones no se pueden afirmar a la vez. Se le llevaron las tres salidas con
+su costo medido --- ampliar el encuadre (8 a 12 h), entrar por el intermediario
+que ya existe (4 a 6 h), declararlo fuera de alcance (2 a 3 h) --- con la
+recomendación de la del medio, por orden y no por valor: la grande se paga mejor
+cuando hay un adoptante real que la pida.
+
+**Decisión del dueño, 2026-11-25, textual:**
+
+> Haz los dos por favor.
+
+**Qué eligió:** las dos, no una. El intermediario documentado **y** el encuadre
+ampliado, en el mismo commit. Es la única superficie de la tabla 15.12 que entra
+por **dos puertas**, y queda escrito así:
+
+| Lado | Puerta | Dónde |
+|---|---|---|
+| La **aplicación** | contrato de extensión, en el **perfil sin pantalla** | `SPEC.md` **sección 19** |
+| El **agente** | el **intermediario** de la sección 11, con el manifiesto como instantánea | `SPEC.md` **11.1** |
+
+**Y la pregunta de encuadre quedó contestada, porque era la mitad del pedido.**
+El texto normativo ahora dice, en una sola frase y en un solo lugar: *NAC3 es un
+contrato sobre **capacidades**; el documento es su encarnación más común --- la
+que escriben todas las secciones anteriores a la 15 --- y no su definición*. Las
+tres frases de la portada que definían el producto como marcado del DOM se
+reescribieron en los diez idiomas:
+
+* el encabezado de los límites decía *"NAC3 nombra lo que vive en el DOM"* y hoy
+  dice *"NAC3 nombra lo que una aplicación declara: un nodo donde hay documento,
+  un manifiesto donde no hay ninguno"*;
+* la bajada del hero decía *"agregás unos pocos atributos de HTML"* y hoy
+  distingue el caso con página del caso sin ninguna;
+* la bajada de las superficies decía *"el marcado nombra lo que vive en el
+  documento"* y hoy dice que el documento es el caso común y no la definición.
+
+**Consecuencia --- lo que esta decisión obligó a construir, todo en el mismo
+commit:**
+
+* **`SPEC.md` sección 19, normativa, con cinco subsecciones**, y **ningún
+  primitivo nuevo**: un manifiesto escrito contra la 2.5 o la 2.6 sigue valiendo
+  sin cambios. Lo que agrega son cuatro funciones de lectura/declaración y tres
+  reglas. El perfil es **opt-in** (`headless: true`) y nunca inferido.
+* **Lo que estaba roto de verdad, y se midió antes de escribirlo.** De las tres
+  piezas que faltaban, dos eran defectos del runtime publicado:
+  1. **La procedencia se perdía en silencio.** Hasta la 2.6, el emisor de
+     `nac:plugin:*` hacía `document.dispatchEvent` dentro de un `try/catch`: sin
+     documento, **cada fila desaparecía y la llamada igual reportaba éxito**. Es
+     exactamente el daño silencioso que la sección 7 existe para eliminar,
+     cometido por el runtime mismo. Hoy hay un segundo canal
+     (`NAC.setEventSink`) con los mismos nombres de evento y la misma forma de
+     detalle, y lo que no llega a ninguno **se cuenta**
+     (`provenanceStatus().dropped`).
+  2. **Un primitivo del DOM sin documento se rompía con un
+     `ReferenceError`**, no con una negativa. Peor: `validate_global()`
+     devolvía `{ok: true}` para un árbol que no existe --- un verde falso. Hoy
+     los ocho primitivos niegan por nombre con el código `no_document`.
+  3. **Nada declaraba el perfil**, así que ni el agente ni el adoptante podían
+     distinguir un manifiesto que necesita página de uno que no. Hoy
+     `NAC.profile(slug)` lo **mide** de los enlaces, y `registerPlugin`
+     **rechaza** en el banco un manifiesto que se declara sin pantalla y alcanza
+     al DOM --- la cadena de estados entera, no su primer eslabón.
+* **Dos códigos nuevos en el vocabulario cerrado de 15.9** (de diez a doce):
+  `no_document` y `provenance_unobservable`. El segundo es la compuerta del
+  perfil: dentro de él, sin documento y sin canal, la llamada se niega **antes
+  del efecto**. Afuera del perfil **no cambia nada** --- la pérdida se cuenta
+  pero la llamada pasa, porque negar para todos habría sido un cambio
+  rompedor disfrazado de mejora de seguridad.
+* **Un plugin de referencia con recibo corrido, y sin navegador.**
+  `demos/v27-headless-voice/` --- una línea de turnos de una clínica: la
+  aplicación es estado puro, el contrato viaja como **JSON**, y el intermediario
+  (`voice-broker.mjs`) dice en su cabecera cuál de las cuatro piezas de la
+  sección 11 reemplaza un despliegue y cuál conserva. **35 de 35 aserciones**, en
+  un proceso **sin `document` y sin `window`**, cargando el runtime desde el
+  artefacto publicado y no desde el fuente. Los otros tres plugins de referencia
+  necesitan Chromium; este **no debe** usarlo, porque la ausencia de pantalla es
+  la superficie bajo prueba. El recibo de una corrida sin pantalla es una
+  **transcripción** y una **traza de auditoría**, no una captura.
+* **Una batería nueva en el runtime**, `runtime/test/headless-profile.mjs`:
+  **74 aserciones, 13 de ellas rojas** --- cada candado del perfil visto
+  fallando contra un runtime mutado en memoria. La batería del paquete pasa de
+  34 a 35 suites. El arnés de DOM aprendió una opción (`headless: true`) que
+  entrega un sandbox **sin documento**: un stub que contesta "no hay elementos"
+  sigue siendo un documento, y lo que se prueba es la ausencia.
+* **La vidriera, en diez idiomas.** Una cuarta tarjeta de superficie
+  (`nac_landing.surface.voice`) con su recibo, el enlace a la sección 19, y las
+  tres frases de encuadre reescritas. Tres claves nuevas por catálogo.
+* **El candado.** `scripts/check-surface-doors.mjs` --- el único productor del
+  reparto --- crece de 42 a 91 comprobaciones y ahora **rechaza** un árbol donde
+  la séptima fila exista en la tabla pero le falte cualquiera de las siete
+  secciones normativas de sus dos puertas, donde la portada no la reclame, o
+  donde el recibo que la tarjeta cita no sea el que su corredor produce. Su rojo
+  es `scripts/test-surface-doors.mjs`.
+
+**Abierto --- lo que esta decisión no resolvió, y queda registrado:**
+
+* **No hay voz acá.** El reconocedor y el sintetizador siguen afuera de la
+  especificación (sección 11) y esta decisión no los trae adentro. Un micrófono
+  es lo único que un demo no puede fingir.
+* **El `plan()` del intermediario es un emparejador determinista**, no un
+  modelo. Lo que el protocolo fija es la **forma** de ese paso --- instantánea de
+  capacidades adentro, intención estructurada afuera --- y eso es lo que el
+  recibo ejercita. Si un modelo elige bien el verbo es otra medición, y necesita
+  clave de proveedor y gasto real (`PND-040`).
+* **El transporte.** Un plugin sin pantalla no es automáticamente remoto: cómo
+  se alcanzan el agente y la aplicación sigue siendo del adoptante.
+
+---
+
 ---
 
 *Producido en la estación N2 de la escalera Urazuke. Una entrada de este archivo

@@ -98,7 +98,11 @@ const EXPECTED_IDS = [
   'nac_landing.surface.grid',
   'nac_landing.surface.map',
   'nac_landing.surface.player',
+  /* D-26, same day: the fourth surface -- a voice line with no document
+     at all -- and the link to the normative section that answers it. */
+  'nac_landing.surface.voice',
   'nac_landing.surface.spec',
+  'nac_landing.surface.spec19',
   'nac_landing.compare.screenshot',
   'nac_landing.compare.data',
   'nac_landing.limits.license_nac3',
@@ -194,6 +198,9 @@ const READER_WORDS_EN = [
   ['PDF', /PDF/],
   ['XR and 3D', /XR and 3D/i],
   ['pixels / screenshot agents', /look at pixels|screenshot/i],
+  /* D-26: a reader who arrives with a voice line and no page at all. */
+  ['voice-only', /voice-only/i],
+  ['no page', /with no page|no page, no node/i],
 ];
 for (const [word, re] of READER_WORDS_EN) {
   check('a reader searching "' + word + '" finds an answer in the section', re.test(rendered));
@@ -270,6 +277,7 @@ check('zero console errors on load', consoleErrors.length === 0,
     ['PDF', /PDF/],
     ['XR', /XR/],
     ['pixeles', /p.xel/i],
+    ['solo voz', /s.lo voz/i],
   ];
   for (const [word, re] of READER_WORDS_ES) {
     check('a Spanish reader searching "' + word + '" finds an answer', re.test(renderedEs));

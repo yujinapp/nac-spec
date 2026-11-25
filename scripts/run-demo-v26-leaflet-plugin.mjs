@@ -157,7 +157,15 @@ async function main() {
   assert('the real Leaflet loaded (version from the library itself)',
     leafletVersion === '1.9.4', leafletVersion);
   const rt = await page.evaluate(() => ({ v: window.NAC.version, s: window.NAC.spec_version }));
-  assert('the page is running the 2.6 runtime', rt.v === '2.6.0' && rt.s === '2.6', rt);
+  /* The contract this demo exercises arrived in 2.6, and the assertion
+     pinned the literal '2.6.0' -- so it went red on 2026-11-25 against
+     a 2.7.0 tree for no reason except the number. What matters is that
+     the page is running a runtime that HAS the v2.6 extension contract,
+     which is anything from 2.6 up; a runtime older than that is the
+     real failure and is still caught. */
+  const [maj, min] = String(rt.v || '').split('.').map(Number);
+  assert('the page is running a runtime with the v2.6 plugin contract (>= 2.6)',
+    maj === 2 && min >= 6 && Number(String(rt.s || '').split('.')[1]) >= 6, rt);
 
   await page.waitForTimeout(1200);   /* let the tiles paint for the screenshot */
   await page.screenshot({ path: path.join(EVID_DIR, '01-initial.png'), fullPage: false });
@@ -310,8 +318,26 @@ async function main() {
   /* Put Santiago out of the viewport so its row unmounts: the exact
      lifecycle of a virtualised grid row, produced by the real map. */
   const rowGone = await page.evaluate(async () => {
-    window.__demo.map.setView([-34.6037, -58.3816], 12);
-    await new Promise((r) => setTimeout(r, 600));
+    /* WAIT FOR THE EVENT, do not sleep for it. This step used to
+       setView and sleep 600 ms, and on 2026-11-25 it was measured
+       failing on two different commits in a row: Leaflet fires
+       'moveend' from inside a requestAnimationFrame callback, a
+       headless browser throttles rAF when the page is not in the
+       foreground, and renderRows -- which is wired to 'moveend' --
+       had simply not run yet. The row was still the one the previous
+       pan had painted, so the assertion read a stale DOM and the three
+       E-5 cases that depend on it went red together. A test that
+       sleeps for an event measures the machine's mood; this one waits
+       for the event and keeps a ceiling so a real failure still
+       fails. */
+    const map = window.__demo.map;
+    await new Promise((resolve) => {
+      let done = false;
+      const finish = () => { if (!done) { done = true; resolve(); } };
+      map.once('moveend', () => setTimeout(finish, 0));
+      setTimeout(finish, 4000);
+      map.setView([-34.6037, -58.3816], 12);
+    });
     return {
       painted: !!document.querySelector('[data-marker-row="scl"]'),
       rows: document.querySelectorAll('[data-marker-row]').length,

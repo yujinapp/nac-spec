@@ -171,7 +171,17 @@
     },
     "nac_id_declared_not_reachable": {
       "what": "A manifest declares an id whose element is in the DOM but cannot be operated by an agent: an aria-hidden=\"true\" or inert ancestor, or a box that is not displayed. NAC.click() refuses exactly these with NacError('hidden'), so the manifest advertises a surface the protocol cannot drive.",
-      "fix": "Either reveal the element when it is advertised, or stop declaring it while it is hidden (a manifest can be synced with syncPlugin when the view opens). Reported only by validate_global({probe: true}).",
+      "fix": "Three ways out, and the third is new in 2.7.0: reveal the element when it is advertised; stop declaring it while it is hidden (a manifest can be synced with syncPlugin when the view opens); or, when the gating is deliberate, declare undrivable_until with the id that opens it, which turns this finding into information instead of hiding it. Reported only by validate_global({probe: true}).",
+      "since": "2.7.0"
+    },
+    "nac_id_undrivable_until_gate": {
+      "what": "A manifest declares an id that cannot be operated right now AND declares the id that opens it (undrivable_until). This is not a defect: it is a gated surface, declared. It is reported so an agent reading the validation output learns what to operate first instead of discovering it through a rejection.",
+      "fix": "Nothing. Operate the gate, then the element. The element's own click() rejection also names the gate while it stays closed.",
+      "since": "2.7.0"
+    },
+    "nac_id_undrivable_gate_unusable": {
+      "what": "A manifest declares undrivable_until pointing at an id that is not a usable way in: no manifest declares it (gate_not_declared), it is not mounted (gate_not_mounted), it is on two nodes so find() picks by document order and \"operate the gate\" does not name one thing (gate_ambiguous), or it is itself unreachable (gate_not_reachable). The manifest promises a way in that does not open, which is worse than promising nothing: an agent will operate the gate, see nothing change, and wait. The gate_problem field says which of the four it is, because each one is a different fix.",
+      "fix": "Point undrivable_until at an id that is declared, mounted and operable -- usually the control that reveals the container. If no such control exists, remove the field: the honest report is then nac_id_declared_not_reachable.",
       "since": "2.7.0"
     }
   },
@@ -202,7 +212,11 @@
     },
     "unreachable": {
       "severity": "warn",
-      "what": "A manifest declares an id whose element is mounted but cannot be operated: an aria-hidden or inert ancestor, or a box that is not displayed. click() refuses exactly these with NacError('hidden'), so the manifest advertises a surface the protocol cannot drive. Reported only when validate_global is asked to probe."
+      "what": "A manifest declares an id whose element is mounted but cannot be operated: an aria-hidden or inert ancestor, or a box that is not displayed. click() refuses exactly these with NacError('hidden'), so the manifest advertises a surface the protocol cannot drive. Reported only when validate_global is asked to probe. Since 2.7.0 this bucket also carries the ERROR-severity nac_id_undrivable_gate_unusable: an element that declares a gate whose gate does not hold up."
+    },
+    "gated": {
+      "severity": "info",
+      "what": "NOT a findings bucket. Elements that cannot be operated right now and DECLARE what opens them (undrivable_until, 2.7.0). Excluded from ok, from has_errors and from the zero-findings threshold of conformance level 3, because declaring a gated surface is keeping the contract rather than breaking it. Reported only when validate_global is asked to probe."
     }
   },
   "level_requirements": {

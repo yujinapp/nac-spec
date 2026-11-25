@@ -1,5 +1,5 @@
 ---
-translation_source_hash: 377a8bbdb810ffbcb41b577572247d53ae15ef8d134ad05c1bf114a9bbd4eb88
+translation_source_hash: 792bdfbedf895930f440c9a8f87d981a2b6cb09d1e3b070b4975e8465653c353
 translation_quality: machine_v1
 translation_date: 2026-10-27
 translation_engine: anthropic/claude-opus-5 (Yujin Forge)
@@ -9,16 +9,16 @@ translation_lang: ar
 translation_source: SPEC.md
 translation_source_version: 2.7.0
 translation_source_date: 2026-10-27
-translation_sections: 85
-translation_sections_canonical: 85
-translation_units: 301
-translation_units_canonical: 301
+translation_sections: 86
+translation_sections_canonical: 86
+translation_units: 307
+translation_units_canonical: 307
 translation_canonical_url: /nac-spec/SPEC.html
 ---
 
 <!-- translation-banner: produced by scripts/build-translation-banners.mjs -->
 
-> **ترجمة آلية وغير معيارية.** تُترجم النسخة الإنجليزية كما كانت في 2026-10-27 (NAC3 v2.7.0)، وتغطي 85 من 85 قسما في النص الأصلي الحالي. النص المعياري هو الإنجليزي؛ وعند أي اختلاف يُعتمد النص الإنجليزي.
+> **ترجمة آلية وغير معيارية.** تُترجم النسخة الإنجليزية كما كانت في 2026-10-27 (NAC3 v2.7.0)، وتغطي 86 من 86 قسما في النص الأصلي الحالي. النص المعياري هو الإنجليزي؛ وعند أي اختلاف يُعتمد النص الإنجليزي.
 >
 > *Non-normative machine translation. The normative text of NAC3 is the English one.*
 >
@@ -186,6 +186,48 @@ NAC.register({
 - `fields[]` و `actions[]` و `kpis[]` و `data_tables[]` -- مجموعات
   فرعية مصنفة بالنوع؛ ولها معنى `elements[]` نفسه بعد التصفية بالدور.
   وتختار العروض التوضيحية الصيغة الأسهل قراءة على البشر.
+
+#### `undrivable_until` -- سطح مُبوَّب، مُعلَن (2.7.0)
+
+يجوز أن يحمل مدخل في `elements[]` الحقل
+`undrivable_until: '<nac_id>'`: وهو معرّف العنصر الذي يجب تشغيله قبل
+هذا العنصر. هذا هو الإعلان الصادق عن سطح مرسوم ومُعلَن لكنه يقبع خلف
+لوحة مغلقة، أو درج مطوي، أو خطوة لم يُبلَغ إليها بعد.
+
+```js
+elements: [
+  { id: 'chat.toggle', role: 'action', actions: [{ verb: 'open' }] },
+  { id: 'chat.send',   role: 'action', actions: [{ verb: 'send' }],
+    undrivable_until: 'chat.toggle' }
+]
+```
+
+يتبع ذلك ثلاثة أمور، ولا واحد منها يُرخي شيئًا:
+
+- يبقى `NAC.click()` **يرفض** العنصر ما دام مخفيًا. فهو حقًا غير
+  قابل للوصول، والتظاهر بغير ذلك هو الضرر الصامت الذي وُجد هذا
+  البروتوكول لإزالته. الذي يتغيّر هو الرفض نفسه: صار
+  `NacError('hidden')` يحمل `.gate` ورسالة تسمّي المعرّف الذي يجب
+  تشغيله أولًا، ويحمل `nac:command:rejected` الشيء ذاته في
+  `detail.gate`.
+- يتوقف `NAC.validate_global({probe: true})` عن الإبلاغ عنه بوصفه
+  `nac_id_declared_not_reachable`، ويبلّغ عنه في سلة `gated` باسم
+  `nac_id_undrivable_until_gate` (بدرجة `info`)، وهذه ليست ملاحظة
+  (القسم 10.1).
+- والإعلان نفسه **يُفحَص**. فإن سمّى `undrivable_until` معرّفًا ليس
+  مدخلًا صالحًا --- لا يعلنه أي بيان، أو غير مركّب، أو موجود على
+  عقدتين فيختار `find()` بترتيب المستند، أو غير قابل للوصول هو نفسه
+  --- أبلغ المدقق عن `nac_id_undrivable_gate_unusable` بدرجة
+  **error**، وقال `gate_problem` أيُّ الحالات الأربع هي. وهذه ملاحظة
+  أقسى من التحذير الذي حلّت مكانه. فطريق دخول موعود لا يُفتح أسوأ من
+  ألا تَعِد بشيء، لأن الوكيل سينتظره.
+
+في غياب هذا الحقل لا يتغيّر شيء، فكل بيان منشور قبل 2.7.0 يحتفظ
+بسلوكه كما كان. وقد أُضيف الحقل لأن صفحة هذا المشروع نفسها لم تكن
+تملك وسيلة للتعبير عنه: أبلغ السَّبر عن سبع ملاحظات صحيحة وغير مفيدة
+عن لوحة محادثة مغلقة بقصد، ولم يكن البديل إلا التوقف عن إعلان السطح
+-- وهو أسوأ للوكيل -- أو التوقف عن رسمه حتى يُفتح، وهذا إعادة كتابة
+لودجة منشورة (تدقيق N-39).
 
 ### 4.3 i18n
 
@@ -1200,7 +1242,13 @@ NAC3 vX.Y، مع Z مراجعة ترقيعية فوقه. وقد كُتب الم�
                  severity: 'error', nac_id, count, plugin, hint }],
   unreachable:
               [{ code: 'nac_id_declared_not_reachable',
-                 severity: 'warn', nac_id, reason, plugin, hint }],
+                 severity: 'warn', nac_id, reason, plugin, hint },
+               { code: 'nac_id_undrivable_gate_unusable',
+                 severity: 'error', nac_id, reason, gate,
+                 gate_problem, plugin, hint }],
+  gated:      [{ code: 'nac_id_undrivable_until_gate',
+                 severity: 'info', nac_id, reason, gate, plugin,
+                 hint }],
   convention_violations:
               [{ code: 'nac_id_missing_plugin_prefix',
                  severity: 'warn', nac_id, plugin, hint }],
@@ -1214,12 +1262,18 @@ NAC3 vX.Y، مع Z مراجعة ترقيعية فوقه. وقد كُتب الم�
 }
 ```
 
-الأكواد السبعة، ودرجة خطورة كل منها وما يجب فعله تجاهه، منشورة
+الأكواد، ودرجة خطورة كل منها وما يجب فعله تجاهه، منشورة
 كبيانات في `api/latest/findings.json` تحت `global_buckets`. أكواد
 الملاحظات مستقرة بين إصدارات التصحيح؛ والأكواد الجديدة لا تأتي إلا مع
 القفزات الصغرى، ولا يُعاد استخدام كود لحالة أخرى أبدًا (القسم 12،
-الوعد 4). وقد وصل الأخيران في 2.7.0 ولا يُبلَّغ عنهما إلا عند الطلب من
-المدقق أن يسبر.
+الوعد 4). وقد وصلت الأربعة الأخيرة في 2.7.0 ولا يُبلَّغ عنها إلا عند
+الطلب من المدقق أن يسبر.
+
+**`gated` ليست سلة ملاحظات.** فالعنصر الذي يعلن ما يفتحه ملتزم
+بالعقد لا ناقض له، ولذلك تُستثنى `gated` من `ok` ومن `has_errors`
+ومن حدّ "صفر ملاحظات" في مستوى المطابقة 3 (القسم 8). وإنما يُبلَّغ
+عنها لأن الوكيل الذي يقرأ تقرير التحقق هو بالضبط من يحتاج أن يعرف أن
+معرّفًا يراه يستلزم فتح لوحة أولًا.
 
 **الخيار `probe` (2.7.0).** القيمة `probe: false` هي الافتراضية، وهي
 كل ما كانت تفعله 2.5: مقارنة البيانات المسجلة بالمعرّفات الموجودة في

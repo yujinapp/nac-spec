@@ -78,7 +78,53 @@ neither of which was possible before this release.
   The two codes are the first new finding codes since 2.5.0 and the
   reason this release is a minor.
 
+- **`undrivable_until`: a gated surface, declared (SPEC.md 4.2).** The
+  probe above was pointed at this project's own landing page and
+  reported seven `nac_id_declared_not_reachable` findings -- the chat
+  panel's ids, behind `aria-hidden` until somebody opens it. Correct,
+  and useless to both parties: an agent read seven addressable ids,
+  called `click()`, got `NacError('hidden')` and had nothing to do
+  about it, while the author's only routes to level 3 were to stop
+  declaring the surface (worse for the agent) or to stop painting it
+  until opened (a rewrite of a published widget). An `elements[]`
+  entry may now carry `undrivable_until: '<nac_id>'`, the id that has
+  to be operated first. `click()` STILL REFUSES the hidden element --
+  a field that unlocked it would be the silent damage this protocol
+  exists to remove -- but the rejection carries `.gate` and names it,
+  in the thrown `NacError` and in `nac:command:rejected`. The probe
+  files it in a new `gated` bucket (`nac_id_undrivable_until_gate`,
+  severity `info`) which is NOT a findings bucket: it is excluded
+  from `ok`, from `has_errors` and from the zero-findings threshold
+  of level 3, because declaring a gated surface is keeping the
+  contract. And the declaration is CHECKED: a gate that no manifest
+  declares, that is not mounted, or that is itself unreachable is
+  reported as `nac_id_undrivable_gate_unusable` at severity **error**
+  -- harder than the warn it replaces, because a promised way in that
+  does not open is worse than no promise. Absent the field nothing
+  changes. Four finding codes in this release now, not two.
+
 ### Changed
+
+- **BEHAVIOUR: `click()` now refuses a target hidden by an ANCESTOR,
+  not only by itself.** Found on 2026-11-25 by the suite written for
+  `undrivable_until`. The two checks in `click()` read the element
+  itself -- its own `aria-hidden`, its own zero-size rect -- while
+  `validate_global`'s probe reads `closest('[aria-hidden="true"]')`,
+  `closest('[inert]')` and the computed style. So the two disagreed
+  about a button inside a hidden PANEL, which is the commonest shape
+  there is, and section 10.1 published the agreement as a fact: the
+  unreachable bucket is "exactly what `NAC.click()` refuses with
+  `NacError('hidden')`". It was not. The probe called the seven chat
+  ids of this project's own landing page unreachable and `click()`
+  would have fired into the closed panel, where no host handler runs
+  and the agent waits out the five-second completion timeout for a
+  click nobody could see -- the silent damage, arriving as a timeout
+  instead of as a reason. `_probeUnreachable` is THE definition now,
+  for the verb and for the validator, so a disagreement between them
+  is not expressible. A page that deliberately expects agents to click
+  inside an `aria-hidden` container is the one that changes, and that
+  page was already unreachable for assistive technology and already
+  failing the sentence the spec published.
 
 - **Section 8 stops asking for things that cannot be given, and two
   conformance levels become reachable.** Both sentences were measured

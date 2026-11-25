@@ -73,8 +73,11 @@ ok('every line of SPEC.md lands in exactly one block (round trip)',
    DELIBERATELY -- which is the point, because the edit is where someone
    has to look at the nine stores and decide whether they follow.
      83  2026-10-27  the v2.5 document (2.5.2)
-     85  2026-11-11  2.6.0 added 15.10 Discovery and 15.11 Self-description */
-const CANONICAL_SECTIONS = 85;
+     85  2026-11-11  2.6.0 added 15.10 Discovery and 15.11 Self-description
+     86  2026-11-25  2.7.0 added 4.2's undrivable_until subsection, and the
+                     nine stores followed in the same commit: 7 new units
+                     each, translated, with the one orphan dropped */
+const CANONICAL_SECTIONS = 86;
 ok('the canonical spec splits into the ' + CANONICAL_SECTIONS + ' sections every other gate counts',
   U.coverage(BLOCKS, new Map()).sectionsTotal === CANONICAL_SECTIONS,
   'got ' + U.coverage(BLOCKS, new Map()).sectionsTotal);

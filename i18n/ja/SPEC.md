@@ -1,5 +1,5 @@
 ---
-translation_source_hash: 377a8bbdb810ffbcb41b577572247d53ae15ef8d134ad05c1bf114a9bbd4eb88
+translation_source_hash: 792bdfbedf895930f440c9a8f87d981a2b6cb09d1e3b070b4975e8465653c353
 translation_quality: machine_v1
 translation_date: 2026-10-27
 translation_engine: anthropic/claude-opus-5 (Yujin Forge)
@@ -9,16 +9,16 @@ translation_lang: ja
 translation_source: SPEC.md
 translation_source_version: 2.7.0
 translation_source_date: 2026-10-27
-translation_sections: 85
-translation_sections_canonical: 85
-translation_units: 301
-translation_units_canonical: 301
+translation_sections: 86
+translation_sections_canonical: 86
+translation_units: 307
+translation_units_canonical: 307
 translation_canonical_url: /nac-spec/SPEC.html
 ---
 
 <!-- translation-banner: produced by scripts/build-translation-banners.mjs -->
 
-> **機械翻訳であり、規範ではありません。** 2026-10-27 時点の英語版 (NAC3 v2.7.0) を翻訳したもので、現在の原文の 85 / 85 節を収録しています。規範となる本文は英語版です。本翻訳と英語版が食い違う場合は英語版が優先します。
+> **機械翻訳であり、規範ではありません。** 2026-10-27 時点の英語版 (NAC3 v2.7.0) を翻訳したもので、現在の原文の 86 / 86 節を収録しています。規範となる本文は英語版です。本翻訳と英語版が食い違う場合は英語版が優先します。
 >
 > *Non-normative machine translation. The normative text of NAC3 is the English one.*
 >
@@ -194,6 +194,51 @@ NAC.register({
 - `fields[]`、`actions[]`、`kpis[]`、`data_tables[]` -- 型ごとの
   部分集合。役割で絞った `elements[]` と同じ意味です。デモは、人間に
   いちばん読みやすい書き方を選んでいます。
+
+#### `undrivable_until` -- 宣言された、ゲート付きの操作面 (2.7.0)
+
+`elements[]` のエントリは `undrivable_until: '<nac_id>'` を持って
+よい。これは、この要素を操作する前に操作しなければならない要素の id
+である。描かれていて宣言もされているが、閉じたパネル、たたまれた
+ドロワー、まだ到達していない段の奥にある操作面について、正直に宣言
+する手段がこれである。
+
+```js
+elements: [
+  { id: 'chat.toggle', role: 'action', actions: [{ verb: 'open' }] },
+  { id: 'chat.send',   role: 'action', actions: [{ verb: 'send' }],
+    undrivable_until: 'chat.toggle' }
+]
+```
+
+そこから三つのことが従う。そのどれも、何かを緩めるものではない。
+
+- `NAC.click()` は、要素が隠れているあいだ依然として**拒否する**。
+  その要素は本当に到達できないのであり、そうでないふりをすることが、
+  このプロトコルが消し去るために存在する静かな損害そのものである。
+  変わるのは拒否の中身だ。`NacError('hidden')` は `.gate` を持ち、
+  先に操作すべき id を名指すメッセージを伴う。
+  `nac:command:rejected` も同じものを `detail.gate` に載せる。
+- `NAC.validate_global({probe: true})` はこれを
+  `nac_id_declared_not_reachable` として報告するのをやめ、`gated`
+  のバケツに `nac_id_undrivable_until_gate`(重大度 `info`)として
+  報告する。これは所見ではない(10.1 節)。
+- 宣言そのものが**検査される**。`undrivable_until` が使える入口では
+  ない id を名指している場合 --- どのマニフェストも宣言していない、
+  搭載されていない、二つのノードに付いていて `find()` が文書順で選ぶ
+  ことになる、あるいはそれ自体が到達できない --- バリデータは
+  `nac_id_undrivable_gate_unusable` を重大度 **error** で報告し、
+  `gate_problem` が四つのどれであるかを告げる。これは置き換えた警告
+  より厳しい所見である。開かない入口を約束することは、何も約束しない
+  より悪い。エージェントはそれを待ってしまうからだ。
+
+この項目がなければ何も変わらないので、2.7.0 より前に公開された
+マニフェストはそれまでの振る舞いをそのまま保つ。この項目を加えたのは、
+このプロジェクト自身の表紙にそれを表す手段がなかったからである。
+探査は、意図して閉じてあるチャットパネルについて、正しくかつ無益な
+七つの所見を報告した。残る道は、操作面の宣言をやめること -- これは
+エージェントにとって悪化である -- か、開くまで描画しないことだけで、
+後者は公開済みのウィジェットを書き直すことに等しい(監査 N-39)。
 
 ### 4.3 i18n
 
@@ -1245,7 +1290,13 @@ NPM パッケージのバージョンは仕様のバージョンを映します�
                  severity: 'error', nac_id, count, plugin, hint }],
   unreachable:
               [{ code: 'nac_id_declared_not_reachable',
-                 severity: 'warn', nac_id, reason, plugin, hint }],
+                 severity: 'warn', nac_id, reason, plugin, hint },
+               { code: 'nac_id_undrivable_gate_unusable',
+                 severity: 'error', nac_id, reason, gate,
+                 gate_problem, plugin, hint }],
+  gated:      [{ code: 'nac_id_undrivable_until_gate',
+                 severity: 'info', nac_id, reason, gate, plugin,
+                 hint }],
   convention_violations:
               [{ code: 'nac_id_missing_plugin_prefix',
                  severity: 'warn', nac_id, plugin, hint }],
@@ -1259,12 +1310,19 @@ NPM パッケージのバージョンは仕様のバージョンを映します�
 }
 ```
 
-七つのコード、その重大度、そしてそれぞれに何をすべきかは、
+コード、その重大度、そしてそれぞれに何をすべきかは、
 `api/latest/findings.json` の `global_buckets` の下にデータとして公開
 されている。所見コードはパッチリリースをまたいで安定である。新しいコ
 ードはマイナーの跳躍でのみ増え、あるコードが別の条件に再利用されるこ
-とはない(12 節、約束 4)。最後の二つは 2.7.0 で加わり、バリデータに
+とはない(12 節、約束 4)。最後の四つは 2.7.0 で加わり、バリデータに
 探査を頼んだときにのみ報告される。
+
+**`gated` は所見のバケツではない。** 自分を開くものを宣言している要素
+は、契約を破っているのではなく守っているのだから、`gated` は `ok`
+からも `has_errors` からも、適合レベル 3 の「所見ゼロ」というしきい値
+(8 節)からも外される。それでも報告するのは、検証レポートを読む
+エージェントこそが、目に見えているその id には先にパネルを開く必要
+があると知るべき当事者だからである。
 
 **`probe` オプション(2.7.0)。** `probe: false` が既定値であり、2.5 が
 していたことの全部である。すなわち、登録されたマニフェストを DOM に存

@@ -175,18 +175,61 @@ del plugin, trova il verbo `save` ed emette
   per ruolo. Le demo scelgono la forma che si legge meglio per una
   persona.
 
-<!-- u 3a8b6f4f8129 | 9 4.3 i18n | heading -->
+<!-- u 861bb13de4fc | 9 `undrivable_until` -- a gated surface, declared (2.7.0) | heading -->
+#### `undrivable_until` -- una superficie con cancello, dichiarata (2.7.0)
+
+<!-- u 028323761f17 | 9 `undrivable_until` -- a gated surface, declared (2.7.0) | prose -->
+Una voce di `elements[]` PUÒ portare `undrivable_until: '<nac_id>'`:
+l'id dell'elemento che va azionato prima di questo. È la dichiarazione
+onesta di una superficie dipinta e dichiarata che però vive dietro un
+pannello chiuso, un cassetto richiuso o un passo non ancora raggiunto.
+
+<!-- u 3b4fa5a36825 | 9 `undrivable_until` -- a gated surface, declared (2.7.0) | prose -->
+Da questo seguono tre cose, e nessuna allenta niente:
+
+<!-- u f19302d0ce42 | 9 `undrivable_until` -- a gated surface, declared (2.7.0) | prose -->
+- `NAC.click()` continua a **rifiutare** l'elemento finché è nascosto.
+  È davvero irraggiungibile, e fingere il contrario è il danno
+  silenzioso che questo protocollo esiste per eliminare. Quello che
+  cambia è il rifiuto: `NacError('hidden')` ora porta `.gate` e un
+  messaggio che nomina l'id da azionare prima, e
+  `nac:command:rejected` porta la stessa cosa in `detail.gate`.
+- `NAC.validate_global({probe: true})` smette di segnalarlo come
+  `nac_id_declared_not_reachable` e lo segnala nel cesto `gated` come
+  `nac_id_undrivable_until_gate` (severità `info`), che non è una
+  segnalazione (sezione 10.1).
+- la dichiarazione viene **verificata**. Se `undrivable_until` nomina
+  un id che non è un ingresso usabile -- nessun manifest lo dichiara,
+  non è montato, è su due nodi e allora `find()` sceglie per ordine
+  del documento, o è esso stesso irraggiungibile -- il validatore
+  segnala `nac_id_undrivable_gate_unusable` con severità **error**, e
+  `gate_problem` dice quale delle quattro. È una segnalazione più dura
+  dell'avviso che ha sostituito. Un ingresso promesso che non si apre
+  è peggio di nessuna promessa, perché un agente lo aspetterà.
+
+<!-- u 0256a2626323 | 9 `undrivable_until` -- a gated surface, declared (2.7.0) | prose -->
+Senza il campo niente cambia, quindi ogni manifest pubblicato prima
+della 2.7.0 conserva il comportamento che aveva. Il campo è stato
+aggiunto perché la pagina di presentazione di questo progetto non
+aveva modo di esprimerlo: il sondaggio ha segnalato sette
+segnalazioni corrette e inutili per un pannello di chat che è chiuso
+di proposito, e le sole alternative erano smettere di dichiarare la
+superficie -- peggio per l'agente -- o smettere di dipingerla fino
+all'apertura, che vuol dire riscrivere un widget pubblicato (audit
+N-39).
+
+<!-- u 3a8b6f4f8129 | 10 4.3 i18n | heading -->
 ### 4.3 i18n
 
-<!-- u 6a665e6998c7 | 9 4.3 i18n | prose -->
+<!-- u 6a665e6998c7 | 10 4.3 i18n | prose -->
 Ogni `label_i18n` DEVE coprire tutte le 10 locale di NAC3:
 
-<!-- u fa9df7559758 | 9 4.3 i18n | prose -->
+<!-- u fa9df7559758 | 10 4.3 i18n | prose -->
 `i18n_strict: 'permissive'` su `NAC.autoRegister.watch()` ammette una
 copertura parziale durante una migrazione brownfield; i manifesti di
 produzione dovrebbero pubblicare tutte le 10 locale.
 
-<!-- u 8e091f9449e8 | 9 4.3 i18n | prose -->
+<!-- u 8e091f9449e8 | 10 4.3 i18n | prose -->
 **La catena di fallback, quando la copertura è parziale (normativa
 dalla 2.7.0).** Un manifest che copre i 10 locale non arriva mai a
 questa regola; uno che non li copre, sì. Quando gli si chiede
@@ -201,25 +244,25 @@ produzione (decisione D-14). Non contraddice la sezione 4.3.2: quella
 sezione parla della lingua di QUESTO DOCUMENTO, non di quale stringa
 serve il catalogo proprio di un host.
 
-<!-- u 672b32007192 | 10 4.3.1 What the ten locales are a requirement ON | heading -->
+<!-- u 672b32007192 | 11 4.3.1 What the ten locales are a requirement ON | heading -->
 #### 4.3.1 Su che cosa ricade il requisito delle dieci locale
 
-<!-- u e01d2e357587 | 10 4.3.1 What the ten locales are a requirement ON | prose -->
+<!-- u e01d2e357587 | 11 4.3.1 What the ten locales are a requirement ON | prose -->
 Il requisito qui sopra ricade sul **manifesto di chi adotta**: la mappa
 `label_i18n` che un agente legge per nominare un elemento nella lingua
 dell'utente. NON ricade sulla lingua di questo documento, e niente in
 NAC3 obbliga un'implementazione a pubblicare la propria documentazione
 in dieci lingue.
 
-<!-- u 6345c3141c02 | 11 4.3.2 Normative language of this specification | heading -->
+<!-- u 6345c3141c02 | 12 4.3.2 Normative language of this specification | heading -->
 #### 4.3.2 Lingua normativa di questa specifica
 
-<!-- u 0496b01c0221 | 11 4.3.2 Normative language of this specification | prose -->
+<!-- u 0496b01c0221 | 12 4.3.2 Normative language of this specification | prose -->
 Il testo normativo di NAC3 è quello **inglese**: il `SPEC.md` nella
 radice del repository della specifica, reso in
 `https://yujin.app/nac-spec/SPEC.html`.
 
-<!-- u 5ac523ec3a00 | 11 4.3.2 Normative language of this specification | prose -->
+<!-- u 5ac523ec3a00 | 12 4.3.2 Normative language of this specification | prose -->
 La specifica è pubblicata anche come traduzioni automatiche sotto
 `i18n/<locale>/SPEC.md`. Quelle traduzioni sono **non normative**. Ognuna
 dichiara, in un cartello che il lettore vede e in un frontmatter
@@ -230,7 +273,7 @@ una traduzione e il testo inglese non concordano, vale il testo inglese,
 e una dichiarazione di conformità è una dichiarazione rispetto al testo
 inglese.
 
-<!-- u 22e3daff7a29 | 11 4.3.2 Normative language of this specification | prose -->
+<!-- u 22e3daff7a29 | 12 4.3.2 Normative language of this specification | prose -->
 Una traduzione in ritardo rispetto all'inglese **non blocca mai la
 pubblicazione dell'inglese**. Il testo normativo esce quando è pronto;
 una traduzione vecchia viene segnalata, unità per unità, e la versione
@@ -239,16 +282,16 @@ che traducono. Fino alla 2.5.1 le nove coprivano 34 delle 83 sezioni e
 niente lo diceva; ora vengono prodotte da un archivio per lingua, e la
 procedura è `docs/TRANSLATION_PASS.md`.
 
-<!-- u a168e1e445ba | 12 5. Public API | heading -->
+<!-- u a168e1e445ba | 13 5. Public API | heading -->
 ## 5. API pubblica
 
-<!-- u e99a6820076b | 13 5.1 Imperative | heading -->
+<!-- u e99a6820076b | 14 5.1 Imperative | heading -->
 ### 5.1 Imperativa
 
-<!-- u 935555476ddb | 14 5.1.1 Conformance helper (v2.2) | heading -->
+<!-- u 935555476ddb | 15 5.1.1 Conformance helper (v2.2) | heading -->
 ### 5.1.1 Aiuto alla conformità (v2.2)
 
-<!-- u 61773eab5781 | 14 5.1.1 Conformance helper (v2.2) | prose -->
+<!-- u 61773eab5781 | 15 5.1.1 Conformance helper (v2.2) | prose -->
 `NAC.bindAction(el, handler, ctx)` è il modo conforme alla specifica di
 collegare un gestore di clic. Emette `nac:action:succeeded` (oppure
 `:failed`) automaticamente dopo l'esecuzione del gestore (sincrono, con
@@ -257,19 +300,19 @@ invece di un `addEventListener('click', ...)` nudo ogni volta che
 l'host lo permette; il codice brownfield può continuare a emettere
 l'evento a mano come prima.
 
-<!-- u f3cb221e90bf | 15 5.1.3 Field editor (v2.3) | heading -->
+<!-- u f3cb221e90bf | 16 5.1.3 Field editor (v2.3) | heading -->
 ### 5.1.3 Editor di campo (v2.3)
 
-<!-- u d53a2b25eb60 | 15 5.1.3 Field editor (v2.3) | prose -->
+<!-- u d53a2b25eb60 | 16 5.1.3 Field editor (v2.3) | prose -->
 `NAC.edit_field(nac_id)` apre una finestra modale che permette a una
 persona (o a un agente a suo nome) di modificare qualsiasi campo di
 testo con strumenti in stile elaboratore di testi:
 
-<!-- u 7bdd9e99f71e | 15 5.1.3 Field editor (v2.3) | prose -->
+<!-- u 7bdd9e99f71e | 16 5.1.3 Field editor (v2.3) | prose -->
 La finestra si registra sotto `plugin_slug='nac_editor'` con questi
 verbi invocabili da NAC3:
 
-<!-- u 223097f9e322 | 15 5.1.3 Field editor (v2.3) | prose -->
+<!-- u 223097f9e322 | 16 5.1.3 Field editor (v2.3) | prose -->
 | Verbo | Effetto |
 |------|--------|
 | `select_word` | selezionare la parola dove sta il cursore |
@@ -281,20 +324,20 @@ verbi invocabili da NAC3:
 | `save` | riscrivere nel campo di origine, inviare gli eventi input e change, chiudere |
 | `cancel` | scartare, chiudere |
 
-<!-- u 9b5784a95c17 | 15 5.1.3 Field editor (v2.3) | prose -->
+<!-- u 9b5784a95c17 | 16 5.1.3 Field editor (v2.3) | prose -->
 Esc chiude (annulla). Ctrl/Cmd+Invio salva. Un clic sullo sfondo
 dell'overlay annulla.
 
-<!-- u 4a9ebc2b57dd | 15 5.1.3 Field editor (v2.3) | prose -->
+<!-- u 4a9ebc2b57dd | 16 5.1.3 Field editor (v2.3) | prose -->
 La sezione 13 della specifica formalizzerà il contratto nella v2.3; il
 runtime v2.2 pubblica un'implementazione di riferimento funzionante
 perché chi adotta possa collegarla già oggi. Disponibile su qualsiasi
 campo tramite:
 
-<!-- u 8aff4d81ab57 | 16 5.1.4 Action payload + invoke (v2.3) | heading -->
+<!-- u 8aff4d81ab57 | 17 5.1.4 Action payload + invoke (v2.3) | heading -->
 ### 5.1.4 Payload dell'azione + invoke (v2.3)
 
-<!-- u 8dbd703fb6af | 16 5.1.4 Action payload + invoke (v2.3) | prose -->
+<!-- u 8dbd703fb6af | 17 5.1.4 Action payload + invoke (v2.3) | prose -->
 Le azioni di NAC v2.2 sono del tipo clic-e-via: un agente innesca
 `NAC.click(id)` oppure `NAC.click_by_verb(plugin, verb)` e l'host fa
 quello che fa. Funziona per le azioni di verbo e stato (`save`,
@@ -304,39 +347,39 @@ quello che fa. Funziona per le azioni di verbo e stato (`save`,
 `translate(text, target_lang)`. L'host non ha modo di ricevere il
 payload dell'agente tramite un clic sintetico.
 
-<!-- u 121175aff245 | 16 5.1.4 Action payload + invoke (v2.3) | prose -->
+<!-- u 121175aff245 | 17 5.1.4 Action payload + invoke (v2.3) | prose -->
 La v2.3 chiude quel buco. Il contratto è additivo: i verbi in stile
 clic continuano a funzionare senza cambiamenti.
 
-<!-- u 1e70a9ba51ec | 16 5.1.4 Action payload + invoke (v2.3) | prose -->
+<!-- u 1e70a9ba51ec | 17 5.1.4 Action payload + invoke (v2.3) | prose -->
 `NAC.invoke` invia un `CustomEvent` `nac:action:requested`
 sull'elemento host (risale fino a document) con:
 
-<!-- u af505024f97e | 16 5.1.4 Action payload + invoke (v2.3) | prose -->
+<!-- u af505024f97e | 17 5.1.4 Action payload + invoke (v2.3) | prose -->
 L'host ascolta `nac:action:requested`, elabora il payload ed emette
 `nac:action:succeeded` (oppure `nac:action:failed`) con lo stesso
 `request_id` nel dettaglio. Il runtime correla per `request_id` e
 risolve la Promise dell'agente.
 
-<!-- u abc54909999b | 16 5.1.4 Action payload + invoke (v2.3) | prose -->
+<!-- u abc54909999b | 17 5.1.4 Action payload + invoke (v2.3) | prose -->
 Il timeout predefinito è di **30 secondi** (contro 5 s per il clic). Si
 cambia con `opts.timeout`. Alla scadenza la Promise viene rifiutata con
 `NacError('timeout', ...)`. Come per il clic, una scadenza significa un
 fallimento reale: chi chiama DEVE trattarla come tale, a meno che non
 abbia la prova dell'effetto per un altro canale.
 
-<!-- u f20ea060f5a1 | 16 5.1.4 Action payload + invoke (v2.3) | prose -->
+<!-- u f20ea060f5a1 | 17 5.1.4 Action payload + invoke (v2.3) | prose -->
 `NAC.utter(id, opts)` è la scorciatoia ergonomica per il verbo con
 payload più comune. Equivale a:
 
-<!-- u 494cdb0b8183 | 17 Manifest declaration | heading -->
+<!-- u 494cdb0b8183 | 18 Manifest declaration | heading -->
 #### Dichiarazione nel manifesto
 
-<!-- u 237fe9674ed4 | 17 Manifest declaration | prose -->
+<!-- u 237fe9674ed4 | 18 Manifest declaration | prose -->
 Un'azione che porta un payload dichiara lo schema di quel payload nella
 sua voce di manifesto, per tracciabilità e per gli strumenti:
 
-<!-- u 6332c86c203d | 17 Manifest declaration | prose -->
+<!-- u 6332c86c203d | 18 Manifest declaration | prose -->
 `payload_schema` è **informativo alla v2.5**, e il runtime di
 riferimento non lo legge affatto: il campo viene accettato in un
 manifesto, viaggia in `NAC.manifest()` e non viene mai validato contro
@@ -347,13 +390,13 @@ payload. Quindi un agente NON DEVE supporre che un payload sia stato
 verificato perché è stato dichiarato uno schema: oggi l'unica
 validazione che avviene è quella che fa l'agente prima di inviare.
 
-<!-- u 5f7dd2251b4c | 17 Manifest declaration | prose -->
+<!-- u 5f7dd2251b4c | 18 Manifest declaration | prose -->
 Gli schemi sono volutamente semplici (un sottoinsieme con la forma di
 JSON-Schema) perché un runtime possa validare senza imbarcare un
 validatore JSON-Schema completo, e quella resta l'intenzione di
 progetto per quando il requisito verrà applicato.
 
-<!-- u ae2f311ea77f | 17 Manifest declaration | prose -->
+<!-- u ae2f311ea77f | 18 Manifest declaration | prose -->
 Una revisione precedente di questa sezione prometteva, per la release
 2.4, di formalizzare la grammatica dello schema e di rendere
 l'imposizione il comportamento predefinito. **Non è accaduto nella
@@ -367,10 +410,10 @@ sue ragioni. Un agente legge il campo come DOCUMENTAZIONE di ciò che
 un host si aspetta, mai come garanzia che qualcuno l'abbia
 verificato.
 
-<!-- u a8a904fe4f7c | 18 Disabled-state semantics (v2.3 hotfix from alpha.2) | heading -->
+<!-- u a8a904fe4f7c | 19 Disabled-state semantics (v2.3 hotfix from alpha.2) | heading -->
 #### Semantica dello stato disabilitato (correzione v2.3 arrivata da alpha.2)
 
-<!-- u 1c4abe1b856c | 18 Disabled-state semantics (v2.3 hotfix from alpha.2) | prose -->
+<!-- u 1c4abe1b856c | 19 Disabled-state semantics (v2.3 hotfix from alpha.2) | prose -->
 `NAC.invoke` NON rifiuta quando l'elemento di destinazione ha impostato
 `disabled` oppure `aria-disabled='true'`. L'attributo HTML `disabled` è
 una protezione del clic a livello di interfaccia; `invoke` è una
@@ -380,15 +423,15 @@ dell'interfaccia DEVONO farlo nel loro ascoltatore di
 `nac:action:requested` ed emettere `nac:action:failed` con un codice di
 errore che significhi qualcosa.
 
-<!-- u 6840d6a4d6c1 | 18 Disabled-state semantics (v2.3 hotfix from alpha.2) | prose -->
+<!-- u 6840d6a4d6c1 | 19 Disabled-state semantics (v2.3 hotfix from alpha.2) | prose -->
 `NAC.click`, al contrario, rifiuta ANCORA sugli elementi disabilitati
 (la semantica del clic è preservata). Copertura di test:
 `runtime/test/v23-invoke.mjs` T7/T8/T9.
 
-<!-- u 81d52460e217 | 19 Conformance: hosts that support invoke MUST | heading -->
+<!-- u 81d52460e217 | 20 Conformance: hosts that support invoke MUST | heading -->
 #### Conformità: gli host che supportano invoke DEVONO
 
-<!-- u 55f1c3270fad | 19 Conformance: hosts that support invoke MUST | prose -->
+<!-- u 55f1c3270fad | 20 Conformance: hosts that support invoke MUST | prose -->
 1. Dichiarare `actions[].payload_schema` nella voce del manifesto.
 2. Ascoltare `nac:action:requested` (oppure usare un ascoltatore
    generico che filtri per `detail.action_id` + `detail.verb`).
@@ -399,17 +442,17 @@ errore che significhi qualcosa.
 4. MAI emettere un evento `:succeeded` con un `request_id` che non
    hanno ricevuto (evita l'incrocio fra invocazioni concorrenti).
 
-<!-- u baa88e13de62 | 19 Conformance: hosts that support invoke MUST | prose -->
+<!-- u baa88e13de62 | 20 Conformance: hosts that support invoke MUST | prose -->
 Gli host che NON supportano invoke continuano a funzionare normalmente
 con `NAC.click()` e `NAC.click_by_verb()`. Gli agenti che chiamano
 `NAC.invoke()` contro un host senza una voce
 `actions[].payload_schema` riceveranno comunque un `request_id`, ma il
 runtime non può garantire la consegna; il timeout scatta dopo 30 s.
 
-<!-- u eeaad94068b6 | 20 Why this matters | heading -->
+<!-- u eeaad94068b6 | 21 Why this matters | heading -->
 #### Perché questo conta
 
-<!-- u 282e3ea6a073 | 20 Why this matters | prose -->
+<!-- u 282e3ea6a073 | 21 Why this matters | prose -->
 L'intera superficie agentica smette di essere "un elenco di pulsanti" e
 diventa "un elenco di pulsanti + input strutturati". Un annuncio vocale
 diventa invocabile con NAC.invoke. Una barra di ricerca diventa
@@ -417,7 +460,7 @@ invocabile con NAC.invoke. Un caricamento di file diventa invocabile con
 NAC.invoke. Stesso protocollo, stessa provenienza, stessa semantica di
 conferma.
 
-<!-- u 828f3eb13a49 | 20 Why this matters | prose -->
+<!-- u 828f3eb13a49 | 21 Why this matters | prose -->
 Il primo adottante di riferimento è **Atlas Pro**: il suo elemento
 `atlas_pro_ad.mic` dichiara sia il verbo `listen` (solo clic, quello
 che già c'era) sia `utter` (con payload). Lo stesso ciclo
@@ -425,15 +468,15 @@ conversazionale di `/parse` + `/tts` guida in entrambi i casi; gli
 agenti che hanno il riconoscimento vocale chiamano `listen`, quelli che
 hanno un proprio modello linguistico chiamano `utter`.
 
-<!-- u 3e2476dc9b6d | 21 Forward modalities (anticipated, no spec change require | heading -->
+<!-- u 3e2476dc9b6d | 22 Forward modalities (anticipated, no spec change require | heading -->
 #### Modalità future (previste, senza cambio di specifica)
 
-<!-- u 96e747f48094 | 21 Forward modalities (anticipated, no spec change require | prose -->
+<!-- u 96e747f48094 | 22 Forward modalities (anticipated, no spec change require | prose -->
 `invoke` è volutamente agnostico rispetto alla modalità, perché le
 famiglie di input che arriveranno si innestino senza rompere il
 contratto:
 
-<!-- u 7b40b2227261 | 21 Forward modalities (anticipated, no spec change require | prose -->
+<!-- u 7b40b2227261 | 22 Forward modalities (anticipated, no spec change require | prose -->
 | Modalità | Verbo (bozza)         | Payload (bozza)                                  |
 |----------|-----------------------|--------------------------------------------------|
 | Testo    | `utter`               | `{text, lang?}`                                  |
@@ -445,7 +488,7 @@ contratto:
 | Codice   | `apply_diff`          | `{file_path, unified_diff}`                      |
 | Voce     | `transcribe`          | `{audio_url \| data_url, lang?}`                 |
 
-<!-- u 93d49eb65964 | 21 Forward modalities (anticipated, no spec change require | prose -->
+<!-- u 93d49eb65964 | 22 Forward modalities (anticipated, no spec change require | prose -->
 Ogni modalità segue lo stesso protocollo di eventi
 `nac:action:requested` -> `nac:action:succeeded` / `:failed`, la stessa
 correlazione per `request_id`, la stessa semantica di timeout. Il
@@ -455,10 +498,10 @@ fra host e agenti. Le scorciatoie ergonomiche (`NAC.utter`,
 rispecificare nulla, perché ognuna è un involucro sottile sopra
 `invoke`.
 
-<!-- u 0b074c9e1737 | 22 5.1.5 Shadow DOM resolution -- open roots (v2.3) | heading -->
+<!-- u 0b074c9e1737 | 23 5.1.5 Shadow DOM resolution -- open roots (v2.3) | heading -->
 ### 5.1.5 Risoluzione nello shadow DOM -- radici aperte (v2.3)
 
-<!-- u 1636464273f9 | 22 5.1.5 Shadow DOM resolution -- open roots (v2.3) | prose -->
+<!-- u 1636464273f9 | 23 5.1.5 Shadow DOM resolution -- open roots (v2.3) | prose -->
 Il runtime risolve i riferimenti `data-nac-id` attraverso le radici
 shadow aperte, in modo ricorsivo. Una pagina può montare Web Components
 con `attachShadow({mode:'open'})`, mettere attributi `data-nac-*` su
@@ -466,14 +509,14 @@ elementi dentro l'albero shadow, e qualsiasi chiamante NAC3
 (`NAC.click`, `NAC.fill`, `NAC.invoke`, ecc.) risolve la destinazione
 in modo trasparente.
 
-<!-- u b3a1385f2a5d | 23 Resolution algorithm | heading -->
+<!-- u b3a1385f2a5d | 24 Resolution algorithm | heading -->
 #### Algoritmo di risoluzione
 
-<!-- u 9b00de664df3 | 23 Resolution algorithm | prose -->
+<!-- u 9b00de664df3 | 24 Resolution algorithm | prose -->
 Per un selettore `S` (tipicamente `[data-nac-id="..."]`) contro una
 radice `R` (tipicamente `document`):
 
-<!-- u 5f20e7f1e3d3 | 23 Resolution algorithm | prose -->
+<!-- u 5f20e7f1e3d3 | 24 Resolution algorithm | prose -->
 1. `R.querySelector(S)` -> se non è nullo, restituire subito.
 2. Per ogni discendente `el` di `R`:
    - Se `el.shadowRoot` non è nullo (cioè radice shadow aperta):
@@ -488,10 +531,10 @@ radice `R` (tipicamente `document`):
 4. Il percorso segue l'ordine del DOM in ampiezza: prima i fratelli,
    poi gli shadow annidati. Vince la prima corrispondenza.
 
-<!-- u bde7cd44c2f1 | 24 Event propagation | heading -->
+<!-- u bde7cd44c2f1 | 25 Event propagation | heading -->
 #### Propagazione degli eventi
 
-<!-- u 872114c02287 | 24 Event propagation | prose -->
+<!-- u 872114c02287 | 25 Event propagation | prose -->
 Gli eventi emessi da host dentro radici shadow DEVONO impostare
 `composed: true` perché gli ascoltatori a livello di document li
 ricevano. Il runtime di NAC3 emette già tutti i propri eventi con
@@ -500,13 +543,13 @@ responsabile della stessa cosa. Senza `composed:true` l'evento si
 ferma al confine dello shadow e il meccanismo di correlazione del
 runtime non lo vede mai.
 
-<!-- u 4fd85059ee08 | 25 Author responsibility | heading -->
+<!-- u 4fd85059ee08 | 26 Author responsibility | heading -->
 #### Responsabilità di chi scrive il componente
 
-<!-- u fa8b14bc2a42 | 25 Author responsibility | prose -->
+<!-- u fa8b14bc2a42 | 26 Author responsibility | prose -->
 Chi scrive il componente deve:
 
-<!-- u 29626dc95548 | 25 Author responsibility | prose -->
+<!-- u 29626dc95548 | 26 Author responsibility | prose -->
 1. Mettere `data-nac-id`, `data-nac-role`, `data-nac-action` sugli
    elementi operabili dentro la radice shadow.
 2. Impostare `composed:true` su qualsiasi evento personalizzato che
@@ -516,59 +559,59 @@ Chi scrive il componente deve:
    shadow -- i nodi messi in uno slot vivono nel light DOM e vengono
    risolti lì.
 
-<!-- u 818fc31bb7f1 | 25 Author responsibility | prose -->
+<!-- u 818fc31bb7f1 | 26 Author responsibility | prose -->
 Per le radici shadow aperte non serve nessun suggerimento nel manifesto
 né nessuna attivazione nel runtime; la risoluzione è automatica.
 
-<!-- u 465f7ae635af | 26 Reference implementation | heading -->
+<!-- u 465f7ae635af | 27 Reference implementation | heading -->
 #### Implementazione di riferimento
 
-<!-- u 2a8c8ecad562 | 26 Reference implementation | prose -->
+<!-- u 2a8c8ecad562 | 27 Reference implementation | prose -->
 Il runtime di riferimento espone due aiuti interni,
 `_deepQuery(selector, root)` e `_deepQueryAll(selector, root)`, che
 fanno il percorso. Gli aiuti pubblici `NAC.click`, `NAC.fill`,
 `NAC.invoke`, `NAC.describe`, ecc., passano tutti dalle varianti
 profonde.
 
-<!-- u cce9bcee3ad4 | 27 Demos and tests | heading -->
+<!-- u cce9bcee3ad4 | 28 Demos and tests | heading -->
 #### Demo e test
 
-<!-- u 3d3ef999b0ae | 27 Demos and tests | prose -->
+<!-- u 3d3ef999b0ae | 28 Demos and tests | prose -->
 - `example-v23-shadow-open.php` -- demo di shadow aperto annidato a 1,
   2 e 3 livelli.
 - `runtime/test/v23-shadow.mjs` T1-T3, T10 -- copertura unitaria,
   compreso il limite di profondità.
 
-<!-- u 27cadaa47199 | 28 5.1.6 Shadow DOM resolution -- closed roots, voluntary  | heading -->
+<!-- u 27cadaa47199 | 29 5.1.6 Shadow DOM resolution -- closed roots, voluntary  | heading -->
 ### 5.1.6 Risoluzione nello shadow DOM -- radici chiuse, esposizione volontaria (v2.3)
 
-<!-- u e1bdc1f1cb70 | 28 5.1.6 Shadow DOM resolution -- closed roots, voluntary  | prose -->
+<!-- u e1bdc1f1cb70 | 29 5.1.6 Shadow DOM resolution -- closed roots, voluntary  | prose -->
 Le radici shadow chiuse (`attachShadow({mode:'closed'})`) sono opache
 da fuori il codice di chi ha scritto il componente: è un confine di
 sicurezza del browser, non una decisione di NAC3. NAC3 non può arrivare
 dentro se chi ha scritto il componente non espone volontariamente una
 superficie interrogabile tramite il contratto qui sotto.
 
-<!-- u cc5e4a5b830e | 29 The `el.nac3` interface contract | heading -->
+<!-- u cc5e4a5b830e | 30 The `el.nac3` interface contract | heading -->
 #### Il contratto di interfaccia `el.nac3`
 
-<!-- u 76ac0cb03f1e | 29 The `el.nac3` interface contract | prose -->
+<!-- u 76ac0cb03f1e | 30 The `el.nac3` interface contract | prose -->
 Un elemento personalizzato PUÒ esporre un oggetto di interfaccia sul
 proprio host, tramite un getter chiamato `nac3`:
 
-<!-- u 9d8b08a63d0f | 29 The `el.nac3` interface contract | prose -->
+<!-- u 9d8b08a63d0f | 30 The `el.nac3` interface contract | prose -->
 I componenti aderiscono implementando il getter. I componenti che NON
 aderiscono restano inaccessibili ai chiamanti NAC3 (le loro parti
 interne restano private, come il browser intende).
 
-<!-- u d267ac2618bd | 30 Resolution semantics | heading -->
+<!-- u d267ac2618bd | 31 Resolution semantics | heading -->
 #### Semantica della risoluzione
 
-<!-- u d5f238d3820d | 30 Resolution semantics | prose -->
+<!-- u d5f238d3820d | 31 Resolution semantics | prose -->
 Durante `_deepQuery(selector)`, per ogni elemento visitato `el` con
 `el.shadowRoot === null`:
 
-<!-- u 3955816b33aa | 30 Resolution semantics | prose -->
+<!-- u 3955816b33aa | 31 Resolution semantics | prose -->
 1. Se `typeof el.nac3 === 'object'` e `el.nac3.query` è una funzione,
    il runtime chiama `el.nac3.query(selector)`:
    - Il valore restituito è un Element -> risolto.
@@ -587,38 +630,38 @@ Durante `_deepQuery(selector)`, per ogni elemento visitato `el` con
 3. Altrimenti: l'elemento viene trattato come un normale elemento del
    light DOM, senza radice shadow.
 
-<!-- u 75f86a587f3d | 31 Error event detail shapes | heading -->
+<!-- u 75f86a587f3d | 32 Error event detail shapes | heading -->
 #### Forma del dettaglio degli eventi di errore
 
-<!-- u d89cbc6658d3 | 31 Error event detail shapes | prose -->
+<!-- u d89cbc6658d3 | 32 Error event detail shapes | prose -->
 Dettaglio di `nac:shadow_blocked`:
 
-<!-- u c01abbbc2bac | 31 Error event detail shapes | prose -->
+<!-- u c01abbbc2bac | 32 Error event detail shapes | prose -->
 Dettaglio di `nac:shadow_protocol_violation`:
 
-<!-- u cdc7ee5d5dc1 | 31 Error event detail shapes | prose -->
+<!-- u cdc7ee5d5dc1 | 32 Error event detail shapes | prose -->
 Entrambi gli eventi risalgono (`bubbles: true`) e attraversano i
 confini dello shadow (`composed: true`). La deduplicazione è per host,
 tramite un WeakSet tenuto dal runtime; uno stesso host emette ciascun
 evento **al massimo una volta per caricamento di pagina**.
 
-<!-- u 5fd63d2eb19d | 32 Why voluntary | heading -->
+<!-- u 5fd63d2eb19d | 33 Why voluntary | heading -->
 #### Perché è volontaria
 
-<!-- u 64413da3b9b6 | 32 Why voluntary | prose -->
+<!-- u 64413da3b9b6 | 33 Why voluntary | prose -->
 L'opacità dello shadow chiuso è imposta dal browser. Anche se NAC3
 definisse un meccanismo non volontario, il browser lo impedirebbe.
 L'esposizione volontaria lascia a chi scrive il componente il controllo
 completo di come appare la sua superficie pubblica per gli agenti.
 
-<!-- u 374ef204681b | 32 Why voluntary | prose -->
+<!-- u 374ef204681b | 33 Why voluntary | prose -->
 Il costo è l'adesione componente per componente; il beneficio è che gli
 agenti conformi a NAC3 funzionano contro design system con componenti a
 shadow chiuso (Salesforce Lightning, alcuni componenti di GitHub
 Primer, widget sensibili per sicurezza) senza codice adattatore per
 componente.
 
-<!-- u 08aa8d40de06 | 33 Demos and tests | prose -->
+<!-- u 08aa8d40de06 | 34 Demos and tests | prose -->
 - `example-v23-shadow-closed.php` -- il caso positivo
   (`<todo-card-closed-exposed>`) e quello negativo
   (`<todo-card-closed-blind>`) uno accanto all'altro, con pannelli di
@@ -627,48 +670,48 @@ componente.
   famiglia di eventi di errore, più la semantica di deduplicazione.
 - `guides/SHADOW_DOM_CLOSED.md` -- guida per chi scrive componenti.
 
-<!-- u 230b5b4555fa | 34 5.1.7 Auth-aware capabilities (v2.3) | heading -->
+<!-- u 230b5b4555fa | 35 5.1.7 Auth-aware capabilities (v2.3) | heading -->
 ### 5.1.7 Capacità consapevoli dell'autorizzazione (v2.3)
 
-<!-- u eb36568e63b4 | 34 5.1.7 Auth-aware capabilities (v2.3) | prose -->
+<!-- u eb36568e63b4 | 35 5.1.7 Auth-aware capabilities (v2.3) | prose -->
 NAC3 v2.3 permette al manifesto di dichiarare, azione per azione, quali
 capacità sono richieste, e con questo blocca `NAC.click` e `NAC.invoke`
 prima dell'invio. L'agente riceve un rifiuto rapido
 (`code='capability_required'`) invece di un andata e ritorno che
 fallisce sul server.
 
-<!-- u 3394e13a69f2 | 35 Manifest declaration | prose -->
+<!-- u 3394e13a69f2 | 36 Manifest declaration | prose -->
 Un requisito di capacità si attacca al livello dell'elemento o al
 livello del verbo. Se ci sono entrambi, vince quello del verbo.
 
-<!-- u ed181c92022d | 35 Manifest declaration | prose -->
+<!-- u ed181c92022d | 36 Manifest declaration | prose -->
 Per una semantica di E logico ("all'utente servono TUTTE queste
 capacità"), dichiarale una per una tramite azioni bloccate separate,
 oppure componi sull'host nell'ascoltatore di `nac:action:requested`.
 
-<!-- u 41895cfbb955 | 36 Public API | heading -->
+<!-- u 41895cfbb955 | 37 Public API | heading -->
 #### API pubblica
 
-<!-- u 5c22e765201e | 36 Public API | prose -->
+<!-- u 5c22e765201e | 37 Public API | prose -->
 `setCapabilities` sostituisce l'insieme intero (usalo per il login o il
 rinnovo della sessione). `grantCapability` / `revokeCapability` sono
 incrementali. `userCapabilities` restituisce un array con
 un'istantanea. `setCapabilities(null)` svuota l'insieme.
 
-<!-- u 519e43ca0c04 | 36 Public API | prose -->
+<!-- u 519e43ca0c04 | 37 Public API | prose -->
 Gli host chiamano questi metodi ogni volta che cambia il ruolo
 dell'utente. L'insieme vive nel runtime; non serve ricaricare nessun
 manifesto.
 
-<!-- u 4147b564fd7d | 37 Gate semantics | heading -->
+<!-- u 4147b564fd7d | 38 Gate semantics | heading -->
 #### Semantica del blocco
 
-<!-- u b7a3a617e58d | 37 Gate semantics | prose -->
+<!-- u b7a3a617e58d | 38 Gate semantics | prose -->
 Prima dell'invio, `NAC.click(id)` e `NAC.invoke(id, payload)` cercano
 la voce di manifesto corrispondente (elemento + verbo), leggono
 `requires_capability` e chiamano `_hasCapability`:
 
-<!-- u 55539817baee | 37 Gate semantics | prose -->
+<!-- u 55539817baee | 38 Gate semantics | prose -->
 - Nessun requisito dichiarato -> consentito.
 - Requisito dichiarato e l'insieme corrente lo soddisfa -> consentito.
 - Requisito dichiarato e l'insieme corrente NON lo soddisfa -> rifiuto
@@ -676,13 +719,13 @@ la voce di manifesto corrispondente (elemento + verbo), leggono
   `nac:command:rejected` con
   `detail.reason='capability_required'`.
 
-<!-- u 61bc21f3c289 | 37 Gate semantics | prose -->
+<!-- u 61bc21f3c289 | 38 Gate semantics | prose -->
 Il blocco scatta DOPO i controlli di `not_found` / `disabled` /
 `hidden` su `click`, perché emerga il fallimento più specifico. Su
 `invoke`, il blocco scatta prima che parta l'evento di richiesta
 (l'host non vede mai un tentativo non autorizzato).
 
-<!-- u 03badbc3eb0d | 38 Why this matters | prose -->
+<!-- u 03badbc3eb0d | 39 Why this matters | prose -->
 Senza il blocco, un agente che chiama `NAC.click('finance.delete')` o
 riesce (nessun blocco di autorizzazione -> falla di sicurezza) o
 fallisce sul server con un 403 diversi secondi dopo. Con il blocco,
@@ -690,13 +733,13 @@ l'agente scopre in modo sincrono che gli manca la capacità e può
 reagire come si deve (chiedere un altro percorso, chiedere
 un'elevazione di permessi, mostrare il vincolo all'utente).
 
-<!-- u e2ef7786fa19 | 38 Why this matters | prose -->
+<!-- u e2ef7786fa19 | 39 Why this matters | prose -->
 Questo completa -- non sostituisce -- l'autorizzazione sul server. Gli
 host DEVONO continuare a far valere i permessi sul server. Il blocco
 sul client è un'ottimizzazione dell'esperienza e un segnale a livello di
 intenzione, non un confine di sicurezza.
 
-<!-- u cda6b9e803c0 | 39 Demos and tests | prose -->
+<!-- u cda6b9e803c0 | 40 Demos and tests | prose -->
 - `runtime/test/v23-capabilities.mjs` -- 17 asserzioni che coprono
   lettura e scrittura dell'insieme, concessione e revoca, il blocco del
   clic, il blocco dell'invoke, la risoluzione fra livello di verbo e
@@ -704,15 +747,15 @@ intenzione, non un confine di sicurezza.
   null, il rifiuto degli input non validi, e la regressione delle
   azioni senza blocco.
 
-<!-- u 79530c72b823 | 40 5.1.2 Strict validation flag (v2.2; default-flipped in  | heading -->
+<!-- u 79530c72b823 | 41 5.1.2 Strict validation flag (v2.2; default-flipped in  | heading -->
 ### 5.1.2 Flag di validazione stretta (v2.2; valore predefinito invertito nella v2.3)
 
-<!-- u 7206e583b3eb | 40 5.1.2 Strict validation flag (v2.2; default-flipped in  | prose -->
+<!-- u 7206e583b3eb | 41 5.1.2 Strict validation flag (v2.2; default-flipped in  | prose -->
 `NAC.STRICT_VALIDATION` (booleano). Quando vale `true`,
 `NAC.register()` solleva un `Error` con `code='strict_validation'` e un
 array `findings` in uno qualsiasi di questi casi:
 
-<!-- u 1f68e4a109ee | 40 5.1.2 Strict validation flag (v2.2; default-flipped in  | prose -->
+<!-- u 1f68e4a109ee | 41 5.1.2 Strict validation flag (v2.2; default-flipped in  | prose -->
 - `manifest_role_unknown` -- il ruolo della voce è fuori dall'insieme
   canonico.
 - `tab_id_manifest_role_drift` -- l'id corrisponde a `^tab\.` ma il
@@ -720,10 +763,10 @@ array `findings` in uno qualsiasi di questi casi:
 - `manifest_dom_role_mismatch` -- il `data-nac-role` dell'elemento
   montato nel DOM è diverso dal ruolo della voce del manifesto.
 
-<!-- u c981b4852469 | 40 5.1.2 Strict validation flag (v2.2; default-flipped in  | prose -->
+<!-- u c981b4852469 | 41 5.1.2 Strict validation flag (v2.2; default-flipped in  | prose -->
 **Valore predefinito:**
 
-<!-- u 1aa996774f91 | 40 5.1.2 Strict validation flag (v2.2; default-flipped in  | prose -->
+<!-- u 1aa996774f91 | 41 5.1.2 Strict validation flag (v2.2; default-flipped in  | prose -->
 - **v2.2.x:** `false` (solo avviso). A chi adottava serviva una
   finestra di migrazione.
 - **v2.3.x:** **`true`** (solleva). La finestra di migrazione si è
@@ -733,15 +776,15 @@ array `findings` in uno qualsiasi di questi casi:
   `register()`.
 - **v3.0:** il flag viene rimosso (stretto è l'unica modalità).
 
-<!-- u cf1e1b799422 | 40 5.1.2 Strict validation flag (v2.2; default-flipped in  | prose -->
+<!-- u cf1e1b799422 | 41 5.1.2 Strict validation flag (v2.2; default-flipped in  | prose -->
 Vedi `guides/MIGRATION_v2.2_to_v2.3.md` per il copione di pulizia dei
 riscontri di scostamento.
 
-<!-- u cdd2e2a2034f | 40 5.1.2 Strict validation flag (v2.2; default-flipped in  | prose -->
+<!-- u cdd2e2a2034f | 41 5.1.2 Strict validation flag (v2.2; default-flipped in  | prose -->
 Tutti i metodi asincroni rifiutano con un `NacError` il cui `code` è
 uno di questi:
 
-<!-- u 7cdfcbe3b161 | 40 5.1.2 Strict validation flag (v2.2; default-flipped in  | prose -->
+<!-- u 7cdfcbe3b161 | 41 5.1.2 Strict validation flag (v2.2; default-flipped in  | prose -->
 - `not_found` -- l'elemento, il ruolo o il verbo nominato non è nel
   DOM.
 - `invalid` -- la forma dell'argomento è sbagliata.
@@ -762,13 +805,13 @@ uno di questi:
   come un fallimento, a meno che non abbia la prova dell'effetto per un
   altro canale.
 
-<!-- u d50c9290e353 | 41 5.2 Introspection | heading -->
+<!-- u d50c9290e353 | 42 5.2 Introspection | heading -->
 ### 5.2 Introspezione
 
-<!-- u 68e75bf70e68 | 42 5.3 Data tables (since 2.1) | heading -->
+<!-- u 68e75bf70e68 | 43 5.3 Data tables (since 2.1) | heading -->
 ### 5.3 Tabelle di dati (dalla 2.1)
 
-<!-- u e835e9440f25 | 42 5.3 Data tables (since 2.1) | prose -->
+<!-- u e835e9440f25 | 43 5.3 Data tables (since 2.1) | prose -->
 Le primitive di tabella di dati NON fanno parte del runtime centrale
 (`js/nac.js` / il `nac.mjs` di `@nac3/runtime`). Arrivano nel modulo di
 estensioni per brownfield `js/nac-v2-extensions.js` (pubblicato come
@@ -776,15 +819,15 @@ estensioni per brownfield `js/nac-v2-extensions.js` (pubblicato come
 `window.NAC` dopo essersi caricato. Carica il modulo di estensioni dopo
 il runtime centrale per avere la superficie `dt_*`:
 
-<!-- u 1702f2abb7ea | 42 5.3 Data tables (since 2.1) | prose -->
+<!-- u 1702f2abb7ea | 43 5.3 Data tables (since 2.1) | prose -->
 I metodi qui sotto esistono solo quando il modulo di estensioni è
 caricato; chiamarli su un runtime con il solo nucleo non fa niente /
 restituisce `undefined`.
 
-<!-- u ebe9fa027ecd | 42 5.3 Data tables (since 2.1) | prose -->
+<!-- u ebe9fa027ecd | 43 5.3 Data tables (since 2.1) | prose -->
 Una tabella di dati ha un `subkind`:
 
-<!-- u 731086aa49b1 | 42 5.3 Data tables (since 2.1) | prose -->
+<!-- u 731086aa49b1 | 43 5.3 Data tables (since 2.1) | prose -->
 - `collection` -- righe ordinate, con conferma transazionale
   facoltativa. Usata per le righe di una fattura, gli articoli di un
   carrello, le voci di un registro.
@@ -793,10 +836,10 @@ Una tabella di dati ha un `subkind`:
 - `matrix-singletree` -- una matrice in cui ogni riga si ripiega in un
   albero (raro).
 
-<!-- u bf57d7617b5a | 43 5.4 Strict resolution + disambiguation (v2.4) | heading -->
+<!-- u bf57d7617b5a | 44 5.4 Strict resolution + disambiguation (v2.4) | heading -->
 ### 5.4 Risoluzione stretta + disambiguazione (v2.4)
 
-<!-- u 5ce8d66447ea | 43 5.4 Strict resolution + disambiguation (v2.4) | prose -->
+<!-- u 5ce8d66447ea | 44 5.4 Strict resolution + disambiguation (v2.4) | prose -->
 NAC3 v2.4 rende **stretta** la risoluzione di id, verbo, qualificatore
 ed etichetta. I verbi che risolvono una richiesta a un unico elemento
 del DOM -- `click_by_verb`, `tab` (nella forma a un argomento) e
@@ -806,7 +849,7 @@ risolve a zero candidati o a più di uno, il runtime solleva un
 `nac:disambiguation_requested`, invece di inviare in silenzio al primo
 che somiglia.
 
-<!-- u 1360c72f2adf | 43 5.4 Strict resolution + disambiguation (v2.4) | prose -->
+<!-- u 1360c72f2adf | 44 5.4 Strict resolution + disambiguation (v2.4) | prose -->
 Questo è l'invariante di **zero danno silenzioso**. Esiste per il
 software di assistenza e per gli agenti, dove un invio silenzioso
 all'elemento sbagliato senza via di recupero è un bloccante di
@@ -814,7 +857,7 @@ sicurezza. Il comportamento indulgente di prima della 2.4 -- un
 ripiego con `indexOf` per sottostringa che risolveva al primo che
 somigliava -- è stato rimosso.
 
-<!-- u 61c212ab5c75 | 43 5.4 Strict resolution + disambiguation (v2.4) | prose -->
+<!-- u 61c212ab5c75 | 44 5.4 Strict resolution + disambiguation (v2.4) | prose -->
 > Compatibilità con il passato: la v2.4 è un cambiamento del
 > *comportamento del contratto*. I percorsi di codice che già
 > passavano argomenti senza ambiguità continuano a funzionare
@@ -822,51 +865,51 @@ somigliava -- è stato rimosso.
 > indulgente con `indexOf` per risolvere al primo che somigliava ora
 > solleveranno un'eccezione -- per scelta.
 
-<!-- u 9ded25436c09 | 44 5.4.1 Strict qualifier matching (`click_by_verb`) | heading -->
+<!-- u 9ded25436c09 | 45 5.4.1 Strict qualifier matching (`click_by_verb`) | heading -->
 #### 5.4.1 Corrispondenza stretta del qualificatore (`click_by_verb`)
 
-<!-- u 03e301b58109 | 44 5.4.1 Strict qualifier matching (`click_by_verb`) | prose -->
+<!-- u 03e301b58109 | 45 5.4.1 Strict qualifier matching (`click_by_verb`) | prose -->
 `click_by_verb(plugin, verb, opts?)` sceglie fra i nodi del DOM che
 condividono `data-nac-action="<verb>"`. Quando viene fornito
 `opts.qualifier` (una stringa), un elemento corrisponde **solo** se il
 suo `data-nac-id` soddisfa:
 
-<!-- u 3c202d4daa0e | 44 5.4.1 Strict qualifier matching (`click_by_verb`) | prose -->
+<!-- u 3c202d4daa0e | 45 5.4.1 Strict qualifier matching (`click_by_verb`) | prose -->
 Cioè: uguaglianza esatta dell'id, oppure un suffisso ancorato dopo un
 separatore `__`. **Non c'è nessun ripiego per sottostringa**. Un
 qualificatore che è soltanto una sottostringa di un id (non uguale, non
 un `__suffix` ancorato) NON corrisponde.
 
-<!-- u a814e14491fc | 44 5.4.1 Strict qualifier matching (`click_by_verb`) | prose -->
+<!-- u a814e14491fc | 45 5.4.1 Strict qualifier matching (`click_by_verb`) | prose -->
 - 0 corrispondenze -> solleva
   `NacError('no_matching_instance', ...)`.
 - esattamente 1 corrispondenza -> risolve e fa clic.
 - >1 corrispondenze -> solleva
   `NacError('ambiguous_qualifier', ...)`.
 
-<!-- u 4218e75d95da | 44 5.4.1 Strict qualifier matching (`click_by_verb`) | prose -->
+<!-- u 4218e75d95da | 45 5.4.1 Strict qualifier matching (`click_by_verb`) | prose -->
 `opts.qualifier_ordinal` (un numero) sceglie per posizione fra tutti
 gli elementi del DOM che condividono il verbo, scavalcando la
 corrispondenza di qualificatore.
 
-<!-- u d62dc6b56ca3 | 45 5.4.2 Strict id resolution (`tab`) | heading -->
+<!-- u d62dc6b56ca3 | 46 5.4.2 Strict id resolution (`tab`) | heading -->
 #### 5.4.2 Risoluzione stretta di id (`tab`)
 
-<!-- u 1a464a4756f3 | 45 5.4.2 Strict id resolution (`tab`) | prose -->
+<!-- u 1a464a4756f3 | 46 5.4.2 Strict id resolution (`tab`) | prose -->
 Forma a un argomento di `tab(plugin, id)`: vince una corrispondenza
 esatta di `data-nac-id` nel DOM. Altrimenti il runtime cerca le
 istanze il cui id comincia con `id + "__"`:
 
-<!-- u 2cae0a8b088f | 45 5.4.2 Strict id resolution (`tab`) | prose -->
+<!-- u 2cae0a8b088f | 46 5.4.2 Strict id resolution (`tab`) | prose -->
 - 0 istanze qualificate e nessun id esatto ->
   `no_matching_instance`.
 - esattamente 1 -> risolve.
 - >1 -> `ambiguous_tab` (passa l'id qualificato completo).
 
-<!-- u 9dd62e535c05 | 46 5.4.3 Strict label resolution (`tab_by_label`) | heading -->
+<!-- u 9dd62e535c05 | 47 5.4.3 Strict label resolution (`tab_by_label`) | heading -->
 #### 5.4.3 Risoluzione stretta per etichetta (`tab_by_label`)
 
-<!-- u 6bd19a3dd928 | 46 5.4.3 Strict label resolution (`tab_by_label`) | prose -->
+<!-- u 6bd19a3dd928 | 47 5.4.3 Strict label resolution (`tab_by_label`) | prose -->
 `tab_by_label(plugin, label)` risolve un'etichetta leggibile da una
 persona a una scheda, provando, in quest'ordine: corrispondenza esatta
 con l'etichetta del manifesto, corrispondenza sfumata o per
@@ -879,10 +922,10 @@ emesso registra quale livello era ambiguo (`ambiguous_label_exact`,
 `ambiguous_label_fuzzy`, `ambiguous_label_exact_dom`,
 `ambiguous_label_fuzzy_dom` oppure `no_matching_label`).
 
-<!-- u 4da1ef43f342 | 47 5.4.4 Error codes | heading -->
+<!-- u 4da1ef43f342 | 48 5.4.4 Error codes | heading -->
 #### 5.4.4 Codici di errore
 
-<!-- u b30b09fb4fb9 | 47 5.4.4 Error codes | prose -->
+<!-- u b30b09fb4fb9 | 48 5.4.4 Error codes | prose -->
 | `err.code` | Sollevato da | Significato |
 |------------|-----------|---------|
 | `no_matching_instance` | `click_by_verb` (qualificatore), `tab` | nessun elemento corrisponde al qualificatore / id |
@@ -891,14 +934,14 @@ emesso registra quale livello era ambiguo (`ambiguous_label_exact`,
 | `ambiguous_label`      | `tab_by_label`  | più di 1 scheda corrisponde all'etichetta (a qualsiasi livello) |
 | `not_found`            | `tab_by_label`  | nessuna scheda corrisponde all'etichetta |
 
-<!-- u 2eacef367ba7 | 48 5.4.5 The `err.candidates` shape | heading -->
+<!-- u 2eacef367ba7 | 49 5.4.5 The `err.candidates` shape | heading -->
 #### 5.4.5 La forma di `err.candidates`
 
-<!-- u d9e50d2513fb | 48 5.4.5 The `err.candidates` shape | prose -->
+<!-- u d9e50d2513fb | 49 5.4.5 The `err.candidates` shape | prose -->
 Ogni errore di disambiguazione porta un array `candidates`. Ogni
 candidato è esattamente:
 
-<!-- u bc9f0faf0ccb | 48 5.4.5 The `err.candidates` shape | prose -->
+<!-- u bc9f0faf0ccb | 49 5.4.5 The `err.candidates` shape | prose -->
 `nac_id` è il `data-nac-id` dell'elemento. `label` si risolve
 preferendo `aria-label`, poi il `textContent` ripulito (tagliato a 120
 caratteri), e infine ricadendo sul `data-nac-id`. L'elenco è validato
@@ -907,25 +950,25 @@ scegliere. `NacError` fonde `candidates` nell'`Error` sollevato, quindi
 `err.code`, `err.message` ed `err.candidates` sono tutti e tre
 popolati.
 
-<!-- u 652f14fc6baa | 49 5.4.6 The `nac:disambiguation_requested` event | heading -->
+<!-- u 652f14fc6baa | 50 5.4.6 The `nac:disambiguation_requested` event | heading -->
 #### 5.4.6 L'evento `nac:disambiguation_requested`
 
-<!-- u 595fd49c77a0 | 49 5.4.6 The `nac:disambiguation_requested` event | prose -->
+<!-- u 595fd49c77a0 | 50 5.4.6 The `nac:disambiguation_requested` event | prose -->
 Ogni volta che una chiamata di risoluzione stretta fallisce (nessuna
 corrispondenza OPPURE troppe), il runtime invia un `CustomEvent`
 `nac:disambiguation_requested` su `document` *oltre a* sollevare
 l'eccezione. L'emissione è al meglio possibile: se l'invio fallisce, il
 runtime solleva comunque.
 
-<!-- u e258631d1e18 | 50 5.4.7 How a caller disambiguates | heading -->
+<!-- u e258631d1e18 | 51 5.4.7 How a caller disambiguates | heading -->
 #### 5.4.7 Come disambigua chi chiama
 
-<!-- u 4277d2b1e5ff | 50 5.4.7 How a caller disambiguates | prose -->
+<!-- u 4277d2b1e5ff | 51 5.4.7 How a caller disambiguates | prose -->
 Con l'elenco dei candidati in mano (da `err.candidates` oppure da
 `event.detail.candidates`), chi chiama ne sceglie uno e rinvia per
 una di queste vie:
 
-<!-- u 874e8bd6dc4a | 50 5.4.7 How a caller disambiguates | prose -->
+<!-- u 874e8bd6dc4a | 51 5.4.7 How a caller disambiguates | prose -->
 1. **Il `nac_id` completo** -- `NAC.click(candidate.nac_id)`. È la via
    canonica di recupero: il candidato porta già l'id esatto.
 2. **Il `__suffix` ancorato** -- passa a `click_by_verb` il suffisso
@@ -933,20 +976,20 @@ una di queste vie:
 3. **`opts.qualifier_ordinal`** -- selezione per posizione fra gli
    elementi che condividono il verbo (nell'ordine del DOM).
 
-<!-- u 830efd33c855 | 50 5.4.7 How a caller disambiguates | prose -->
+<!-- u 830efd33c855 | 51 5.4.7 How a caller disambiguates | prose -->
 Il riferimento lavorato è `example-v24-disambiguation.php`; il
 contratto è coperto da `runtime/test/stage2-disambiguation.mjs` e
 `runtime/test/stage7-strict-resolution.mjs`.
 
-<!-- u 9a85added5a4 | 51 6. Events | heading -->
+<!-- u 9a85added5a4 | 52 6. Events | heading -->
 ## 6. Eventi
 
-<!-- u 3a66eff18a73 | 51 6. Events | prose -->
+<!-- u 3a66eff18a73 | 52 6. Events | prose -->
 Ogni azione emette un evento di completamento deterministico. Il
 `NAC.click()` del runtime sta in ascolto di quell'evento e si risolve
 quando parte.
 
-<!-- u 97fd131e3759 | 51 6. Events | prose -->
+<!-- u 97fd131e3759 | 52 6. Events | prose -->
 | Ruolo | Evento di successo | Evento di fallimento |
 |------|---------------|---------------|
 | `action` | `nac:action:succeeded` | `nac:action:failed` |
@@ -961,49 +1004,49 @@ quando parte.
 | `sort-control` | `nac:table:sort_changed` | -- |
 | `filter-control` | `nac:table:filter_changed` | -- |
 
-<!-- u d6c1e7b3214b | 52 6.1 Event detail shape | heading -->
+<!-- u d6c1e7b3214b | 53 6.1 Event detail shape | heading -->
 ### 6.1 Forma del dettaglio dell'evento
 
-<!-- u 963657156129 | 52 6.1 Event detail shape | prose -->
+<!-- u 963657156129 | 53 6.1 Event detail shape | prose -->
 Il dettaglio di ogni evento porta il campo id canonico, più `plugin`:
 
-<!-- u 1c1a163a8447 | 53 6.2 Emitting from a host handler | heading -->
+<!-- u 1c1a163a8447 | 54 6.2 Emitting from a host handler | heading -->
 ### 6.2 Emettere da un gestore dell'host
 
-<!-- u e16fdbe62bd6 | 53 6.2 Emitting from a host handler | prose -->
+<!-- u e16fdbe62bd6 | 54 6.2 Emitting from a host handler | prose -->
 Un gestore di clic DEVE emettere l'evento di successo corrispondente
 dopo il suo effetto sincrono:
 
-<!-- u 495a09517d94 | 53 6.2 Emitting from a host handler | prose -->
+<!-- u 495a09517d94 | 54 6.2 Emitting from a host handler | prose -->
 Se il lavoro è asincrono, emetti dopo la risoluzione. Se il lavoro
 fallisce, emetti `nac:action:failed` con `{detail: {plugin, action_id,
 error: <message>}}`.
 
-<!-- u 6edbabccfab8 | 53 6.2 Emitting from a host handler | prose -->
+<!-- u 6edbabccfab8 | 54 6.2 Emitting from a host handler | prose -->
 Il runtime v2.2 fornirà `NAC.bindAction(el, handler, ctx)`, che
 avvolge `addEventListener` ed emette automaticamente.
 
-<!-- u 7160fc51611b | 54 6.3 Why not use the click event itself? | heading -->
+<!-- u 7160fc51611b | 55 6.3 Why not use the click event itself? | heading -->
 ### 6.3 Perché non usare l'evento di clic stesso?
 
-<!-- u 1baa670f9949 | 54 6.3 Why not use the click event itself? | prose -->
+<!-- u 1baa670f9949 | 55 6.3 Why not use the click event itself? | prose -->
 Un evento `click` del DOM parte prima che il gestore venga eseguito. Il
 contratto di NAC3 ha bisogno di sapere quando **l'effetto è finito**,
 non quando è cominciato il clic. Da qui la famiglia di eventi separata.
 
-<!-- u 8c146906a8b5 | 55 7. Provenance | heading -->
+<!-- u 8c146906a8b5 | 56 7. Provenance | heading -->
 ## 7. Provenienza
 
-<!-- u cda1f0fe1033 | 56 7.1 isTrusted | heading -->
+<!-- u cda1f0fe1033 | 57 7.1 isTrusted | heading -->
 ### 7.1 isTrusted
 
-<!-- u ef353b56420d | 56 7.1 isTrusted | prose -->
+<!-- u ef353b56420d | 57 7.1 isTrusted | prose -->
 `event.isTrusted` vale `true` per i clic avviati da una persona (mouse
 vero, tasto vero, attivazione da uno screen reader) e `false` per i
 clic sintetizzati (`element.click()`, il dispatchEvent di un MouseEvent
 costruito a mano, l'automazione).
 
-<!-- u a62b76a788d4 | 56 7.1 isTrusted | prose -->
+<!-- u a62b76a788d4 | 57 7.1 isTrusted | prose -->
 NAC3 DEVE esporlo tramite `event.detail.is_trusted` dentro l'evento di
 successo. Gli host che eseguono azioni sensibili per la sicurezza
 (pagamento, cancellazione) POSSONO esigere `is_trusted === true` e
@@ -1012,26 +1055,26 @@ rifiutare i clic sintetici. La demo di riferimento
 (`v20_panel.istrusted_real` e `v20_panel.istrusted_fake`) che dimostra
 la distinzione.
 
-<!-- u 99edfdf1816d | 57 7.2 HMAC-signed manifests | heading -->
+<!-- u 99edfdf1816d | 58 7.2 HMAC-signed manifests | heading -->
 ### 7.2 Manifesti firmati con HMAC
 
-<!-- u eaddcc19c68b | 57 7.2 HMAC-signed manifests | prose -->
+<!-- u eaddcc19c68b | 58 7.2 HMAC-signed manifests | prose -->
 Un manifesto PUÒ portare un blocco `provenance`:
 
-<!-- u a1e273bf09d9 | 57 7.2 HMAC-signed manifests | prose -->
+<!-- u a1e273bf09d9 | 58 7.2 HMAC-signed manifests | prose -->
 Il runtime calcola l'HMAC atteso su una serializzazione stabile del
 manifesto (esclusa la firma stessa) e rifiuta i manifesti la cui firma
 non corrisponde. Usato dai dispiegamenti multi-inquilino per impedire
 che un inquilino falsifichi il manifesto di un altro.
 
-<!-- u 42eadfcaf1d4 | 58 7.3 Threat model | heading -->
+<!-- u 42eadfcaf1d4 | 59 7.3 Threat model | heading -->
 ### 7.3 Modello di minaccia
 
-<!-- u e7fda825444a | 58 7.3 Threat model | prose -->
+<!-- u e7fda825444a | 59 7.3 Threat model | prose -->
 Vedi `SECURITY.md` per il modello di minaccia completo. Versione
 breve:
 
-<!-- u e1934c89ce6b | 58 7.3 Threat model | prose -->
+<!-- u e1934c89ce6b | 59 7.3 Threat model | prose -->
 - NAC3 non autentica l'**utente**. Quello è il lavoro del tuo livello
   di autenticazione.
 - NAC3 autentica il **manifesto** (HMAC).
@@ -1041,10 +1084,10 @@ breve:
   dell'utente. Un agente così può fare tutto quello che può fare
   l'utente.
 
-<!-- u 4f92477e8bbc | 59 8. Conformance levels | heading -->
+<!-- u 4f92477e8bbc | 60 8. Conformance levels | heading -->
 ## 8. Livelli di conformità
 
-<!-- u f5b96249fe7b | 59 8. Conformance levels | prose -->
+<!-- u f5b96249fe7b | 60 8. Conformance levels | prose -->
 Un livello si scrive **NAC3 Conformance Level 1**, **2** oppure **3**.
 Il nome di un livello non è il nome del protocollo: un validatore, un
 rapporto o una dichiarazione di conformità DEVE citare un livello con
@@ -1052,10 +1095,10 @@ l'identificatore `nac3-conformance-level-<1|2|3>` pubblicato in
 `api/latest/levels.json`, mai con un nome visualizzato. La sezione 8.1
 registra i nomi che questi livelli portavano prima della 2.5.0.
 
-<!-- u d73a01bfbec7 | 59 8. Conformance levels | prose -->
+<!-- u d73a01bfbec7 | 60 8. Conformance levels | prose -->
 Una pagina è al **NAC3 Conformance Level 1** se:
 
-<!-- u c1930925a457 | 59 8. Conformance levels | prose -->
+<!-- u c1930925a457 | 60 8. Conformance levels | prose -->
 - Ogni widget cliccabile che un agente dovrebbe poter manovrare porta
   `data-nac-id` e `data-nac-role`.
 - Ogni elemento con `data-nac-role="action"` emette
@@ -1076,10 +1119,10 @@ Una pagina è al **NAC3 Conformance Level 1** se:
   `NAC.register()`.
 - `NAC.click(id)` funziona per ogni id annunciato.
 
-<!-- u 8fea90259550 | 59 8. Conformance levels | prose -->
+<!-- u 8fea90259550 | 60 8. Conformance levels | prose -->
 Una pagina è al **NAC3 Conformance Level 2** se inoltre:
 
-<!-- u 5e795ab46846 | 59 8. Conformance levels | prose -->
+<!-- u 5e795ab46846 | 60 8. Conformance levels | prose -->
 - Dichiara la propria superficie ESPLICITAMENTE nel manifest invece
   di lasciarla dedurre dal DOM, in una qualsiasi delle due forme
   pubblicate: `elements[]` con un `role` su ogni voce, che è la forma
@@ -1096,24 +1139,24 @@ Una pagina è al **NAC3 Conformance Level 2** se inoltre:
 - Passa `NAC.validate_global({probe: false})` con zero riscontri di
   severità `error`.
 
-<!-- u f9a2abaf6fbe | 59 8. Conformance levels | prose -->
+<!-- u f9a2abaf6fbe | 60 8. Conformance levels | prose -->
 Una pagina è al **NAC3 Conformance Level 3** se inoltre:
 
-<!-- u 31ae71ba8c81 | 59 8. Conformance levels | prose -->
+<!-- u 31ae71ba8c81 | 60 8. Conformance levels | prose -->
 - Porta manifesti firmati con HMAC.
 - Distingue `isTrusted` per i verbi sensibili per la sicurezza.
 - Passa `NAC.validate_global({probe: true})` con zero riscontri.
 
-<!-- u c76a5cbd0d90 | 59 8. Conformance levels | prose -->
+<!-- u c76a5cbd0d90 | 60 8. Conformance levels | prose -->
 La riga di comando del pacchetto NPM (`npx nac3 validate <url>`)
 riporta il livello più alto che una pagina raggiunge. (Il pacchetto
 pubblica i binari `nac3` e `nac`; entrambi portano alla stessa riga di
 comando.)
 
-<!-- u 45c18bc89776 | 60 8.1 Historical level names (v2.5) | heading -->
+<!-- u 45c18bc89776 | 61 8.1 Historical level names (v2.5) | heading -->
 ### 8.1 Nomi storici dei livelli (v2.5)
 
-<!-- u e497f12e1675 | 60 8.1 Historical level names (v2.5) | prose -->
+<!-- u e497f12e1675 | 61 8.1 Historical level names (v2.5) | prose -->
 Prima della 2.5.0 i tre livelli si scrivevano `NAC-1`, `NAC-2` e
 `NAC-3`. Quei nomi stanno a un trattino di distanza dal nome del
 protocollo, `NAC3`, quindi "questa pagina è conforme a NAC-3" non si
@@ -1121,7 +1164,7 @@ poteva distinguere da "questa pagina implementa NAC3", e un agente a
 cui si chiedeva di riportare un livello non aveva nessuna stringa senza
 ambiguità da riportare.
 
-<!-- u 4da6a2838062 | 60 8.1 Historical level names (v2.5) | prose -->
+<!-- u 4da6a2838062 | 61 8.1 Historical level names (v2.5) | prose -->
 I nomi vecchi restano leggibili come alias storici:
 `api/latest/levels.json` pubblica ciascuno come
 `legacy_display_name` accanto al livello a cui apparteneva, così un
@@ -1130,13 +1173,13 @@ livello. NON sono normativi. Il testo nuovo, l'output dei validatori e
 le dichiarazioni di conformità usano il numero del livello o
 l'identificatore pubblicato.
 
-<!-- u 25cf5f341851 | 61 9. Versioning | heading -->
+<!-- u 25cf5f341851 | 62 9. Versioning | heading -->
 ## 9. Versionamento
 
-<!-- u f434370102cd | 61 9. Versioning | prose -->
+<!-- u f434370102cd | 62 9. Versioning | prose -->
 NAC3 segue semver:
 
-<!-- u 21961e924493 | 61 9. Versioning | prose -->
+<!-- u 21961e924493 | 62 9. Versioning | prose -->
 - Salto **maggiore**: cambiamento incompatibile dell'API pubblica o dei
   formati di trasporto. Chi adotta modifica il codice.
 - Salto **minore**: funzionalità nuove, compatibili con il passato. Il
@@ -1144,12 +1187,12 @@ NAC3 segue semver:
 - Salto di **patch**: correzioni di difetti, cambiamenti di sola
   documentazione.
 
-<!-- u 354961fe88c7 | 61 9. Versioning | prose -->
+<!-- u 354961fe88c7 | 62 9. Versioning | prose -->
 Politica di deprecazione: una funzionalità marcata `@deprecated` nella
 versione `X.Y.0` non viene rimossa prima di `(X+1).0.0`. Le note di
 rilascio documentano esplicitamente ogni rimozione.
 
-<!-- u 6040a078d2c9 | 61 9. Versioning | prose -->
+<!-- u 6040a078d2c9 | 62 9. Versioning | prose -->
 La versione del pacchetto NPM rispecchia la versione della specifica:
 `@nac3/runtime@X.Y.Z` implementa NAC3 vX.Y, con Z revisioni di patch
 sopra. L'esempio è scritto con dei segnaposto di proposito: una
@@ -1157,15 +1200,15 @@ versione concreta in questa frase invecchia alla versione successiva, e
 questo documento ha portato `2.1.3` molto dopo che il pacchetto era
 andato avanti.
 
-<!-- u db4793e191d0 | 62 9.1 Prereleases and dist-tags | heading -->
+<!-- u db4793e191d0 | 63 9.1 Prereleases and dist-tags | heading -->
 ### 9.1 Prerelease e dist-tag
 
-<!-- u c525c183f446 | 62 9.1 Prereleases and dist-tags | prose -->
+<!-- u c525c183f446 | 63 9.1 Prereleases and dist-tags | prose -->
 Una versione con una coda di prerelease (`-alpha.N`, `-beta.N`,
 `-rc.N`) **non** è una versione pubblicata di questa specifica. Esiste
 perché un cambiamento possa essere esercitato prima di essere promesso.
 
-<!-- u 06f01c7dd1c2 | 62 9.1 Prereleases and dist-tags | prose -->
+<!-- u 06f01c7dd1c2 | 63 9.1 Prereleases and dist-tags | prose -->
 - **`latest` punta sempre e soltanto a una versione stabile.** Un
   `npm install @nac3/runtime` senza tag DEVE risolvere a una versione
   senza coda di prerelease. Chi adotta e installa il valore
@@ -1182,7 +1225,7 @@ perché un cambiamento possa essere esercitato prima di essere promesso.
   `latest` in modo retroattivo. La traccia di quello che è stato
   pubblicato resta leggibile.
 
-<!-- u 5ff3ab15b820 | 62 9.1 Prereleases and dist-tags | prose -->
+<!-- u 5ff3ab15b820 | 63 9.1 Prereleases and dist-tags | prose -->
 La versione autoritativa del runtime di riferimento è la costante
 `NAC.version` in `js/nac.js`, e viene pubblicata come dato:
 `api/latest.json` porta un puntatore `stable` e uno `prerelease`
@@ -1191,29 +1234,38 @@ porta il proprio campo `channel`. Un consumatore che esige un contratto
 stabile legge un campo e rifiuta, senza nessuna stringa di versione da
 analizzare e nessun tag di cui fidarsi.
 
-<!-- u 5f55983494b3 | 63 10. Validators | heading -->
+<!-- u 5f55983494b3 | 64 10. Validators | heading -->
 ## 10. Validatori
 
-<!-- u 2f3408ca1b03 | 64 10.1 Runtime: `NAC.validate_global()` | heading -->
+<!-- u 2f3408ca1b03 | 65 10.1 Runtime: `NAC.validate_global()` | heading -->
 ### 10.1 Runtime: `NAC.validate_global()`
 
-<!-- u ace4de89e478 | 64 10.1 Runtime: `NAC.validate_global()` | prose -->
+<!-- u ace4de89e478 | 65 10.1 Runtime: `NAC.validate_global()` | prose -->
 Percorre il DOM vivo + i manifesti registrati e restituisce un
 **oggetto di gruppi con nome**: un gruppo per condizione, ciascuno un
 array di riscontri. Dalla 2.5.0 ogni riscontro di ogni gruppo porta
 `code` e `severity`, così un'integrazione di CI può bloccare su un
 codice senza analizzare un messaggio:
 
-<!-- u b9bd03908f2b | 64 10.1 Runtime: `NAC.validate_global()` | prose -->
-I sette codici, la loro severità e cosa fare per ciascuno sono
+<!-- u b70bb1413747 | 65 10.1 Runtime: `NAC.validate_global()` | prose -->
+I codici, la loro severità e cosa fare per ciascuno sono
 pubblicati come dato in `api/latest/findings.json`, sotto
 `global_buckets`. I codici di segnalazione sono stabili tra le
 release di patch; codici nuovi solo negli scatti minori, e un codice
 non viene mai riusato per un'altra condizione (sezione 12, promessa
-4). Gli ultimi due sono arrivati nella 2.7.0 e vengono segnalati solo
-quando si chiede al validatore di sondare.
+4). Gli ultimi quattro sono arrivati nella 2.7.0 e vengono segnalati
+solo quando si chiede al validatore di sondare.
 
-<!-- u ffa48b4fd1d1 | 64 10.1 Runtime: `NAC.validate_global()` | prose -->
+<!-- u 192d0942f2ba | 65 10.1 Runtime: `NAC.validate_global()` | prose -->
+**`gated` non è un cesto di segnalazioni.** Un elemento che dichiara
+cosa lo apre sta rispettando il contratto, non rompendolo, quindi
+`gated` resta fuori da `ok`, da `has_errors` e dalla soglia di "zero
+segnalazioni" del livello di conformità 3 (sezione 8). Viene
+segnalato perché un agente che legge un rapporto di validazione è
+proprio chi ha bisogno di sapere che un id che vede richiede di
+aprire prima un pannello.
+
+<!-- u ffa48b4fd1d1 | 65 10.1 Runtime: `NAC.validate_global()` | prose -->
 **L'opzione `probe` (2.7.0).** `probe: false` è il valore predefinito
 ed è tutto ciò che faceva la 2.5: confrontare i manifest registrati
 con gli id presenti nel DOM, che è un confronto tra due elenchi.
@@ -1231,13 +1283,13 @@ controllo di livello 3 della sezione 8 era quello di livello 2 con
 una soglia più stretta invece dell'ispezione più profonda che la
 frase suggerisce (audit N-35, chiuso nella 2.7.0).
 
-<!-- u ab93934bfc7f | 64 10.1 Runtime: `NAC.validate_global()` | prose -->
+<!-- u ab93934bfc7f | 65 10.1 Runtime: `NAC.validate_global()` | prose -->
 **Le versioni precedenti alla 2.5.0 non attaccavano nessun codice a
 questi gruppi**, e questa sezione descriveva un array piatto di
 riscontri che il runtime di riferimento non ha mai restituito (audit
 N-14, N-34).
 
-<!-- u 656369a32729 | 64 10.1 Runtime: `NAC.validate_global()` | prose -->
+<!-- u 656369a32729 | 65 10.1 Runtime: `NAC.validate_global()` | prose -->
 **Cambiamento di comportamento nella 2.5.0 (audit N-33).** Prima della
 2.5.0 il raccoglitore dietro questo validatore leggeva soltanto i
 gruppi legacy del manifesto (`actions`, `fields`, `tabs`, `kpis`,
@@ -1251,31 +1303,31 @@ entrambe le forme. Un host che bloccava la propria CI su `has_errors`
 può vedere il primo fallimento dopo l'aggiornamento: quello è un vero
 positivo che c'è sempre stato, non una regola nuova.
 
-<!-- u 8cb460800177 | 65 10.2 CLI: `npx nac3 validate <target>` | heading -->
+<!-- u 8cb460800177 | 66 10.2 CLI: `npx nac3 validate <target>` | heading -->
 ### 10.2 CLI: `npx nac3 validate <target>`
 
-<!-- u 5f1634cd35ad | 65 10.2 CLI: `npx nac3 validate <target>` | prose -->
+<!-- u 5f1634cd35ad | 66 10.2 CLI: `npx nac3 validate <target>` | prose -->
 Avvolge `validate_global` più un lint statico di coerenza fra HTML e
 manifesto. Codici di uscita:
 
-<!-- u 54affecdb5b9 | 65 10.2 CLI: `npx nac3 validate <target>` | prose -->
+<!-- u 54affecdb5b9 | 66 10.2 CLI: `npx nac3 validate <target>` | prose -->
 - `0` -- nessun riscontro di severità >= alla soglia configurata.
 - `1` -- ci sono riscontri.
 - `2` -- la destinazione stessa non si è potuta caricare.
 
-<!-- u 62c5dfe68407 | 65 10.2 CLI: `npx nac3 validate <target>` | prose -->
+<!-- u 62c5dfe68407 | 66 10.2 CLI: `npx nac3 validate <target>` | prose -->
 Utile in CI: `npx nac3 validate ./dist/index.html --severity=error`. Il
 pacchetto espone la CLI sotto due nomi di binario, `nac3` e `nac`; usa
 quello che non entra in conflitto con un altro strumento del tuo PATH.
 
-<!-- u 01fa36c8d26c | 66 11. The system around NAC3 | heading -->
+<!-- u 01fa36c8d26c | 67 11. The system around NAC3 | heading -->
 ## 11. Il sistema intorno a NAC3
 
-<!-- u 7ad464281bfd | 66 11. The system around NAC3 | prose -->
+<!-- u 7ad464281bfd | 67 11. The system around NAC3 | prose -->
 NAC3 è uno strato di contratto. Per trasformare una pagina conforme a
 NAC3 in un'applicazione guidata dalla voce servono anche:
 
-<!-- u 10116f319016 | 66 11. The system around NAC3 | prose -->
+<!-- u 10116f319016 | 67 11. The system around NAC3 | prose -->
 1. **Una fonte di riconoscimento vocale** (lo SpeechRecognition del
    browser, l'API di Whisper, ecc).
 2. **Un intermediario LLM** che prende il testo dell'utente + lo
@@ -1288,18 +1340,18 @@ NAC3 in un'applicazione guidata dalla voce servono anche:
 4. **Una destinazione di sintesi vocale** per le risposte parlate (lo
    SpeechSynthesis del browser, ElevenLabs, ecc).
 
-<!-- u 400f6554acb4 | 66 11. The system around NAC3 | prose -->
+<!-- u 400f6554acb4 | 67 11. The system around NAC3 | prose -->
 NAC3 standardizza soltanto la forma di ingresso e uscita del passo 2
 (lo scatto di `NAC.describe()` + la forma delle azioni). I passi 1, 3 e
 4 sono fuori dalla specifica; componi quello che preferisci.
 
-<!-- u 9bd0d10006ac | 67 12. Stability guarantees | heading -->
+<!-- u 9bd0d10006ac | 68 12. Stability guarantees | heading -->
 ## 12. Garanzie di stabilità
 
-<!-- u d448e3d3251d | 67 12. Stability guarantees | prose -->
+<!-- u d448e3d3251d | 68 12. Stability guarantees | prose -->
 Quello che questa specifica promette:
 
-<!-- u 299877632664 | 67 12. Stability guarantees | prose -->
+<!-- u 299877632664 | 68 12. Stability guarantees | prose -->
 1. L'insieme dei ruoli canonici della sezione 1 non si restringerà.
    POSSONO essere aggiunti ruoli nuovi nelle versioni minori.
 2. La famiglia di eventi della sezione 6 non verrà rinominata.
@@ -1314,10 +1366,10 @@ Quello che questa specifica promette:
    confronta due versioni pubblicate e un codice riutilizzato è
    visibile senza leggere nemmeno un sorgente.
 
-<!-- u 7401ca7e951e | 67 12. Stability guarantees | prose -->
+<!-- u 7401ca7e951e | 68 12. Stability guarantees | prose -->
 Quello che questa specifica NON promette:
 
-<!-- u 0f44826d96f1 | 67 12. Stability guarantees | prose -->
+<!-- u 0f44826d96f1 | 68 12. Stability guarantees | prose -->
 1. La formulazione esatta dei messaggi di errore (sono stringhe del
    catalogo i18n; le localizzazioni possono spostarsi).
 2. La strategia DOM per trovare gli elementi (`querySelector` oggi;
@@ -1326,10 +1378,10 @@ Quello che questa specifica NON promette:
    manifesti come di sola scrittura dal lato host, e di sola lettura
    dal lato agente.
 
-<!-- u a6934dd2b815 | 68 13. Open questions | heading -->
+<!-- u a6934dd2b815 | 69 13. Open questions | heading -->
 ## 13. Domande aperte
 
-<!-- u f9ce60b69c5c | 68 13. Open questions | prose -->
+<!-- u f9ce60b69c5c | 69 13. Open questions | prose -->
 Vengono tracciate **qui**, in questa sezione. Una revisione precedente
 intitolava questo "Domande aperte (tracciate separatamente)" e non
 diceva mai dove fosse quel "separatamente"; non c'era nessun altro
@@ -1339,14 +1391,14 @@ una proposta concreta riceve un RFC, e quelli sono indicizzati in
 [`rfcs/README.md`](rfcs/README.md), con il processo in
 [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
-<!-- u dcb4765e57ff | 68 13. Open questions | prose -->
+<!-- u dcb4765e57ff | 69 13. Open questions | prose -->
 Ogni riga porta la versione in cui è stata valutata l'ultima volta,
 così chi legge distingue una domanda viva da una abbandonata.
 **Nessuna riga porta una versione obiettivo**: una promessa con una
 data che supera la sua data è peggio di una senza data, che è
 l'errore che la sezione 5 commetteva su `payload_schema`.
 
-<!-- u 7ba7f85b6358 | 68 13. Open questions | prose -->
+<!-- u 7ba7f85b6358 | 69 13. Open questions | prose -->
 | Domanda | Stato | Ultima valutazione | Come sta |
 |----------|-------|---------------|-----------------|
 | `data-nac-role="navigation"` dovrebbe mai risolvere a una scheda? | **DECISO: no** | v2.5 | Deciso nella 2.2.0 e imposto da allora: un id con prefisso `tab.` e ruolo `navigation` solleva `tab_id_manifest_role_drift`, e con `STRICT_VALIDATION` (predefinito `true` dalla 2.3.0) `NAC.register` solleva. `tab_by_label` risolve le schede soltanto da `m.tabs[]` ed `elements[role=='tab']`. `navigation` è una regione di riferimento, mai un pannello commutabile. Vedi le sezioni 1 e 10. |
@@ -1355,10 +1407,10 @@ l'errore che la sezione 5 commetteva su `payload_schema`.
 | L'imposizione di `payload_schema` dovrebbe essere formalizzata e attivata? | **DECISO: no -- resta informativo** | v2.7.0 | Deciso nella 2.7.0 (D-15), dopo tre release da aperta e senza data. Tre ragioni, per peso. (1) Un agente non può distinguere un host che valida da uno che non valida, quindi uno schema che ALCUNI runtime impongono è peggio di uno che nessuno impone: l'agente deve validare prima di inviare in entrambi i casi, che è ciò che la sezione 5 gli dice già. (2) Attivare l'imposizione renderebbe candidato al rifiuto, all'aggiornamento, ogni manifest già in campo: il campo è stato accettato e mai verificato dalla 2.3, quindi lo schema di nessuno ha mai dovuto essere giusto. (3) La grammatica è un sottoinsieme con la forma di JSON-Schema proprio perché un runtime non debba portarsi un validatore; formalizzarla disfa questo. Un host che vuole validare il payload lo fa nel suo ascoltatore di `nac:action:requested`, dove ha anche il contesto applicativo che lo schema non ha. |
 | I riscontri di `validate_global()` dovrebbero portare un codice dal catalogo pubblicato? | **DECISO: sì, pubblicato nella 2.5.0** | v2.5 | Ogni voce di ogni gruppo porta `code` + `severity`, quindi la promessa 4 della sezione 12 ora copre un insieme reale invece di uno vuoto. I cinque codici sono pubblicati sotto `global_buckets` in `api/latest/findings.json`, e il generatore li LEGGE da un caso di prova che provoca ogni gruppo, invece di scriverli a mano: la versione precedente scriveva `code: null` per un gruppo che portava un codice dalla 2.5.0 e pubblicava entrambe le affermazioni nello stesso file. Costruire quel caso di prova è anche ciò che ha trovato l'audit N-33: il validatore non riusciva a vedere un manifesto scritto nella forma canonica. Vedi 10.1. |
 
-<!-- u 1ba12333695c | 69 13.5 Governance | heading -->
+<!-- u 1ba12333695c | 70 13.5 Governance | heading -->
 ## 13.5 Governance
 
-<!-- u 091136995f4a | 69 13.5 Governance | prose -->
+<!-- u 091136995f4a | 70 13.5 Governance | prose -->
 Oggi NAC3 è curato da Yujin. La specifica, la documentazione e il
 runtime di riferimento sono pubblicati tutti sotto Apache-2.0. (Il
 runtime era etichettato MIT nell'era dei due repository, prima della
@@ -1373,7 +1425,7 @@ cambiamenti della specifica seguono il processo RFC documentato in
 giorni per qualsiasi cambiamento che tocchi l'API pubblica o i formati
 di trasporto.
 
-<!-- u fd9fc738b52c | 69 13.5 Governance | prose -->
+<!-- u fd9fc738b52c | 70 13.5 Governance | prose -->
 Per chi adotta: la licenza uniforme Apache-2.0 garantisce che la
 specifica e il runtime sopravvivano a qualsiasi cambiamento nella
 situazione societaria di Yujin. Puoi biforcare l'uno o l'altro, far
@@ -1381,10 +1433,10 @@ girare l'uno o l'altro e pubblicare l'uno o l'altro, oggi e dopo che
 non ci saremo più. Questo documento registra l'impegno perché la strada
 verso quella sopravvivenza sia esplicita, non implicita.
 
-<!-- u 4d62e1227df1 | 70 14. Reference implementation | heading -->
+<!-- u 4d62e1227df1 | 71 14. Reference implementation | heading -->
 ## 14. Implementazione di riferimento
 
-<!-- u 52d4fad55b7e | 70 14. Reference implementation | prose -->
+<!-- u 52d4fad55b7e | 71 14. Reference implementation | prose -->
 L'implementazione canonica è il runtime di riferimento distribuito come
 il pacchetto NPM `@nac3/runtime`. La fonte normativa della versione è
 la costante `NAC.version` del runtime stesso, pubblicata come dato in
@@ -1394,7 +1446,7 @@ deliberatamente non ripete un numero di versione: portava
 stessa classe di difetto degli esempi vecchi rimossi dalle sezioni
 5 e 9. Pubblica:
 
-<!-- u 65f8174ff33b | 70 14. Reference implementation | prose -->
+<!-- u 65f8174ff33b | 71 14. Reference implementation | prose -->
 - `js/nac.js` -- il runtime centrale: l'API pubblica imperativa + di
   introspezione della sezione 5 (click/fill/select/tab,
   click_by_verb/tab_by_label, invoke/utter, edit_field,
@@ -1415,26 +1467,26 @@ stessa classe di difetto degli esempi vecchi rimossi dalle sezioni
   collega voce + LLM + dispatcher. Pubblicato come
   `@nac3/runtime/chat-client`.
 
-<!-- u 3267a25cd9bb | 70 14. Reference implementation | prose -->
+<!-- u 3267a25cd9bb | 71 14. Reference implementation | prose -->
 Il pacchetto espone anche una CLI sotto i nomi di binario `nac3` e
 `nac` (`dist/cli.js`, sezione 10.2).
 
-<!-- u ada8333c036b | 70 14. Reference implementation | prose -->
+<!-- u ada8333c036b | 71 14. Reference implementation | prose -->
 Altre implementazioni sono benvenute (Python per esecutori di
 automazione nativi, Rust per agenti embedded, ecc). L'autorità è la
 specifica, non il codice JS.
 
-<!-- u dd63cad87d7d | 71 15. Plugin extension contract -- canvas + API surfaces  | heading -->
+<!-- u dd63cad87d7d | 72 15. Plugin extension contract -- canvas + API surfaces  | heading -->
 ## 15. Contratto di estensione plugin -- superfici canvas + API (v2.5, esteso nella v2.6)
 
-<!-- u 7d116da9b14a | 71 15. Plugin extension contract -- canvas + API surfaces  | prose -->
+<!-- u 7d116da9b14a | 72 15. Plugin extension contract -- canvas + API surfaces  | prose -->
 Le sezioni 1-14 presuppongono che la superficie rilevante per l'agente
 sia il **DOM**. Ogni elemento indirizzabile ha un attributo
 `data-nac-id`, ogni verbo parte attraverso `el.click()`, ogni lettura
 di stato viene da `el.getAttribute(...)`. Questo funziona per le
 applicazioni la cui cornice E il cui contenuto vivono in nodi del DOM.
 
-<!-- u 0551bce3d392 | 71 15. Plugin extension contract -- canvas + API surfaces  | prose -->
+<!-- u 0551bce3d392 | 72 15. Plugin extension contract -- canvas + API surfaces  | prose -->
 Non funziona per le applicazioni in cui parte della superficie è un
 **canvas** (LibreOffice / Collabora Online, Figma, Excalidraw, Miro,
 qualsiasi editor WebGL fatto in casa). La cornice può restare DOM
@@ -1443,14 +1495,14 @@ devono passare per l'API pubblica dell'applicazione stessa
 (postMessage, SDK dei plugin, ponte di scripting), e lo stato può non
 essere leggibile dal DOM per niente.
 
-<!-- u 72264fb0f469 | 71 15. Plugin extension contract -- canvas + API surfaces  | prose -->
+<!-- u 72264fb0f469 | 72 15. Plugin extension contract -- canvas + API surfaces  | prose -->
 La v2.5 aggiunge un piccolo insieme di primitive che permettono a un
 plugin NAC3 di dichiarare il proprio contratto di instradamento verso
 superfici del genere. Il runtime resta agnostico rispetto a qualsiasi
 applicazione specifica: impara a parlare con una soltanto leggendo il
 manifesto del plugin.
 
-<!-- u a0c38306ba57 | 71 15. Plugin extension contract -- canvas + API surfaces  | prose -->
+<!-- u a0c38306ba57 | 72 15. Plugin extension contract -- canvas + API surfaces  | prose -->
 La v2.6 non aggiunge alcun modo nuovo di RAGGIUNGERE un'applicazione: i
 backend di 15.4 coprono già quelli che esistono. Quello che aggiunge è
 la metà che mancava perché un plugin viva in un repository proprio --
@@ -1463,13 +1515,13 @@ osservatore che non ha niente da osservare, e uno spazio di codici
 dichiarato per gli errori propri di un plugin (15.9). Un manifesto
 scritto contro la v2.5 non ha bisogno di modifiche.
 
-<!-- u 6d9a90384f28 | 72 15.1 Why a new primitive set | heading -->
+<!-- u 6d9a90384f28 | 73 15.1 Why a new primitive set | heading -->
 ### 15.1 Perché un nuovo insieme di primitive
 
-<!-- u a7e9cf90c978 | 72 15.1 Why a new primitive set | prose -->
+<!-- u a7e9cf90c978 | 73 15.1 Why a new primitive set | prose -->
 Il `NAC.click(id)` che conosce solo il DOM non può:
 
-<!-- u 38b34f7795c3 | 72 15.1 Why a new primitive set | prose -->
+<!-- u 38b34f7795c3 | 73 15.1 Why a new primitive set | prose -->
 - Mandare un postMessage `Send_UNO_Command` a un iframe di Collabora
   in sandbox.
 - Chiamare `figma.currentPage.selection = [...]` dentro la sandbox dei
@@ -1478,17 +1530,17 @@ Il `NAC.click(id)` che conosce solo il DOM non può:
 - Leggere se Grassetto è attivo sulla selezione corrente di Collabora
   (la barra degli strumenti lo riflette; il canvas lo nasconde).
 
-<!-- u 7495e48dfe8c | 72 15.1 Why a new primitive set | prose -->
+<!-- u 7495e48dfe8c | 73 15.1 Why a new primitive set | prose -->
 La soluzione **non** è estendere `NAC.click` con euristiche di
 individuazione del backend. La soluzione è aggiungere un verbo
 esplicito e agnostico che prenda uno slug di plugin e un percorso di
 verbo, e che lasci al manifesto del plugin dichiarare come quel verbo
 viene instradato.
 
-<!-- u d450f22a1934 | 73 15.2 The primitives | heading -->
+<!-- u d450f22a1934 | 74 15.2 The primitives | heading -->
 ### 15.2 Le primitive
 
-<!-- u 2eeaa810cab5 | 73 15.2 The primitives | prose -->
+<!-- u 2eeaa810cab5 | 74 15.2 The primitives | prose -->
 - `registerPlugin(slug, manifest)` registra un plugin v2.5. Uno stesso
   `slug` PUÒ comparire sia nel registro dei manifesti del DOM (sezione
   5) sia nel registro delle estensioni v2.5; i due coesistono. Le
@@ -1508,7 +1560,7 @@ viene instradato.
   fonte di eventi a monte oppure sintetizzati con interrogazione
   periodica / MutationObserver -- il manifesto dichiara quale.
 
-<!-- u 7772ddc10dc0 | 73 15.2 The primitives | prose -->
+<!-- u 7772ddc10dc0 | 74 15.2 The primitives | prose -->
 - `plugins()` restituisce un descrittore per ogni plugin v2.5
   registrato, ordinati per slug; `describePlugin(slug)` ne restituisce
   uno. Entrambe sono di sola lettura: il descrittore è una COPIA, così
@@ -1518,36 +1570,36 @@ viene instradato.
   nome che un manifesto può referenziare con `handle`. L'oggetto in sé
   non entra mai nel manifesto -- i manifesti restano JSON puro.
 
-<!-- u 17248fa09724 | 73 15.2 The primitives | prose -->
+<!-- u 17248fa09724 | 74 15.2 The primitives | prose -->
 `call`, `read` e `subscribe` raggiungono una superficie e perciò sono
 asincrone (restituiscono una Promise). `unsubscribe`, `plugins`,
 `describePlugin` e il registro degli handle toccano solo stato locale e
 sono sincrone; `unsubscribe` è anche idempotente.
 
-<!-- u 3a61a03890f1 | 74 15.3 Plugin manifest shape | heading -->
+<!-- u 3a61a03890f1 | 75 15.3 Plugin manifest shape | heading -->
 ### 15.3 Forma del manifesto di plugin
 
-<!-- u 5420f520d0d4 | 74 15.3 Plugin manifest shape | prose -->
+<!-- u 5420f520d0d4 | 75 15.3 Plugin manifest shape | prose -->
 I manifesti sono JSON puro (nessun callback JS). Forge, Sumi e
 qualsiasi strumento futuro li generano come dato; il runtime
 interpreta i nomi dei backend a partire da un vocabolario fisso.
 
-<!-- u c81d6471a0ab | 74 15.3 Plugin manifest shape | prose -->
+<!-- u c81d6471a0ab | 75 15.3 Plugin manifest shape | prose -->
 I verbi e gli eventi hanno **esattamente un** legame. Lo stato ha un
 **array ordinato** di legami: il runtime percorre la catena in ordine e
 restituisce la prima fonte che si è risolta con successo.
 
-<!-- u 7144328b4a20 | 74 15.3 Plugin manifest shape | prose -->
+<!-- u 7144328b4a20 | 75 15.3 Plugin manifest shape | prose -->
 Ogni campo marcato `v2.6` è OPZIONALE: un manifesto scritto contro la
 v2.5 resta valido senza modifiche. Quello che non è opzionale è essere
 ben formato QUANDO è dichiarato -- una `label` che non è una stringa, o
 una voce di `params` di un tipo fuori dal vocabolario qui sopra, viene
 rifiutata al momento della registrazione con `invalid` (sez. 15.11).
 
-<!-- u 673180462720 | 75 15.4 Backend vocabulary | heading -->
+<!-- u 673180462720 | 76 15.4 Backend vocabulary | heading -->
 ### 15.4 Vocabolario dei backend
 
-<!-- u 0adb57d301bd | 75 15.4 Backend vocabulary | prose -->
+<!-- u 0adb57d301bd | 76 15.4 Backend vocabulary | prose -->
 | Tipo | Usato per | Campi obbligatori |
 |------|----------|-----------------|
 | `postmessage` | Verbo: inviare un messaggio a un iframe tramite `postMessage`. | `target` (selettore CSS dell'iframe a cui inviare), `message` (la stringa MessageId), `values` (oggetto letterale interpolato con gli argomenti), `values_from_args` (array facoltativo di chiavi di argomento inoltrate così come sono) |
@@ -1560,7 +1612,7 @@ rifiutata al momento della registrazione con `invalid` (sez. 15.11).
 | `synthetic-poll` | Evento: sintetizzare un evento interrogando periodicamente le fonti di stato. | `observe` (array di percorsi di stato), `interval_ms` (250 per impostazione predefinita) |
 | `emitter-listen` | Evento (v2.6): ascoltare una sorgente di eventi REALE che non è postMessage -- un emettitore di eventi JS esposto da una libreria (`map.on('moveend')`, `video.addEventListener('timeupdate')`, il `pagechanging` di pdf.js, l'`onresult` di un riconoscitore). | `event` (obbligatorio -- il nome dell'evento della libreria), `handle` (opzionale -- un handle di API registrato su cui ascoltare), `path` (opzionale -- percorso puntato fino all'emettitore; risolto contro l'handle quando ne è dichiarato uno, contro l'oggetto globale altrimenti; ometterlo significa che l'handle stesso è l'emettitore), `method` / `off_method` (opzionale -- i nomi dei metodi di sottoscrizione / cancellazione; quando sono omessi il runtime rileva `on`/`off`, `addEventListener`/`removeEventListener` oppure `addListener`/`removeListener`, in quest'ordine), `extract` (DSL di estrazione opzionale sul carico che la libreria consegna all'ascoltatore), `observe` (array opzionale di percorsi di stato: invece del carico grezzo, il runtime rilegge quegli stati nel momento dell'evento e il callback riceve quell'istantanea -- la forma utile per una superficie continua, dove l'evento dice "si è mosso" e lo stato dice verso dove) |
 
-<!-- u c1e508051c97 | 75 15.4 Backend vocabulary | prose -->
+<!-- u c1e508051c97 | 76 15.4 Backend vocabulary | prose -->
 Ogni backend DEVE essere implementato dal runtime come un dispatcher
 autonomo (`dispatch(binding, args, context) -> Promise<value>`).
 Aggiungere un tipo di backend nuovo alla specifica richiede di alzare
@@ -1570,7 +1622,7 @@ salto silenzioso).
 `emitter-listen` è il motivo per cui questo documento è 2.6 e non
 2.5.3.
 
-<!-- u 2e84755a3d23 | 75 15.4 Backend vocabulary | prose -->
+<!-- u 2e84755a3d23 | 76 15.4 Backend vocabulary | prose -->
 **Regola di fallimento chiuso per un osservatore che non ha niente da osservare (v2.6).**
 `synthetic-mutation` risolve ogni percorso di stato osservato
 nell'elemento del DOM che seleziona il suo binding primario
@@ -1582,7 +1634,7 @@ risolve con successo e poi non scatta mai, che è esattamente il danno
 silenzioso che questo protocollo esiste per eliminare -- e fino alla
 2.5.2 è quello che faceva il runtime di riferimento.
 
-<!-- u dd34fa1bbdf2 | 75 15.4 Backend vocabulary | prose -->
+<!-- u dd34fa1bbdf2 | 76 15.4 Backend vocabulary | prose -->
 Un manifesto il cui nodo osservato compare e scompare legittimamente --
 la riga di una griglia virtualizzata, che esiste solo mentre è scorsa
 dentro la vista -- dichiara `root`: un contenitore che SOPRAVVIVE al
@@ -1598,16 +1650,16 @@ leggibile non viene emesso nessun evento, perciò un manifesto per cui
 l'ASSENZA è significativa la dichiara come dato -- un estrattore
 `present`, oppure un binding di riserva nella catena.
 
-<!-- u 269f89fd3507 | 76 15.5 Extractor mini-DSL | heading -->
+<!-- u 269f89fd3507 | 77 15.5 Extractor mini-DSL | heading -->
 ### 15.5 Mini-DSL di estrazione
 
-<!-- u d4919abaffe4 | 76 15.5 Extractor mini-DSL | prose -->
+<!-- u d4919abaffe4 | 77 15.5 Extractor mini-DSL | prose -->
 I backend di stato e il backend di evento `postmessage-listen` hanno
 spesso bisogno di estrarre un campo da un oggetto più grande. Il
 runtime porta un minuscolo DSL dichiarativo perché i manifesti restino
 soltanto JSON:
 
-<!-- u edfb3ecdcba7 | 76 15.5 Extractor mini-DSL | prose -->
+<!-- u edfb3ecdcba7 | 77 15.5 Extractor mini-DSL | prose -->
 | Sintassi | Significato | Esempio di ingresso -> uscita |
 |--------|---------|-------------------------|
 | `field.path.to.value` | Percorso con punti. | `{a:{b:1}}` con `a.b` -> `1` |
@@ -1617,19 +1669,19 @@ soltanto JSON:
 | `value` | Solo DOM: leggere `el.value`. | `<input value="x">` con `value` -> `'x'` |
 | `present` | Solo DOM: restituisce `true` se il selettore ha risolto un elemento, `false` altrimenti. | il selettore ha corrisposto -> `true` |
 
-<!-- u c21d2cceb93f | 76 15.5 Extractor mini-DSL | prose -->
+<!-- u c21d2cceb93f | 77 15.5 Extractor mini-DSL | prose -->
 Nella v2.5 la composizione non è supportata; un estrattore è
 esattamente una delle righe qui sopra. Un manifesto che ha bisogno di
 una trasformazione complessa dichiara invece un `script-bridge`.
 
-<!-- u 8eaa22faba63 | 77 15.6 Fallback chain semantics for `state` | heading -->
+<!-- u 8eaa22faba63 | 78 15.6 Fallback chain semantics for `state` | heading -->
 ### 15.6 Semantica della catena di ripieghi per `state`
 
-<!-- u c1e30df97123 | 77 15.6 Fallback chain semantics for `state` | prose -->
+<!-- u c1e30df97123 | 78 15.6 Fallback chain semantics for `state` | prose -->
 `state[path]` è un array di legami. `NAC.read(plugin, path)` percorre
 l'array in ordine. Per ogni legame:
 
-<!-- u 9b9d10966d70 | 77 15.6 Fallback chain semantics for `state` | prose -->
+<!-- u 9b9d10966d70 | 78 15.6 Fallback chain semantics for `state` | prose -->
 1. Il runtime invoca il dispatcher del backend.
 2. Se il dispatcher si risolve con un valore (compresi `false`, `0` e
    la stringa vuota, ma NON `undefined`), `read` restituisce quel
@@ -1641,30 +1693,30 @@ l'array in ordine. Per ogni legame:
    `err.attempts: [...]` porta una voce per ogni backend tentato, con
    `{backend, reason}`.
 
-<!-- u 68f0476ca245 | 77 15.6 Fallback chain semantics for `state` | prose -->
+<!-- u 68f0476ca245 | 78 15.6 Fallback chain semantics for `state` | prose -->
 Motivazione: la catena codifica l'ordine di preferenza di chi ha
 scritto il manifesto. La fonte più rapida, più economica e più fresca
 viene dichiarata per prima; i ripieghi degradano con eleganza. Il
 runtime non sceglie mai in silenzio una fonte peggiore per prima.
 
-<!-- u ffedb5b06a01 | 78 15.7 Provenance for synthetic actions | heading -->
+<!-- u ffedb5b06a01 | 79 15.7 Provenance for synthetic actions | heading -->
 ### 15.7 Provenienza delle azioni sintetiche
 
-<!-- u bc6190f2e478 | 78 15.7 Provenance for synthetic actions | prose -->
+<!-- u bc6190f2e478 | 79 15.7 Provenance for synthetic actions | prose -->
 Ogni invio di `NAC.call` emette un evento `nac:plugin:invoked` su
 `document` dopo che il backend ha restituito. Il carico del dettaglio:
 
-<!-- u b527bd4cadd8 | 78 15.7 Provenance for synthetic actions | prose -->
+<!-- u b527bd4cadd8 | 79 15.7 Provenance for synthetic actions | prose -->
 Stessa forma per `nac:plugin:read` (dopo un `read`) e per
 `nac:plugin:event` (la riemissione di un evento sintetizzato). `source`
 vale `'agent'` per impostazione predefinita; gli host che avvolgono il
 runtime in un'interfaccia utente POSSONO cambiarlo con il meccanismo
 che già esiste, `NAC.set_source(...)` (sezione 7).
 
-<!-- u 07f550e23dcf | 79 15.8 Worked example -- Collabora Writer | heading -->
+<!-- u 07f550e23dcf | 80 15.8 Worked example -- Collabora Writer | heading -->
 ### 15.8 Esempio svolto -- Collabora Writer
 
-<!-- u cae1093b9441 | 79 15.8 Worked example -- Collabora Writer | prose -->
+<!-- u cae1093b9441 | 80 15.8 Worked example -- Collabora Writer | prose -->
 L'agente chiama `NAC.call('collabora.writer', 'uno.Bold')`; il runtime
 instrada attraverso il backend `postmessage` e invia
 `Send_UNO_Command` all'iframe. Per confermare che l'effetto è avvenuto
@@ -1674,14 +1726,14 @@ prova prima lo specchio della barra degli strumenti (veloce, gratis) e
 ripiega sul ponte di script Python se lo specchio non è disponibile.
 L'agente non sa mai e non gli interessa mai quale fonte ha risposto.
 
-<!-- u 35fc88c5f8c4 | 80 15.9 Errors | heading -->
+<!-- u 35fc88c5f8c4 | 81 15.9 Errors | heading -->
 ### 15.9 Errori
 
-<!-- u 5eda63397d51 | 80 15.9 Errors | prose -->
+<!-- u 5eda63397d51 | 81 15.9 Errors | prose -->
 `NAC.call` / `read` / `subscribe` rifiutano con un `NacError` il cui
 `code` è uno di questi:
 
-<!-- u c2d69c35d4cf | 80 15.9 Errors | prose -->
+<!-- u c2d69c35d4cf | 81 15.9 Errors | prose -->
 - `plugin_not_registered` -- lo slug non ha manifesto v2.5.
 - `verb_not_declared` -- il percorso del verbo non è nel manifesto.
 - `state_not_declared` -- il percorso dello stato non è nel manifesto.
@@ -1712,7 +1764,7 @@ L'agente non sa mai e non gli interessa mai quale fonte ha risposto.
 - `invalid` -- la forma dell'argomento è sbagliata (slug non valido,
   manifesto mal formato al momento della registrazione, ecc).
 
-<!-- u d1f341d487a7 | 80 15.9 Errors | prose -->
+<!-- u d1f341d487a7 | 81 15.9 Errors | prose -->
 **Lo spazio di codici di plugin (v2.6).** I dieci codici qui sopra sono
 tutto il vocabolario del contratto, e riguardano deliberatamente
 l'INSTRADAMENTO: dicono che il protocollo non è riuscito ad arrivare,
@@ -1722,7 +1774,7 @@ distinguibile da "quella riga non esiste", un documento bloccato,
 un'esportazione ancora in rendering -- lo solleva sotto il prefisso
 riservato `plugin.`:
 
-<!-- u 7c2f41ae66c6 | 80 15.9 Errors | prose -->
+<!-- u 7c2f41ae66c6 | 81 15.9 Errors | prose -->
 `NAC.call` e `NAC.subscribe` espongono un codice simile tale e quale su
 `err.code`. Un codice che NON è nessuno dei dieci NÉ sta sotto il
 prefisso `plugin.` viene rifiutato come `invalid`, con la stringa
@@ -1732,10 +1784,10 @@ smette di essere un vocabolario. Il prefisso è riservato -- i dieci
 codici del contratto non lo prenderanno mai, così un codice di plugin
 non può mai entrare in collisione con uno futuro.
 
-<!-- u 15fbbc821ab2 | 81 15.10 Discovery of the registry (v2.6) | heading -->
+<!-- u 15fbbc821ab2 | 82 15.10 Discovery of the registry (v2.6) | heading -->
 ### 15.10 Scoperta del registro (v2.6)
 
-<!-- u a097aa2c62cf | 81 15.10 Discovery of the registry (v2.6) | prose -->
+<!-- u a097aa2c62cf | 82 15.10 Discovery of the registry (v2.6) | prose -->
 Le sezioni da 15.2 a 15.9 richiedono tutte che chi chiama conosca già
 lo slug e il percorso. Fino alla 2.5.2 quella era l'UNICA porta: il
 registro era leggibile da esattamente tre funzioni (`call`, `read`,
@@ -1745,10 +1797,10 @@ DOM (sezione 5), trovava il chrome, e la superficie canvas era
 invisibile. Per una superficie che non dichiara DOM del tutto -- un
 plugin di sola voce -- non c'era assolutamente niente da trovare.
 
-<!-- u 09e09762d2d1 | 81 15.10 Discovery of the registry (v2.6) | prose -->
+<!-- u 09e09762d2d1 | 82 15.10 Discovery of the registry (v2.6) | prose -->
 Regole:
 
-<!-- u 63aa5ffa5e9c | 81 15.10 Discovery of the registry (v2.6) | prose -->
+<!-- u 63aa5ffa5e9c | 82 15.10 Discovery of the registry (v2.6) | prose -->
 1. Entrambe sono SINCRONE. Leggono un oggetto locale; niente viene
    spedito a una superficie, quindi non c'è ragione perché un agente
    aspetti un giro di andata e ritorno per sapere che cosa c'è.
@@ -1764,16 +1816,16 @@ Regole:
 5. `describePlugin` su uno slug non registrato rifiuta con
    `plugin_not_registered` (sez. 15.9).
 
-<!-- u b5e736795954 | 81 15.10 Discovery of the registry (v2.6) | prose -->
+<!-- u b5e736795954 | 82 15.10 Discovery of the registry (v2.6) | prose -->
 La scoperta è deliberatamente una lettura di quello che il manifesto
 DICHIARA, non un sondaggio della superficie. Dice a un agente che cosa
 esiste e come nominarlo; se la superficie risponde oggi è per questo
 che ci sono `call` e `read`.
 
-<!-- u b84b352e07b2 | 82 15.11 Self-description (v2.6) | heading -->
+<!-- u b84b352e07b2 | 83 15.11 Self-description (v2.6) | heading -->
 ### 15.11 Autodescrizione (v2.6)
 
-<!-- u 0a930197c2e8 | 82 15.11 Self-description (v2.6) | prose -->
+<!-- u 0a930197c2e8 | 83 15.11 Self-description (v2.6) | prose -->
 La metà DOM di questo protocollo porta un nome umano e una lista di
 campi tipizzata fin dalla v1 (`data-nac-label`, `data-nac-hint`,
 `fields[]` con un tipo, sezione 6). La metà plugin non ne portava
@@ -1785,12 +1837,12 @@ posa in tre dimensioni -- e niente ne dichiarava la forma, l'unità o
 l'intervallo. Un esecutore vocale non poteva nemmeno nominare il verbo
 ad alta voce.
 
-<!-- u 522e41246c77 | 82 15.11 Self-description (v2.6) | prose -->
+<!-- u 522e41246c77 | 83 15.11 Self-description (v2.6) | prose -->
 `label`, `hint`, `params` (verbi), `label` / `hint` / `unit` (stato ed
 eventi) colmano questo. Tutti opzionali; tutti riletti attraverso
 15.10.
 
-<!-- u 2f2e60b59631 | 82 15.11 Self-description (v2.6) | prose -->
+<!-- u 2f2e60b59631 | 83 15.11 Self-description (v2.6) | prose -->
 1. Un `label`, `hint` o `unit` dichiarato DEVE essere una stringa non
    vuota; altrimenti il manifesto viene rifiutato al momento della
    registrazione con `invalid`.
@@ -1814,25 +1866,25 @@ eventi) colmano questo. Tutti opzionali; tutti riletti attraverso
    scritta nella lingua dell'applicazione; un host che ne parla
    un'altra localizza al proprio livello (sezione 4.3).
 
-<!-- u f92a4c02f492 | 83 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5 / | heading -->
+<!-- u f92a4c02f492 | 84 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5 / | heading -->
 ## 16. Navigazione ad albero (v2.5 -- PUBBLICATA in 2.5.0-alpha.5 / RFC V25-02)
 
-<!-- u 7a50acadcc20 | 83 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5 / | prose -->
+<!-- u 7a50acadcc20 | 84 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5 / | prose -->
 Primitive di navigazione gerarchica dei comandi, per i percorsi di
 assistenza e gli esecutori vocali che hanno bisogno di descrivere cosa
 possono fare a partire dal fuoco corrente.
 
-<!-- u 726350183f41 | 83 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5 / | prose -->
+<!-- u 726350183f41 | 84 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5 / | prose -->
 **Superficie dell'API:**
 
-<!-- u c57b2345c081 | 83 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5 / | prose -->
+<!-- u c57b2345c081 | 84 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5 / | prose -->
 - `NAC.context(plugin) -> { breadcrumb: [{nac_id, label}, ...] }`
   Risale da `document.activeElement` attraverso gli elementi antenati
   che portano `data-nac-id`, fermandosi alla radice del plugin.
   Restituisce un percorso vuoto se niente ha il fuoco dentro il
   plugin. Il `label` di ogni passo viene da `narrate` (sezione 17).
 
-<!-- u 9345bb2ecfe1 | 83 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5 / | prose -->
+<!-- u 9345bb2ecfe1 | 84 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5 / | prose -->
 - `NAC.tree(plugin, rootId?) -> [{nac_id, label, opens?, leaf?}, ...]`
   Enumera i figli indirizzabili IMMEDIATI di `rootId` (oppure della
   radice del plugin, se omesso). "Immediato" vuol dire che non c'è
@@ -1842,10 +1894,10 @@ possono fare a partire dal fuoco corrente.
   - `opens` rispecchia l'attributo `data-nac-opens` quando è presente
   - `leaf` vale `true` quando `data-nac-leaf` è presente
 
-<!-- u b19ace6221f6 | 83 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5 / | prose -->
+<!-- u b19ace6221f6 | 84 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5 / | prose -->
 **Attributi per chi scrive:**
 
-<!-- u 8c4475faabe9 | 83 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5 / | prose -->
+<!-- u 8c4475faabe9 | 84 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5 / | prose -->
 - `data-nac-opens="<target-nac-id>"`: dichiara che questo nodo apre /
   scende verso l'elemento identificato dall'id di destinazione.
   Permette agli agenti di seguire la catena di navigazione senza
@@ -1853,25 +1905,25 @@ possono fare a partire dal fuoco corrente.
 - `data-nac-leaf`: marcatore terminale esplicito; gli agenti a valle
   sanno che non è possibile scendere ulteriormente.
 
-<!-- u 6a2e330ae9a8 | 83 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5 / | prose -->
+<!-- u 6a2e330ae9a8 | 84 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5 / | prose -->
 **Errori:** `tree` restituisce `[]` per un rootId sconosciuto (vuoto
 silenzioso, non un errore). `context` restituisce sempre
 `{ breadcrumb: [] }` per i plugin sconosciuti.
 
-<!-- u 7a9670811789 | 84 17. Assistive labels (v2.5 -- SHIPPED in 2.5.0-alpha.5  | heading -->
+<!-- u 7a9670811789 | 85 17. Assistive labels (v2.5 -- SHIPPED in 2.5.0-alpha.5  | heading -->
 ## 17. Etichette di assistenza (v2.5 -- PUBBLICATE in 2.5.0-alpha.5 / RFC V25-03)
 
-<!-- u e6e2f1eecf4e | 84 17. Assistive labels (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
+<!-- u e6e2f1eecf4e | 85 17. Assistive labels (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
 Risoluzione canonica delle etichette leggibili da una persona. Un'unica
 funzione per gli screen reader, la sintesi vocale, i percorsi vocali, i
 registri di audit, le superfici di assistenza mobili.
 
-<!-- u 2ee6d3c1ba46 | 84 17. Assistive labels (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
+<!-- u 2ee6d3c1ba46 | 85 17. Assistive labels (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
 - `NAC.narrate(plugin, nac_id) -> string | null`
   Restituisce `null` se il plugin o il nac_id non si trovano.
   Altrimenti l'etichetta che segue questo ordine di priorità stretto:
 
-<!-- u d1332c239eaf | 84 17. Assistive labels (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
+<!-- u d1332c239eaf | 85 17. Assistive labels (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
   1. **`aria-label`** -- prima l'accessibilità; rispettato a meno che
      non sia soltanto spazi.
   2. **il testo visibile** -- il `textContent` dell'elemento, esclusi
@@ -1884,38 +1936,38 @@ registri di audit, le superfici di assistenza mobili.
   4. **il `nac_id` come ultima risorsa** -- il caso peggiore; segnala
      che "non è stata scritta nessuna etichetta".
 
-<!-- u ca12e3704975 | 84 17. Assistive labels (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
+<!-- u ca12e3704975 | 85 17. Assistive labels (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
   I valori che sono soltanto spazi, a qualsiasi livello, scendono al
   livello successivo.
 
-<!-- u 05527df57e48 | 84 17. Assistive labels (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
+<!-- u 05527df57e48 | 85 17. Assistive labels (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
 **Validazione:** `validate_global()` può emettere avvisi nel gruppo
 `plugin_instance_violations` per i nac_id di forma ordinale (`btn-1`,
 `btn-2`, ...) a cui manca una qualsiasi delle etichette dei livelli
 superiori.
 
-<!-- u 8352032c85cd | 85 18. Effect detection (v2.5 -- SHIPPED in 2.5.0-alpha.5  | heading -->
+<!-- u 8352032c85cd | 86 18. Effect detection (v2.5 -- SHIPPED in 2.5.0-alpha.5  | heading -->
 ## 18. Rilevamento dell'effetto (v2.5 -- PUBBLICATO in 2.5.0-alpha.5 / RFC V25-04)
 
-<!-- u 229a636ff25c | 85 18. Effect detection (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
+<!-- u 229a636ff25c | 86 18. Effect detection (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
 Chiude il buco del "danno silenzioso": un agente conferma l'EFFETTO di
 un'azione, non soltanto che il comando è stato emesso. Le due primitive
 si compongono con `NAC.read()`, quindi funziona qualsiasi backend di
 V25-01 (postmessage, sdk-call, dom-mirror, ...).
 
-<!-- u fbede61e05ec | 85 18. Effect detection (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
+<!-- u fbede61e05ec | 86 18. Effect detection (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
 - `NAC.expect(plugin, statePath, value, opts?) -> Promise<value>`
   Interroga `NAC.read(plugin, statePath)` periodicamente finché il
   comparatore non restituisce un valore vero oppure finché non scade
   il termine. Si risolve con il valore risolto; rifiuta con
   `NacError('timeout', ...)` alla scadenza.
 
-<!-- u 2f8b051e6a19 | 85 18. Effect detection (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
+<!-- u 2f8b051e6a19 | 86 18. Effect detection (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
   I fallimenti di lettura durante l'interrogazione vengono ritentati
   fino alla scadenza (trattati come "non ancora osservabile", non come
   un errore duro).
 
-<!-- u 31222acebd2a | 85 18. Effect detection (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
+<!-- u 31222acebd2a | 86 18. Effect detection (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
   Opzioni:
   - `timeout_ms` (`5000` per impostazione predefinita)
   - `poll_ms` (`100` per impostazione predefinita)
@@ -1923,7 +1975,7 @@ V25-01 (postmessage, sdk-call, dom-mirror, ...).
     predefinita) Riceve `(current, expected)` e restituisce un
     booleano.
 
-<!-- u bfe42d1abbb0 | 85 18. Effect detection (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
+<!-- u bfe42d1abbb0 | 86 18. Effect detection (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
 - `NAC.diff(plugin, statePath, actionFn) -> Promise<{before, after, changed}>`
   Legge lo stato, attende `actionFn()`, rilegge lo stato. Restituisce
   entrambi gli scatti e un booleano `changed` calcolato con un
@@ -1931,13 +1983,13 @@ V25-01 (postmessage, sdk-call, dom-mirror, ...).
   viene segnalato come cambiato). I fallimenti di lettura si riducono a
   `undefined`.
 
-<!-- u 261f5079717f | 85 18. Effect detection (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
+<!-- u 261f5079717f | 86 18. Effect detection (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
 **Note di composizione:** `diff` cattura soltanto lo scatto di INIZIO e
 quello di FINE; NON osserva gli stati intermedi dentro l'azione. Usa
 `expect` se quello che ti interessa è "lo stato passa per un certo
 valore preciso a un certo punto".
 
-<!-- u 3c1090ef8c62 | 85 18. Effect detection (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
+<!-- u 3c1090ef8c62 | 86 18. Effect detection (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
 *Questo documento è la specifica canonica di NAC3 v2.5. Le sezioni
 0-14 sono invariate rispetto alla v2.4 stabile. Le sezioni 15-18 sono
 pubblicate nella v2.5. Le modifiche a questo file costituiscono

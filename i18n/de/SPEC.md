@@ -1,5 +1,5 @@
 ---
-translation_source_hash: 377a8bbdb810ffbcb41b577572247d53ae15ef8d134ad05c1bf114a9bbd4eb88
+translation_source_hash: 792bdfbedf895930f440c9a8f87d981a2b6cb09d1e3b070b4975e8465653c353
 translation_quality: machine_v1
 translation_date: 2026-10-27
 translation_engine: anthropic/claude-opus-5 (Yujin Forge)
@@ -9,16 +9,16 @@ translation_lang: de
 translation_source: SPEC.md
 translation_source_version: 2.7.0
 translation_source_date: 2026-10-27
-translation_sections: 85
-translation_sections_canonical: 85
-translation_units: 301
-translation_units_canonical: 301
+translation_sections: 86
+translation_sections_canonical: 86
+translation_units: 307
+translation_units_canonical: 307
 translation_canonical_url: /nac-spec/SPEC.html
 ---
 
 <!-- translation-banner: produced by scripts/build-translation-banners.mjs -->
 
-> **Maschinelle Übersetzung, nicht normativ.** Sie übersetzt die englische Fassung vom 2026-10-27 (NAC3 v2.7.0) und deckt 85 von 85 Abschnitten des heutigen Originals ab. Der normative Text ist der englische: bei Abweichungen gilt der englische Text.
+> **Maschinelle Übersetzung, nicht normativ.** Sie übersetzt die englische Fassung vom 2026-10-27 (NAC3 v2.7.0) und deckt 86 von 86 Abschnitten des heutigen Originals ab. Der normative Text ist der englische: bei Abweichungen gilt der englische Text.
 >
 > *Non-normative machine translation. The normative text of NAC3 is the English one.*
 >
@@ -204,6 +204,56 @@ gesagt", sieht im Plugin-Manifest nach, findet das Verb `save` und gibt
   Untersammlungen; dieselbe Semantik wie `elements[]` nach Rolle
   gefiltert. Die Demos wählen die Form, die sich für Menschen am besten
   liest.
+
+#### `undrivable_until` -- eine verschlossene Oberfläche, deklariert (2.7.0)
+
+Ein Eintrag in `elements[]` KANN `undrivable_until: '<nac_id>'`
+tragen: die id des Elements, das vor diesem bedient werden muss. Das
+ist die ehrliche Deklaration einer Oberfläche, die gezeichnet und
+deklariert ist, aber hinter einem geschlossenen Panel, einer
+eingeklappten Schublade oder einem noch nicht erreichten Schritt
+liegt.
+
+```js
+elements: [
+  { id: 'chat.toggle', role: 'action', actions: [{ verb: 'open' }] },
+  { id: 'chat.send',   role: 'action', actions: [{ verb: 'send' }],
+    undrivable_until: 'chat.toggle' }
+]
+```
+
+Daraus folgen drei Dinge, und keines davon lockert etwas:
+
+- `NAC.click()` **verweigert** das Element weiterhin, solange es
+  verborgen ist. Es ist wirklich unerreichbar, und das Gegenteil zu
+  behaupten ist genau der stille Schaden, den dieses Protokoll
+  beseitigen soll. Was sich ändert, ist die Ablehnung:
+  `NacError('hidden')` trägt jetzt `.gate` und eine Meldung, die die
+  id nennt, die zuerst zu bedienen ist, und `nac:command:rejected`
+  trägt dasselbe in `detail.gate`.
+- `NAC.validate_global({probe: true})` meldet es nicht mehr als
+  `nac_id_declared_not_reachable`, sondern im Eimer `gated` als
+  `nac_id_undrivable_until_gate` (Schwere `info`), was kein Befund ist
+  (Abschnitt 10.1).
+- die Deklaration wird **geprüft**. Nennt `undrivable_until` eine id,
+  die kein brauchbarer Zugang ist -- kein Manifest deklariert sie, sie
+  ist nicht eingehängt, sie liegt auf zwei Knoten und `find()` wählt
+  dann nach Dokumentreihenfolge, oder sie ist selbst unerreichbar --,
+  meldet der Validator `nac_id_undrivable_gate_unusable` mit der
+  Schwere **error**, und `gate_problem` sagt, welcher der vier Fälle
+  es ist. Das ist ein härterer Befund als die Warnung, die er
+  ersetzt. Ein versprochener Zugang, der nicht aufgeht, ist schlimmer
+  als kein Versprechen, denn ein Agent wartet darauf.
+
+Ohne das Feld ändert sich nichts, jedes vor 2.7.0 veröffentlichte
+Manifest behält also sein Verhalten. Das Feld kam dazu, weil die
+eigene Startseite dieses Projekts keine Möglichkeit hatte, es
+auszudrücken: die Sondierung meldete sieben korrekte und nutzlose
+Befunde für ein Chat-Panel, das absichtlich geschlossen ist, und die
+einzigen Alternativen waren, die Oberfläche nicht mehr zu deklarieren
+-- schlechter für den Agenten -- oder sie erst beim Öffnen zu
+zeichnen, was das Neuschreiben eines veröffentlichten Widgets wäre
+(Audit N-39).
 
 ### 4.3 i18n
 
@@ -1334,7 +1384,13 @@ kann, ohne eine Meldung zu zerlegen:
                  severity: 'error', nac_id, count, plugin, hint }],
   unreachable:
               [{ code: 'nac_id_declared_not_reachable',
-                 severity: 'warn', nac_id, reason, plugin, hint }],
+                 severity: 'warn', nac_id, reason, plugin, hint },
+               { code: 'nac_id_undrivable_gate_unusable',
+                 severity: 'error', nac_id, reason, gate,
+                 gate_problem, plugin, hint }],
+  gated:      [{ code: 'nac_id_undrivable_until_gate',
+                 severity: 'info', nac_id, reason, gate, plugin,
+                 hint }],
   convention_violations:
               [{ code: 'nac_id_missing_plugin_prefix',
                  severity: 'warn', nac_id, plugin, hint }],
@@ -1348,13 +1404,21 @@ kann, ohne eine Meldung zu zerlegen:
 }
 ```
 
-Die sieben Codes, ihre Schwere und was bei jedem zu tun ist, werden
+Die Codes, ihre Schwere und was bei jedem zu tun ist, werden
 als Daten unter `api/latest/findings.json` im Abschnitt
 `global_buckets` veröffentlicht. Befundcodes sind über
 Patch-Releases hinweg stabil; neue Codes nur in Minor-Sprüngen, und
 ein Code wird nie für eine andere Bedingung wiederverwendet
-(Abschnitt 12, Zusage 4). Die letzten zwei kamen in 2.7.0 und werden
+(Abschnitt 12, Zusage 4). Die letzten vier kamen in 2.7.0 und werden
 nur gemeldet, wenn der Validator zum Sondieren aufgefordert wird.
+
+**`gated` ist kein Befund-Eimer.** Ein Element, das deklariert, was
+es öffnet, hält den Vertrag ein und bricht ihn nicht; `gated` bleibt
+daher aus `ok`, aus `has_errors` und aus der Schwelle "null Befunde"
+der Konformitätsstufe 3 heraus (Abschnitt 8). Gemeldet wird es, weil
+ein Agent, der einen Validierungsbericht liest, genau derjenige ist,
+der wissen muss, dass eine sichtbare id erst das Öffnen eines Panels
+braucht.
 
 **Die Option `probe` (2.7.0).** `probe: false` ist der Standard und
 ist alles, was 2.5 tat: die registrierten Manifeste mit den im DOM

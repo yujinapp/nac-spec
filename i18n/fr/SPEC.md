@@ -1,5 +1,5 @@
 ---
-translation_source_hash: 377a8bbdb810ffbcb41b577572247d53ae15ef8d134ad05c1bf114a9bbd4eb88
+translation_source_hash: 792bdfbedf895930f440c9a8f87d981a2b6cb09d1e3b070b4975e8465653c353
 translation_quality: machine_v1
 translation_date: 2026-10-27
 translation_engine: anthropic/claude-opus-5 (Yujin Forge)
@@ -9,16 +9,16 @@ translation_lang: fr
 translation_source: SPEC.md
 translation_source_version: 2.7.0
 translation_source_date: 2026-10-27
-translation_sections: 85
-translation_sections_canonical: 85
-translation_units: 301
-translation_units_canonical: 301
+translation_sections: 86
+translation_sections_canonical: 86
+translation_units: 307
+translation_units_canonical: 307
 translation_canonical_url: /nac-spec/SPEC.html
 ---
 
 <!-- translation-banner: produced by scripts/build-translation-banners.mjs -->
 
-> **Traduction automatique, non normative.** Elle traduit la version anglaise telle qu'elle était le 2026-10-27 (NAC3 v2.7.0) et couvre 85 des 85 sections de l'original actuel. Le texte normatif est l'anglais : en cas de divergence entre cette traduction et l'anglais, l'anglais prévaut.
+> **Traduction automatique, non normative.** Elle traduit la version anglaise telle qu'elle était le 2026-10-27 (NAC3 v2.7.0) et couvre 86 des 86 sections de l'original actuel. Le texte normatif est l'anglais : en cas de divergence entre cette traduction et l'anglais, l'anglais prévaut.
 >
 > *Non-normative machine translation. The normative text of NAC3 is the English one.*
 >
@@ -200,6 +200,54 @@ du plugin, y trouve le verbe `save` et émet
 - `fields[]`, `actions[]`, `kpis[]`, `data_tables[]` -- des
   sous-collections typées ; même sémantique que `elements[]` filtré par
   rôle. Les démos choisissent la forme la plus lisible pour un humain.
+
+#### `undrivable_until` -- une surface sous verrou, déclarée (2.7.0)
+
+Une entrée de `elements[]` PEUT porter `undrivable_until: '<nac_id>'` :
+l'id de l'élément qu'il faut actionner avant celui-ci. C'est la
+déclaration honnête d'une surface qui est peinte et déclarée mais qui
+vit derrière un panneau fermé, un tiroir replié ou une étape qui n'a
+pas encore été atteinte.
+
+```js
+elements: [
+  { id: 'chat.toggle', role: 'action', actions: [{ verb: 'open' }] },
+  { id: 'chat.send',   role: 'action', actions: [{ verb: 'send' }],
+    undrivable_until: 'chat.toggle' }
+]
+```
+
+Trois choses en découlent, et aucune ne relâche quoi que ce soit :
+
+- `NAC.click()` **refuse** toujours l'élément tant qu'il est caché. Il
+  est réellement inatteignable, et prétendre le contraire est le
+  dommage silencieux que ce protocole existe pour supprimer. Ce qui
+  change, c'est le refus : `NacError('hidden')` porte désormais
+  `.gate` et un message nommant l'id à actionner d'abord, et
+  `nac:command:rejected` porte la même chose dans `detail.gate`.
+- `NAC.validate_global({probe: true})` cesse de le signaler comme
+  `nac_id_declared_not_reachable` et le signale dans le seau `gated`
+  sous `nac_id_undrivable_until_gate` (sévérité `info`), ce qui n'est
+  pas un constat (section 10.1).
+- la déclaration est **vérifiée**. Si `undrivable_until` nomme un id
+  qui n'est pas une entrée utilisable -- aucun manifeste ne le
+  déclare, il n'est pas monté, il est sur deux noeuds et alors
+  `find()` choisit selon l'ordre du document, ou il est lui-même
+  inatteignable -- le validateur signale
+  `nac_id_undrivable_gate_unusable` avec la sévérité **error**, et
+  `gate_problem` dit laquelle des quatre. C'est un constat plus dur
+  que l'avertissement qu'il remplace. Une entrée promise qui ne
+  s'ouvre pas est pire que rien promis du tout, car un agent
+  l'attendra.
+
+Sans le champ rien ne change, donc chaque manifeste publié avant la
+2.7.0 garde le comportement qu'il avait. Le champ a été ajouté parce
+que la page d'accueil de ce projet n'avait aucun moyen de l'exprimer :
+le sondage a signalé sept constats corrects et inutiles pour un
+panneau de chat fermé exprès, et les seules autres options étaient de
+cesser de déclarer la surface -- pire pour l'agent -- ou de cesser de
+la peindre jusqu'à l'ouverture, ce qui revient à réécrire un widget
+publié (audit N-39).
 
 ### 4.3 i18n
 
@@ -1324,7 +1372,13 @@ bloquer sur un code sans analyser un message :
                  severity: 'error', nac_id, count, plugin, hint }],
   unreachable:
               [{ code: 'nac_id_declared_not_reachable',
-                 severity: 'warn', nac_id, reason, plugin, hint }],
+                 severity: 'warn', nac_id, reason, plugin, hint },
+               { code: 'nac_id_undrivable_gate_unusable',
+                 severity: 'error', nac_id, reason, gate,
+                 gate_problem, plugin, hint }],
+  gated:      [{ code: 'nac_id_undrivable_until_gate',
+                 severity: 'info', nac_id, reason, gate, plugin,
+                 hint }],
   convention_violations:
               [{ code: 'nac_id_missing_plugin_prefix',
                  severity: 'warn', nac_id, plugin, hint }],
@@ -1338,13 +1392,21 @@ bloquer sur un code sans analyser un message :
 }
 ```
 
-Les sept codes, leur sévérité et ce qu'il faut faire pour chacun sont
+Les codes, leur sévérité et ce qu'il faut faire pour chacun sont
 publiés comme données dans `api/latest/findings.json`, sous
 `global_buckets`. Les codes de constat sont stables entre les
 versions correctives ; de nouveaux codes seulement lors des sauts
 mineurs, et un code n'est jamais réutilisé pour une autre condition
-(section 12, promesse 4). Les deux derniers sont arrivés en 2.7.0 et
-ne sont signalés que lorsqu'on demande au validateur de sonder.
+(section 12, promesse 4). Les quatre derniers sont arrivés en 2.7.0
+et ne sont signalés que lorsqu'on demande au validateur de sonder.
+
+**`gated` n'est pas un seau de constats.** Un élément qui déclare ce
+qui l'ouvre respecte le contrat, il ne le rompt pas ; `gated` est
+donc exclu de `ok`, de `has_errors` et du seuil de « zéro constat »
+du niveau de conformité 3 (section 8). Il est signalé parce qu'un
+agent qui lit un rapport de validation est précisément celui qui a
+besoin de savoir qu'un id qu'il voit exige d'ouvrir un panneau
+d'abord.
 
 **L'option `probe` (2.7.0).** `probe: false` est la valeur par défaut
 et c'est tout ce que faisait la 2.5 : comparer les manifestes

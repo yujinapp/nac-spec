@@ -1,5 +1,5 @@
 ---
-translation_source_hash: 377a8bbdb810ffbcb41b577572247d53ae15ef8d134ad05c1bf114a9bbd4eb88
+translation_source_hash: 792bdfbedf895930f440c9a8f87d981a2b6cb09d1e3b070b4975e8465653c353
 translation_quality: machine_v1
 translation_date: 2026-10-27
 translation_engine: anthropic/claude-opus-5 (Yujin Forge)
@@ -9,16 +9,16 @@ translation_lang: hi
 translation_source: SPEC.md
 translation_source_version: 2.7.0
 translation_source_date: 2026-10-27
-translation_sections: 85
-translation_sections_canonical: 85
-translation_units: 301
-translation_units_canonical: 301
+translation_sections: 86
+translation_sections_canonical: 86
+translation_units: 307
+translation_units_canonical: 307
 translation_canonical_url: /nac-spec/SPEC.html
 ---
 
 <!-- translation-banner: produced by scripts/build-translation-banners.mjs -->
 
-> **मशीनी अनुवाद, गैर-मानक।** यह 2026-10-27 के अंग्रेज़ी संस्करण (NAC3 v2.7.0) का अनुवाद है और आज के मूल दस्तावेज़ के 85 में से 85 अनुभागों को शामिल करता है। मानक पाठ अंग्रेज़ी है: बेमेल होने पर अंग्रेज़ी पाठ मान्य होगा।
+> **मशीनी अनुवाद, गैर-मानक।** यह 2026-10-27 के अंग्रेज़ी संस्करण (NAC3 v2.7.0) का अनुवाद है और आज के मूल दस्तावेज़ के 86 में से 86 अनुभागों को शामिल करता है। मानक पाठ अंग्रेज़ी है: बेमेल होने पर अंग्रेज़ी पाठ मान्य होगा।
 >
 > *Non-normative machine translation. The normative text of NAC3 is the English one.*
 >
@@ -193,6 +193,51 @@ NAC.register({
 - `fields[]`, `actions[]`, `kpis[]`, `data_tables[]` -- प्रकार के
   हिसाब से उप-संग्रह; भूमिका से छाने गए `elements[]` जैसा ही अर्थ।
   नमूने वह रूप चुनते हैं जो इंसान के लिए सबसे साफ़ पढ़ा जाए।
+
+#### `undrivable_until` -- घोषित, द्वार-बद्ध सतह (2.7.0)
+
+`elements[]` की एक प्रविष्टि `undrivable_until: '<nac_id>'` ले सकती
+है: उस तत्व का id जिसे इस तत्व से पहले चलाना ज़रूरी है। जो सतह बनी हुई
+और घोषित है, मगर किसी बंद पैनल, मुड़े हुए दराज़ या अभी न पहुँचे हुए चरण
+के पीछे रहती है, उसके लिए यही ईमानदार घोषणा है।
+
+```js
+elements: [
+  { id: 'chat.toggle', role: 'action', actions: [{ verb: 'open' }] },
+  { id: 'chat.send',   role: 'action', actions: [{ verb: 'send' }],
+    undrivable_until: 'chat.toggle' }
+]
+```
+
+इससे तीन बातें निकलती हैं, और इनमें से कोई भी किसी नियम को ढीला नहीं करती:
+
+- जब तक तत्व छिपा हुआ है, `NAC.click()` उसे **ठुकराता ही रहता है**।
+  वह सचमुच अगम्य है, और उलटा दिखावा करना वही चुपचाप होने वाला नुक़सान
+  है जिसे मिटाने के लिए यह प्रोटोकॉल बना है। जो बदलता है वह है
+  इनकार: `NacError('hidden')` अब `.gate` साथ लाता है और वह संदेश भी
+  जो पहले चलाने वाले id का नाम लेता है, और
+  `nac:command:rejected` वही चीज़ `detail.gate` में लाता है।
+- `NAC.validate_global({probe: true})` उसे
+  `nac_id_declared_not_reachable` बताना बंद कर देता है और `gated`
+  टोकरी में `nac_id_undrivable_until_gate` (गंभीरता `info`) के रूप
+  में बताता है, जो कोई निष्कर्ष नहीं है (खंड 10.1)।
+- घोषणा की **जाँच होती है**। अगर `undrivable_until` किसी ऐसे id का
+  नाम लेता है जो काम का रास्ता ही नहीं है -- उसे कोई मैनिफ़ेस्ट घोषित
+  नहीं करता, वह लगा हुआ नहीं है, वह दो नोड पर है और इसलिए `find()`
+  दस्तावेज़ के क्रम से चुनता है, या वह खुद ही अगम्य है -- तो वैलिडेटर
+  `nac_id_undrivable_gate_unusable` को गंभीरता **error** के साथ
+  बताता है, और `gate_problem` कहता है कि चारों में से कौन-सा मामला
+  है। यह उस चेतावनी से कड़ा निष्कर्ष है जिसकी वह जगह लेता है। जो वादा
+  किया गया रास्ता खुलता ही नहीं, वह कोई वादा न करने से बुरा है,
+  क्योंकि एजेंट उसका इंतज़ार करता रह जाएगा।
+
+यह फ़ील्ड न हो तो कुछ नहीं बदलता, इसलिए 2.7.0 से पहले प्रकाशित हर
+मैनिफ़ेस्ट अपना पुराना व्यवहार बनाए रखता है। फ़ील्ड इसलिए जोड़ा गया कि
+इस परियोजना के अपने मुखपृष्ठ के पास इसे कहने का कोई तरीका नहीं था:
+जाँच-पड़ताल ने जान-बूझकर बंद रखे गए एक चैट पैनल के बारे में सात सही और
+बेकार निष्कर्ष बताए, और बाकी रास्ते सिर्फ़ दो थे -- सतह की घोषणा करना
+बंद कर देना, जो एजेंट के लिए और बुरा है, या खुलने तक उसे बनाना ही बंद
+कर देना, जो एक प्रकाशित विजेट को फिर से लिखना है (ऑडिट N-39)।
 
 ### 4.3 i18n
 
@@ -1260,7 +1305,13 @@ NPM पैकेज का संस्करण विशिष्टि के
                  severity: 'error', nac_id, count, plugin, hint }],
   unreachable:
               [{ code: 'nac_id_declared_not_reachable',
-                 severity: 'warn', nac_id, reason, plugin, hint }],
+                 severity: 'warn', nac_id, reason, plugin, hint },
+               { code: 'nac_id_undrivable_gate_unusable',
+                 severity: 'error', nac_id, reason, gate,
+                 gate_problem, plugin, hint }],
+  gated:      [{ code: 'nac_id_undrivable_until_gate',
+                 severity: 'info', nac_id, reason, gate, plugin,
+                 hint }],
   convention_violations:
               [{ code: 'nac_id_missing_plugin_prefix',
                  severity: 'warn', nac_id, plugin, hint }],
@@ -1274,12 +1325,19 @@ NPM पैकेज का संस्करण विशिष्टि के
 }
 ```
 
-सातों कोड, उनकी गंभीरता और हर एक के बारे में क्या करना है, यह सब
+ये कोड, उनकी गंभीरता और हर एक के बारे में क्या करना है, यह सब
 `api/latest/findings.json` में `global_buckets` के नीचे डेटा के रूप में
 प्रकाशित है। निष्कर्ष कोड पैच रिलीज़ों के बीच स्थिर रहते हैं; नए कोड
 केवल माइनर छलाँगों में आते हैं, और कोई कोड किसी दूसरी स्थिति के लिए
-दोबारा कभी इस्तेमाल नहीं होता (खंड 12, वादा 4)। अंतिम दो 2.7.0 में आए
+दोबारा कभी इस्तेमाल नहीं होता (खंड 12, वादा 4)। अंतिम चार 2.7.0 में आए
 और केवल तब रिपोर्ट होते हैं जब वैलिडेटर से जाँच-पड़ताल करने को कहा जाए।
+
+**`gated` निष्कर्षों की टोकरी नहीं है।** जो तत्व यह घोषित करता है कि
+उसे क्या खोलता है, वह अनुबंध निभा रहा है, तोड़ नहीं रहा; इसलिए `gated`
+`ok` से, `has_errors` से और अनुरूपता स्तर 3 की "शून्य निष्कर्ष" वाली
+सीमा (खंड 8) से बाहर रहता है। फिर भी इसकी रिपोर्ट होती है, क्योंकि
+वैलिडेशन रिपोर्ट पढ़ने वाला एजेंट ही वह है जिसे यह जानना है कि जो id
+उसे दिख रहा है, उसके लिए पहले एक पैनल खोलना पड़ेगा।
 
 **`probe` विकल्प (2.7.0)।** `probe: false` डिफ़ॉल्ट है और 2.5 जो करती
 थी वह पूरा यही था: पंजीकृत मैनिफ़ेस्टों की तुलना DOM में मौजूद ids से

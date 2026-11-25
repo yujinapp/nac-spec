@@ -21,6 +21,10 @@ export interface ManifestElement {
   role: string;
   label_i18n?: Record<string, string>;
   actions?: Array<{ verb: string; label_i18n?: Record<string, string> }>;
+  /** The id that has to be operated before this element can be
+   *  (SPEC.md 4.2, since 2.7.0). click() still refuses the element
+   *  while it is hidden, and names this id when it does. */
+  undrivable_until?: string;
   [k: string]: unknown;
 }
 

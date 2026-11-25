@@ -166,6 +166,51 @@ plugin manifest, finds the verb `save`, and emits
   sub-collections; same semantics as `elements[]` filtered by
   role. Demos pick the shape that reads cleanest to humans.
 
+#### `undrivable_until` -- a gated surface, declared (2.7.0)
+
+An `elements[]` entry MAY carry `undrivable_until: '<nac_id>'`:
+the id of the element that has to be operated before this one can
+be. It is the honest declaration for a surface that is painted and
+declared but lives behind a closed panel, a collapsed drawer or a
+step that has not been reached yet.
+
+```js
+elements: [
+  { id: 'chat.toggle', role: 'action', actions: [{ verb: 'open' }] },
+  { id: 'chat.send',   role: 'action', actions: [{ verb: 'send' }],
+    undrivable_until: 'chat.toggle' }
+]
+```
+
+Three things follow, and none of them loosens anything:
+
+- `NAC.click()` still **refuses** the element while it is hidden.
+  It really is unreachable, and pretending otherwise is the silent
+  damage this protocol exists to remove. What changes is the
+  rejection: `NacError('hidden')` now carries `.gate` and a
+  message naming the id to operate first, and
+  `nac:command:rejected` carries the same in `detail.gate`.
+- `NAC.validate_global({probe: true})` stops reporting it as
+  `nac_id_declared_not_reachable` and reports it in the `gated`
+  bucket as `nac_id_undrivable_until_gate` (severity `info`),
+  which is not a finding (section 10.1).
+- the declaration is **checked**. If `undrivable_until` names an id
+  that is not a usable way in -- no manifest declares it, it is not
+  mounted, it is on two nodes so `find()` picks by document order, or
+  it is itself unreachable -- the validator reports
+  `nac_id_undrivable_gate_unusable` at severity **error**, with
+  `gate_problem` saying which of the four it is. That is a harder
+  finding than the warn it replaced. A promised way in that does not
+  open is worse than no promise, because an agent will wait for it.
+
+Absent the field nothing changes, so every manifest published before
+2.7.0 keeps the behaviour it had. The field was added because this
+project's own landing page had no way to express it: the probe
+reported seven correct and useless findings for a chat panel that is
+closed on purpose, and the only alternatives were to stop declaring
+the surface -- worse for the agent -- or to stop painting it until
+opened, which is a rewrite of a published widget (audit N-39).
+
 ### 4.3 i18n
 
 Every `label_i18n` MUST cover all 10 NAC3 locales:
@@ -1249,7 +1294,13 @@ without parsing a message:
                  severity: 'error', nac_id, count, plugin, hint }],
   unreachable:
               [{ code: 'nac_id_declared_not_reachable',
-                 severity: 'warn', nac_id, reason, plugin, hint }],
+                 severity: 'warn', nac_id, reason, plugin, hint },
+               { code: 'nac_id_undrivable_gate_unusable',
+                 severity: 'error', nac_id, reason, gate,
+                 gate_problem, plugin, hint }],
+  gated:      [{ code: 'nac_id_undrivable_until_gate',
+                 severity: 'info', nac_id, reason, gate, plugin,
+                 hint }],
   convention_violations:
               [{ code: 'nac_id_missing_plugin_prefix',
                  severity: 'warn', nac_id, plugin, hint }],
@@ -1263,12 +1314,19 @@ without parsing a message:
 }
 ```
 
-The seven codes, their severity and what to do about each are
+The codes, their severity and what to do about each are
 published as data at `api/latest/findings.json`, under
 `global_buckets`. Finding codes are stable across patch releases;
 new codes only in minor bumps, and a code is never reused for a
-different condition (section 12, promise 4). The last two arrived in
+different condition (section 12, promise 4). The last four arrived in
 2.7.0 and are reported only when the validator is asked to probe.
+
+**`gated` is not a findings bucket.** An element that declares what
+opens it is keeping the contract, not breaking it, so `gated` is
+excluded from `ok`, from `has_errors` and from the "zero findings"
+threshold of conformance level 3 (section 8). It is reported because
+an agent reading a validation report is exactly who needs to know
+that an id it can see needs a panel opened first.
 
 **The `probe` option (2.7.0).** `probe: false` is the default and is
 the whole of what 2.5 did: compare the registered manifests against

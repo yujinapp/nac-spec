@@ -243,7 +243,7 @@ await NAC.click_by_verb(<span class="string">'invoice'</span>, <span class="stri
 
 <span class="comment">// or via CDN, pinned and verified:</span>
 &lt;script src=<span class="string">"https://yujin.app/nac-spec/js/2.7.0/nac.js"</span>
-        integrity=<span class="string">"sha384-mMTr8WfwOzpwxqguIXp4iu46sWZheWuHEe69eTsCSHl6arfJFzaLnq87sgqa4V2T"</span>
+        integrity=<span class="string">"sha384-sDQUt0foTYqgPJunxehWLXa/VcImzNkn9fH4ws4YICO7izh9rgB69r9CU1uGH1lr"</span>
         crossorigin=<span class="string">"anonymous"</span>&gt;&lt;/script&gt;
 
 <span class="comment"># do not take that hash on faith — recompute it. One line, no dependencies:</span>
@@ -637,7 +637,7 @@ node -e "const c=require('crypto'),f=require('fs');console.log('sha384-'+c.creat
   </div>
 </aside>
 
-<script src="js/2.7.0/nac.js" integrity="sha384-mMTr8WfwOzpwxqguIXp4iu46sWZheWuHEe69eTsCSHl6arfJFzaLnq87sgqa4V2T" crossorigin="anonymous"></script>
+<script src="js/2.7.0/nac.js" integrity="sha384-sDQUt0foTYqgPJunxehWLXa/VcImzNkn9fH4ws4YICO7izh9rgB69r9CU1uGH1lr" crossorigin="anonymous"></script>
 <script src="js/nac-v2-extensions.js" integrity="sha384-0c9WTQhKZUOOUuiAXhPGWKEVCvQpEEev5yL9QWQOsdSHPIS3xs3fExPMyhXwsYN2" crossorigin="anonymous"></script>
 <script src="js/nac-chat-client.js" integrity="sha384-kyfXGIR/+ie9XJX7oWH/Qio+/VaTWnpnQh83ZtdHqMNMoiS7FzzRuRYg4MI6M59Z" crossorigin="anonymous"></script>
 <script src="i18n.js" defer></script>
@@ -775,33 +775,49 @@ node -e "const c=require('crypto'),f=require('fs');console.log('sha384-'+c.creat
 
     /* Chat plugin manifest -- registered separately so chat is its own plugin
        scope. The aside above paints seven data-nac-ids; an element painted and
-       not declared is invisible to an agent that does what the protocol says. */
+       not declared is invisible to an agent that does what the protocol says.
+
+       All seven carry `undrivable_until` (2.7.0): the panel stays behind
+       aria-hidden until nac_landing.chat.toggle is operated, and until 2.7.0
+       the protocol had no way to say so. The probe reported seven
+       nac_id_declared_not_reachable findings -- correct, and useless to
+       everybody: an agent read seven addressable ids, got NacError('hidden')
+       and had nothing to do about it. Declaring the gate turns the finding
+       into information (it moves to the `gated` bucket, which is not a
+       finding) and makes click() name the gate when it refuses. */
     NAC.register({
       plugin_slug: 'chat',
       version: '2.7.0',
       nac_version: '2.5',
       elements: [
         { id: 'chat.lang', role: 'field',
+          undrivable_until: 'nac_landing.chat.toggle',
           label_i18n: li('Idioma del chat','Chat language','Idioma do chat','Langue du chat','Lingua del chat','Chat-Sprache','チャット言語','聊天语言','chat ki bhasha','لغة المحادثة') },
         { id: 'chat.tts', role: 'action',
+          undrivable_until: 'nac_landing.chat.toggle',
           actions: [{ verb: 'toggle_tts',
             label_i18n: li('Activar voz','Toggle TTS','Alternar TTS','Activer TTS','Attiva TTS','TTS umschalten','TTS切替','切换 TTS','TTS','TTS') }],
           label_i18n: li('TTS','TTS','TTS','TTS','TTS','TTS','TTS','TTS','TTS','TTS') },
         { id: 'chat.mic', role: 'action',
+          undrivable_until: 'nac_landing.chat.toggle',
           actions: [{ verb: 'push_to_talk',
             label_i18n: li('Hablar','Push to talk','Falar','Parler','Parla','Sprechen','話す','说话','bole','تحدث') }],
           label_i18n: li('Microfono','Mic','Microfone','Micro','Microfono','Mikrofon','マイク','麦克风','mic','ميكروفون') },
         { id: 'chat.voice.always_on', role: 'action',
+          undrivable_until: 'nac_landing.chat.toggle',
           actions: [{ verb: 'toggle_handsfree',
             label_i18n: li('Manos libres','Hands-free','Maos livres','Mains libres','Mani libere','Freisprechen','ハンズフリー','免提','hands free','بدون يدين') }],
           label_i18n: li('Manos libres','Hands-free','Maos livres','Mains libres','Mani libere','Freisprechen','ハンズフリー','免提','hands free','بدون يدين') },
         { id: 'chat.input', role: 'field',
+          undrivable_until: 'nac_landing.chat.toggle',
           label_i18n: li('Mensaje','Message','Mensagem','Message','Messaggio','Nachricht','メッセージ','消息','sandesh','رسالة') },
         { id: 'chat.send', role: 'action',
+          undrivable_until: 'nac_landing.chat.toggle',
           actions: [{ verb: 'send',
             label_i18n: li('Enviar','Send','Enviar','Envoyer','Invia','Senden','送信','发送','bheje','إرسال') }],
           label_i18n: li('Enviar','Send','Enviar','Envoyer','Invia','Senden','送信','发送','bheje','إرسال') },
         { id: 'chat.log', role: 'region',
+          undrivable_until: 'nac_landing.chat.toggle',
           label_i18n: li('Conversacion','Conversation','Conversacao','Conversation','Conversazione','Unterhaltung','会話','对话','baat','محادثة') }
       ]
     });

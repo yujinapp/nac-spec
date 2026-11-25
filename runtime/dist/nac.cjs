@@ -1609,6 +1609,60 @@ const _g = typeof globalThis !== 'undefined' ? globalThis : (typeof window !== '
     return null;
   }
 
+  /* 2.7.0 -- `undrivable_until`, the declaration of a gated surface.
+
+     THE DEFECT IT ANSWERS, measured on this project's own landing page
+     on 2026-11-25 with the probe that 2.7.0 added:
+     `validate_global({probe: true})` reported seven
+     nac_id_declared_not_reachable findings -- chat.lang, chat.tts,
+     chat.mic, chat.voice.always_on, chat.log, chat.input, chat.send.
+     All seven are real, all seven are declared, and all seven live
+     inside a panel that stays behind `aria-hidden="true"` until
+     somebody opens it.
+
+     Before this field the protocol had no way to say that, so the two
+     parties both lost. An AGENT read a manifest advertising seven
+     addressable ids, called click() on one of them and got
+     NacError('hidden') with nothing to do about it -- the surface
+     exists, is declared, and the one thing it needed to know (open the
+     panel first) was the one thing nobody wrote down. And an AUTHOR
+     with a legitimately gated panel had no honest way to reach
+     conformance level 3, which asks for zero findings: the only moves
+     available were to stop declaring the surface (worse for the agent)
+     or to stop painting it until opened (a rewrite of the widget).
+
+     So an element may now declare the id that opens it:
+
+       { id: 'chat.mic', role: 'action',
+         undrivable_until: 'nac_landing.chat.toggle' }
+
+     and three things follow. The probe stops calling it a defect and
+     reports it in its own `gated` bucket, which is NOT a finding.
+     click() still refuses it while it is hidden -- the element really
+     is unreachable, and failing closed is the whole point -- but the
+     rejection now NAMES the gate, so the agent's next move is in the
+     error it just got. And the declaration is checked: a gate that is
+     not declared, not mounted, or itself unreachable is an ERROR, a
+     harder finding than the warn it replaces. A promised way in that
+     does not open is worse than no promise, because an agent will
+     wait for it.
+
+     Fail-closed by construction: no field means no change, for every
+     page already published. */
+  function _resolveGate(nac_id) {
+    for (const slug in _manifests) {
+      const m = _manifests[slug];
+      if (!m) continue;
+      const all = (m.elements || []).concat(m.tabs || []);
+      for (let i = 0; i < all.length; i++) {
+        const e = all[i];
+        if (!e || e.id !== nac_id) continue;
+        return e.undrivable_until ? String(e.undrivable_until) : null;
+      }
+    }
+    return null;
+  }
+
   function _hasCapability(cap) {
     if (!cap) return true;
     if (Array.isArray(cap)) {
@@ -3455,15 +3509,52 @@ const _g = typeof globalThis !== 'undefined' ? globalThis : (typeof window !== '
       var rect = el.getBoundingClientRect();
       hiddenByLayout = (rect.width === 0 && rect.height === 0);
     }
-    if (hiddenByAria || hiddenByLayout) {
+    /* 2.7.0: the ANCESTOR reasons too, through the same function the
+       probe uses.
+
+       Found on 2026-11-25 by the suite written for undrivable_until.
+       The two checks above read the element ITSELF, while
+       validate_global's probe reads `closest('[aria-hidden="true"]')`,
+       `closest('[inert]')` and the computed style -- so the two
+       disagreed about a button inside a hidden PANEL, which is the
+       commonest shape there is. And section 10.1 publishes the
+       agreement as a fact: the unreachable bucket is "exactly what
+       NAC.click() refuses with NacError('hidden')". It was not. The
+       probe called the seven chat ids of this project's own landing
+       page unreachable and click() would have fired into the closed
+       panel, where the host handler never runs and the agent waits out
+       the five-second completion timeout for a click nobody could
+       see -- the silent damage, arriving as a timeout instead of a
+       reason. _probeUnreachable IS the definition now, for the verb
+       and for the validator, so a disagreement between them is not
+       expressible. Decided rather than registered because the
+       normative text already promised this behaviour and the code was
+       the half that was wrong (working agreement rule 10; the owner
+       delegated the call for this session on 2026-11-25). */
+    var hiddenByAncestor = _probeUnreachable(el);
+    if (hiddenByAria || hiddenByLayout || hiddenByAncestor) {
+      /* 2.7.0: if the manifest declared what opens this element, the
+         rejection carries it. The refusal itself does not change --
+         the element is hidden and clicking it would be a lie -- but an
+         agent that gets "open nac_landing.chat.toggle first" has its
+         next move, and one that gets "is not visible" has nothing.
+         That gap was measured on this project's own landing page:
+         seven declared ids behind a closed panel. */
+      var gateId = _resolveGate(nac_id);
+      var msg = 'Element ' + nac_id + ' is not visible'
+        + (gateId ? ': it is declared undrivable until "' + gateId
+          + '" is operated -- do that first, then retry' : '');
       _emitCommandRejected({
         command_method: 'click',
         command_target: nac_id,
         reason: 'hidden',
-        message: 'Element ' + nac_id + ' is not visible',
+        message: msg,
+        gate: gateId || undefined,
         source: (opts && opts.source) || undefined,
       });
-      throw NacError('hidden', 'Element ' + nac_id + ' is not visible');
+      var hiddenErr = NacError('hidden', msg);
+      if (gateId) hiddenErr.gate = gateId;
+      throw hiddenErr;
     }
     /* v1.9.0 ARIA preflight (sec 7.3.3): inert ancestor + aria-busy
        block click before the host handler runs. Disabled is already
@@ -5016,6 +5107,14 @@ const _g = typeof globalThis !== 'undefined' ? globalThis : (typeof window !== '
       unmounted:  [],
       ambiguous:  [],
       unreachable: [],
+      /* 2.7.0: declared-and-gated surfaces. This bucket is NOT a
+         findings bucket -- an element that declares what opens it is
+         keeping the contract, not breaking it -- and like the two
+         probe buckets above it is always present and empty unless the
+         caller asked to probe. It is reported because an agent reading
+         the validation output is exactly who needs to know that four
+         of these ids need a panel opened first. */
+      gated:      [],
       convention_violations: [],
       /* v2.5 / RFC V24-01: plugin slug uniqueness findings live in
          their own bucket so CI integrations can gate on them
@@ -5134,13 +5233,55 @@ const _g = typeof globalThis !== 'undefined' ? globalThis : (typeof window !== '
         if (nodes.length === 1) {
           const why = _probeUnreachable(nodes[0]);
           if (why) {
-            out.unreachable.push({
-              code:     'nac_id_declared_not_reachable',
-              severity: 'warn',
-              nac_id: id, reason: why,
-              plugin: idIndex[id][0],
-              hint:   'click() would reject this id with NacError(hidden)',
-            });
+            /* 2.7.0: a surface that DECLARES what opens it is not a
+               defect -- it is a gated surface, and the agent now has
+               its next move. The declaration is only honoured when the
+               gate itself holds up; see _resolveGate. */
+            const gate = _resolveGate(id);
+            const gateNodes = gate ? (domNodes[gate] || []) : [];
+            /* The four ways a declared gate fails to be a way in. They
+               are separate values because they are separate fixes: one
+               is a manifest that forgot the gate, one is a view that
+               has not mounted it, one is an id on two nodes -- where
+               find() picks by document order, so "operate the gate"
+               does not name one thing -- and one is a gate behind its
+               own closed container. */
+            const gateBad = !gate ? null
+              : (!idIndex[gate] ? 'gate_not_declared'
+                : (gateNodes.length === 0 ? 'gate_not_mounted'
+                  : (gateNodes.length >= 2 ? 'gate_ambiguous'
+                    : (_probeUnreachable(gateNodes[0]) ? 'gate_not_reachable'
+                      : null))));
+            if (gate && !gateBad) {
+              out.gated.push({
+                code:     'nac_id_undrivable_until_gate',
+                severity: 'info',
+                nac_id: id, reason: why, gate: gate,
+                plugin: idIndex[id][0],
+                hint:   'declared as undrivable until "' + gate + '" is operated; '
+                      + 'click() refuses it until then and says so',
+              });
+            } else if (gate) {
+              out.unreachable.push({
+                code:     'nac_id_undrivable_gate_unusable',
+                severity: 'error',
+                nac_id: id, reason: why, gate: gate, gate_problem: gateBad,
+                plugin: idIndex[id][0],
+                hint:   'undrivable_until names "' + gate + '", and that gate is '
+                      + gateBad.replace(/_/g, ' ') + ' -- a promised way in that '
+                      + 'does not open is worse than none, an agent waits for it',
+              });
+            } else {
+              out.unreachable.push({
+                code:     'nac_id_declared_not_reachable',
+                severity: 'warn',
+                nac_id: id, reason: why,
+                plugin: idIndex[id][0],
+                hint:   'click() would reject this id with NacError(hidden). If the '
+                      + 'surface is gated on purpose, declare undrivable_until with '
+                      + 'the id that opens it',
+              });
+            }
           }
         }
       }

@@ -133,6 +133,64 @@ ok('scanPage counts ids rather than guessing',
 ok('isDirty is false for a page with nothing wrong',
   !isDirty(scanPage('<p data-nac-id="a"></p>')));
 
+/* 8. THE CORRECTION OF 2026-11-25: a page that DOCUMENTS the attribute
+      is not using it. The first version of this gate matched the text
+      anywhere in the file, so four pages sat on the exemption list for
+      a defect they do not have: docs/MANUAL_NAC3_FEATURES.html scanned
+      as 24 ids with three duplicates and paints ZERO in a real browser,
+      and demos/v24-04 scanned as 6 with two duplicates and paints 3,
+      because a querySelector string is not an element either.
+
+      Each of these five is a shape that was measured in the tree, not
+      an invention. The parity between this scanner and what a browser
+      paints is measured page by page by e2e/page-ids-browser-parity.mjs
+      -- these cases are the unit-sized version of that claim. */
+const inCode = scanPage(
+  '<td><code>data-nac-id="invoice.save"</code> -- a dotted path</td>'
+  + '<td><code>data-nac-id="invoice.save"</code> -- again, in prose</td>');
+ok('an id quoted inside <code> is prose about the attribute, not a use of it',
+  inCode.id_count === 0 && inCode.duplicate_ids.length === 0,
+  JSON.stringify(inCode.duplicate_ids));
+
+const inPre = scanPage(
+  '<pre>&lt;button data-nac-id="invoice.save"&gt;&lt;/button&gt;\n'
+  + '&lt;button data-nac-id="invoice.save"&gt;&lt;/button&gt;</pre>');
+ok('an escaped code sample inside <pre> is not counted either',
+  inPre.id_count === 0, String(inPre.id_count));
+
+const inScript = scanPage(
+  '<button data-nac-id="counter.add"></button>'
+  + '<script>document.querySelectorAll(\'[data-nac-id="counter.add"], '
+  + '[data-nac-id="counter.reset"]\').forEach(function(b){});</script>');
+ok('a selector string inside <script> is not an element',
+  inScript.id_count === 1 && inScript.duplicate_ids.length === 0,
+  inScript.id_count + ' ' + JSON.stringify(inScript.duplicate_ids));
+
+const mixed = scanPage(
+  '<h4 data-nac-id="m.h4.x" id="x">x</h4>'
+  + '<code>data-nac-id="m.h4.x"</code>'
+  + '<h4 data-nac-id="m.h4.x" id="x">x</h4>');
+ok('a REAL duplicate is still refused on a page that also documents ids',
+  mixed.id_count === 2 && mixed.duplicate_ids.length === 1
+    && mixed.duplicate_anchors.length === 1,
+  mixed.id_count + ' ' + JSON.stringify(mixed.duplicate_ids));
+
+ok('an HTML comment is not markup either',
+  scanPage('<!-- <p data-nac-id="ghost"></p> -->').id_count === 0);
+
+/* 9. And the ordering that let two of those four exemptions survive:
+      the gate used to skip a page with no ids BEFORE checking the
+      exemption list, so a page that paints nothing could sit on the
+      list forever. */
+w('documents-only.html',
+  '<td><code>data-nac-id="invoice.save"</code></td>'
+  + '<td><code>data-nac-id="invoice.save"</code></td>');
+const a5 = auditTree(tmp, new Map([['documents-only.html', 'wrong on purpose']]));
+ok('an exemption on a page that paints NO id at all is refused',
+  a5.problems.some((p) => p.where === 'documents-only.html'
+    && p.kind === 'stale_exemption'),
+  JSON.stringify(a5.problems.map((p) => p.where + ':' + p.kind)));
+
 fs.rmSync(tmp, { recursive: true, force: true });
 
 console.log('');

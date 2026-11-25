@@ -152,17 +152,54 @@ action 并点击它。同一个插件下多个 action 共用同一个动词是�
 - `fields[]`、`actions[]`、`kpis[]`、`data_tables[]` -- 带类型的子集合;
   语义与按角色过滤后的 `elements[]` 相同。演示会选择对人最易读的写法。
 
-<!-- u 3a8b6f4f8129 | 9 4.3 i18n | heading -->
+<!-- u 861bb13de4fc | 9 `undrivable_until` -- a gated surface, declared (2.7.0) | heading -->
+#### `undrivable_until` -- 已声明的受闸操作面 (2.7.0)
+
+<!-- u 028323761f17 | 9 `undrivable_until` -- a gated surface, declared (2.7.0) | prose -->
+`elements[]` 的条目可以携带 `undrivable_until: '<nac_id>'`:在操作
+本元素之前必须先操作的那个元素的 id。对于已经绘制、也已经声明,但位
+于关闭的面板、折叠的抽屉或尚未到达的步骤之后的操作面,这就是诚实的
+声明方式。
+
+<!-- u 3b4fa5a36825 | 9 `undrivable_until` -- a gated surface, declared (2.7.0) | prose -->
+由此得出三件事,而其中没有一件放松了任何约束:
+
+<!-- u f19302d0ce42 | 9 `undrivable_until` -- a gated surface, declared (2.7.0) | prose -->
+- 只要元素仍然隐藏,`NAC.click()` 依然**拒绝**它。该元素确实无法触
+  及,假装并非如此,正是本协议为之存在、要消除的那种静默损害。改变
+  的是拒绝本身:`NacError('hidden')` 现在携带 `.gate`,并给出一条
+  指名先操作哪个 id 的消息,`nac:command:rejected` 在 `detail.gate`
+  里携带同样的内容。
+- `NAC.validate_global({probe: true})` 不再把它报成
+  `nac_id_declared_not_reachable`,而是报在 `gated` 这一桶里,代码
+  为 `nac_id_undrivable_until_gate`(严重程度 `info`),而这不是一
+  条发现(第 10.1 节)。
+- 该声明会被**检查**。如果 `undrivable_until` 指名的 id 并不是一个
+  可用的入口 --- 没有任何清单声明它、它没有挂载、它出现在两个节点上
+  因而 `find()` 只能按文档顺序挑选、或者它本身也无法触及 --- 校验器
+  就报出 `nac_id_undrivable_gate_unusable`,严重程度为 **error**,
+  并由 `gate_problem` 说明是四者中的哪一种。这比它所替代的那条警告
+  更硬。承诺了一个打不开的入口,比什么都不承诺更糟,因为智能体会一
+  直等它。
+
+<!-- u 0256a2626323 | 9 `undrivable_until` -- a gated surface, declared (2.7.0) | prose -->
+没有这个字段,一切照旧,因此 2.7.0 之前发布的每一份清单都保持原有
+行为。加入这个字段,是因为本项目自己的首页无法表达它:探查对一个
+故意关闭的聊天面板报出了七条正确却毫无用处的发现,而仅有的两个替代
+做法是不再声明该操作面 -- 对智能体更糟 -- 或者在打开之前不绘制它,
+而后者等于重写一个已发布的组件(审计 N-39)。
+
+<!-- u 3a8b6f4f8129 | 10 4.3 i18n | heading -->
 ### 4.3 i18n
 
-<!-- u 6a665e6998c7 | 9 4.3 i18n | prose -->
+<!-- u 6a665e6998c7 | 10 4.3 i18n | prose -->
 每个 `label_i18n` 都必须覆盖 NAC3 的全部 10 个区域设置:
 
-<!-- u fa9df7559758 | 9 4.3 i18n | prose -->
+<!-- u fa9df7559758 | 10 4.3 i18n | prose -->
 在 `NAC.autoRegister.watch()` 上使用 `i18n_strict: 'permissive'` 允许在
 棕地迁移期间只做部分覆盖; 生产用的清单应当提供全部 10 个区域设置。
 
-<!-- u 8e091f9449e8 | 9 4.3 i18n | prose -->
+<!-- u 8e091f9449e8 | 10 4.3 i18n | prose -->
 **覆盖不完整时的回退链(自 2.7.0 起为规范)。** 覆盖了 10 个 locale 的
 清单永远走不到这条规则;没有覆盖的会走到。当被要求给出某个 locale 的
 标签而映射里没有时,运行时按这个顺序回答:**请求的 locale,然后 `es`,
@@ -173,63 +210,63 @@ action 并点击它。同一个插件下多个 action 共用同一个动词是�
 4.3.2 节相矛盾:那一节讲的是「本文档」的语言,而不是宿主自己的目录提
 供哪一个字符串。
 
-<!-- u 672b32007192 | 10 4.3.1 What the ten locales are a requirement ON | heading -->
+<!-- u 672b32007192 | 11 4.3.1 What the ten locales are a requirement ON | heading -->
 #### 4.3.1 十个区域设置这项要求落在谁身上
 
-<!-- u e01d2e357587 | 10 4.3.1 What the ten locales are a requirement ON | prose -->
+<!-- u e01d2e357587 | 11 4.3.1 What the ten locales are a requirement ON | prose -->
 上面那项要求落在**采用方的清单**上, 也就是代理读取、用来以用户语言
 称呼元素的那张 `label_i18n` 映射表。它**不是**对本文档语言的要求, 并且
 NAC3 中没有任何内容强制一个实现用十种语言发布自己的文档。
 
-<!-- u 6345c3141c02 | 11 4.3.2 Normative language of this specification | heading -->
+<!-- u 6345c3141c02 | 12 4.3.2 Normative language of this specification | heading -->
 #### 4.3.2 本规范的规范性语言
 
-<!-- u 0496b01c0221 | 11 4.3.2 Normative language of this specification | prose -->
+<!-- u 0496b01c0221 | 12 4.3.2 Normative language of this specification | prose -->
 NAC3 的规范性文本是**英文**的那一份: 规范仓库根目录下的 `SPEC.md`,
 渲染在 `https://yujin.app/nac-spec/SPEC.html`。
 
-<!-- u 5ac523ec3a00 | 11 4.3.2 Normative language of this specification | prose -->
+<!-- u 5ac523ec3a00 | 12 4.3.2 Normative language of this specification | prose -->
 本规范也以机器翻译的形式发布在 `i18n/<locale>/SPEC.md` 下。那些译文
 **不具规范性**。每一份都在读者看得见的横幅里, 以及在机器可读的前置数据
 里, 声明它翻译的是英文的哪一个修订, 以及覆盖了其中多少; 横幅是必须的,
 而一份没有横幅的已发布译文是发布的缺陷, 不是翻译的缺陷。当译文与英文
 文本不一致时, 以英文文本为准, 而一项合规声明是针对英文文本的声明。
 
-<!-- u 22e3daff7a29 | 11 4.3.2 Normative language of this specification | prose -->
+<!-- u 22e3daff7a29 | 12 4.3.2 Normative language of this specification | prose -->
 落后于英文的译文**绝不阻挡英文的发布**。规范性文本准备好了就发布; 过时的
 译文会被逐条报告, 而版本照常发出。九个机器产物对它们所翻译的文档没有
 否决权。直到 2.5.1 为止, 这九份覆盖 83 节中的 34 节, 而没有任何地方说明
 这一点; 现在它们由每种语言各自的存储生成, 流程见
 `docs/TRANSLATION_PASS.md`。
 
-<!-- u a168e1e445ba | 12 5. Public API | heading -->
+<!-- u a168e1e445ba | 13 5. Public API | heading -->
 ## 5. 公开 API
 
-<!-- u e99a6820076b | 13 5.1 Imperative | heading -->
+<!-- u e99a6820076b | 14 5.1 Imperative | heading -->
 ### 5.1 命令式
 
-<!-- u 935555476ddb | 14 5.1.1 Conformance helper (v2.2) | heading -->
+<!-- u 935555476ddb | 15 5.1.1 Conformance helper (v2.2) | heading -->
 ### 5.1.1 合规辅助函数 (v2.2)
 
-<!-- u 61773eab5781 | 14 5.1.1 Conformance helper (v2.2) | prose -->
+<!-- u 61773eab5781 | 15 5.1.1 Conformance helper (v2.2) | prose -->
 `NAC.bindAction(el, handler, ctx)` 是符合本规范的点击处理函数接线方式。
 处理函数运行之后 (同步、抛出异常或 Promise), 它会自动发出
 `nac:action:succeeded` (或 `:failed`)。它返回一个解绑函数。只要宿主
 支持, 就用它来代替裸的 `addEventListener('click', ...)`; 棕地代码仍然
 可以像以前那样手动发事件。
 
-<!-- u f3cb221e90bf | 15 5.1.3 Field editor (v2.3) | heading -->
+<!-- u f3cb221e90bf | 16 5.1.3 Field editor (v2.3) | heading -->
 ### 5.1.3 字段编辑器 (v2.3)
 
-<!-- u d53a2b25eb60 | 15 5.1.3 Field editor (v2.3) | prose -->
+<!-- u d53a2b25eb60 | 16 5.1.3 Field editor (v2.3) | prose -->
 `NAC.edit_field(nac_id)` 打开一个模态框, 让人 (或代替他的代理) 用类似
 文字处理软件的工具编辑任意文本字段:
 
-<!-- u 7bdd9e99f71e | 15 5.1.3 Field editor (v2.3) | prose -->
+<!-- u 7bdd9e99f71e | 16 5.1.3 Field editor (v2.3) | prose -->
 这个模态框以 `plugin_slug='nac_editor'` 注册, 带有下面这些可由 NAC3
 调用的动词:
 
-<!-- u 223097f9e322 | 15 5.1.3 Field editor (v2.3) | prose -->
+<!-- u 223097f9e322 | 16 5.1.3 Field editor (v2.3) | prose -->
 | 动词 | 效果 |
 |------|--------|
 | `select_word` | 选中光标处的词 |
@@ -241,17 +278,17 @@ NAC3 的规范性文本是**英文**的那一份: 规范仓库根目录下的 `S
 | `save` | 写回源字段, 派发 input 与 change 事件, 关闭 |
 | `cancel` | 丢弃, 关闭 |
 
-<!-- u 9b5784a95c17 | 15 5.1.3 Field editor (v2.3) | prose -->
+<!-- u 9b5784a95c17 | 16 5.1.3 Field editor (v2.3) | prose -->
 Esc 关闭 (取消)。Ctrl/Cmd+Enter 保存。点击遮罩背景取消。
 
-<!-- u 4a9ebc2b57dd | 15 5.1.3 Field editor (v2.3) | prose -->
+<!-- u 4a9ebc2b57dd | 16 5.1.3 Field editor (v2.3) | prose -->
 本规范第 13 节将在 v2.3 把这个契约正式化; v2.2 的运行时已提供一个可用的
 参考实现, 让采用方今天就能接上。在任何字段上都可通过下面的方式使用:
 
-<!-- u 8aff4d81ab57 | 16 5.1.4 Action payload + invoke (v2.3) | heading -->
+<!-- u 8aff4d81ab57 | 17 5.1.4 Action payload + invoke (v2.3) | heading -->
 ### 5.1.4 动作载荷 + invoke (v2.3)
 
-<!-- u 8dbd703fb6af | 16 5.1.4 Action payload + invoke (v2.3) | prose -->
+<!-- u 8dbd703fb6af | 17 5.1.4 Action payload + invoke (v2.3) | prose -->
 NAC v2.2 的动作是点一下就走: 代理触发 `NAC.click(id)` 或
 `NAC.click_by_verb(plugin, verb)`, 宿主做它该做的事。这对"动词加状态"
 型的动作 (`save`、`cancel`、`submit`、`delete`) 成立, 但当一个动作需要
@@ -260,35 +297,35 @@ NAC v2.2 的动作是点一下就走: 代理触发 `NAC.click(id)` 或
 `translate(text, target_lang)`。宿主没有办法通过一次合成点击接收代理的
 载荷。
 
-<!-- u 121175aff245 | 16 5.1.4 Action payload + invoke (v2.3) | prose -->
+<!-- u 121175aff245 | 17 5.1.4 Action payload + invoke (v2.3) | prose -->
 v2.3 补上了这个缺口。契约是叠加式的: 点击式的动词照旧工作, 不受影响。
 
-<!-- u 1e70a9ba51ec | 16 5.1.4 Action payload + invoke (v2.3) | prose -->
+<!-- u 1e70a9ba51ec | 17 5.1.4 Action payload + invoke (v2.3) | prose -->
 `NAC.invoke` 在宿主元素上派发一个 `nac:action:requested` 的
 `CustomEvent` (冒泡到 document), 内容是:
 
-<!-- u af505024f97e | 16 5.1.4 Action payload + invoke (v2.3) | prose -->
+<!-- u af505024f97e | 17 5.1.4 Action payload + invoke (v2.3) | prose -->
 宿主监听 `nac:action:requested`, 处理载荷, 然后在 detail 中带上同一个
 `request_id` 发出 `nac:action:succeeded` (或 `nac:action:failed`)。
 运行时按 `request_id` 关联, 并解决代理的 Promise。
 
-<!-- u abc54909999b | 16 5.1.4 Action payload + invoke (v2.3) | prose -->
+<!-- u abc54909999b | 17 5.1.4 Action payload + invoke (v2.3) | prose -->
 默认超时是 **30 秒** (点击是 5 s)。可以用 `opts.timeout` 覆盖。超时时
 Promise 会以 `NacError('timeout', ...)` 被拒绝。和点击一样, 超时意味着
 真正的失败: 除非调用方通过别的通道拿到了副作用的证据, 否则必须按失败
 对待。
 
-<!-- u f20ea060f5a1 | 16 5.1.4 Action payload + invoke (v2.3) | prose -->
+<!-- u f20ea060f5a1 | 17 5.1.4 Action payload + invoke (v2.3) | prose -->
 `NAC.utter(id, opts)` 是最常用的带载荷动词的便捷快捷方式。它等价于:
 
-<!-- u 494cdb0b8183 | 17 Manifest declaration | heading -->
+<!-- u 494cdb0b8183 | 18 Manifest declaration | heading -->
 #### 在清单中的声明
 
-<!-- u 237fe9674ed4 | 17 Manifest declaration | prose -->
+<!-- u 237fe9674ed4 | 18 Manifest declaration | prose -->
 一个带载荷的动作, 会在它的清单条目里声明该载荷的模式, 以便追溯和
 配套工具使用:
 
-<!-- u 6332c86c203d | 17 Manifest declaration | prose -->
+<!-- u 6332c86c203d | 18 Manifest declaration | prose -->
 `payload_schema` 在 **v2.5 时仍只是信息性的**, 参考运行时根本不读它:
 这个字段在清单里会被接受, 会随 `NAC.manifest()` 一起带走, 但从不与
 任何东西对照校验。`NAC.STRICT_VALIDATION` -- 它的默认值确实在 2.3.0
@@ -296,12 +333,12 @@ Promise 会以 `NacError('timeout', ...)` 被拒绝。和点击一样, 超时意
 载荷。所以代理不得因为声明了模式就假定载荷已被检查: 今天唯一发生的
 校验, 是代理在发送之前自己做的那一次。
 
-<!-- u 5f7dd2251b4c | 17 Manifest declaration | prose -->
+<!-- u 5f7dd2251b4c | 18 Manifest declaration | prose -->
 这些模式是刻意保持简单的 (形状像 JSON-Schema 的一个子集), 好让运行时
 不必携带完整的 JSON-Schema 校验器就能校验, 而这仍然是将来真正强制时的
 设计意图。
 
-<!-- u ae2f311ea77f | 17 Manifest declaration | prose -->
+<!-- u ae2f311ea77f | 18 Manifest declaration | prose -->
 本节此前的一次修订曾承诺,在 2.4 版把模式的语法形式化,并把强制作为
 默认行为。**这在 2.4 没有发生,直到 2.5 也没有发生。** 这句话是被删
 除,而不是重新标注日期:一个带着版本号的承诺,过了那个版本还立在那
@@ -310,24 +347,24 @@ Promise 会以 `NacError('timeout', ...)` 被拒绝。和点击一样, 超时意
 议,第 13 节的那一行记录了决定及其理由。代理把这个字段读作宿主期待什
 么的「文档」,绝不读作有人检查过的保证。
 
-<!-- u a8a904fe4f7c | 18 Disabled-state semantics (v2.3 hotfix from alpha.2) | heading -->
+<!-- u a8a904fe4f7c | 19 Disabled-state semantics (v2.3 hotfix from alpha.2) | heading -->
 #### 禁用状态的语义 (来自 alpha.2 的 v2.3 热修复)
 
-<!-- u 1c4abe1b856c | 18 Disabled-state semantics (v2.3 hotfix from alpha.2) | prose -->
+<!-- u 1c4abe1b856c | 19 Disabled-state semantics (v2.3 hotfix from alpha.2) | prose -->
 当目标元素设置了 `disabled` 或 `aria-disabled='true'` 时,
 `NAC.invoke` 并不拒绝。HTML 的 `disabled` 属性是界面层面的点击护栏;
 `invoke` 是一次带载荷的逻辑请求, 不是合成点击。需要根据界面状态拒绝
 一次 invoke 的宿主, 必须在自己的 `nac:action:requested` 监听器里做,
 并发出带有有意义错误码的 `nac:action:failed`。
 
-<!-- u 6840d6a4d6c1 | 18 Disabled-state semantics (v2.3 hotfix from alpha.2) | prose -->
+<!-- u 6840d6a4d6c1 | 19 Disabled-state semantics (v2.3 hotfix from alpha.2) | prose -->
 相对地, `NAC.click` 在被禁用的元素上仍然拒绝 (点击的语义被保留)。
 测试覆盖: `runtime/test/v23-invoke.mjs` T7/T8/T9。
 
-<!-- u 81d52460e217 | 19 Conformance: hosts that support invoke MUST | heading -->
+<!-- u 81d52460e217 | 20 Conformance: hosts that support invoke MUST | heading -->
 #### 合规: 支持 invoke 的宿主必须
 
-<!-- u 55f1c3270fad | 19 Conformance: hosts that support invoke MUST | prose -->
+<!-- u 55f1c3270fad | 20 Conformance: hosts that support invoke MUST | prose -->
 1. 在清单条目中声明 `actions[].payload_schema`。
 2. 监听 `nac:action:requested` (或使用按 `detail.action_id` +
    `detail.verb` 过滤的通用监听器)。
@@ -337,34 +374,34 @@ Promise 会以 `NacError('timeout', ...)` 被拒绝。和点击一样, 超时意
 4. 绝不发出带着自己没有收到过的 `request_id` 的 `:succeeded` 事件
    (这可防止并发调用之间串台)。
 
-<!-- u baa88e13de62 | 19 Conformance: hosts that support invoke MUST | prose -->
+<!-- u baa88e13de62 | 20 Conformance: hosts that support invoke MUST | prose -->
 不支持 invoke 的宿主, 在 `NAC.click()` 和 `NAC.click_by_verb()` 之下
 照常运作。对没有 `actions[].payload_schema` 条目的宿主调用
 `NAC.invoke()` 的代理, 仍然会收到一个 `request_id`, 但运行时无法保证
 送达; 超时会在 30 s 后触发。
 
-<!-- u eeaad94068b6 | 20 Why this matters | heading -->
+<!-- u eeaad94068b6 | 21 Why this matters | heading -->
 #### 这为什么重要
 
-<!-- u 282e3ea6a073 | 20 Why this matters | prose -->
+<!-- u 282e3ea6a073 | 21 Why this matters | prose -->
 整个面向代理的表面不再是"一串按钮", 而成了"一串按钮 + 结构化输入"。
 一条语音广告变得可以用 NAC.invoke 调用。一个搜索框变得可以用
 NAC.invoke 调用。一次文件上传变得可以用 NAC.invoke 调用。同样的协议,
 同样的来源, 同样的确认语义。
 
-<!-- u 828f3eb13a49 | 20 Why this matters | prose -->
+<!-- u 828f3eb13a49 | 21 Why this matters | prose -->
 第一个参考采用方是 **Atlas Pro**: 它的元素 `atlas_pro_ad.mic` 同时
 声明了动词 `listen` (仅点击, 原有的) 和 `utter` (带载荷)。两种情况下都
 由同一个 `/parse` + `/tts` 的对话回路驱动; 有语音识别的代理调用
 `listen`, 有自己语言模型的代理调用 `utter`。
 
-<!-- u 3e2476dc9b6d | 21 Forward modalities (anticipated, no spec change require | heading -->
+<!-- u 3e2476dc9b6d | 22 Forward modalities (anticipated, no spec change require | heading -->
 #### 将来的模态 (已预计, 无需改规范)
 
-<!-- u 96e747f48094 | 21 Forward modalities (anticipated, no spec change require | prose -->
+<!-- u 96e747f48094 | 22 Forward modalities (anticipated, no spec change require | prose -->
 `invoke` 刻意与模态无关, 好让将来的输入族可以接进来而不破坏契约:
 
-<!-- u 7b40b2227261 | 21 Forward modalities (anticipated, no spec change require | prose -->
+<!-- u 7b40b2227261 | 22 Forward modalities (anticipated, no spec change require | prose -->
 | 模态 | 动词 (草拟)           | 载荷 (草拟)                                      |
 |----------|-----------------------|--------------------------------------------------|
 | 文本     | `utter`               | `{text, lang?}`                                  |
@@ -376,7 +413,7 @@ NAC.invoke 调用。一次文件上传变得可以用 NAC.invoke 调用。同样
 | 代码     | `apply_diff`          | `{file_path, unified_diff}`                      |
 | 语音     | `transcribe`          | `{audio_url \| data_url, lang?}`                 |
 
-<!-- u 93d49eb65964 | 21 Forward modalities (anticipated, no spec change require | prose -->
+<!-- u 93d49eb65964 | 22 Forward modalities (anticipated, no spec change require | prose -->
 每种模态都遵循同一套 `nac:action:requested` ->
 `nac:action:succeeded` / `:failed` 的事件协议, 同样的 `request_id`
 关联, 同样的超时语义。运行时保持小巧; 动词的词汇表按宿主与代理之间的
@@ -384,23 +421,23 @@ NAC.invoke 调用。一次文件上传变得可以用 NAC.invoke 调用。同样
 以后可以添加而不必重新制定规范, 因为每一个都只是 `invoke` 之上的一层
 薄包装。
 
-<!-- u 0b074c9e1737 | 22 5.1.5 Shadow DOM resolution -- open roots (v2.3) | heading -->
+<!-- u 0b074c9e1737 | 23 5.1.5 Shadow DOM resolution -- open roots (v2.3) | heading -->
 ### 5.1.5 shadow DOM 的解析 -- 开放的根 (v2.3)
 
-<!-- u 1636464273f9 | 22 5.1.5 Shadow DOM resolution -- open roots (v2.3) | prose -->
+<!-- u 1636464273f9 | 23 5.1.5 Shadow DOM resolution -- open roots (v2.3) | prose -->
 运行时会递归地穿过开放的 shadow 根来解析 `data-nac-id` 引用。页面可以
 用 `attachShadow({mode:'open'})` 挂载 Web Components, 在 shadow 树内部
 的元素上放 `data-nac-*` 属性, 而任何 NAC3 的调用方 (`NAC.click`、
 `NAC.fill`、`NAC.invoke` 等) 都能透明地解析到目标。
 
-<!-- u b3a1385f2a5d | 23 Resolution algorithm | heading -->
+<!-- u b3a1385f2a5d | 24 Resolution algorithm | heading -->
 #### 解析算法
 
-<!-- u 9b00de664df3 | 23 Resolution algorithm | prose -->
+<!-- u 9b00de664df3 | 24 Resolution algorithm | prose -->
 对于选择器 `S` (通常是 `[data-nac-id="..."]`) 与根 `R` (通常是
 `document`):
 
-<!-- u 5f20e7f1e3d3 | 23 Resolution algorithm | prose -->
+<!-- u 5f20e7f1e3d3 | 24 Resolution algorithm | prose -->
 1. `R.querySelector(S)` -> 若非 null, 立即返回。
 2. 对 `R` 的每个后代 `el`:
    - 若 `el.shadowRoot` 非 null (即开放的 shadow 根): 以
@@ -413,23 +450,23 @@ NAC.invoke 调用。一次文件上传变得可以用 NAC.invoke 调用。同样
 4. 遍历按 DOM 顺序逐层展开: 先兄弟, 后嵌套的 shadow。第一个匹配者
    胜出。
 
-<!-- u bde7cd44c2f1 | 24 Event propagation | heading -->
+<!-- u bde7cd44c2f1 | 25 Event propagation | heading -->
 #### 事件传播
 
-<!-- u 872114c02287 | 24 Event propagation | prose -->
+<!-- u 872114c02287 | 25 Event propagation | prose -->
 shadow 根内部的宿主发出的事件必须设置 `composed: true`, 文档层面的
 监听器才能收到。NAC3 的运行时已经用 `composed:true` 发出自己全部的
 事件; 手动发出 `nac:*` 事件的宿主代码也要负同样的责任。没有
 `composed:true` 的话, 事件会停在 shadow 的边界上, 运行时的关联机制
 永远看不到它。
 
-<!-- u 4fd85059ee08 | 25 Author responsibility | heading -->
+<!-- u 4fd85059ee08 | 26 Author responsibility | heading -->
 #### 组件作者的责任
 
-<!-- u fa8b14bc2a42 | 25 Author responsibility | prose -->
+<!-- u fa8b14bc2a42 | 26 Author responsibility | prose -->
 写组件的人需要:
 
-<!-- u 29626dc95548 | 25 Author responsibility | prose -->
+<!-- u 29626dc95548 | 26 Author responsibility | prose -->
 1. 在 shadow 根内部可操作的元素上放 `data-nac-id`、`data-nac-role`、
    `data-nac-action`。
 2. 在宿主为示意 NAC3 契约而发出的任何自定义事件上设置
@@ -437,53 +474,53 @@ shadow 根内部的宿主发出的事件必须设置 `composed: true`, 文档层
 3. 对需要被 shadow 隔离的元素避免使用 `<slot>` -- 放进插槽的节点活在
    light DOM 里, 并在那里被解析。
 
-<!-- u 818fc31bb7f1 | 25 Author responsibility | prose -->
+<!-- u 818fc31bb7f1 | 26 Author responsibility | prose -->
 开放的 shadow 根不需要清单里的任何提示, 也不需要在运行时开启什么;
 解析是自动的。
 
-<!-- u 465f7ae635af | 26 Reference implementation | heading -->
+<!-- u 465f7ae635af | 27 Reference implementation | heading -->
 #### 参考实现
 
-<!-- u 2a8c8ecad562 | 26 Reference implementation | prose -->
+<!-- u 2a8c8ecad562 | 27 Reference implementation | prose -->
 参考运行时暴露了两个内部辅助函数,
 `_deepQuery(selector, root)` 和 `_deepQueryAll(selector, root)`, 由它们
 执行遍历。公开的辅助函数 `NAC.click`、`NAC.fill`、`NAC.invoke`、
 `NAC.describe` 等, 全都走深度变体。
 
-<!-- u cce9bcee3ad4 | 27 Demos and tests | heading -->
+<!-- u cce9bcee3ad4 | 28 Demos and tests | heading -->
 #### 演示与测试
 
-<!-- u 3d3ef999b0ae | 27 Demos and tests | prose -->
+<!-- u 3d3ef999b0ae | 28 Demos and tests | prose -->
 - `example-v23-shadow-open.php` -- 嵌套 1、2、3 层的开放 shadow 演示。
 - `runtime/test/v23-shadow.mjs` T1-T3、T10 -- 单元覆盖, 包括深度上限。
 
-<!-- u 27cadaa47199 | 28 5.1.6 Shadow DOM resolution -- closed roots, voluntary  | heading -->
+<!-- u 27cadaa47199 | 29 5.1.6 Shadow DOM resolution -- closed roots, voluntary  | heading -->
 ### 5.1.6 shadow DOM 的解析 -- 封闭的根, 自愿暴露 (v2.3)
 
-<!-- u e1bdc1f1cb70 | 28 5.1.6 Shadow DOM resolution -- closed roots, voluntary  | prose -->
+<!-- u e1bdc1f1cb70 | 29 5.1.6 Shadow DOM resolution -- closed roots, voluntary  | prose -->
 封闭的 shadow 根 (`attachShadow({mode:'closed'})`) 从组件作者的代码之外
 看是不透明的 -- 这是浏览器的安全边界, 不是 NAC3 的决定。除非组件作者
 通过下面的契约自愿暴露一个可查询的表面, 否则 NAC3 伸不进去。
 
-<!-- u cc5e4a5b830e | 29 The `el.nac3` interface contract | heading -->
+<!-- u cc5e4a5b830e | 30 The `el.nac3` interface contract | heading -->
 #### `el.nac3` 接口契约
 
-<!-- u 76ac0cb03f1e | 29 The `el.nac3` interface contract | prose -->
+<!-- u 76ac0cb03f1e | 30 The `el.nac3` interface contract | prose -->
 自定义元素可以通过一个名为 `nac3` 的 getter, 在自己的宿主上暴露一个
 接口对象:
 
-<!-- u 9d8b08a63d0f | 29 The `el.nac3` interface contract | prose -->
+<!-- u 9d8b08a63d0f | 30 The `el.nac3` interface contract | prose -->
 组件通过实现这个 getter 来加入。不加入的组件对 NAC3 的调用方仍然不可
 触及 (它们的内部保持私有, 正如浏览器所希望的)。
 
-<!-- u d267ac2618bd | 30 Resolution semantics | heading -->
+<!-- u d267ac2618bd | 31 Resolution semantics | heading -->
 #### 解析的语义
 
-<!-- u d5f238d3820d | 30 Resolution semantics | prose -->
+<!-- u d5f238d3820d | 31 Resolution semantics | prose -->
 在 `_deepQuery(selector)` 期间, 对每个访问到的、满足
 `el.shadowRoot === null` 的元素 `el`:
 
-<!-- u 3955816b33aa | 30 Resolution semantics | prose -->
+<!-- u 3955816b33aa | 31 Resolution semantics | prose -->
 1. 若 `typeof el.nac3 === 'object'` 且 `el.nac3.query` 是函数, 运行时
    调用 `el.nac3.query(selector)`:
    - 返回值是一个 Element -> 解析成功。
@@ -498,34 +535,34 @@ shadow 根内部的宿主发出的事件必须设置 `composed: true`, 文档层
    作者对"我是一个刻意封闭的组件"这一调试信号的主动加入。
 3. 否则: 该元素被当作没有 shadow 根的普通 light DOM 元素对待。
 
-<!-- u 75f86a587f3d | 31 Error event detail shapes | heading -->
+<!-- u 75f86a587f3d | 32 Error event detail shapes | heading -->
 #### 错误事件 detail 的形状
 
-<!-- u d89cbc6658d3 | 31 Error event detail shapes | prose -->
+<!-- u d89cbc6658d3 | 32 Error event detail shapes | prose -->
 `nac:shadow_blocked` 的 detail:
 
-<!-- u c01abbbc2bac | 31 Error event detail shapes | prose -->
+<!-- u c01abbbc2bac | 32 Error event detail shapes | prose -->
 `nac:shadow_protocol_violation` 的 detail:
 
-<!-- u cdc7ee5d5dc1 | 31 Error event detail shapes | prose -->
+<!-- u cdc7ee5d5dc1 | 32 Error event detail shapes | prose -->
 两个事件都会冒泡 (`bubbles: true`) 并跨越 shadow 的边界
 (`composed: true`)。去重是按宿主来的, 依靠运行时维护的一个 WeakSet;
 同一个宿主发出每个事件**每次页面加载最多一次**。
 
-<!-- u 5fd63d2eb19d | 32 Why voluntary | heading -->
+<!-- u 5fd63d2eb19d | 33 Why voluntary | heading -->
 #### 为什么是自愿的
 
-<!-- u 64413da3b9b6 | 32 Why voluntary | prose -->
+<!-- u 64413da3b9b6 | 33 Why voluntary | prose -->
 封闭 shadow 的不透明性是浏览器强制的。即使 NAC3 定义了一种非自愿的
 机制, 浏览器也会阻止它。自愿暴露把"自己的公开表面在代理眼里长什么样"
 的全部控制权, 留在组件作者手里。
 
-<!-- u 374ef204681b | 32 Why voluntary | prose -->
+<!-- u 374ef204681b | 33 Why voluntary | prose -->
 代价是逐个组件主动加入; 好处是符合 NAC3 的代理能够面对带封闭 shadow
 组件的设计系统 (Salesforce Lightning、GitHub Primer 的部分组件、
 对安全敏感的控件) 正常工作, 而不需要逐个组件写适配代码。
 
-<!-- u 08aa8d40de06 | 33 Demos and tests | prose -->
+<!-- u 08aa8d40de06 | 34 Demos and tests | prose -->
 - `example-v23-shadow-closed.php` -- 正面例子
   (`<todo-card-closed-exposed>`) 与负面例子
   (`<todo-card-closed-blind>`) 并排摆放, 配有判定面板 + 实时事件日志。
@@ -533,102 +570,102 @@ shadow 根内部的宿主发出的事件必须设置 `composed: true`, 文档层
   语义的单元测试。
 - `guides/SHADOW_DOM_CLOSED.md` -- 给编写者的指南。
 
-<!-- u 230b5b4555fa | 34 5.1.7 Auth-aware capabilities (v2.3) | heading -->
+<!-- u 230b5b4555fa | 35 5.1.7 Auth-aware capabilities (v2.3) | heading -->
 ### 5.1.7 感知授权的能力 (v2.3)
 
-<!-- u eb36568e63b4 | 34 5.1.7 Auth-aware capabilities (v2.3) | prose -->
+<!-- u eb36568e63b4 | 35 5.1.7 Auth-aware capabilities (v2.3) | prose -->
 NAC3 v2.3 允许清单按动作声明所需的能力, 并据此在派发之前拦住
 `NAC.click` 和 `NAC.invoke`。代理会收到一次快速拒绝
 (`code='capability_required'`), 而不是一次在服务端失败的往返。
 
-<!-- u 3394e13a69f2 | 35 Manifest declaration | prose -->
+<!-- u 3394e13a69f2 | 36 Manifest declaration | prose -->
 能力要求可以挂在元素层面或动词层面。两者都存在时, 动词层面胜出。
 
-<!-- u ed181c92022d | 35 Manifest declaration | prose -->
+<!-- u ed181c92022d | 36 Manifest declaration | prose -->
 若要"与"的语义 ("用户需要具备所有这些能力"), 请通过分开的受拦动作分别
 声明, 或者在宿主一侧的 `nac:action:requested` 监听器里组合。
 
-<!-- u 41895cfbb955 | 36 Public API | heading -->
+<!-- u 41895cfbb955 | 37 Public API | heading -->
 #### 公开 API
 
-<!-- u 5c22e765201e | 36 Public API | prose -->
+<!-- u 5c22e765201e | 37 Public API | prose -->
 `setCapabilities` 整体替换这个集合 (用于登录或会话刷新)。
 `grantCapability` / `revokeCapability` 是增量的。`userCapabilities`
 返回一个快照数组。`setCapabilities(null)` 清空该集合。
 
-<!-- u 519e43ca0c04 | 36 Public API | prose -->
+<!-- u 519e43ca0c04 | 37 Public API | prose -->
 每当用户的角色发生变化, 宿主就调用它们。这个集合活在运行时里;
 不需要重新加载清单。
 
-<!-- u 4147b564fd7d | 37 Gate semantics | heading -->
+<!-- u 4147b564fd7d | 38 Gate semantics | heading -->
 #### 门禁的语义
 
-<!-- u b7a3a617e58d | 37 Gate semantics | prose -->
+<!-- u b7a3a617e58d | 38 Gate semantics | prose -->
 在派发之前, `NAC.click(id)` 和 `NAC.invoke(id, payload)` 会查出对应的
 清单条目 (元素 + 动词), 读取 `requires_capability`, 并调用
 `_hasCapability`:
 
-<!-- u 55539817baee | 37 Gate semantics | prose -->
+<!-- u 55539817baee | 38 Gate semantics | prose -->
 - 没有声明任何要求 -> 允许。
 - 声明了要求, 且当前集合满足它 -> 允许。
 - 声明了要求, 而当前集合不满足 -> 以
   `NacError('capability_required', ...)` 拒绝, 并发出带
   `detail.reason='capability_required'` 的 `nac:command:rejected`。
 
-<!-- u 61bc21f3c289 | 37 Gate semantics | prose -->
+<!-- u 61bc21f3c289 | 38 Gate semantics | prose -->
 在 `click` 上, 门禁在 `not_found` / `disabled` / `hidden` 的检查之后
 运行, 以便让最具体的失败浮上来。在 `invoke` 上, 门禁在请求事件发出
 之前运行 (宿主永远看不到一次未授权的尝试)。
 
-<!-- u 03badbc3eb0d | 38 Why this matters | prose -->
+<!-- u 03badbc3eb0d | 39 Why this matters | prose -->
 没有门禁时, 一个调用 `NAC.click('finance.delete')` 的代理, 要么成功
 (完全没有授权门禁 -> 安全漏洞), 要么在几秒之后由服务端以 403 失败。
 有了门禁, 代理会同步地得知自己缺少该能力, 并能作出恰当反应 (请求另一
 条流程、申请提权、把这个限制呈现给用户)。
 
-<!-- u e2ef7786fa19 | 38 Why this matters | prose -->
+<!-- u e2ef7786fa19 | 39 Why this matters | prose -->
 这是对服务端授权的补充 -- 不是替代。宿主仍然必须在服务端执行权限。
 客户端的门禁是一次体验上的优化, 以及一个意图层面的信号, 不是安全
 边界。
 
-<!-- u cda6b9e803c0 | 39 Demos and tests | prose -->
+<!-- u cda6b9e803c0 | 40 Demos and tests | prose -->
 - `runtime/test/v23-capabilities.mjs` -- 17 条断言, 覆盖集合的设置与
   读取、授予与撤销、点击的门禁、invoke 的门禁、动词层面与元素层面的
   解析、"或"的语义、用 null 清空、对无效输入的拒绝, 以及无门禁动作的
   回归。
 
-<!-- u 79530c72b823 | 40 5.1.2 Strict validation flag (v2.2; default-flipped in  | heading -->
+<!-- u 79530c72b823 | 41 5.1.2 Strict validation flag (v2.2; default-flipped in  | heading -->
 ### 5.1.2 严格校验开关 (v2.2; 默认值在 v2.3 翻转)
 
-<!-- u 7206e583b3eb | 40 5.1.2 Strict validation flag (v2.2; default-flipped in  | prose -->
+<!-- u 7206e583b3eb | 41 5.1.2 Strict validation flag (v2.2; default-flipped in  | prose -->
 `NAC.STRICT_VALIDATION` (布尔)。为 `true` 时, 遇到下列任一情况,
 `NAC.register()` 会抛出一个带 `code='strict_validation'` 和 `findings`
 数组的 `Error`:
 
-<!-- u 1f68e4a109ee | 40 5.1.2 Strict validation flag (v2.2; default-flipped in  | prose -->
+<!-- u 1f68e4a109ee | 41 5.1.2 Strict validation flag (v2.2; default-flipped in  | prose -->
 - `manifest_role_unknown` -- 条目的角色在规范集合之外。
 - `tab_id_manifest_role_drift` -- id 匹配 `^tab\.` 但角色不是 `'tab'`。
 - `manifest_dom_role_mismatch` -- 挂载在 DOM 上的元素的
   `data-nac-role` 与清单条目的角色不同。
 
-<!-- u c981b4852469 | 40 5.1.2 Strict validation flag (v2.2; default-flipped in  | prose -->
+<!-- u c981b4852469 | 41 5.1.2 Strict validation flag (v2.2; default-flipped in  | prose -->
 **默认值:**
 
-<!-- u 1aa996774f91 | 40 5.1.2 Strict validation flag (v2.2; default-flipped in  | prose -->
+<!-- u 1aa996774f91 | 41 5.1.2 Strict validation flag (v2.2; default-flipped in  | prose -->
 - **v2.2.x:** `false` (仅警告)。采用方需要一个迁移窗口。
 - **v2.3.x:** **`true`** (抛出)。迁移窗口随 v2.2 这条线关闭。清单里
   带着大量偏差的采用方, 可在任何 `register()` 调用之前设置
   `NAC.STRICT_VALIDATION = false` 退出。
 - **v3.0:** 这个开关被移除 (严格是唯一的模式)。
 
-<!-- u cf1e1b799422 | 40 5.1.2 Strict validation flag (v2.2; default-flipped in  | prose -->
+<!-- u cf1e1b799422 | 41 5.1.2 Strict validation flag (v2.2; default-flipped in  | prose -->
 清理偏差发现项的操作手册见
 `guides/MIGRATION_v2.2_to_v2.3.md`。
 
-<!-- u cdd2e2a2034f | 40 5.1.2 Strict validation flag (v2.2; default-flipped in  | prose -->
+<!-- u cdd2e2a2034f | 41 5.1.2 Strict validation flag (v2.2; default-flipped in  | prose -->
 所有异步方法都会以一个 `NacError` 拒绝, 其 `code` 是下列之一:
 
-<!-- u 7cdfcbe3b161 | 40 5.1.2 Strict validation flag (v2.2; default-flipped in  | prose -->
+<!-- u 7cdfcbe3b161 | 41 5.1.2 Strict validation flag (v2.2; default-flipped in  | prose -->
 - `not_found` -- 指名的元素、角色或动词不在 DOM 中。
 - `invalid` -- 参数的形状不对。
 - `disabled` -- 元素带有 `disabled` 或 `aria-disabled='true'` (仅
@@ -642,37 +679,37 @@ NAC3 v2.3 允许清单按动作声明所需的能力, 并据此在派发之前�
   确认可能从未接线, 也可能发生了一次网络竞态。除非调用方通过别的通道
   拿到了副作用的证据, 否则必须把超时当作失败。
 
-<!-- u d50c9290e353 | 41 5.2 Introspection | heading -->
+<!-- u d50c9290e353 | 42 5.2 Introspection | heading -->
 ### 5.2 自省
 
-<!-- u 68e75bf70e68 | 42 5.3 Data tables (since 2.1) | heading -->
+<!-- u 68e75bf70e68 | 43 5.3 Data tables (since 2.1) | heading -->
 ### 5.3 数据表 (自 2.1 起)
 
-<!-- u e835e9440f25 | 42 5.3 Data tables (since 2.1) | prose -->
+<!-- u e835e9440f25 | 43 5.3 Data tables (since 2.1) | prose -->
 数据表的原语**不是**核心运行时 (`js/nac.js` / `@nac3/runtime` 的
 `nac.mjs`) 的一部分。它们随棕地扩展模块
 `js/nac-v2-extensions.js` (发布为 `@nac3/runtime/extensions`) 一起提供,
 该模块加载后会把它们挂到同一个 `window.NAC` 对象上。要得到 `dt_*`
 这一表面, 请在核心运行时之后加载扩展模块:
 
-<!-- u 1702f2abb7ea | 42 5.3 Data tables (since 2.1) | prose -->
+<!-- u 1702f2abb7ea | 43 5.3 Data tables (since 2.1) | prose -->
 下面这些方法只在扩展模块已加载时存在; 在只有核心的运行时上调用它们
 不会有任何效果 / 返回 `undefined`。
 
-<!-- u ebe9fa027ecd | 42 5.3 Data tables (since 2.1) | prose -->
+<!-- u ebe9fa027ecd | 43 5.3 Data tables (since 2.1) | prose -->
 一张数据表有一个 `subkind`:
 
-<!-- u 731086aa49b1 | 42 5.3 Data tables (since 2.1) | prose -->
+<!-- u 731086aa49b1 | 43 5.3 Data tables (since 2.1) | prose -->
 - `collection` -- 有序的行, 可选带事务性提交。用于发票行、购物车条目、
   日志记录。
 - `matrix` -- 行 x 列的网格, 每个格子都带一个值。用于权限矩阵、排班
   网格。
 - `matrix-singletree` -- 每一行折叠成一棵树的矩阵 (少见)。
 
-<!-- u bf57d7617b5a | 43 5.4 Strict resolution + disambiguation (v2.4) | heading -->
+<!-- u bf57d7617b5a | 44 5.4 Strict resolution + disambiguation (v2.4) | heading -->
 ### 5.4 严格解析 + 消歧 (v2.4)
 
-<!-- u 5ce8d66447ea | 43 5.4 Strict resolution + disambiguation (v2.4) | prose -->
+<!-- u 5ce8d66447ea | 44 5.4 Strict resolution + disambiguation (v2.4) | prose -->
 NAC3 v2.4 把 id、动词、限定词、标签的解析变得**严格**。那些把一次请求
 解析到单个 DOM 元素的动词 -- `click_by_verb`、`tab` (单参数形式) 和
 `tab_by_label` -- 不再猜了。当一次请求解析到零个候选或多于一个候选时,
@@ -680,56 +717,56 @@ NAC3 v2.4 把 id、动词、限定词、标签的解析变得**严格**。那些
 `nac:disambiguation_requested` 事件, 而不是默默派发给第一个大致相似
 的那个。
 
-<!-- u 1360c72f2adf | 43 5.4 Strict resolution + disambiguation (v2.4) | prose -->
+<!-- u 1360c72f2adf | 44 5.4 Strict resolution + disambiguation (v2.4) | prose -->
 这就是**零静默损害**这条不变式。它为辅助软件和代理调用方而存在: 在
 那里, 默默派发到错误的元素又没有恢复的路径, 是一个安全层面的阻塞项。
 2.4 之前那种宽松的行为 -- 一个按子串 `indexOf` 的兜底, 会解析到第一个
 大致相似的那个 -- 已被移除。
 
-<!-- u 61c212ab5c75 | 43 5.4 Strict resolution + disambiguation (v2.4) | prose -->
+<!-- u 61c212ab5c75 | 44 5.4 Strict resolution + disambiguation (v2.4) | prose -->
 > 向后兼容: v2.4 是一次*契约行为*的变更。本来就传入无歧义参数的代码
 > 路径照旧工作。依赖宽松的 `indexOf` 兜底来解析到第一个大致相似者的
 > 代码路径, 现在会抛出异常 -- 这是设计使然。
 
-<!-- u 9ded25436c09 | 44 5.4.1 Strict qualifier matching (`click_by_verb`) | heading -->
+<!-- u 9ded25436c09 | 45 5.4.1 Strict qualifier matching (`click_by_verb`) | heading -->
 #### 5.4.1 限定词的严格匹配 (`click_by_verb`)
 
-<!-- u 03e301b58109 | 44 5.4.1 Strict qualifier matching (`click_by_verb`) | prose -->
+<!-- u 03e301b58109 | 45 5.4.1 Strict qualifier matching (`click_by_verb`) | prose -->
 `click_by_verb(plugin, verb, opts?)` 在共享
 `data-nac-action="<verb>"` 的 DOM 节点之间挑选。当提供了
 `opts.qualifier` (一个字符串) 时, 一个元素**只有**在它的
 `data-nac-id` 满足下面条件时才算匹配:
 
-<!-- u 3c202d4daa0e | 44 5.4.1 Strict qualifier matching (`click_by_verb`) | prose -->
+<!-- u 3c202d4daa0e | 45 5.4.1 Strict qualifier matching (`click_by_verb`) | prose -->
 也就是: id 完全相等, 或者是分隔符 `__` 之后锚定的后缀。**没有按子串的
 兜底。**一个只是某个 id 的子串的限定词 (既不相等, 也不是锚定的
 `__suffix`) 不算匹配。
 
-<!-- u a814e14491fc | 44 5.4.1 Strict qualifier matching (`click_by_verb`) | prose -->
+<!-- u a814e14491fc | 45 5.4.1 Strict qualifier matching (`click_by_verb`) | prose -->
 - 0 个匹配 -> 抛出 `NacError('no_matching_instance', ...)`。
 - 恰好 1 个匹配 -> 解析并点击。
 - 多于 1 个匹配 -> 抛出 `NacError('ambiguous_qualifier', ...)`。
 
-<!-- u 4218e75d95da | 44 5.4.1 Strict qualifier matching (`click_by_verb`) | prose -->
+<!-- u 4218e75d95da | 45 5.4.1 Strict qualifier matching (`click_by_verb`) | prose -->
 `opts.qualifier_ordinal` (一个数) 跳过限定词匹配, 在共享该动词的所有
 DOM 元素之间按位置挑选。
 
-<!-- u d62dc6b56ca3 | 45 5.4.2 Strict id resolution (`tab`) | heading -->
+<!-- u d62dc6b56ca3 | 46 5.4.2 Strict id resolution (`tab`) | heading -->
 #### 5.4.2 id 的严格解析 (`tab`)
 
-<!-- u 1a464a4756f3 | 45 5.4.2 Strict id resolution (`tab`) | prose -->
+<!-- u 1a464a4756f3 | 46 5.4.2 Strict id resolution (`tab`) | prose -->
 `tab(plugin, id)` 的单参数形式: DOM 中 `data-nac-id` 的完全匹配胜出。
 否则运行时会去找 id 以 `id + "__"` 开头的实例:
 
-<!-- u 2cae0a8b088f | 45 5.4.2 Strict id resolution (`tab`) | prose -->
+<!-- u 2cae0a8b088f | 46 5.4.2 Strict id resolution (`tab`) | prose -->
 - 0 个受限定的实例且没有完全匹配的 id -> `no_matching_instance`。
 - 恰好 1 个 -> 解析成功。
 - 多于 1 个 -> `ambiguous_tab` (请传入完整的受限定 id)。
 
-<!-- u 9dd62e535c05 | 46 5.4.3 Strict label resolution (`tab_by_label`) | heading -->
+<!-- u 9dd62e535c05 | 47 5.4.3 Strict label resolution (`tab_by_label`) | heading -->
 #### 5.4.3 标签的严格解析 (`tab_by_label`)
 
-<!-- u 6bd19a3dd928 | 46 5.4.3 Strict label resolution (`tab_by_label`) | prose -->
+<!-- u 6bd19a3dd928 | 47 5.4.3 Strict label resolution (`tab_by_label`) | prose -->
 `tab_by_label(plugin, label)` 把一个人类可读的标签解析到一个选项卡,
 依次尝试: 与清单标签的完全匹配、清单里的模糊 / 子串匹配、与 DOM 文本的
 完全匹配、与 DOM 文本的模糊匹配。若任一层得到多于一个匹配, 它会抛出
@@ -739,10 +776,10 @@ DOM 元素之间按位置挑选。
 `ambiguous_label_exact_dom`、`ambiguous_label_fuzzy_dom`, 或
 `no_matching_label`)。
 
-<!-- u 4da1ef43f342 | 47 5.4.4 Error codes | heading -->
+<!-- u 4da1ef43f342 | 48 5.4.4 Error codes | heading -->
 #### 5.4.4 错误码
 
-<!-- u b30b09fb4fb9 | 47 5.4.4 Error codes | prose -->
+<!-- u b30b09fb4fb9 | 48 5.4.4 Error codes | prose -->
 | `err.code` | 由谁抛出 | 含义 |
 |------------|-----------|---------|
 | `no_matching_instance` | `click_by_verb` (限定词)、`tab` | 没有元素匹配该限定词 / id |
@@ -751,36 +788,36 @@ DOM 元素之间按位置挑选。
 | `ambiguous_label`      | `tab_by_label`  | 多于 1 个选项卡匹配该标签 (任一层) |
 | `not_found`            | `tab_by_label`  | 没有任何选项卡匹配该标签 |
 
-<!-- u 2eacef367ba7 | 48 5.4.5 The `err.candidates` shape | heading -->
+<!-- u 2eacef367ba7 | 49 5.4.5 The `err.candidates` shape | heading -->
 #### 5.4.5 `err.candidates` 的形状
 
-<!-- u d9e50d2513fb | 48 5.4.5 The `err.candidates` shape | prose -->
+<!-- u d9e50d2513fb | 49 5.4.5 The `err.candidates` shape | prose -->
 每个消歧错误都带着一个 `candidates` 数组。每个候选恰好是:
 
-<!-- u bc9f0faf0ccb | 48 5.4.5 The `err.candidates` shape | prose -->
+<!-- u bc9f0faf0ccb | 49 5.4.5 The `err.candidates` shape | prose -->
 `nac_id` 是该元素的 `data-nac-id`。`label` 的解析顺序是: 优先
 `aria-label`, 然后是修剪过的 `textContent` (截到 120 个字符), 最后退回
 到 `data-nac-id`。这份清单是对照 DOM 校验过的 -- 它列出的是调用方可以
 从中挑选的真实元素。`NacError` 把 `candidates` 合并到抛出的 `Error`
 上, 于是 `err.code`、`err.message` 和 `err.candidates` 三者都有值。
 
-<!-- u 652f14fc6baa | 49 5.4.6 The `nac:disambiguation_requested` event | heading -->
+<!-- u 652f14fc6baa | 50 5.4.6 The `nac:disambiguation_requested` event | heading -->
 #### 5.4.6 `nac:disambiguation_requested` 事件
 
-<!-- u 595fd49c77a0 | 49 5.4.6 The `nac:disambiguation_requested` event | prose -->
+<!-- u 595fd49c77a0 | 50 5.4.6 The `nac:disambiguation_requested` event | prose -->
 每当一次严格解析的调用失败 (没有匹配, 或者匹配太多), 运行时都会在
 抛出异常*之外*, 向 `document` 派发一个
 `nac:disambiguation_requested` 的 `CustomEvent`。这次发出是尽力而为的:
 若派发失败, 运行时照样抛出。
 
-<!-- u e258631d1e18 | 50 5.4.7 How a caller disambiguates | heading -->
+<!-- u e258631d1e18 | 51 5.4.7 How a caller disambiguates | heading -->
 #### 5.4.7 调用方如何消歧
 
-<!-- u 4277d2b1e5ff | 50 5.4.7 How a caller disambiguates | prose -->
+<!-- u 4277d2b1e5ff | 51 5.4.7 How a caller disambiguates | prose -->
 拿到候选清单 (来自 `err.candidates` 或 `event.detail.candidates`) 之后,
 调用方挑一个, 并用下面任一方式重新派发:
 
-<!-- u 874e8bd6dc4a | 50 5.4.7 How a caller disambiguates | prose -->
+<!-- u 874e8bd6dc4a | 51 5.4.7 How a caller disambiguates | prose -->
 1. **完整的 `nac_id`** -- `NAC.click(candidate.nac_id)`。这是规范的
    恢复路径: 候选本身已经带着那个精确的 id。
 2. **锚定的 `__suffix`** -- 把该实例精确的后缀作为限定词传给
@@ -788,19 +825,19 @@ DOM 元素之间按位置挑选。
 3. **`opts.qualifier_ordinal`** -- 在共享该动词的元素之间按位置选择
    (按 DOM 顺序)。
 
-<!-- u 830efd33c855 | 50 5.4.7 How a caller disambiguates | prose -->
+<!-- u 830efd33c855 | 51 5.4.7 How a caller disambiguates | prose -->
 完整走通的参考是 `example-v24-disambiguation.php`; 这个契约由
 `runtime/test/stage2-disambiguation.mjs` 和
 `runtime/test/stage7-strict-resolution.mjs` 覆盖。
 
-<!-- u 9a85added5a4 | 51 6. Events | heading -->
+<!-- u 9a85added5a4 | 52 6. Events | heading -->
 ## 6. 事件
 
-<!-- u 3a66eff18a73 | 51 6. Events | prose -->
+<!-- u 3a66eff18a73 | 52 6. Events | prose -->
 每个动作都会发出一个确定的完成事件。运行时的 `NAC.click()` 会等候这个
 事件, 并在它发出时解决。
 
-<!-- u 97fd131e3759 | 51 6. Events | prose -->
+<!-- u 97fd131e3759 | 52 6. Events | prose -->
 | 角色 | 成功事件 | 失败事件 |
 |------|---------------|---------------|
 | `action` | `nac:action:succeeded` | `nac:action:failed` |
@@ -815,46 +852,46 @@ DOM 元素之间按位置挑选。
 | `sort-control` | `nac:table:sort_changed` | -- |
 | `filter-control` | `nac:table:filter_changed` | -- |
 
-<!-- u d6c1e7b3214b | 52 6.1 Event detail shape | heading -->
+<!-- u d6c1e7b3214b | 53 6.1 Event detail shape | heading -->
 ### 6.1 事件 detail 的形状
 
-<!-- u 963657156129 | 52 6.1 Event detail shape | prose -->
+<!-- u 963657156129 | 53 6.1 Event detail shape | prose -->
 每个事件的 detail 都带着规范的 id 字段, 再加上 `plugin`:
 
-<!-- u 1c1a163a8447 | 53 6.2 Emitting from a host handler | heading -->
+<!-- u 1c1a163a8447 | 54 6.2 Emitting from a host handler | heading -->
 ### 6.2 从宿主的处理函数里发出
 
-<!-- u e16fdbe62bd6 | 53 6.2 Emitting from a host handler | prose -->
+<!-- u e16fdbe62bd6 | 54 6.2 Emitting from a host handler | prose -->
 点击处理函数必须在它的同步副作用之后, 发出对应的成功事件:
 
-<!-- u 495a09517d94 | 53 6.2 Emitting from a host handler | prose -->
+<!-- u 495a09517d94 | 54 6.2 Emitting from a host handler | prose -->
 若这项工作是异步的, 请在解决之后发出。若这项工作失败, 请发出
 `nac:action:failed`, 带上 `{detail: {plugin, action_id,
 error: <message>}}`。
 
-<!-- u 6edbabccfab8 | 53 6.2 Emitting from a host handler | prose -->
+<!-- u 6edbabccfab8 | 54 6.2 Emitting from a host handler | prose -->
 v2.2 的运行时将提供 `NAC.bindAction(el, handler, ctx)`, 它包住
 `addEventListener` 并自动发出。
 
-<!-- u 7160fc51611b | 54 6.3 Why not use the click event itself? | heading -->
+<!-- u 7160fc51611b | 55 6.3 Why not use the click event itself? | heading -->
 ### 6.3 为什么不直接用点击事件本身?
 
-<!-- u 1baa670f9949 | 54 6.3 Why not use the click event itself? | prose -->
+<!-- u 1baa670f9949 | 55 6.3 Why not use the click event itself? | prose -->
 DOM 的 `click` 事件在处理函数运行之前就发出了。NAC3 的契约需要知道的是
 **副作用何时完成**, 而不是点击何时开始。因此才有这一族独立的事件。
 
-<!-- u 8c146906a8b5 | 55 7. Provenance | heading -->
+<!-- u 8c146906a8b5 | 56 7. Provenance | heading -->
 ## 7. 来源
 
-<!-- u cda1f0fe1033 | 56 7.1 isTrusted | heading -->
+<!-- u cda1f0fe1033 | 57 7.1 isTrusted | heading -->
 ### 7.1 isTrusted
 
-<!-- u ef353b56420d | 56 7.1 isTrusted | prose -->
+<!-- u ef353b56420d | 57 7.1 isTrusted | prose -->
 对于由人发起的点击 (真实的鼠标、真实的按键、屏幕阅读器的激活),
 `event.isTrusted` 是 `true`; 对于合成的点击 (`element.click()`、对手工
 构造的 MouseEvent 调用 dispatchEvent、自动化), 它是 `false`。
 
-<!-- u a62b76a788d4 | 56 7.1 isTrusted | prose -->
+<!-- u a62b76a788d4 | 57 7.1 isTrusted | prose -->
 NAC3 必须通过成功事件里的 `event.detail.is_trusted` 把它暴露出来。
 执行对安全敏感动作的宿主 (付款、删除) 可以要求
 `is_trusted === true` 并拒绝合成的点击。参考演示
@@ -862,44 +899,44 @@ NAC3 必须通过成功事件里的 `event.detail.is_trusted` 把它暴露出来
 (`v20_panel.istrusted_real` 和 `v20_panel.istrusted_fake`) 演示了这个
 区别。
 
-<!-- u 99edfdf1816d | 57 7.2 HMAC-signed manifests | heading -->
+<!-- u 99edfdf1816d | 58 7.2 HMAC-signed manifests | heading -->
 ### 7.2 用 HMAC 签名的清单
 
-<!-- u eaddcc19c68b | 57 7.2 HMAC-signed manifests | prose -->
+<!-- u eaddcc19c68b | 58 7.2 HMAC-signed manifests | prose -->
 清单可以带一个 `provenance` 块:
 
-<!-- u a1e273bf09d9 | 57 7.2 HMAC-signed manifests | prose -->
+<!-- u a1e273bf09d9 | 58 7.2 HMAC-signed manifests | prose -->
 运行时会在清单的稳定序列化结果上 (排除签名本身) 计算期望的 HMAC, 并
 拒绝签名不符的清单。多租户部署用它来防止一个租户伪造另一个租户的
 清单。
 
-<!-- u 42eadfcaf1d4 | 58 7.3 Threat model | heading -->
+<!-- u 42eadfcaf1d4 | 59 7.3 Threat model | heading -->
 ### 7.3 威胁模型
 
-<!-- u e7fda825444a | 58 7.3 Threat model | prose -->
+<!-- u e7fda825444a | 59 7.3 Threat model | prose -->
 完整的威胁模型见 `SECURITY.md`。简短版本:
 
-<!-- u e1934c89ce6b | 58 7.3 Threat model | prose -->
+<!-- u e1934c89ce6b | 59 7.3 Threat model | prose -->
 - NAC3 不认证**用户**。那是你的认证层的工作。
 - NAC3 认证**清单** (HMAC)。
 - NAC3 区分真实点击与合成点击 (isTrusted), 这样宿主可以对敏感动词
   拒绝后者。
 - NAC3 不防护以用户权限运行的恶意代理。这样的代理能做用户能做的一切。
 
-<!-- u 4f92477e8bbc | 59 8. Conformance levels | heading -->
+<!-- u 4f92477e8bbc | 60 8. Conformance levels | heading -->
 ## 8. 合规级别
 
-<!-- u f5b96249fe7b | 59 8. Conformance levels | prose -->
+<!-- u f5b96249fe7b | 60 8. Conformance levels | prose -->
 级别写作 **NAC3 Conformance Level 1**、**2** 或 **3**。级别的名称不是
 协议的名称: 校验器、报告或合规声明必须用
 `api/latest/levels.json` 中发布的标识符
 `nac3-conformance-level-<1|2|3>` 来引用级别, 绝不用显示名称。8.1 节
 记录了这些级别在 2.5.0 之前所用的名称。
 
-<!-- u d73a01bfbec7 | 59 8. Conformance levels | prose -->
+<!-- u d73a01bfbec7 | 60 8. Conformance levels | prose -->
 一个页面达到 **NAC3 Conformance Level 1**, 条件是:
 
-<!-- u c1930925a457 | 59 8. Conformance levels | prose -->
+<!-- u c1930925a457 | 60 8. Conformance levels | prose -->
 - 每个代理应当能够操作的可点击控件都带有 `data-nac-id` 和
   `data-nac-role`。
 - 每一个带 `data-nac-role="action"` 的元素都在其副作用**之后**发出
@@ -914,10 +951,10 @@ NAC3 必须通过成功事件里的 `event.detail.is_trusted` 把它暴露出来
 - 该页面通过 `NAC.register()` 至少注册一份插件清单。
 - 对每个已公布的 id, `NAC.click(id)` 都能工作。
 
-<!-- u 8fea90259550 | 59 8. Conformance levels | prose -->
+<!-- u 8fea90259550 | 60 8. Conformance levels | prose -->
 一个页面达到 **NAC3 Conformance Level 2**, 还要:
 
-<!-- u 5e795ab46846 | 59 8. Conformance levels | prose -->
+<!-- u 5e795ab46846 | 60 8. Conformance levels | prose -->
 - 在清单里**显式**声明自己的表面,而不是留给别人从 DOM 去推断;两种已发
   布的形状都可以:每个条目都带 `role` 的 `elements[]`——这是第 4 节的规范形
   状——或者历史遗留的 `tabs[]` / `fields[]` / `actions[]` 数组。(直到 2.6,
@@ -930,63 +967,63 @@ NAC3 必须通过成功事件里的 `event.detail.is_trusted` 把它暴露出来
 - 通过 `NAC.validate_global({probe: false})`, 且严重度为 `error` 的
   发现项为零。
 
-<!-- u f9a2abaf6fbe | 59 8. Conformance levels | prose -->
+<!-- u f9a2abaf6fbe | 60 8. Conformance levels | prose -->
 一个页面达到 **NAC3 Conformance Level 3**, 还要:
 
-<!-- u 31ae71ba8c81 | 59 8. Conformance levels | prose -->
+<!-- u 31ae71ba8c81 | 60 8. Conformance levels | prose -->
 - 带有用 HMAC 签名的清单。
 - 对安全敏感的动词区分 `isTrusted`。
 - 通过 `NAC.validate_global({probe: true})`, 且发现项为零。
 
-<!-- u c76a5cbd0d90 | 59 8. Conformance levels | prose -->
+<!-- u c76a5cbd0d90 | 60 8. Conformance levels | prose -->
 NPM 包的命令行 (`npx nac3 validate <url>`) 会报告一个页面所达到的最高
 级别。(该包提供 `nac3` 和 `nac` 两个可执行名; 两者都指向同一个命令
 行。)
 
-<!-- u 45c18bc89776 | 60 8.1 Historical level names (v2.5) | heading -->
+<!-- u 45c18bc89776 | 61 8.1 Historical level names (v2.5) | heading -->
 ### 8.1 级别的历史名称 (v2.5)
 
-<!-- u e497f12e1675 | 60 8.1 Historical level names (v2.5) | prose -->
+<!-- u e497f12e1675 | 61 8.1 Historical level names (v2.5) | prose -->
 在 2.5.0 之前, 这三个级别写作 `NAC-1`、`NAC-2` 和 `NAC-3`。那些名称
 与协议名 `NAC3` 只差一个连字符, 于是"本页符合 NAC-3"无法与"本页实现了
 NAC3"区分开来, 而被要求报告级别的代理, 也没有一个无歧义的字符串可报。
 
-<!-- u 4da6a2838062 | 60 8.1 Historical level names (v2.5) | prose -->
+<!-- u 4da6a2838062 | 61 8.1 Historical level names (v2.5) | prose -->
 旧名称作为历史别名仍然可读: `api/latest/levels.json` 把每一个都作为
 `legacy_display_name` 发布在它原属的级别旁边, 这样 2.5.0 之前写的文档
 仍然能对应到一个级别。它们**不具**规范性。新的文本、校验器的输出和
 合规声明, 都使用级别编号或已发布的标识符。
 
-<!-- u 25cf5f341851 | 61 9. Versioning | heading -->
+<!-- u 25cf5f341851 | 62 9. Versioning | heading -->
 ## 9. 版本管理
 
-<!-- u f434370102cd | 61 9. Versioning | prose -->
+<!-- u f434370102cd | 62 9. Versioning | prose -->
 NAC3 遵循 semver:
 
-<!-- u 21961e924493 | 61 9. Versioning | prose -->
+<!-- u 21961e924493 | 62 9. Versioning | prose -->
 - **主版本**跃进: 对公开 API 或传输格式的破坏性变更。采用方需要改
   代码。
 - **次版本**跃进: 新功能, 向后兼容。旧代码继续工作。
 - **补丁**跃进: 缺陷修复, 仅文档的变更。
 
-<!-- u 354961fe88c7 | 61 9. Versioning | prose -->
+<!-- u 354961fe88c7 | 62 9. Versioning | prose -->
 弃用策略: 在版本 `X.Y.0` 中被标记为 `@deprecated` 的功能, 不会早于
 `(X+1).0.0` 被移除。发布说明会明确记录每一次移除。
 
-<!-- u 6040a078d2c9 | 61 9. Versioning | prose -->
+<!-- u 6040a078d2c9 | 62 9. Versioning | prose -->
 NPM 包的版本映射规范的版本: `@nac3/runtime@X.Y.Z` 实现 NAC3 vX.Y,
 其上再加 Z 个补丁修订。这个例子刻意用占位符写成: 在这句话里写一个具体
 版本, 到下一个发布就过期了, 而本文档确实在该包早已前进之后, 还长期
 带着 `2.1.3`。
 
-<!-- u db4793e191d0 | 62 9.1 Prereleases and dist-tags | heading -->
+<!-- u db4793e191d0 | 63 9.1 Prereleases and dist-tags | heading -->
 ### 9.1 预发布版与 dist-tag
 
-<!-- u c525c183f446 | 62 9.1 Prereleases and dist-tags | prose -->
+<!-- u c525c183f446 | 63 9.1 Prereleases and dist-tags | prose -->
 带预发布尾巴的版本 (`-alpha.N`、`-beta.N`、`-rc.N`) **不是**本规范的
 一次发布。它存在的目的, 是让一项变更在被承诺之前先被演练。
 
-<!-- u 06f01c7dd1c2 | 62 9.1 Prereleases and dist-tags | prose -->
+<!-- u 06f01c7dd1c2 | 63 9.1 Prereleases and dist-tags | prose -->
 - **`latest` 永远只指向一个稳定版本。** 不带标签的
   `npm install @nac3/runtime` 必须解析到一个没有预发布尾巴的版本。
   按默认安装的采用方, 绝不会意外拿到预发布版。
@@ -998,33 +1035,39 @@ NPM 包的版本映射规范的版本: `@nac3/runtime@X.Y.Z` 实现 NAC3 vX.Y,
 - **预发布版绝不会被撤销发布**, 也绝不会被追溯地重贴成 `latest`。
   已发布内容的记录会保持可读。
 
-<!-- u 5ff3ab15b820 | 62 9.1 Prereleases and dist-tags | prose -->
+<!-- u 5ff3ab15b820 | 63 9.1 Prereleases and dist-tags | prose -->
 参考运行时的权威版本是 `js/nac.js` 里的常量 `NAC.version`, 并且它也
 作为数据发布: `api/latest.json` 分别带着 `stable` 和 `prerelease` 两个
 指针 (任一个都可以是 `null`), 而每个已发布的产物都带着自己的
 `channel` 字段。需要稳定契约的消费方只读一个字段就能拒绝, 不必解析
 任何版本字符串, 也不必相信任何标签。
 
-<!-- u 5f55983494b3 | 63 10. Validators | heading -->
+<!-- u 5f55983494b3 | 64 10. Validators | heading -->
 ## 10. 校验器
 
-<!-- u 2f3408ca1b03 | 64 10.1 Runtime: `NAC.validate_global()` | heading -->
+<!-- u 2f3408ca1b03 | 65 10.1 Runtime: `NAC.validate_global()` | heading -->
 ### 10.1 运行时: `NAC.validate_global()`
 
-<!-- u ace4de89e478 | 64 10.1 Runtime: `NAC.validate_global()` | prose -->
+<!-- u ace4de89e478 | 65 10.1 Runtime: `NAC.validate_global()` | prose -->
 它遍历活的 DOM 以及已注册的清单, 返回一个**具名分组的对象**: 每个条件
 一个分组, 每个分组都是一个发现项数组。自 2.5.0 起, 每个分组的每个
 发现项都带着 `code` 和 `severity`, 于是 CI 的集成可以按编码拦截, 而
 不必解析消息:
 
-<!-- u b9bd03908f2b | 64 10.1 Runtime: `NAC.validate_global()` | prose -->
-这七个代码、它们的严重程度以及对每一个该做什么,作为数据发布在
+<!-- u b70bb1413747 | 65 10.1 Runtime: `NAC.validate_global()` | prose -->
+这些代码、它们的严重程度以及对每一个该做什么,作为数据发布在
 `api/latest/findings.json` 的 `global_buckets` 之下。发现代码在补丁版
 本之间是稳定的;新代码只在次版本跃迁时出现,并且一个代码永远不会被
-重用于另一种条件(第 12 节,承诺 4)。最后两个在 2.7.0 加入,只有在
+重用于另一种条件(第 12 节,承诺 4)。最后四个在 2.7.0 加入,只有在
 请求校验器进行探查时才会报告。
 
-<!-- u ffa48b4fd1d1 | 64 10.1 Runtime: `NAC.validate_global()` | prose -->
+<!-- u 192d0942f2ba | 65 10.1 Runtime: `NAC.validate_global()` | prose -->
+**`gated` 不是一个发现桶。** 声明了什么能打开自己的元素,是在守约而
+不是违约,因此 `gated` 被排除在 `ok`、`has_errors` 以及一致性等级 3
+的“零发现”门槛(第 8 节)之外。之所以仍然报告它,是因为读取校验报告
+的智能体,正是那个需要知道“眼前这个 id 得先打开一块面板”的人。
+
+<!-- u ffa48b4fd1d1 | 65 10.1 Runtime: `NAC.validate_global()` | prose -->
 **`probe` 选项(2.7.0)。** `probe: false` 是默认值,也是 2.5 所做的全
 部:把注册的清单与 DOM 中存在的 id 相比较,这是两个列表之间的比较。
 `probe: true` 还会问,每个被声明的元素是否可以「被操作」,而回答这个
@@ -1037,11 +1080,11 @@ NPM 包的版本映射规范的版本: `@nac3/runtime@X.Y.Z` 实现 NAC3 vX.Y,
 忽略 `probe`,因此第 8 节里等级 3 的检查只是等级 2 的检查加上更严的阈
 值,而不是那句话所暗示的更深的检查(审计 N-35,已在 2.7.0 关闭)。
 
-<!-- u ab93934bfc7f | 64 10.1 Runtime: `NAC.validate_global()` | prose -->
+<!-- u ab93934bfc7f | 65 10.1 Runtime: `NAC.validate_global()` | prose -->
 **2.5.0 之前的版本不给这些分组附上任何编码**, 而本节描述的是一个扁平
 的发现项数组 -- 参考运行时从未返回过那种形状 (审计 N-14、N-34)。
 
-<!-- u 656369a32729 | 64 10.1 Runtime: `NAC.validate_global()` | prose -->
+<!-- u 656369a32729 | 65 10.1 Runtime: `NAC.validate_global()` | prose -->
 **2.5.0 的行为变更 (审计 N-33)。** 在 2.5.0 之前, 这个校验器背后的
 收集器只读清单的旧式分组 (`actions`、`fields`、`tabs`、`kpis`、
 `charts`, 以 `nac_id` 为键), 从不读第 4 节那个规范形状
@@ -1051,31 +1094,31 @@ NPM 包的版本映射规范的版本: `@nac3/runtime@X.Y.Z` 实现 NAC3 vX.Y,
 会读。曾用 `has_errors` 拦截 CI 的宿主, 在升级之后可能看到第一次失败:
 那是一直都在那里的真实问题, 不是新规则。
 
-<!-- u 8cb460800177 | 65 10.2 CLI: `npx nac3 validate <target>` | heading -->
+<!-- u 8cb460800177 | 66 10.2 CLI: `npx nac3 validate <target>` | heading -->
 ### 10.2 命令行: `npx nac3 validate <target>`
 
-<!-- u 5f1634cd35ad | 65 10.2 CLI: `npx nac3 validate <target>` | prose -->
+<!-- u 5f1634cd35ad | 66 10.2 CLI: `npx nac3 validate <target>` | prose -->
 它包住 `validate_global`, 再加上一次 HTML 与清单一致性的静态检查。
 退出码:
 
-<!-- u 54affecdb5b9 | 65 10.2 CLI: `npx nac3 validate <target>` | prose -->
+<!-- u 54affecdb5b9 | 66 10.2 CLI: `npx nac3 validate <target>` | prose -->
 - `0` -- 没有严重度 >= 所配置阈值的发现项。
 - `1` -- 有发现项。
 - `2` -- 目标自身加载失败。
 
-<!-- u 62c5dfe68407 | 65 10.2 CLI: `npx nac3 validate <target>` | prose -->
+<!-- u 62c5dfe68407 | 66 10.2 CLI: `npx nac3 validate <target>` | prose -->
 在 CI 里很有用: `npx nac3 validate ./dist/index.html --severity=error`。
 该包以两个可执行名 `nac3` 和 `nac` 暴露这个命令行; 用哪个取决于哪个
 不与你 PATH 上的其他工具冲突。
 
-<!-- u 01fa36c8d26c | 66 11. The system around NAC3 | heading -->
+<!-- u 01fa36c8d26c | 67 11. The system around NAC3 | heading -->
 ## 11. NAC3 周围的系统
 
-<!-- u 7ad464281bfd | 66 11. The system around NAC3 | prose -->
+<!-- u 7ad464281bfd | 67 11. The system around NAC3 | prose -->
 NAC3 是一个契约层。要把一个符合 NAC3 的页面变成一个语音驱动的应用,
 你还需要:
 
-<!-- u 10116f319016 | 66 11. The system around NAC3 | prose -->
+<!-- u 10116f319016 | 67 11. The system around NAC3 | prose -->
 1. **一个语音转文字的来源** (浏览器的 SpeechRecognition、Whisper 的
    API 等)。
 2. **一个 LLM 中介**, 它接收用户的文本 + 页面的 `NAC.describe()`
@@ -1087,17 +1130,17 @@ NAC3 是一个契约层。要把一个符合 NAC3 的页面变成一个语音驱
 4. **一个文字转语音的出口**, 用于口头回应 (浏览器的
    SpeechSynthesis、ElevenLabs 等)。
 
-<!-- u 400f6554acb4 | 66 11. The system around NAC3 | prose -->
+<!-- u 400f6554acb4 | 67 11. The system around NAC3 | prose -->
 NAC3 只标准化第 2 步的输入 / 输出形状 (`NAC.describe()` 的快照 + 动作
 的形状)。第 1、3、4 步在规范之外; 你可以随意组合。
 
-<!-- u 9bd0d10006ac | 67 12. Stability guarantees | heading -->
+<!-- u 9bd0d10006ac | 68 12. Stability guarantees | heading -->
 ## 12. 稳定性保证
 
-<!-- u d448e3d3251d | 67 12. Stability guarantees | prose -->
+<!-- u d448e3d3251d | 68 12. Stability guarantees | prose -->
 本规范所承诺的:
 
-<!-- u 299877632664 | 67 12. Stability guarantees | prose -->
+<!-- u 299877632664 | 68 12. Stability guarantees | prose -->
 1. 第 1 节那组规范角色不会缩减。次版本里可以添加新角色。
 2. 第 6 节那族事件不会改名。次版本里可以添加新事件。
 3. `NAC.click`、`NAC.fill` 等的动词, 在次版本里不会改变形状。`opts`
@@ -1107,20 +1150,20 @@ NAC3 只标准化第 2 步的输入 / 输出形状 (`NAC.describe()` 的快照 +
    发布在 `api/latest/findings.json`: 比较两个已发布的版本, 被重用的
    编码不读任何源码就能看见。
 
-<!-- u 7401ca7e951e | 67 12. Stability guarantees | prose -->
+<!-- u 7401ca7e951e | 68 12. Stability guarantees | prose -->
 本规范**不**承诺的:
 
-<!-- u 0f44826d96f1 | 67 12. Stability guarantees | prose -->
+<!-- u 0f44826d96f1 | 68 12. Stability guarantees | prose -->
 1. 错误消息的确切措辞 (那些是 i18n 目录里的字符串; 各语言版本可能
    变动)。
 2. 查找元素所用的 DOM 策略 (今天是 `querySelector`; 以后可能改成更快
    的索引)。
 3. 清单内部缓存的布局。请把清单当作: 宿主一侧只写, 代理一侧只读。
 
-<!-- u a6934dd2b815 | 68 13. Open questions | heading -->
+<!-- u a6934dd2b815 | 69 13. Open questions | heading -->
 ## 13. 未决的问题
 
-<!-- u f9ce60b69c5c | 68 13. Open questions | prose -->
+<!-- u f9ce60b69c5c | 69 13. Open questions | prose -->
 它们就在**这里**、在本节里被追踪。较早的一版把这里题为"未决的问题
 (另行追踪)", 却从未说"另行"是在哪里; 当时没有别的登记册。一个得出
 决定的问题会离开下面这张表, 进入它所影响的那一节。一个变成具体提案的
@@ -1128,13 +1171,13 @@ NAC3 只标准化第 2 步的输入 / 输出形状 (`NAC.describe()` 的快照 +
 [`rfcs/README.md`](rfcs/README.md), 流程在
 [`CONTRIBUTING.md`](CONTRIBUTING.md)。
 
-<!-- u dcb4765e57ff | 68 13. Open questions | prose -->
+<!-- u dcb4765e57ff | 69 13. Open questions | prose -->
 每一行都带着它最后一次被评估的版本, 这样读者就能把一个活着的问题与一个
 被放弃的问题区分开来。**没有任何一行带着目标版本**: 一个带日期的承诺
 过了它的日期, 比一个不带日期的更糟 -- 那正是第 5 节在
 `payload_schema` 上犯过的错。
 
-<!-- u 7ba7f85b6358 | 68 13. Open questions | prose -->
+<!-- u 7ba7f85b6358 | 69 13. Open questions | prose -->
 | 问题 | 状态 | 最后评估 | 现状如何 |
 |----------|-------|---------------|-----------------|
 | `data-nac-role="navigation"` 是否应该在某些情况下解析到选项卡? | **已决定: 不** | v2.5 | 在 2.2.0 决定, 此后一直强制: 带 `tab.` 前缀而角色为 `navigation` 的 id 会触发 `tab_id_manifest_role_drift`, 而在 `STRICT_VALIDATION` (自 2.3.0 起默认为 `true`) 之下 `NAC.register` 会抛出。`tab_by_label` 只从 `m.tabs[]` 和 `elements[role=='tab']` 解析选项卡。`navigation` 是一个地标区域, 绝不是可切换的面板。见第 1 节和第 10 节。 |
@@ -1143,10 +1186,10 @@ NAC3 只标准化第 2 步的输入 / 输出形状 (`NAC.describe()` 的快照 +
 | `payload_schema` 的强制是否应当被形式化并开启? | **已决定:不 —— 它保持为信息性** | v2.7.0 | 在 2.7.0 决定(D-15),此前它开放且无日期地过了三个版本。按分量排列的三条理由。(1) 代理无法把会校验的宿主和不会校验的宿主区分开,因此一个只有「某些」运行时会强制的模式,比谁都不强制的模式更糟:两种情况下代理都必须在发送前自行校验,而这正是第 5 节已经告诉它的。(2) 开启强制会让每一个已经在现场的清单在升级时都成为被拒绝的候选:这个字段自 2.3 起一直被接受却从未被检查过,所以谁的模式都不必是对的。(3) 语法之所以是一个 JSON-Schema 形状的子集,正是为了让运行时不必自带一个校验器;把它形式化就毁掉了这一点。想校验负载的宿主在自己的 `nac:action:requested` 监听器里做,那里还有模式所没有的应用上下文。 |
 | `validate_global()` 的发现项是否应该带上已发布目录里的编码? | **已决定: 是, 在 2.5.0 发布** | v2.5 | 每个分组的每一项都带着 `code` + `severity`, 于是第 12 节的承诺 4 现在覆盖的是一个真实的集合, 而不是一个空集。这五个编码发布在 `api/latest/findings.json` 的 `global_buckets` 之下, 而生成器是从一个会触发每个分组的测试样例里**读出**它们的, 不是手写: 上一版给一个自 2.5.0 起就带编码的分组写了 `code: null`, 并把两种说法发布在同一个文件里。构造那个样例也正是发现审计 N-33 的过程: 那个校验器看不见一份按规范形状写成的清单。见 10.1。 |
 
-<!-- u 1ba12333695c | 69 13.5 Governance | heading -->
+<!-- u 1ba12333695c | 70 13.5 Governance | heading -->
 ## 13.5 治理
 
-<!-- u 091136995f4a | 69 13.5 Governance | prose -->
+<!-- u 091136995f4a | 70 13.5 Governance | prose -->
 NAC3 目前由 Yujin 看护。规范、文档和参考运行时全部以 Apache-2.0
 发布。(在 2.5 之前双仓库的时期, 运行时被标为 MIT; 在 2026-05-23 的
 整合中, 它在 NAC3 的所有产物上被统一为 Apache-2.0。见 `LICENSE` 和
@@ -1156,23 +1199,23 @@ NAC3 目前由 Yujin 看护。规范、文档和参考运行时全部以 Apache-
 RFC 流程, 任何影响公开 API 或传输格式的变更, 都有至少 14 天的公开评论
 期。
 
-<!-- u fd9fc738b52c | 69 13.5 Governance | prose -->
+<!-- u fd9fc738b52c | 70 13.5 Governance | prose -->
 给采用方: 统一的 Apache-2.0 许可保证, 无论 Yujin 的公司状态如何变化,
 规范与运行时都能存续。你可以分叉其中任何一个、运行其中任何一个、发布
 其中任何一个, 今天可以, 我们不在之后也可以。本文档记录下这个承诺, 是
 为了让通往这种存续的路径是明示的, 而不是默认的。
 
-<!-- u 4d62e1227df1 | 70 14. Reference implementation | heading -->
+<!-- u 4d62e1227df1 | 71 14. Reference implementation | heading -->
 ## 14. 参考实现
 
-<!-- u 52d4fad55b7e | 70 14. Reference implementation | prose -->
+<!-- u 52d4fad55b7e | 71 14. Reference implementation | prose -->
 规范的实现就是作为 NPM 包 `@nac3/runtime` 分发的参考运行时。版本的
 规范来源是运行时自己的常量 `NAC.version`, 它作为数据发布在
 `api/latest.json` (见 9.1 节)。本节刻意不再重述一个版本号: 它曾在该包
 早已前进之后还带着 `2.5.0-alpha.5`, 那与从第 5 节和第 9 节移除的过时
 例子属于同一类缺陷。它提供:
 
-<!-- u 65f8174ff33b | 70 14. Reference implementation | prose -->
+<!-- u 65f8174ff33b | 71 14. Reference implementation | prose -->
 - `js/nac.js` -- 核心运行时: 第 5 节那套公开的命令式 + 自省 API
   (click/fill/select/tab、click_by_verb/tab_by_label、invoke/utter、
   edit_field、setCapabilities、syncPlugin、
@@ -1189,36 +1232,36 @@ RFC 流程, 任何影响公开 API 或传输格式的变更, 都有至少 14 天
 - `js/nac-chat-client.js` -- 一个参考聊天客户端, 它把语音 + LLM +
   派发器接在一起。发布为 `@nac3/runtime/chat-client`。
 
-<!-- u 3267a25cd9bb | 70 14. Reference implementation | prose -->
+<!-- u 3267a25cd9bb | 71 14. Reference implementation | prose -->
 该包还以可执行名 `nac3` 和 `nac` 暴露一个命令行 (`dist/cli.js`,
 10.2 节)。
 
-<!-- u ada8333c036b | 70 14. Reference implementation | prose -->
+<!-- u ada8333c036b | 71 14. Reference implementation | prose -->
 欢迎其他实现 (原生自动化执行器用 Python、嵌入式代理用 Rust 等)。权威是
 规范, 不是这份 JS 代码。
 
-<!-- u dd63cad87d7d | 71 15. Plugin extension contract -- canvas + API surfaces  | heading -->
+<!-- u dd63cad87d7d | 72 15. Plugin extension contract -- canvas + API surfaces  | heading -->
 ## 15. 插件扩展契约 -- canvas 与 API 表面 (v2.5, 在 v2.6 中扩展)
 
-<!-- u 7d116da9b14a | 71 15. Plugin extension contract -- canvas + API surfaces  | prose -->
+<!-- u 7d116da9b14a | 72 15. Plugin extension contract -- canvas + API surfaces  | prose -->
 第 1-14 节假定与代理有关的表面就是 **DOM**。每个可寻址的元素都有一个
 `data-nac-id` 属性, 每个动词都通过 `el.click()` 触发, 每次状态读取都来自
 `el.getAttribute(...)`。对于外壳和内容都活在 DOM 节点里的应用, 这是
 成立的。
 
-<!-- u 0551bce3d392 | 71 15. Plugin extension contract -- canvas + API surfaces  | prose -->
+<!-- u 0551bce3d392 | 72 15. Plugin extension contract -- canvas + API surfaces  | prose -->
 对于表面的一部分是 **canvas** 的应用, 它不成立 (LibreOffice /
 Collabora Online、Figma、Excalidraw、Miro, 以及任何自制的 WebGL
 编辑器)。外壳也许仍然是 DOM (工具栏、对话框), 但命令往往需要流经应用
 自己的公开 API (postMessage、插件 SDK、脚本桥), 而状态也许根本无法从
 DOM 读到。
 
-<!-- u 72264fb0f469 | 71 15. Plugin extension contract -- canvas + API surfaces  | prose -->
+<!-- u 72264fb0f469 | 72 15. Plugin extension contract -- canvas + API surfaces  | prose -->
 v2.5 增加了一小组原语, 让一个 NAC3 插件能够声明它自己通往这类表面的
 路由契约。运行时对任何具体应用都保持无知 -- 它学会与某个应用对话的
 唯一途径, 就是读那个插件的清单。
 
-<!-- u a0c38306ba57 | 71 15. Plugin extension contract -- canvas + API surfaces  | prose -->
+<!-- u a0c38306ba57 | 72 15. Plugin extension contract -- canvas + API surfaces  | prose -->
 v2.6 没有增加任何到达应用的新途径: 15.4 的后端已经覆盖了现存的那些。
 它增加的, 是让一个插件活在自己的仓库里所缺的另一半 -- 一个代理如何
 找到自己没有注册过的插件 (15.10), 以及如何理解它的动词接受什么
@@ -1227,13 +1270,13 @@ v2.6 没有增加任何到达应用的新途径: 15.4 的后端已经覆盖了�
 位置参数), 一条针对无可观察之物的观察者的失败即关闭规则, 还有为插件
 自身的错误声明的代码空间 (15.9)。针对 v2.5 写成的清单不需要任何改动。
 
-<!-- u 6d9a90384f28 | 72 15.1 Why a new primitive set | heading -->
+<!-- u 6d9a90384f28 | 73 15.1 Why a new primitive set | heading -->
 ### 15.1 为什么需要一组新的原语
 
-<!-- u a7e9cf90c978 | 72 15.1 Why a new primitive set | prose -->
+<!-- u a7e9cf90c978 | 73 15.1 Why a new primitive set | prose -->
 只认识 DOM 的 `NAC.click(id)` 做不到:
 
-<!-- u 38b34f7795c3 | 72 15.1 Why a new primitive set | prose -->
+<!-- u 38b34f7795c3 | 73 15.1 Why a new primitive set | prose -->
 - 向一个被沙箱化的 Collabora iframe 发送 `Send_UNO_Command` 的
   postMessage。
 - 在 Figma 的插件沙箱里调用
@@ -1242,15 +1285,15 @@ v2.6 没有增加任何到达应用的新途径: 15.4 的后端已经覆盖了�
 - 读出当前 Collabora 的选区上粗体是否处于启用状态 (工具栏会反映它;
   canvas 把它藏起来)。
 
-<!-- u 7495e48dfe8c | 72 15.1 Why a new primitive set | prose -->
+<!-- u 7495e48dfe8c | 73 15.1 Why a new primitive set | prose -->
 解决办法**不是**给 `NAC.click` 加上探测 backend 的启发式规则。解决办法
 是增加一个显式的、与具体应用无关的动词, 它接受一个插件 slug 和一个
 动词路径, 并让插件的清单去声明那个动词如何被路由。
 
-<!-- u d450f22a1934 | 73 15.2 The primitives | heading -->
+<!-- u d450f22a1934 | 74 15.2 The primitives | heading -->
 ### 15.2 原语
 
-<!-- u 2eeaa810cab5 | 73 15.2 The primitives | prose -->
+<!-- u 2eeaa810cab5 | 74 15.2 The primitives | prose -->
 - `registerPlugin(slug, manifest)` 注册一个 v2.5 的插件。同一个
   `slug` 可以同时出现在 DOM 的清单注册表 (第 5 节) 和 v2.5 的扩展
   注册表里; 两者并存。v2.5 的调用只通过 v2.5 的注册表解析。
@@ -1264,39 +1307,39 @@ v2.6 没有增加任何到达应用的新途径: 15.4 的后端已经覆盖了�
   支撑, 也可以通过轮询 / MutationObserver 合成出来 -- 由清单声明是
   哪一种。
 
-<!-- u 7772ddc10dc0 | 73 15.2 The primitives | prose -->
+<!-- u 7772ddc10dc0 | 74 15.2 The primitives | prose -->
 - `plugins()` 为每一个已注册的 v2.5 插件返回一个描述符, 按 slug 排序;
   `describePlugin(slug)` 返回其中一个。两者都是只读的: 描述符是一份
   副本, 因此调用方无法借由它触及活的注册表 (见 15.10 节)。
 - `registerApiHandle(name, obj)` 以一个名字发布一个 API 对象, 清单可以
   用 `handle` 来引用它。对象本身从不进入清单 -- 清单始终是纯 JSON。
 
-<!-- u 17248fa09724 | 73 15.2 The primitives | prose -->
+<!-- u 17248fa09724 | 74 15.2 The primitives | prose -->
 `call`、`read` 和 `subscribe` 要到达一个表面, 因此是异步的 (返回
 Promise)。`unsubscribe`、`plugins`、`describePlugin` 以及句柄注册表
 只触碰本地状态, 因此是同步的; `unsubscribe` 还是幂等的。
 
-<!-- u 3a61a03890f1 | 74 15.3 Plugin manifest shape | heading -->
+<!-- u 3a61a03890f1 | 75 15.3 Plugin manifest shape | heading -->
 ### 15.3 插件清单的形状
 
-<!-- u 5420f520d0d4 | 74 15.3 Plugin manifest shape | prose -->
+<!-- u 5420f520d0d4 | 75 15.3 Plugin manifest shape | prose -->
 清单是纯 JSON (没有 JS 回调)。Forge、Sumi 以及将来任何工具都把它们
 作为数据生成; 运行时从一个固定的词汇表里解释 backend 的名字。
 
-<!-- u c81d6471a0ab | 74 15.3 Plugin manifest shape | prose -->
+<!-- u c81d6471a0ab | 75 15.3 Plugin manifest shape | prose -->
 动词和事件各有**恰好一个**绑定。状态有一个绑定的**有序数组**: 运行时
 按顺序走这条链, 返回第一个成功解析的来源。
 
-<!-- u 7144328b4a20 | 74 15.3 Plugin manifest shape | prose -->
+<!-- u 7144328b4a20 | 75 15.3 Plugin manifest shape | prose -->
 每一个标注为 `v2.6` 的字段都是可选的: 针对 v2.5 写成的清单无需改动
 仍然有效。不可选的是声明时必须格式正确 -- 一个不是字符串的 `label`,
 或者一个类型不在上述词汇表内的 `params` 条目, 会在注册时以 `invalid`
 被拒绝 (见 15.11 节)。
 
-<!-- u 673180462720 | 75 15.4 Backend vocabulary | heading -->
+<!-- u 673180462720 | 76 15.4 Backend vocabulary | heading -->
 ### 15.4 backend 的词汇表
 
-<!-- u 0adb57d301bd | 75 15.4 Backend vocabulary | prose -->
+<!-- u 0adb57d301bd | 76 15.4 Backend vocabulary | prose -->
 | 种类 | 用于 | 必填字段 |
 |------|----------|-----------------|
 | `postmessage` | 动词: 通过 `postMessage` 向一个 iframe 投递消息。 | `target` (要发送到的 iframe 的 CSS 选择器)、`message` (MessageId 字符串)、`values` (用参数插值的对象字面量)、`values_from_args` (可选, 原样转发的参数键的数组) |
@@ -1309,14 +1352,14 @@ Promise)。`unsubscribe`、`plugins`、`describePlugin` 以及句柄注册表
 | `synthetic-poll` | 事件: 通过轮询状态来源来合成一个事件。 | `observe` (状态路径的数组)、`interval_ms` (默认 250) |
 | `emitter-listen` | 事件 (v2.6): 监听一个不是 postMessage 的真实事件源 -- 由某个库暴露的 JS 事件发射器 (`map.on('moveend')`、`video.addEventListener('timeupdate')`、pdf.js 的 `pagechanging`、语音识别的 `onresult`)。 | `event` (必填 -- 库自己的事件名), `handle` (可选 -- 在其上监听的已注册 API 句柄), `path` (可选 -- 通往发射器的点分路径; 声明了句柄时针对句柄解析, 否则针对全局对象解析; 省略则表示句柄本身就是发射器), `method` / `off_method` (可选 -- 订阅 / 退订的方法名; 省略时运行时按 `on`/`off`、`addEventListener`/`removeEventListener`、`addListener`/`removeListener` 的顺序探测), `extract` (对库交给监听者的载荷的可选抽取 DSL), `observe` (可选的状态路径数组: 运行时不交付原始载荷, 而是在事件发生时重新读取这些状态, 回调收到的是那一份快照 -- 这是连续表面上有用的形态, 事件说"它动了", 状态说动到了哪里) |
 
-<!-- u c1e508051c97 | 75 15.4 Backend vocabulary | prose -->
+<!-- u c1e508051c97 | 76 15.4 Backend vocabulary | prose -->
 每个 backend 都必须由运行时实现为一个自成一体的派发器
 (`dispatch(binding, args, context) -> Promise<value>`)。向本规范添加
 一种新的 backend 需要跃进规范的版本; 忽略未知 backend 的运行时必须
 拒绝声明了它们的清单 (不得默默跳过)。
 `emitter-listen` 正是本文档为 2.6 而不是 2.5.3 的原因。
 
-<!-- u 2e84755a3d23 | 75 15.4 Backend vocabulary | prose -->
+<!-- u 2e84755a3d23 | 76 15.4 Backend vocabulary | prose -->
 **针对无可观察之物的观察者的失败即关闭规则 (v2.6)。**
 `synthetic-mutation` 会把每一条被观察的状态路径解析到其主
 `dom-mirror` 绑定所选中的 DOM 元素。当一个选择器匹配不到任何元素时,
@@ -1325,7 +1368,7 @@ Promise)。`unsubscribe`、`plugins`、`describePlugin` 以及句柄注册表
 解析, 然后永远不会触发, 而这恰恰是本协议为之而存在、要予以消除的静默
 损害 -- 并且直到 2.5.2 为止, 参考运行时做的就是这件事。
 
-<!-- u dd34fa1bbdf2 | 75 15.4 Backend vocabulary | prose -->
+<!-- u dd34fa1bbdf2 | 76 15.4 Backend vocabulary | prose -->
 如果一份清单所观察的节点合理地时有时无 -- 虚拟化表格的一行, 只有在被
 滚动进视野时才存在 -- 那就声明 `root`: 一个比该节点活得更久的容器。
 运行时于是以 `subtree: true` 观察这个容器, 并在每一次变动时重新解析
@@ -1336,15 +1379,15 @@ Promise)。`unsubscribe`、`plugins`、`describePlugin` 以及句柄注册表
 因此一份认为缺席本身有意义的清单, 会把缺席声明为数据 -- 一个
 `present` 抽取器, 或者链中的一个后备绑定。
 
-<!-- u 269f89fd3507 | 76 15.5 Extractor mini-DSL | heading -->
+<!-- u 269f89fd3507 | 77 15.5 Extractor mini-DSL | heading -->
 ### 15.5 抽取用的迷你 DSL
 
-<!-- u d4919abaffe4 | 76 15.5 Extractor mini-DSL | prose -->
+<!-- u d4919abaffe4 | 77 15.5 Extractor mini-DSL | prose -->
 状态的 backend 以及 `postmessage-listen` 这个事件 backend, 常常需要从
 一个更大的对象里摘出一个字段。运行时自带一个极小的声明式 DSL, 好让
 清单保持纯 JSON:
 
-<!-- u edfb3ecdcba7 | 76 15.5 Extractor mini-DSL | prose -->
+<!-- u edfb3ecdcba7 | 77 15.5 Extractor mini-DSL | prose -->
 | 写法 | 含义 | 输入示例 -> 输出 |
 |--------|---------|-------------------------|
 | `field.path.to.value` | 沿点号路径遍历。 | `{a:{b:1}}` 配 `a.b` -> `1` |
@@ -1354,18 +1397,18 @@ Promise)。`unsubscribe`、`plugins`、`describePlugin` 以及句柄注册表
 | `value` | 仅 DOM: 读 `el.value`。 | `<input value="x">` 配 `value` -> `'x'` |
 | `present` | 仅 DOM: 若选择器解析到了一个元素则返回 `true`, 否则 `false`。 | 选择器匹配到了 -> `true` |
 
-<!-- u c21d2cceb93f | 76 15.5 Extractor mini-DSL | prose -->
+<!-- u c21d2cceb93f | 77 15.5 Extractor mini-DSL | prose -->
 v2.5 不支持组合; 一个抽取器就恰好是上面的某一行。需要复杂变换的清单,
 请改为声明一个 `script-bridge`。
 
-<!-- u 8eaa22faba63 | 77 15.6 Fallback chain semantics for `state` | heading -->
+<!-- u 8eaa22faba63 | 78 15.6 Fallback chain semantics for `state` | heading -->
 ### 15.6 `state` 兜底链的语义
 
-<!-- u c1e30df97123 | 77 15.6 Fallback chain semantics for `state` | prose -->
+<!-- u c1e30df97123 | 78 15.6 Fallback chain semantics for `state` | prose -->
 `state[path]` 是一个绑定的数组。`NAC.read(plugin, path)` 按顺序走这个
 数组。对每个绑定:
 
-<!-- u 9b9d10966d70 | 77 15.6 Fallback chain semantics for `state` | prose -->
+<!-- u 9b9d10966d70 | 78 15.6 Fallback chain semantics for `state` | prose -->
 1. 运行时调用该 backend 的派发器。
 2. 若派发器以一个值解决 (包括 `false`、`0`、空字符串, 但**不包括**
    `undefined`), `read` 返回那个值。
@@ -1376,28 +1419,28 @@ v2.5 不支持组合; 一个抽取器就恰好是上面的某一行。需要复�
    `err.attempts: [...]` 为每个尝试过的 backend 带一条记录, 内容是
    `{backend, reason}`。
 
-<!-- u 68f0476ca245 | 77 15.6 Fallback chain semantics for `state` | prose -->
+<!-- u 68f0476ca245 | 78 15.6 Fallback chain semantics for `state` | prose -->
 理由: 这条链编码的是写清单的人的偏好顺序。最快、最便宜、最新鲜的来源
 被声明在最前面; 兜底则优雅地逐级退化。运行时绝不会默默先挑一个更差的
 来源。
 
-<!-- u ffedb5b06a01 | 78 15.7 Provenance for synthetic actions | heading -->
+<!-- u ffedb5b06a01 | 79 15.7 Provenance for synthetic actions | heading -->
 ### 15.7 合成动作的来源
 
-<!-- u bc6190f2e478 | 78 15.7 Provenance for synthetic actions | prose -->
+<!-- u bc6190f2e478 | 79 15.7 Provenance for synthetic actions | prose -->
 每一次 `NAC.call` 的派发, 都会在 backend 返回之后向 `document` 发出一个
 `nac:plugin:invoked` 事件。detail 的载荷:
 
-<!-- u b527bd4cadd8 | 78 15.7 Provenance for synthetic actions | prose -->
+<!-- u b527bd4cadd8 | 79 15.7 Provenance for synthetic actions | prose -->
 `nac:plugin:read` (在一次 `read` 之后) 与 `nac:plugin:event` (合成事件
 的重新发出) 用同样的形状。`source` 默认是 `'agent'`; 把运行时包进
 面向用户界面的宿主, 可以通过已有的 `NAC.set_source(...)` 机制覆盖它
 (第 7 节)。
 
-<!-- u 07f550e23dcf | 79 15.8 Worked example -- Collabora Writer | heading -->
+<!-- u 07f550e23dcf | 80 15.8 Worked example -- Collabora Writer | heading -->
 ### 15.8 完整走通的例子 -- Collabora Writer
 
-<!-- u cae1093b9441 | 79 15.8 Worked example -- Collabora Writer | prose -->
+<!-- u cae1093b9441 | 80 15.8 Worked example -- Collabora Writer | prose -->
 代理调用 `NAC.call('collabora.writer', 'uno.Bold')`; 运行时经由
 `postmessage` 这个 backend 路由, 向该 iframe 投递
 `Send_UNO_Command`。为了确认这个效果确实发生了 (见第 17 节), 代理调用
@@ -1405,14 +1448,14 @@ v2.5 不支持组合; 一个抽取器就恰好是上面的某一行。需要复�
 工具栏的镜像 (快且免费), 若镜像不可用就落到 Python 的脚本桥。代理
 从不知道、也从不关心是哪个来源回答的。
 
-<!-- u 35fc88c5f8c4 | 80 15.9 Errors | heading -->
+<!-- u 35fc88c5f8c4 | 81 15.9 Errors | heading -->
 ### 15.9 错误
 
-<!-- u 5eda63397d51 | 80 15.9 Errors | prose -->
+<!-- u 5eda63397d51 | 81 15.9 Errors | prose -->
 `NAC.call` / `read` / `subscribe` 会以一个 `NacError` 拒绝, 其 `code`
 是下列之一:
 
-<!-- u c2d69c35d4cf | 80 15.9 Errors | prose -->
+<!-- u c2d69c35d4cf | 81 15.9 Errors | prose -->
 - `plugin_not_registered` -- 该 slug 没有 v2.5 的清单。
 - `verb_not_declared` -- 该动词路径不在清单里。
 - `state_not_declared` -- 该状态路径不在清单里。
@@ -1435,14 +1478,14 @@ v2.5 不支持组合; 一个抽取器就恰好是上面的某一行。需要复�
   的是延迟,而相反的方向付出的是正确性。
 - `invalid` -- 参数的形状不对 (slug 无效、注册时清单格式错乱等)。
 
-<!-- u d1f341d487a7 | 80 15.9 Errors | prose -->
+<!-- u d1f341d487a7 | 81 15.9 Errors | prose -->
 **插件代码空间 (v2.6)。** 上面那十个代码就是契约的全部词汇, 而且它们
 刻意只谈路由: 它们说的是协议没能到达, 从不说应用为什么拒绝。一个需要
 自己代码的插件 -- 比如把 `row_not_materialized` 作为与"那一行不存在"
 可区分的东西, 一份被锁定的文档, 一次仍在渲染的导出 -- 在保留前缀
 `plugin.` 之下抛出它:
 
-<!-- u 7c2f41ae66c6 | 80 15.9 Errors | prose -->
+<!-- u 7c2f41ae66c6 | 81 15.9 Errors | prose -->
 `NAC.call` 和 `NAC.subscribe` 会把这样的代码原样呈现在 `err.code` 上。
 一个既不属于那十个、也不在 `plugin.` 前缀之下的代码, 会被以 `invalid`
 拒绝, 而被拒绝的字符串保留在 `err.offending_code` 上: 一个未经声明却
@@ -1450,20 +1493,20 @@ v2.5 不支持组合; 一个抽取器就恰好是上面的某一行。需要复�
 契约的那十个代码永远不会占用它, 因此一个插件代码永远不可能与未来的
 代码相撞。
 
-<!-- u 15fbbc821ab2 | 81 15.10 Discovery of the registry (v2.6) | heading -->
+<!-- u 15fbbc821ab2 | 82 15.10 Discovery of the registry (v2.6) | heading -->
 ### 15.10 注册表的发现 (v2.6)
 
-<!-- u a097aa2c62cf | 81 15.10 Discovery of the registry (v2.6) | prose -->
+<!-- u a097aa2c62cf | 82 15.10 Discovery of the registry (v2.6) | prose -->
 15.2 到 15.9 各节都要求调用方事先就知道 slug 和路径。直到 2.5.2 为止
 那是唯一的入口: 注册表只被恰好三个函数读取 (`call`、`read`、
 `subscribe`), 因此一个不是自己注册该插件的代理, 无从得知它存在。它读
 DOM 清单 (第 5 节), 找到外壳, 而 canvas 表面是看不见的。对于一个完全
 不声明 DOM 的表面 -- 一个纯语音插件 -- 则根本没有任何东西可以找到。
 
-<!-- u 09e09762d2d1 | 81 15.10 Discovery of the registry (v2.6) | prose -->
+<!-- u 09e09762d2d1 | 82 15.10 Discovery of the registry (v2.6) | prose -->
 规则:
 
-<!-- u 63aa5ffa5e9c | 81 15.10 Discovery of the registry (v2.6) | prose -->
+<!-- u 63aa5ffa5e9c | 82 15.10 Discovery of the registry (v2.6) | prose -->
 1. 两者都是同步的。它们读取一个本地对象; 没有任何东西被派发到任何
    表面, 因此没有理由让一个代理为了知道那里有什么而等待一次往返。
 2. 描述符是一份**副本**。调用方不得借由它触及活的注册表, 并改写另一个
@@ -1475,15 +1518,15 @@ DOM 清单 (第 5 节), 找到外壳, 而 canvas 表面是看不见的。对于�
 5. 对一个未注册的 slug 调用 `describePlugin` 会以
    `plugin_not_registered` 拒绝 (见 15.9 节)。
 
-<!-- u b5e736795954 | 81 15.10 Discovery of the registry (v2.6) | prose -->
+<!-- u b5e736795954 | 82 15.10 Discovery of the registry (v2.6) | prose -->
 发现刻意只是读取清单所声明的内容, 而不是对表面的探测。它告诉一个代理
 存在什么, 以及如何称呼它; 表面今天是否回应, 那是 `call` 和 `read`
 的职责。
 
-<!-- u b84b352e07b2 | 82 15.11 Self-description (v2.6) | heading -->
+<!-- u b84b352e07b2 | 83 15.11 Self-description (v2.6) | heading -->
 ### 15.11 自我描述 (v2.6)
 
-<!-- u 0a930197c2e8 | 82 15.11 Self-description (v2.6) | prose -->
+<!-- u 0a930197c2e8 | 83 15.11 Self-description (v2.6) | prose -->
 本协议的 DOM 那一半, 从 v1 起就带着人类可读的名字和一份带类型的字段
 清单 (`data-nac-label`、`data-nac-hint`、带类型的 `fields[]`, 第 6
 节)。插件那一半两者都没有: 一份清单声明了一个动词被路由到哪里, 却
@@ -1492,11 +1535,11 @@ DOM 清单 (第 5 节), 找到外壳, 而 canvas 表面是看不见的。对于�
 字段, 三维空间中的一个姿态 -- 而没有任何东西声明它的形状、单位或
 范围。一个语音执行器甚至无法把这个动词念出来。
 
-<!-- u 522e41246c77 | 82 15.11 Self-description (v2.6) | prose -->
+<!-- u 522e41246c77 | 83 15.11 Self-description (v2.6) | prose -->
 `label`、`hint`、`params` (动词), 以及 `label` / `hint` / `unit`
 (状态与事件) 补上了这一块。全部可选; 全部可以通过 15.10 读回。
 
-<!-- u 2f2e60b59631 | 82 15.11 Self-description (v2.6) | prose -->
+<!-- u 2f2e60b59631 | 83 15.11 Self-description (v2.6) | prose -->
 1. 被声明的 `label`、`hint` 或 `unit` 必须是非空字符串; 否则该清单会
    在注册时以 `invalid` 被拒绝。
 2. `params` 必须是一个数组。每一个条目必须带有一个 `name` (在该动词内
@@ -1514,23 +1557,23 @@ DOM 清单 (第 5 节), 找到外壳, 而 canvas 表面是看不见的。对于�
 5. 这里的任何内容都不由运行时翻译。标签是用应用自己的语言写的; 讲另一
    种语言的宿主在它自己那一层做本地化 (见 4.3 节)。
 
-<!-- u f92a4c02f492 | 83 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5 / | heading -->
+<!-- u f92a4c02f492 | 84 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5 / | heading -->
 ## 16. 树状导航 (v2.5 -- 已在 2.5.0-alpha.5 发布 / RFC V25-02)
 
-<!-- u 7a50acadcc20 | 83 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5 / | prose -->
+<!-- u 7a50acadcc20 | 84 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5 / | prose -->
 面向辅助流程与语音执行器的分层命令导航原语, 它们需要描述从当前焦点
 出发能做什么。
 
-<!-- u 726350183f41 | 83 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5 / | prose -->
+<!-- u 726350183f41 | 84 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5 / | prose -->
 **API 表面:**
 
-<!-- u c57b2345c081 | 83 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5 / | prose -->
+<!-- u c57b2345c081 | 84 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5 / | prose -->
 - `NAC.context(plugin) -> { breadcrumb: [{nac_id, label}, ...] }`
   从 `document.activeElement` 出发, 沿带有 `data-nac-id` 的祖先元素
   向上走, 在插件的根处停下。若插件内部没有任何东西获得焦点, 返回一条
   空的面包屑。每一级的 `label` 来自 `narrate` (第 17 节)。
 
-<!-- u 9345bb2ecfe1 | 83 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5 / | prose -->
+<!-- u 9345bb2ecfe1 | 84 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5 / | prose -->
 - `NAC.tree(plugin, rootId?) -> [{nac_id, label, opens?, leaf?}, ...]`
   列举 `rootId` (省略则为插件的根) 的**直接**可寻址子元素。"直接"
   意思是起点与该子元素之间没有另一个带 `data-nac-id` 的元素。对每一
@@ -1539,32 +1582,32 @@ DOM 清单 (第 5 节), 找到外壳, 而 canvas 表面是看不见的。对于�
   - `opens` 在 `data-nac-opens` 属性存在时镜像它
   - `leaf` 在 `data-nac-leaf` 存在时为 `true`
 
-<!-- u b19ace6221f6 | 83 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5 / | prose -->
+<!-- u b19ace6221f6 | 84 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5 / | prose -->
 **给编写者的属性:**
 
-<!-- u 8c4475faabe9 | 83 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5 / | prose -->
+<!-- u 8c4475faabe9 | 84 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5 / | prose -->
 - `data-nac-opens="<target-nac-id>"`: 声明这个节点会打开 / 下钻到由
   目标 id 指明的那个元素。它让代理可以顺着导航链走下去, 而不必猜
   名字。
 - `data-nac-leaf`: 明确的终端标记; 下游的代理由此知道不可能再下钻。
 
-<!-- u 6a2e330ae9a8 | 83 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5 / | prose -->
+<!-- u 6a2e330ae9a8 | 84 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5 / | prose -->
 **错误:** 对未知的 rootId, `tree` 返回 `[]` (静默为空, 不是错误)。
 对未知的插件, `context` 始终返回 `{ breadcrumb: [] }`。
 
-<!-- u 7a9670811789 | 84 17. Assistive labels (v2.5 -- SHIPPED in 2.5.0-alpha.5  | heading -->
+<!-- u 7a9670811789 | 85 17. Assistive labels (v2.5 -- SHIPPED in 2.5.0-alpha.5  | heading -->
 ## 17. 辅助标签 (v2.5 -- 已在 2.5.0-alpha.5 发布 / RFC V25-03)
 
-<!-- u e6e2f1eecf4e | 84 17. Assistive labels (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
+<!-- u e6e2f1eecf4e | 85 17. Assistive labels (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
 人类可读标签的规范解析。一个函数, 服务于屏幕阅读器、语音合成、语音
 流程、审计日志, 以及移动端的辅助表面。
 
-<!-- u 2ee6d3c1ba46 | 84 17. Assistive labels (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
+<!-- u 2ee6d3c1ba46 | 85 17. Assistive labels (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
 - `NAC.narrate(plugin, nac_id) -> string | null`
   若找不到该插件或该 nac_id, 返回 `null`。否则返回按下面这个严格优先
   顺序得到的标签:
 
-<!-- u d1332c239eaf | 84 17. Assistive labels (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
+<!-- u d1332c239eaf | 85 17. Assistive labels (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
   1. **`aria-label`** -- 无障碍优先; 除非它只有空白, 否则一律尊重。
   2. **可见文本** -- 该元素的 `textContent`, 但排除任何嵌套的带
      `data-nac-id` 的子树 (那些有自己的 narrate 解析; 把它们排除掉,
@@ -1573,51 +1616,51 @@ DOM 清单 (第 5 节), 找到外壳, 而 canvas 表面是看不见的。对于�
      字形或 i18n 键时很有用。
   4. **退回到 `nac_id`** -- 最坏的情况; 它示意"没有人写过标签"。
 
-<!-- u ca12e3704975 | 84 17. Assistive labels (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
+<!-- u ca12e3704975 | 85 17. Assistive labels (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
   任何一层上只含空白的值, 都会落到下一层。
 
-<!-- u 05527df57e48 | 84 17. Assistive labels (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
+<!-- u 05527df57e48 | 85 17. Assistive labels (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
 **校验:** 对于形如序号的 nac_id (`btn-1`、`btn-2`、...) 而缺少上述
 任一较高层标签的情况, `validate_global()` 可能在
 `plugin_instance_violations` 这个分组里发出警告。
 
-<!-- u 8352032c85cd | 85 18. Effect detection (v2.5 -- SHIPPED in 2.5.0-alpha.5  | heading -->
+<!-- u 8352032c85cd | 86 18. Effect detection (v2.5 -- SHIPPED in 2.5.0-alpha.5  | heading -->
 ## 18. 效果检测 (v2.5 -- 已在 2.5.0-alpha.5 发布 / RFC V25-04)
 
-<!-- u 229a636ff25c | 85 18. Effect detection (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
+<!-- u 229a636ff25c | 86 18. Effect detection (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
 它补上"静默损害"这个缺口: 代理确认的是一个动作的效果, 而不仅是命令
 已被发出。两个原语都与 `NAC.read()` 组合, 所以 V25-01 的任何 backend
 都能用 (postmessage、sdk-call、dom-mirror、...)。
 
-<!-- u fbede61e05ec | 85 18. Effect detection (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
+<!-- u fbede61e05ec | 86 18. Effect detection (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
 - `NAC.expect(plugin, statePath, value, opts?) -> Promise<value>`
   它轮询 `NAC.read(plugin, statePath)`, 直到比较器返回真值, 或者期限
   到达。它以解析出的值解决; 到期则以 `NacError('timeout', ...)`
   拒绝。
 
-<!-- u 2f8b051e6a19 | 85 18. Effect detection (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
+<!-- u 2f8b051e6a19 | 86 18. Effect detection (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
   轮询过程中的读取失败会一直重试到期限 (被当作"还看不到", 而不是硬
   错误)。
 
-<!-- u 31222acebd2a | 85 18. Effect detection (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
+<!-- u 31222acebd2a | 86 18. Effect detection (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
   可选项:
   - `timeout_ms` (默认 `5000`)
   - `poll_ms` (默认 `100`)
   - `comparator` (默认 `(cur, want) => cur === want`)
     它接收 `(current, expected)`, 返回布尔值。
 
-<!-- u bfe42d1abbb0 | 85 18. Effect detection (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
+<!-- u bfe42d1abbb0 | 86 18. Effect detection (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
 - `NAC.diff(plugin, statePath, actionFn) -> Promise<{before, after, changed}>`
   它读状态, 等待 `actionFn()`, 再读一次状态。返回两份快照, 以及一个
   用 JSON-stringify 比较算出的布尔值 `changed` (所以 `undefined` 对比
   一个值也会被标记为已改变)。读取失败会折叠为 `undefined`。
 
-<!-- u 261f5079717f | 85 18. Effect detection (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
+<!-- u 261f5079717f | 86 18. Effect detection (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
 **关于组合的说明:** `diff` 只捕捉起点和终点这两份快照; 它**不**观察
 动作内部的中间状态。如果你关心的是"状态在某个时刻经过某个特定的值",
 请用 `expect`。
 
-<!-- u 3c1090ef8c62 | 85 18. Effect detection (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
+<!-- u 3c1090ef8c62 | 86 18. Effect detection (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
 *本文档是 NAC3 v2.5 的规范性规范。第 0-14 节与 v2.4 稳定版相比没有
 变化。第 15-18 节在 v2.5 发布。对本文件的编辑构成规范的变更, 需要一个
 RFC; 见 `CONTRIBUTING.md`。*

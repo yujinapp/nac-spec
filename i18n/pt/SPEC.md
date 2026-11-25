@@ -1,5 +1,5 @@
 ---
-translation_source_hash: 377a8bbdb810ffbcb41b577572247d53ae15ef8d134ad05c1bf114a9bbd4eb88
+translation_source_hash: 792bdfbedf895930f440c9a8f87d981a2b6cb09d1e3b070b4975e8465653c353
 translation_quality: machine_v1
 translation_date: 2026-10-27
 translation_engine: anthropic/claude-opus-5 (Yujin Forge)
@@ -9,16 +9,16 @@ translation_lang: pt
 translation_source: SPEC.md
 translation_source_version: 2.7.0
 translation_source_date: 2026-10-27
-translation_sections: 85
-translation_sections_canonical: 85
-translation_units: 301
-translation_units_canonical: 301
+translation_sections: 86
+translation_sections_canonical: 86
+translation_units: 307
+translation_units_canonical: 307
 translation_canonical_url: /nac-spec/SPEC.html
 ---
 
 <!-- translation-banner: produced by scripts/build-translation-banners.mjs -->
 
-> **Tradução automática, não normativa.** Traduz a versão em inglês tal como estava em 2026-10-27 (NAC3 v2.7.0) e cobre 85 das 85 seções do original de hoje. O texto normativo é o inglês: se esta tradução e o inglês divergirem, vale o inglês.
+> **Tradução automática, não normativa.** Traduz a versão em inglês tal como estava em 2026-10-27 (NAC3 v2.7.0) e cobre 86 das 86 seções do original de hoje. O texto normativo é o inglês: se esta tradução e o inglês divergirem, vale o inglês.
 >
 > *Non-normative machine translation. The normative text of NAC3 is the English one.*
 >
@@ -193,6 +193,53 @@ encontra o verbo `save` e emite `NAC.click_by_verb('invoice', 'save')`.
 - `fields[]`, `actions[]`, `kpis[]`, `data_tables[]` -- subcoleções
   tipadas; a mesma semântica de `elements[]` filtrado por papel. As
   demos escolhem a forma que fica mais legível para pessoas.
+
+#### `undrivable_until` -- uma superfície com portão, declarada (2.7.0)
+
+Uma entrada de `elements[]` PODE levar `undrivable_until: '<nac_id>'`:
+o id do elemento que precisa ser operado antes deste. É a declaração
+honesta de uma superfície que está pintada e declarada mas vive atrás
+de um painel fechado, de uma gaveta recolhida ou de um passo ao qual
+ainda não se chegou.
+
+```js
+elements: [
+  { id: 'chat.toggle', role: 'action', actions: [{ verb: 'open' }] },
+  { id: 'chat.send',   role: 'action', actions: [{ verb: 'send' }],
+    undrivable_until: 'chat.toggle' }
+]
+```
+
+Disso seguem três coisas, e nenhuma delas afrouxa nada:
+
+- `NAC.click()` continua **recusando** o elemento enquanto ele está
+  oculto. Ele realmente é inalcançável, e fingir o contrário é o dano
+  silencioso que este protocolo existe para eliminar. O que muda é a
+  recusa: `NacError('hidden')` agora leva `.gate` e uma mensagem que
+  nomeia o id que precisa ser operado primeiro, e
+  `nac:command:rejected` leva o mesmo em `detail.gate`.
+- `NAC.validate_global({probe: true})` deixa de reportá-lo como
+  `nac_id_declared_not_reachable` e o reporta no balde `gated` como
+  `nac_id_undrivable_until_gate` (severidade `info`), que não é uma
+  constatação (seção 10.1).
+- a declaração é **verificada**. Se `undrivable_until` nomeia um id
+  que não é uma entrada usável -- nenhum manifesto o declara, não está
+  montado, está em dois nós e então `find()` escolhe pela ordem do
+  documento, ou é ele mesmo inalcançável -- o validador reporta
+  `nac_id_undrivable_gate_unusable` com severidade **error**, e
+  `gate_problem` diz qual das quatro é. É uma constatação mais dura
+  que o aviso que ela substituiu. Uma entrada prometida que não abre é
+  pior que não prometer nada, porque um agente vai ficar esperando por
+  ela.
+
+Sem o campo nada muda, então cada manifesto publicado antes da 2.7.0
+conserva o comportamento que tinha. O campo foi adicionado porque a
+própria página inicial deste projeto não tinha como expressá-lo: a
+sondagem reportou sete constatações corretas e inúteis para um painel
+de chat que está fechado de propósito, e as únicas alternativas eram
+deixar de declarar a superfície -- pior para o agente -- ou deixar de
+pintá-la até que se abra, o que é reescrever um widget publicado
+(auditoria N-39).
 
 ### 4.3 i18n
 
@@ -1280,7 +1327,13 @@ parsear uma mensagem:
                  severity: 'error', nac_id, count, plugin, hint }],
   unreachable:
               [{ code: 'nac_id_declared_not_reachable',
-                 severity: 'warn', nac_id, reason, plugin, hint }],
+                 severity: 'warn', nac_id, reason, plugin, hint },
+               { code: 'nac_id_undrivable_gate_unusable',
+                 severity: 'error', nac_id, reason, gate,
+                 gate_problem, plugin, hint }],
+  gated:      [{ code: 'nac_id_undrivable_until_gate',
+                 severity: 'info', nac_id, reason, gate, plugin,
+                 hint }],
   convention_violations:
               [{ code: 'nac_id_missing_plugin_prefix',
                  severity: 'warn', nac_id, plugin, hint }],
@@ -1294,13 +1347,20 @@ parsear uma mensagem:
 }
 ```
 
-Os sete códigos, sua severidade e o que fazer com cada um são
+Os códigos, sua severidade e o que fazer com cada um são
 publicados como dado em `api/latest/findings.json`, sob
 `global_buckets`. Os códigos de constatação são estáveis entre
 releases de correção; códigos novos só em saltos menores, e um código
 nunca é reutilizado para outra condição (seção 12, promessa 4). Os
-dois últimos chegaram na 2.7.0 e só são reportados quando se pede ao
-validador que sonde.
+quatro últimos chegaram na 2.7.0 e só são reportados quando se pede
+ao validador que sonde.
+
+**`gated` não é um balde de constatações.** Um elemento que declara o
+que o abre está cumprindo o contrato, não o quebrando, então `gated`
+fica fora de `ok`, de `has_errors` e do limiar de "zero
+constatações" do nível de conformidade 3 (seção 8). É reportado
+porque um agente que lê um relatório de validação é justamente quem
+precisa saber que um id que ele vê exige que antes se abra um painel.
 
 **A opção `probe` (2.7.0).** `probe: false` é o padrão e é tudo o que
 a 2.5 fazia: comparar os manifests registrados contra os ids

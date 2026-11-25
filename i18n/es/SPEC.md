@@ -1,5 +1,5 @@
 ---
-translation_source_hash: 377a8bbdb810ffbcb41b577572247d53ae15ef8d134ad05c1bf114a9bbd4eb88
+translation_source_hash: 792bdfbedf895930f440c9a8f87d981a2b6cb09d1e3b070b4975e8465653c353
 translation_quality: machine_v1
 translation_date: 2026-10-27
 translation_engine: anthropic/claude-opus-5 (Yujin Forge)
@@ -9,16 +9,16 @@ translation_lang: es
 translation_source: SPEC.md
 translation_source_version: 2.7.0
 translation_source_date: 2026-10-27
-translation_sections: 85
-translation_sections_canonical: 85
-translation_units: 301
-translation_units_canonical: 301
+translation_sections: 86
+translation_sections_canonical: 86
+translation_units: 307
+translation_units_canonical: 307
 translation_canonical_url: /nac-spec/SPEC.html
 ---
 
 <!-- translation-banner: produced by scripts/build-translation-banners.mjs -->
 
-> **Traducción automática, no normativa.** Traduce la versión en inglés tal como estaba el 2026-10-27 (NAC3 v2.7.0) y cubre 85 de las 85 secciones del original de hoy. El texto normativo es el inglés: si esta traducción y el inglés no coinciden, manda el inglés.
+> **Traducción automática, no normativa.** Traduce la versión en inglés tal como estaba el 2026-10-27 (NAC3 v2.7.0) y cubre 86 de las 86 secciones del original de hoy. El texto normativo es el inglés: si esta traducción y el inglés no coinciden, manda el inglés.
 >
 > *Non-normative machine translation. The normative text of NAC3 is the English one.*
 >
@@ -198,6 +198,53 @@ manifiesto del plugin, encuentra el verbo `save` y emite
 - `fields[]`, `actions[]`, `kpis[]`, `data_tables[]` -- subcolecciones
   tipadas; la misma semántica que `elements[]` filtrado por rol. Las
   demos eligen la forma que se lee mejor para una persona.
+
+#### `undrivable_until` -- una superficie con compuerta, declarada (2.7.0)
+
+Una entrada de `elements[]` PUEDE llevar `undrivable_until: '<nac_id>'`:
+el id del elemento que hay que operar antes de poder operar este. Es
+la declaración honesta de una superficie que está pintada y declarada
+pero vive detrás de un panel cerrado, de un cajón plegado o de un
+paso al que todavía no se llegó.
+
+```js
+elements: [
+  { id: 'chat.toggle', role: 'action', actions: [{ verb: 'open' }] },
+  { id: 'chat.send',   role: 'action', actions: [{ verb: 'send' }],
+    undrivable_until: 'chat.toggle' }
+]
+```
+
+De eso se siguen tres cosas, y ninguna afloja nada:
+
+- `NAC.click()` sigue **rechazando** el elemento mientras está oculto.
+  De verdad es inalcanzable, y fingir lo contrario es el daño
+  silencioso que este protocolo existe para eliminar. Lo que cambia es
+  el rechazo: `NacError('hidden')` ahora lleva `.gate` y un mensaje
+  que nombra el id que hay que operar primero, y
+  `nac:command:rejected` lleva lo mismo en `detail.gate`.
+- `NAC.validate_global({probe: true})` deja de reportarlo como
+  `nac_id_declared_not_reachable` y lo reporta en el canasto `gated`
+  como `nac_id_undrivable_until_gate` (severidad `info`), que no es un
+  hallazgo (sección 10.1).
+- la declaración se **verifica**. Si `undrivable_until` nombra un id
+  que no es una entrada usable -- ningún manifiesto lo declara, no
+  está montado, está en dos nodos y entonces `find()` elige por orden
+  del documento, o es él mismo inalcanzable -- el validador reporta
+  `nac_id_undrivable_gate_unusable` con severidad **error**, y
+  `gate_problem` dice cuál de las cuatro es. Es un hallazgo más duro
+  que la advertencia que reemplazó. Una entrada prometida que no abre
+  es peor que no prometer nada, porque un agente se va a quedar
+  esperándola.
+
+Sin el campo nada cambia, así que cada manifiesto publicado antes de
+la 2.7.0 conserva el comportamiento que tenía. El campo se agregó
+porque la propia portada de este proyecto no tenía manera de
+expresarlo: el sondeo reportó siete hallazgos correctos e inútiles
+para un panel de chat que está cerrado a propósito, y las únicas
+alternativas eran dejar de declarar la superficie -- peor para el
+agente -- o dejar de pintarla hasta que se abra, que es reescribir un
+widget publicado (auditoría N-39).
 
 ### 4.3 i18n
 
@@ -1308,7 +1355,13 @@ por un código sin tener que parsear un mensaje:
                  severity: 'error', nac_id, count, plugin, hint }],
   unreachable:
               [{ code: 'nac_id_declared_not_reachable',
-                 severity: 'warn', nac_id, reason, plugin, hint }],
+                 severity: 'warn', nac_id, reason, plugin, hint },
+               { code: 'nac_id_undrivable_gate_unusable',
+                 severity: 'error', nac_id, reason, gate,
+                 gate_problem, plugin, hint }],
+  gated:      [{ code: 'nac_id_undrivable_until_gate',
+                 severity: 'info', nac_id, reason, gate, plugin,
+                 hint }],
   convention_violations:
               [{ code: 'nac_id_missing_plugin_prefix',
                  severity: 'warn', nac_id, plugin, hint }],
@@ -1322,13 +1375,20 @@ por un código sin tener que parsear un mensaje:
 }
 ```
 
-Los siete códigos, su severidad y qué hacer con cada uno se publican
+Los códigos, su severidad y qué hacer con cada uno se publican
 como dato en `api/latest/findings.json`, bajo `global_buckets`. Los
 códigos de hallazgo son estables entre releases de parche; códigos
 nuevos sólo en saltos menores, y un código nunca se reutiliza para
-otra condición (sección 12, promesa 4). Los dos últimos llegaron en
-la 2.7.0 y sólo se reportan cuando se le pide al validador que
+otra condición (sección 12, promesa 4). Los cuatro últimos llegaron
+en la 2.7.0 y sólo se reportan cuando se le pide al validador que
 sondee.
+
+**`gated` no es un canasto de hallazgos.** Un elemento que declara qué
+lo abre está cumpliendo el contrato, no rompiéndolo, así que `gated`
+queda afuera de `ok`, de `has_errors` y del umbral de "cero
+hallazgos" del nivel de conformidad 3 (sección 8). Se reporta porque
+un agente que lee un reporte de validación es justamente quien
+necesita saber que un id que ve necesita que antes se abra un panel.
 
 **La opción `probe` (2.7.0).** `probe: false` es el valor por omisión
 y es todo lo que hacía la 2.5: comparar los manifests registrados

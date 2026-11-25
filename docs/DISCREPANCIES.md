@@ -484,12 +484,19 @@ Vale escribirlo: son los lugares donde alguien ya puso el candado y funciona.
   archivos, cero líneas distintas, con los bytes verificados contra la
   integridad que declara el registro (medido sobre la `2.5.2`; la `2.6.0` se
   verifica con el mismo candado en su `postpublish`).
-* Las nueve traducciones del texto normativo están **completas** (299/299
-  unidades, 85/85 secciones, medido el 2026-11-11 sobre la 2.6.0) y los
-  identificadores son idénticos letra por letra.
-* Los 15 suites del runtime: **453 verificaciones en verde, cero fallas**,
-  medido el 2026-11-11 sobre la 2.6.0 (eran 14 suites y 386 verificaciones en la
-  2.5.2; la diferencia es `stage13-plugin-hooks.mjs`).
+* Las nueve traducciones del texto normativo están **completas** (307/307
+  unidades, 86/86 secciones, medido el **2026-11-25** sobre la 2.7.0 del árbol;
+  eran 299/299 y 85/85 el 2026-11-11 sobre la 2.6.0) y los identificadores son
+  idénticos letra por letra, verificados con el comparador del propio proyecto.
+* La batería del runtime: **34 suites, cero fallas**, medido el **2026-11-25**
+  sobre la 2.7.0 del árbol -- 1072 líneas de aserción en verde (1039 PASS + 33
+  rojos probados) más cuatro suites que reportan sólo su total (150). La cifra
+  vieja de este documento ---453 verificaciones, 15 suites, 2026-11-11 sobre la
+  2.6.0--- quedó corta por 19 suites: la 2.7.0 agregó `manifest-hmac`,
+  `dispatch-source`, `frozen-promises` y `undrivable-gate`, y las cinco que no
+  corría nadie entraron a la batería (TF-C02/C05/C06). Se re-mide acá, con su
+  fecha, porque citar un número viejo como si fuera de hoy es lo que la regla 14
+  prohíbe.
 
 ---
 

@@ -49,60 +49,44 @@ import { fileURLToPath } from 'url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
-/* Pages known to carry the defect, measured 2026-11-25 by running this
-   gate with the list EMPTY, and tracked as a pending rather than fixed
-   in passing (working agreement rule 3: what turns up on the way gets
-   registered with its evidence).
+/* THE EXEMPTION LIST IS EMPTY, and the day it stopped being a list is
+   the point of this comment.
 
-   26 pages, 129 elements sharing an id with an earlier element, two
-   causes and neither is these pages' own fault:
+   It was born on 2026-11-25 with 26 pages and the measurement "129
+   elements sharing an id with an earlier element", declared as debt
+   rather than fixed in passing (working agreement rule 3). Re-measured
+   the same day against a real browser, that number was wrong in both
+   directions and the list was wrong about four of its own entries:
 
-     THE MANUALS AND GUIDES (NAC_TEST_MANUAL in nine languages, the AI
-     playbook in ten, four more) repeat a heading on purpose -- "What
-     this stage owns" / "What to test" once per stage, six times each --
-     and the generator that rendered them turned each one into the same
-     id. That generator is NOT in this repository: these pages are
-     artefacts of the pre-consolidation tooling, which is why fixing
-     them here would produce files nobody can regenerate -- the exact
-     shape of the orphaned May translations that D-05 had to clean up.
+     FOUR were never offenders. docs/MANUAL_NAC3_FEATURES.html and its
+     Spanish twin scanned as 24 ids with three duplicates and PAINT
+     ZERO -- every one of them is an escaped code sample teaching the
+     attribute. demos/v24-04 and v25-02 scanned duplicates that are
+     querySelector strings inside <script>. The scanner was reading
+     prose about the protocol as a use of it; it strips those regions
+     now, and e2e/page-ids-browser-parity.mjs is what keeps that claim
+     measured (287 pages, 32498 painted ids, agreement everywhere).
 
-     TWO DEMOS carry a hand-written duplicate.
+     THE OTHER 22 were real: 119 elements, headings repeated on purpose
+     ("What this stage owns" once per stage) that the pre-consolidation
+     generator turned into one id, plus two ids truncated mid-word and
+     left ending in a separator. Their generator is not in this
+     repository, so hand-editing them would have produced files nobody
+     can regenerate. scripts/normalize-page-ids.mjs is the producer
+     written for exactly that: deterministic, idempotent, re-runnable,
+     and it leaves the FIRST occurrence of every id byte for byte, so
+     find("x") resolves to the same element it always did.
 
-   A page NOT on this list and not clean is a failure; a page on this
-   list that turns out CLEAN is ALSO a failure, because an exemption
-   that outlived its reason is how a list like this rots. Three entries
-   written from memory while building this gate -- ACCESSIBILITY,
-   NAC_INTEROP_MCP, NAC_V22_ROADMAP -- were refused for exactly that
-   reason before the list was measured. */
-export const KNOWN_OFFENDERS = new Map(
-  ['demos/v24-04-snapshot-versioning/index.html',
-    'demos/v25-02-tree-nav/index.html',
-    'docs/LAUNCH_POSTS_2026.html',
-    'docs/MANUAL_NAC3_FEATURES.html',
-    'docs/MANUAL_NAC3_FUNCIONALIDADES.html',
-    'docs/NAC_TEST_MANUAL.html',
-    'guides/AI_PLAYBOOK_NEW_PROJECT.html',
-    'i18n/ar/guides/AI_PLAYBOOK_NEW_PROJECT.html',
-    'i18n/de/docs/NAC_TEST_MANUAL.html',
-    'i18n/de/guides/AI_PLAYBOOK_NEW_PROJECT.html',
-    'i18n/es/docs/NAC_TEST_MANUAL.html',
-    'i18n/es/docs/NAC_V22_ROADMAP.html',
-    'i18n/es/docs/TESTER_CHECKLIST_VOICE_CHAT.interactive.html',
-    'i18n/es/guides/AI_PLAYBOOK_NEW_PROJECT.html',
-    'i18n/es/guides/IMPACT_TESTING.html',
-    'i18n/fr/docs/NAC_TEST_MANUAL.html',
-    'i18n/fr/guides/AI_PLAYBOOK_NEW_PROJECT.html',
-    'i18n/hi/guides/AI_PLAYBOOK_NEW_PROJECT.html',
-    'i18n/it/docs/NAC_TEST_MANUAL.html',
-    'i18n/it/guides/AI_PLAYBOOK_NEW_PROJECT.html',
-    'i18n/ja/docs/NAC_TEST_MANUAL.html',
-    'i18n/ja/guides/AI_PLAYBOOK_NEW_PROJECT.html',
-    'i18n/pt/docs/NAC_TEST_MANUAL.html',
-    'i18n/pt/guides/AI_PLAYBOOK_NEW_PROJECT.html',
-    'i18n/zh/docs/NAC_TEST_MANUAL.html',
-    'i18n/zh/guides/AI_PLAYBOOK_NEW_PROJECT.html',
-  ].map((p) => [p, 'rendered by tooling that is not in this repository; measured '
-    + '2026-11-25 and registered as a pending, not fixed in passing']));
+   So the list stays empty on purpose. An entry here is a page this
+   project has decided to publish with an id that names two elements,
+   and there is no longer a reason for one. The two rules below are
+   what keep it that way: a page NOT on the list and not clean fails,
+   and a page ON the list that turns out CLEAN fails too -- an
+   exemption that outlived its reason is how a list like this rots.
+   Three entries written from memory while the gate was being built --
+   ACCESSIBILITY, NAC_INTEROP_MCP, NAC_V22_ROADMAP -- were refused by
+   that second rule before the list was ever measured. */
+export const KNOWN_OFFENDERS = new Map();
 
 /* Directories whose pages are not product and are not published:
    fixtures, demo sources, internal working documents, dependencies. */
@@ -130,10 +114,76 @@ function duplicatesOf(list) {
   return [...seen.entries()].filter(([, n]) => n > 1);
 }
 
+/* Regions whose text a browser never turns into an element, so an id
+   written inside one is PROSE ABOUT the attribute and not an attribute.
+
+   This is the correction of 2026-11-25: the first version of this gate
+   matched data-nac-id="..." anywhere in the file, which counted the
+   documentation of the protocol as a use of it. Measured against a real
+   browser, docs/MANUAL_NAC3_FEATURES.html scanned as 24 ids with three
+   duplicates and PAINTS ZERO -- every one of them is an escaped code
+   sample explaining the attribute -- and demos/v24-04 scanned as 6 with
+   two duplicates and paints 3, because a querySelector string inside
+   <script> also looks like an attribute to a regex. Both pages were on
+   the exemption list for a defect they do not have.
+
+   The parity between this strip and what a browser actually paints is
+   not asserted from here: it is measured, page by page, by
+   e2e/page-ids-browser-parity.mjs. */
+const NON_ELEMENT_REGIONS = [
+  /<!--[\s\S]*?-->/g,
+  /<script\b[^>]*>[\s\S]*?<\/script>/gi,
+  /<style\b[^>]*>[\s\S]*?<\/style>/gi,
+  /<textarea\b[^>]*>[\s\S]*?<\/textarea>/gi,
+  /<pre\b[^>]*>[\s\S]*?<\/pre>/gi,
+  /<code\b[^>]*>[\s\S]*?<\/code>/gi,
+];
+
+/* The regions as SPANS, merged, so the gate and the normalizer that
+   fixes what the gate finds read ONE definition of "a browser never
+   turns this text into an element" instead of two that agree until one
+   of them is edited. */
+export function nonElementSpans(src) {
+  const spans = [];
+  for (const rx of NON_ELEMENT_REGIONS) {
+    rx.lastIndex = 0;
+    let m;
+    while ((m = rx.exec(src))) spans.push([m.index, m.index + m[0].length]);
+  }
+  spans.sort((a, b) => a[0] - b[0]);
+  const merged = [];
+  for (const s of spans) {
+    const last = merged[merged.length - 1];
+    if (last && s[0] <= last[1]) last[1] = Math.max(last[1], s[1]);
+    else merged.push([s[0], s[1]]);
+  }
+  return merged;
+}
+
+export function isInsideSpan(spans, i) {
+  for (const [a, b] of spans) {
+    if (i < a) return false;
+    if (i < b) return true;
+  }
+  return false;
+}
+
+export function stripNonElementRegions(src) {
+  let out = '';
+  let at = 0;
+  for (const [a, b] of nonElementSpans(src)) {
+    if (a < at) continue;
+    out += src.slice(at, a);
+    at = b;
+  }
+  return out + src.slice(at);
+}
+
 /* Everything this gate can say about one page, so the gate and its red
    proof read the same function instead of two regexes that agree until
    they do not. */
-export function scanPage(src) {
+export function scanPage(rawSrc) {
+  const src = stripNonElementRegions(rawSrc);
   const ids = (src.match(/data-nac-id="([^"]*)"/g) || [])
     .map((m) => m.slice('data-nac-id="'.length, -1));
   const anchors = [];
@@ -164,17 +214,27 @@ export function auditTree(root, known = KNOWN_OFFENDERS) {
   for (const rel of pagesOf(root).sort()) {
     const src = fs.readFileSync(path.join(root, rel), 'utf8');
     const f = scanPage(src);
-    if (!f.id_count) continue;
-    totalIds += f.id_count;
+    /* The exemption is checked BEFORE the no-ids shortcut on purpose: a
+       page that carries no painted id at all cannot be an offender, and
+       skipping it first is how two exemptions survived the correction of
+       the scanner without anybody hearing about it (MANUAL_NAC3_FEATURES
+       and its Spanish twin scan as zero ids now and were still on the
+       list). A list of exemptions only stays honest if EVERY entry has
+       to prove it is still earning its place. */
     if (known.has(rel)) {
+      totalIds += f.id_count;
       if (isDirty(f)) offendersFound.add(rel);
       else {
         problems.push({ kind: 'stale_exemption', where: rel,
-          detail: 'declared as a known offender and is CLEAN: remove it from '
-            + 'KNOWN_OFFENDERS, an exemption that outlived its reason is a lie' });
+          detail: 'declared as a known offender and is CLEAN'
+            + (f.id_count ? '' : ' (it paints no data-nac-id at all)')
+            + ': remove it from KNOWN_OFFENDERS, an exemption that '
+            + 'outlived its reason is a lie' });
       }
       continue;
     }
+    if (!f.id_count) continue;
+    totalIds += f.id_count;
     covered.push(rel);
     if (f.duplicate_ids.length) {
       problems.push({ kind: 'duplicate_id', where: rel,

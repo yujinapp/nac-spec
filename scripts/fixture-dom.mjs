@@ -46,6 +46,12 @@ export const FIXTURE_BUCKETS = [
   'plugin_instance_violations',
   'ambiguous',
   'unreachable',
+  /* 'gated' arrived later the same day, with undrivable_until: an
+     element that cannot be operated right now and DECLARES what opens
+     it. Not a findings bucket -- but it has a code, and a code the
+     catalogue publishes has to be read off a real report rather than
+     typed from memory, which is what this list is for. */
+  'gated',
 ];
 
 function makeEl(attrs) {
@@ -102,6 +108,11 @@ function makeEl(attrs) {
  *   unreachable                'alpha.buried' painted inside an
  *                              aria-hidden="true" ancestor, which is what
  *                              click() refuses with NacError('hidden')
+ *   gated                      'alpha.gated' in the same hidden ancestor,
+ *                              but declaring undrivable_until: 'alpha.ok'
+ *                              -- the gate is painted, declared and
+ *                              reachable, so this is a gated surface and
+ *                              not a finding
  *
  * The last two only appear when validate_global is asked to probe, which is
  * why this fixture passes {probe: true}.
@@ -135,9 +146,16 @@ export function loadRuntimeInFixtureDom(opts) {
   const hiddenBox = makeEl({ 'aria-hidden': 'true' });
   const buried    = makeEl({ 'data-nac-id': 'alpha.buried', 'data-nac-role': 'action' });
   buried._parent = hiddenBox;
+  /* The same shape, but DECLARING the id that opens it -- which is the
+     difference between a defect and a gated surface. Its gate is
+     'alpha.ok', which is painted, declared and reachable, so the
+     declaration holds up and the element lands in `gated` instead of
+     in `unreachable`. */
+  const gatedEl  = makeEl({ 'data-nac-id': 'alpha.gated', 'data-nac-role': 'action' });
+  gatedEl._parent = hiddenBox;
 
   const nodes = {
-    '[data-nac-id]': [mounted, orphan, twinA, twinB, buried],
+    '[data-nac-id]': [mounted, orphan, twinA, twinB, buried, gatedEl],
     '[data-nac-plugin]': [dupRootA, dupRootB],
   };
 
@@ -177,6 +195,8 @@ export function loadRuntimeInFixtureDom(opts) {
       { id: 'alpha.ghost', role: 'action' },
       { id: 'alpha.twin', role: 'action' },
       { id: 'alpha.buried', role: 'action' },
+      { id: 'alpha.gated', role: 'action',
+        undrivable_until: 'alpha.ok' },
       { id: 'shared.collision', role: 'action' },
       { id: 'no_prefix_here', role: 'action' },
     ],

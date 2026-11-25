@@ -319,11 +319,14 @@ jobs:
         # in SPEC.md, plus the slug of a heading written in Arabic,
         # Hindi, Japanese or Chinese coming out EMPTY, which put
         # seventeen Arabic headings under the single name `spec.h4.`.
-        # The other 129 are in 26 pages this repository does not
-        # generate; they are declared in the gate with their reason and
-        # registered as a pending, and the gate REFUSES a page that is
-        # not on that list -- and refuses a listed page that turns out
-        # clean, so the exemption cannot outlive its reason.
+        # The exemption list is EMPTY since 2026-11-25 (D-22): four of
+        # the 26 pages it was born with never had the defect -- the
+        # scanner was counting escaped code samples and querySelector
+        # strings as markup -- and the other 22 were fixed by
+        # scripts/normalize-page-ids.mjs, 237 ids renamed, the first
+        # occurrence of every id untouched. The gate REFUSES a page that
+        # is not on the list and not clean, AND a listed page that turns
+        # out clean, so an exemption cannot outlive its reason.
         run: node scripts/check-page-ids.mjs
 
       - name: Page id gate goes red when it should
@@ -334,6 +337,15 @@ jobs:
         # stale-exemption rule before the list was measured, which is
         # the case that assertion exists for.
         run: node scripts/test-page-ids.mjs
+
+      - name: The id normalizer goes red when it should
+        # The rewriter that fixed 22 published pages, refused by its own
+        # test before it is believed: the duplicate gets a suffix and
+        # THE FIRST OCCURRENCE DOES NOT MOVE (the whole safety argument
+        # for a published page), prose about the attribute is never
+        # rewritten, a suffix never lands on a name a later element
+        # owns, and the script is a fixed point.
+        run: node scripts/test-normalize-page-ids.mjs
 
       - name: Spec translation gate
         # Ran only in check:release until 2026-11-24, so CI deployed a
@@ -465,6 +477,16 @@ jobs:
       - name: The nine translations load and declare themselves
         run: node e2e/translations-check.mjs
 
+      - name: The id scanner agrees with what a browser paints
+        # check-page-ids.mjs reads markup with a regex because CI has no
+        # browser for most of its steps, and a regex over HTML is an
+        # approximation of a DOM. On 2026-11-25 the approximation was
+        # wrong in both directions at once and four pages sat on the
+        # exemption list for a defect they do not have. This is the
+        # instrument that keeps the correction honest: every page with
+        # an id, loaded for real, compared both ways.
+        run: node e2e/page-ids-browser-parity.mjs --quiet
+
       - name: The integrity hash the page advertises really loads
         run: node scripts/test-integrity-load.mjs
 
@@ -519,6 +541,21 @@ jobs:
         # stay declared in the mount gate's OFF_MOUNT_EXCEPTIONS, which is
         # about what the TREE may contain and is still true.
         #
+        # The TENTH exclusion is the same shape and was measured the same
+        # way, on 2026-11-25: /.forge/ is Forge's own project configuration
+        # -- the frozen gate definitions, the prompt overrides and the
+        # workflow config. Four files that MUST stay committed (their own
+        # header says a copy that does not travel with the repository thaws
+        # on the next clone) and that are not product by any reading: they
+        # were reaching the live server on every deploy. Found by running
+        # THIS rsync in dry-run mode against a clean checkout of HEAD, which
+        # nobody had done from a developer machine until rsync turned out to
+        # be reachable through WSL. The same run found lista-tmp.txt, a 46 KB
+        # plain-text dump of an INTERNAL working document, tracked at the
+        # repository root and published at a guessable URL; that one was
+        # deleted from the tree rather than excluded, because it was never
+        # meant to be committed at all.
+        #
         # The six names above are still maintained BY HAND and nothing
         # verifies them (measured 2026-10-30, when DECISIONS.md needed the
         # sixth manual entry). The directory rules narrow that gap but do
@@ -554,6 +591,7 @@ jobs:
             --exclude='/docs/internal/' \
             --exclude='/e2e/' \
             --exclude='/packages/' \
+            --exclude='/.forge/' \
             ./ _deploy_stage/
           echo "Staged $(find _deploy_stage -type f | wc -l) files / $(du -sh _deploy_stage | cut -f1)"
 

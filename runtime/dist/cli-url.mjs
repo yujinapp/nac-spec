@@ -229,6 +229,14 @@ function pageObservation() {
     findings_probed: flatten(gp, ['duplicates', 'orphans', 'unmounted',
       'convention_violations', 'plugin_instance_violations',
       'ambiguous', 'unreachable']),
+    /* 2.7.0: `gated` is deliberately NOT in the list above. An element
+       that declares what opens it (undrivable_until) is keeping the
+       contract, so counting it as a finding would make the honest
+       declaration cost a conformance level -- which is the opposite of
+       the incentive this field exists to create. It is counted
+       separately so the report can SAY how many there are instead of
+       staying silent about a surface an agent has to open first. */
+    gated_count: ((gp && gp.gated) || []).length,
     probe_supported: probeSupported,
     tolerated_count: (g.tolerated || []).length,
   };
@@ -446,8 +454,14 @@ const DECIDERS = {
       : ' -- note: the runtime on this page ignores the {probe: true} this requirement asks for'
         + ' (audit N-35, fixed in 2.7.0), so this is the level-2 call with a stricter threshold'
         + ' rather than the deeper inspection the sentence implies';
+    const gated = ctx.obs.gated_count || 0;
+    const gatedNote = gated
+      ? '; ' + gated + ' declared-and-gated element(s) were reported outside the '
+        + 'findings, each naming the id that opens it'
+      : '';
     const deeper = probed
-      ? ' (probed: the ambiguous and unreachable buckets were asked for too)'
+      ? ' (probed: the ambiguous and unreachable buckets were asked for too'
+        + gatedNote + ')'
       : '';
     return n === 0
       ? pass('validate_global reports 0 findings of any severity' + deeper + caveat)

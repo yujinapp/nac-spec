@@ -1,5 +1,5 @@
 ---
-translation_source_hash: 377a8bbdb810ffbcb41b577572247d53ae15ef8d134ad05c1bf114a9bbd4eb88
+translation_source_hash: 792bdfbedf895930f440c9a8f87d981a2b6cb09d1e3b070b4975e8465653c353
 translation_quality: machine_v1
 translation_date: 2026-10-27
 translation_engine: anthropic/claude-opus-5 (Yujin Forge)
@@ -9,16 +9,16 @@ translation_lang: zh
 translation_source: SPEC.md
 translation_source_version: 2.7.0
 translation_source_date: 2026-10-27
-translation_sections: 85
-translation_sections_canonical: 85
-translation_units: 301
-translation_units_canonical: 301
+translation_sections: 86
+translation_sections_canonical: 86
+translation_units: 307
+translation_units_canonical: 307
 translation_canonical_url: /nac-spec/SPEC.html
 ---
 
 <!-- translation-banner: produced by scripts/build-translation-banners.mjs -->
 
-> **机器翻译，非规范性文本。** 本文翻译的是 2026-10-27 的英文版 (NAC3 v2.7.0)，覆盖当前原文的 85 / 85 节。规范性文本为英文版；本译文与英文版不一致时，以英文版为准。
+> **机器翻译，非规范性文本。** 本文翻译的是 2026-10-27 的英文版 (NAC3 v2.7.0)，覆盖当前原文的 86 / 86 节。规范性文本为英文版；本译文与英文版不一致时，以英文版为准。
 >
 > *Non-normative machine translation. The normative text of NAC3 is the English one.*
 >
@@ -178,6 +178,46 @@ NAC.register({
   `role:'tab'` 的项。两种写法都有效。
 - `fields[]`、`actions[]`、`kpis[]`、`data_tables[]` -- 带类型的子集合;
   语义与按角色过滤后的 `elements[]` 相同。演示会选择对人最易读的写法。
+
+#### `undrivable_until` -- 已声明的受闸操作面 (2.7.0)
+
+`elements[]` 的条目可以携带 `undrivable_until: '<nac_id>'`:在操作
+本元素之前必须先操作的那个元素的 id。对于已经绘制、也已经声明,但位
+于关闭的面板、折叠的抽屉或尚未到达的步骤之后的操作面,这就是诚实的
+声明方式。
+
+```js
+elements: [
+  { id: 'chat.toggle', role: 'action', actions: [{ verb: 'open' }] },
+  { id: 'chat.send',   role: 'action', actions: [{ verb: 'send' }],
+    undrivable_until: 'chat.toggle' }
+]
+```
+
+由此得出三件事,而其中没有一件放松了任何约束:
+
+- 只要元素仍然隐藏,`NAC.click()` 依然**拒绝**它。该元素确实无法触
+  及,假装并非如此,正是本协议为之存在、要消除的那种静默损害。改变
+  的是拒绝本身:`NacError('hidden')` 现在携带 `.gate`,并给出一条
+  指名先操作哪个 id 的消息,`nac:command:rejected` 在 `detail.gate`
+  里携带同样的内容。
+- `NAC.validate_global({probe: true})` 不再把它报成
+  `nac_id_declared_not_reachable`,而是报在 `gated` 这一桶里,代码
+  为 `nac_id_undrivable_until_gate`(严重程度 `info`),而这不是一
+  条发现(第 10.1 节)。
+- 该声明会被**检查**。如果 `undrivable_until` 指名的 id 并不是一个
+  可用的入口 --- 没有任何清单声明它、它没有挂载、它出现在两个节点上
+  因而 `find()` 只能按文档顺序挑选、或者它本身也无法触及 --- 校验器
+  就报出 `nac_id_undrivable_gate_unusable`,严重程度为 **error**,
+  并由 `gate_problem` 说明是四者中的哪一种。这比它所替代的那条警告
+  更硬。承诺了一个打不开的入口,比什么都不承诺更糟,因为智能体会一
+  直等它。
+
+没有这个字段,一切照旧,因此 2.7.0 之前发布的每一份清单都保持原有
+行为。加入这个字段,是因为本项目自己的首页无法表达它:探查对一个
+故意关闭的聊天面板报出了七条正确却毫无用处的发现,而仅有的两个替代
+做法是不再声明该操作面 -- 对智能体更糟 -- 或者在打开之前不绘制它,
+而后者等于重写一个已发布的组件(审计 N-39)。
 
 ### 4.3 i18n
 
@@ -1137,7 +1177,13 @@ NPM 包的版本映射规范的版本: `@nac3/runtime@X.Y.Z` 实现 NAC3 vX.Y,
                  severity: 'error', nac_id, count, plugin, hint }],
   unreachable:
               [{ code: 'nac_id_declared_not_reachable',
-                 severity: 'warn', nac_id, reason, plugin, hint }],
+                 severity: 'warn', nac_id, reason, plugin, hint },
+               { code: 'nac_id_undrivable_gate_unusable',
+                 severity: 'error', nac_id, reason, gate,
+                 gate_problem, plugin, hint }],
+  gated:      [{ code: 'nac_id_undrivable_until_gate',
+                 severity: 'info', nac_id, reason, gate, plugin,
+                 hint }],
   convention_violations:
               [{ code: 'nac_id_missing_plugin_prefix',
                  severity: 'warn', nac_id, plugin, hint }],
@@ -1151,11 +1197,16 @@ NPM 包的版本映射规范的版本: `@nac3/runtime@X.Y.Z` 实现 NAC3 vX.Y,
 }
 ```
 
-这七个代码、它们的严重程度以及对每一个该做什么,作为数据发布在
+这些代码、它们的严重程度以及对每一个该做什么,作为数据发布在
 `api/latest/findings.json` 的 `global_buckets` 之下。发现代码在补丁版
 本之间是稳定的;新代码只在次版本跃迁时出现,并且一个代码永远不会被
-重用于另一种条件(第 12 节,承诺 4)。最后两个在 2.7.0 加入,只有在
+重用于另一种条件(第 12 节,承诺 4)。最后四个在 2.7.0 加入,只有在
 请求校验器进行探查时才会报告。
+
+**`gated` 不是一个发现桶。** 声明了什么能打开自己的元素,是在守约而
+不是违约,因此 `gated` 被排除在 `ok`、`has_errors` 以及一致性等级 3
+的“零发现”门槛(第 8 节)之外。之所以仍然报告它,是因为读取校验报告
+的智能体,正是那个需要知道“眼前这个 id 得先打开一块面板”的人。
 
 **`probe` 选项(2.7.0)。** `probe: false` 是默认值,也是 2.5 所做的全
 部:把注册的清单与 DOM 中存在的 id 相比较,这是两个列表之间的比较。

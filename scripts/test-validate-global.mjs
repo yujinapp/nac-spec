@@ -61,8 +61,14 @@ ok('the validator returns named buckets, not a flat array',
 ok('a manifest in the canonical elements[] shape is seen at all',
   result.total_ids > 0, 'total_ids = ' + result.total_ids);
 
-ok('the canonical ids are all counted (6 from alpha, 1 shared, 1 legacy)',
-  result.total_ids === 7, 'total_ids = ' + result.total_ids);
+/* 8 since 2026-11-25: the fixture gained alpha.gated, the element that
+   declares undrivable_until, because the contract generator refuses to
+   publish a bucket's code it cannot read off a real report -- so the
+   `gated` bucket had to be PROVOKED here rather than described. The
+   number is written down rather than derived on purpose: a derived
+   count agrees with itself no matter what the fixture does. */
+ok('the canonical ids are all counted (7 from alpha, 1 shared, 1 legacy)',
+  result.total_ids === 8, 'total_ids = ' + result.total_ids);
 
 ok('a manifest in the legacy nac_id shape is still read',
   result.unmounted.some((i) => i.nac_id === 'legacy.old_style'));
@@ -182,7 +188,7 @@ ok('an id nothing declares is not probed: it is already an orphan',
      exactly the asymmetry N-33 was -- the documented shape invisible, the
      legacy one fine. */
   redOk('a collector blind to elements[] is refused: only the legacy id survives',
-    broken.total_ids === 1 && result.total_ids === 7,
+    broken.total_ids === 1 && result.total_ids === 8,
     'total_ids = ' + broken.total_ids + ' (whole runtime: ' + result.total_ids + ')');
   redOk('a collector blind to elements[] is refused: declared ids turn into orphans',
     (broken.orphans || []).some((i) => i.nac_id === 'alpha.ok'));

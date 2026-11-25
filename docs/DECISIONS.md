@@ -1065,6 +1065,190 @@ de memoria mientras construía el candado -- `ACCESSIBILITY`, `NAC_INTEROP_MCP`,
 `NAC_V22_ROADMAP` -- las refutó esa segunda regla antes de que la lista se
 midiera, que es exactamente para lo que está.
 
+## D-20 -- `undrivable_until`: una superficie con compuerta se declara, y la negativa dice qué abrir
+
+**Fecha:** 2026-11-25. **Decidida por:** Forge, bajo la delegación del dueño del
+2026-11-25 (*"Toma tú las decisiones que consideres más apropiadas en cada caso,
+no me preguntes. Avanza decididamente"*), y con la palabra del dueño que nombró
+la salida: **«undrivable»**.
+
+**El problema, medido.** Con el validador que sondea (D-17) apuntado a la portada
+de este proyecto, el requisito L3-4bdc1b16 reportaba **siete hallazgos
+`nac_id_declared_not_reachable`**: `chat.lang`, `chat.tts`, `chat.mic`,
+`chat.voice.always_on`, `chat.log`, `chat.input` y `chat.send`. Los siete son
+correctos y los siete eran **inútiles para las dos partes**. El panel está
+cerrado a propósito. Un agente leía un manifiesto que anunciaba siete ids
+direccionables, llamaba a `click()`, recibía `NacError('hidden')` y no tenía
+nada que hacer con eso: la única cosa que necesitaba saber --- abrí el panel
+primero --- era la única que el protocolo no tenía forma de decir. Y al autor le
+quedaban dos salidas, las dos peores: dejar de declarar la superficie (peor para
+el agente) o dejar de pintarla hasta que se abra, que es reescribir un widget
+publicado y lo que la regla 7 del contrato prohíbe.
+
+**La decisión.** Una entrada de `elements[]` puede declarar
+`undrivable_until: '<nac_id>'`: el id que hay que operar antes de poder operar
+este. Tres consecuencias, y ninguna afloja nada.
+
+1. **`click()` sigue rechazando** el elemento mientras está oculto. De verdad es
+   inalcanzable, y un campo que lo desbloqueara sería exactamente el daño
+   silencioso que este protocolo existe para eliminar. Lo que cambia es el
+   rechazo: `NacError('hidden')` lleva `.gate` y un mensaje que nombra el id a
+   operar primero, y `nac:command:rejected` lleva lo mismo en `detail.gate`.
+2. **El sondeo lo saca de los hallazgos.** Va al canasto nuevo `gated`
+   (`nac_id_undrivable_until_gate`, severidad `info`), que no es un canasto de
+   hallazgos: queda afuera de `ok`, de `has_errors` y del umbral de cero
+   hallazgos del nivel 3. Declarar una superficie con compuerta es **cumplir**
+   el contrato, y hacerlo no puede costar un nivel de conformidad --- ese es el
+   incentivo que esta decisión construye.
+3. **La declaración se verifica.** Una compuerta que ningún manifiesto declara,
+   que no está montada o que es ella misma inalcanzable se reporta como
+   `nac_id_undrivable_gate_unusable` con severidad **error**: más duro que la
+   advertencia que reemplazó. Una entrada prometida que no abre es peor que no
+   prometer nada, porque un agente se queda esperándola.
+
+**Por qué no las otras dos salidas que PND-121 traía.** La (a) ---sincronizar el
+manifiesto al abrir y cerrar con `syncPlugin`--- ponía ROJO el candado
+`e2e/landing-nac-contract-check.mjs` por su regla 1 (todo id pintado tiene que
+estar declarado), porque los elementos siguen en el DOM aunque estén ocultos:
+para que funcionara había que no pintarlos hasta abrir, que es el rewrite. La
+(b) ---declarar que la portada no persigue el nivel 3--- era barata y honesta,
+pero deja al agente igual de ciego que antes. Esta decisión arregla la pérdida
+de información, que era el defecto de verdad.
+
+**Por qué entra en la 2.7.0 y no en una 2.8.0.** Dos códigos de hallazgo nuevos y
+una sección normativa nueva obligan a un salto menor, y la 2.7.0 **nunca se
+publicó** (npm sigue en 2.6.0 y nada se empujó al sitio). Sumarlos a la misma
+minor sin publicar no cambia el significado de ninguna versión que alguien pueda
+haber instalado; renumerar a 2.8.0 dejaría en la cadena una 2.7.0 que no existió
+y que quiere decir otra cosa. Son cuatro códigos nuevos en esta release, no dos,
+y el texto de la sección 10.1 lo dice con ese número.
+
+**Recibo.** `runtime/test/undrivable-gate.mjs`: 24 verificaciones, 0 fallas, con
+**seis rojos** que plantan el defecto real en los bytes del runtime en memoria
+--- un runtime que ignora el campo, uno que no tiene compuerta que ofrecer en la
+negativa, uno que deja que la declaración **desbloquee** el click oculto (el
+agujero que importa), uno que confía en una compuerta sin verificarla, uno que
+cuenta `gated` como hallazgo y uno que mira sólo el elemento. Más
+`scripts/fixture-dom.mjs`, que ahora **provoca** el canasto nuevo: el generador
+del contrato se negó a publicar un código que no pudiera leer de un reporte real,
+y eso fue lo que obligó a enseñarle la condición al fixture.
+
+---
+
+## D-21 -- El verbo y el validador comparten UNA definición de inalcanzable
+
+**Fecha:** 2026-11-25. **Decidida por:** Forge, bajo la misma delegación.
+**Encontrada por** la batería escrita para D-20, no buscada.
+
+**La discrepancia.** La sección 10.1 publica como un hecho que el canasto
+`unreachable` es *"exactly what `NAC.click()` refuses with
+`NacError('hidden')`"*. No lo era. Los dos chequeos de `click()` leían el
+**elemento en sí** ---su propio `aria-hidden`, su propio rectángulo de tamaño
+cero--- mientras que el sondeo lee `closest('[aria-hidden="true"]')`,
+`closest('[inert]')` y el estilo computado. Así que los dos **discrepaban** sobre
+un botón dentro de un panel oculto, que es la forma más común que hay: el
+validador llamaba inalcanzables a los siete ids del chat de la portada y
+`click()` habría disparado dentro del panel cerrado, donde ningún handler del
+anfitrión corre y el agente se come los cinco segundos del tiempo de espera de
+confirmación por un clic que nadie pudo ver. El daño silencioso, llegando como
+un timeout en vez de como una razón.
+
+**La decisión.** `_probeUnreachable` **es** la definición, para el verbo y para
+el validador, así que una discrepancia entre los dos deja de ser expresable.
+`click()` rechaza ahora también por ancestro.
+
+**Es un cambio de comportamiento y se declara como tal.** Una página que
+deliberadamente espere que un agente haga clic dentro de un contenedor
+`aria-hidden` es la que cambia --- y esa página ya era inalcanzable para un
+lector de pantalla y ya incumplía la frase que la especificación publicaba. Se
+decidió en vez de registrarse porque el texto normativo **ya prometía** este
+comportamiento y el código era la mitad equivocada: por la regla 10 eso es del
+dueño, y la delegación del 2026-11-25 la cubre.
+
+---
+
+## D-22 -- El candado de ids medía la prosa que documenta el atributo
+
+**Fecha:** 2026-11-25. **Decidida por:** Forge, bajo la misma delegación.
+Cierra **PND-122** por una vía que no era ninguna de sus tres.
+
+**Lo que estaba mal, y era mío.** `scripts/check-page-ids.mjs`, construido el día
+anterior, buscaba `data-nac-id="..."` en cualquier parte del archivo. Medido
+contra un navegador real el mismo día, eso contaba **la documentación del
+protocolo como un uso del protocolo**: `docs/MANUAL_NAC3_FEATURES.html` daba 24
+ids con tres duplicados y **pinta CERO** ---todos son ejemplos de código
+escapados que enseñan el atributo--- y `demos/v24-04-snapshot-versioning` daba 6
+con dos duplicados y pinta 3, porque una cadena de `querySelector` dentro de
+`<script>` también parece un atributo para una expresión regular. **Cuatro de las
+26 páginas de la lista de excepciones estaban ahí por un defecto que no tienen.**
+Y dos de esas cuatro sobrevivieron a la corrección del escáner porque el candado
+descartaba una página sin ids **antes** de revisar la lista.
+
+**La decisión, en tres partes.**
+1. El escáner **descarta** primero `<pre>`, `<code>`, `<script>`, `<style>`,
+   `<textarea>` y los comentarios. La paridad entre eso y lo que un navegador
+   pinta no se afirma: se **mide**, página por página, con
+   `e2e/page-ids-browser-parity.mjs` --- 287 páginas, 32.498 ids pintados,
+   acuerdo en las dos direcciones (ninguna ambigüedad inventada, ninguna
+   ambigüedad real no vista).
+2. Las **22 páginas que sí tenían el defecto** (119 elementos) se arreglan con un
+   productor, no a mano: `scripts/normalize-page-ids.mjs`, determinista,
+   idempotente y re-corrible sobre cualquier página del árbol. Deja la **primera**
+   ocurrencia de cada id byte por byte, así que `find("x")` resuelve el mismo
+   elemento que resolvía siempre y lo único que cambia es que los elementos que
+   eran inalcanzables pasan a ser alcanzables. 237 ids renombrados, segunda
+   pasada sin cambios.
+3. La lista de excepciones queda **vacía**, y el comentario que la encabeza dice
+   por qué va a seguir vacía. 298 páginas cubiertas, 31.237 ids, cero
+   ambigüedades y cero excepciones.
+
+**Por qué no la salida (a) de PND-122** ---escribir el generador que falta---: el
+normalizador **es** un productor para el arreglo, con su rojo
+(`scripts/test-normalize-page-ids.mjs`, 16 verificaciones, cuatro mutantes
+probados), y escribir el renderizador completo de 24 manuales huérfanos es un
+proyecto que nadie pidió. **Por qué no la (c)** ---declararlas fuera de alcance---:
+el defecto era real en 22 de ellas y ahora no existe; declarar fuera de alcance
+algo que se podía arreglar en una corrida es deuda con buena prensa.
+
+**La pregunta de diseño de N-28 sigue abierta y sigue siendo del dueño:** que un
+id **derive** del título significa que renombrar un encabezado renombra el id.
+Ninguna de estas tres partes la toca.
+
+---
+
+## D-23 -- Dos cosas que llegaban al servidor y no son producto
+
+**Fecha:** 2026-11-25. **Decidida por:** Forge, bajo la misma delegación.
+**Encontradas** corriendo el `rsync` del propio workflow de despliegue en seco
+contra un checkout limpio de HEAD --- algo que nadie había hecho desde una
+máquina de desarrollo hasta que `rsync` resultó alcanzable por WSL, y que era un
+punto ciego declarado del turno anterior.
+
+**`lista-tmp.txt`, borrado del árbol.** 46 KB de texto plano: el volcado de un
+documento de trabajo **interno** ---la lista integrada de bugs del 2026-11-24,
+que se declara interna en su propia segunda línea--- quedó rastreado en la raíz
+del repositorio en el commit `c734f47` y se publicaba en una URL adivinable.
+Ninguna página lo enlaza. No se excluyó del despliegue: se borró, porque nunca
+tuvo que estar commiteado. Es la clase de PND-068, pero esta no era una decisión
+de nadie: era un archivo suelto que se llama «tmp».
+
+**`/.forge/`, excluido del despliegue.** Cuatro archivos de configuración del
+propio Forge ---definiciones de compuertas, overrides de prompts, config de
+workflow--- que **tienen** que seguir commiteados (su propio encabezado dice que
+una copia que no viaje con el repositorio se descongela en el próximo clone) y
+que no son producto bajo ninguna lectura. Misma forma que `/e2e/` y `/packages/`
+en PND-075: regla de directorio, anclada, para que el siguiente archivo de
+herramienta quede excluido **por omisión** y no porque alguien se acuerde.
+
+**Y el recibo que faltaba, que es la parte que no se pierde.** El ensayo en seco
+mide hoy: con la lista de exclusión completa suben **1182 archivos** desde un
+checkout limpio, **cero** de `docs/internal/`, cero de `/e2e/`, cero de
+`/packages/`, y los seis documentos nombrados no suben --- con control positivo
+(`docs/ELIGIBILITY.md` **sí** sube, que es lo que prueba que la sonda ve `docs/`)
+y con su rojo (sin las reglas suben 52 archivos más). Dato nuevo: `docs/internal/`
+**dejó de estar rastreado** en el commit `569a57d`, así que su regla de exclusión
+pasó a ser un segundo cinturón sobre algo que ya no puede llegar al runner.
+
 ---
 
 ---

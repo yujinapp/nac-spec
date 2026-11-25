@@ -160,11 +160,27 @@ firmado: la medición de visibilidad, la investigación de aocr.org, el traspaso
 del 11-nov y la medición de los enganches que faltan en el contrato de
 extensión (`CANVAS_HOOKS_AUDIT_2026-11-11.md`).
 La exclusión es por directorio, así que un archivo nuevo ahí **no** cambia nada
-de lo verificado abajo. Verificado el 2026-11-07 corriendo el `rsync` del
-propio workflow en seco, con control positivo y prueba en rojo: con la
-exclusión suben 1313 archivos y ninguno de `docs/internal/`; sin ella suben
-1317 y la diferencia son exactamente esos cuatro; `docs/ELIGIBILITY.md` sube en
-los dos casos, que es lo que prueba que la sonda sí ve `docs/`.
+de lo verificado. **Re-medido el 2026-11-25**, y esta vez contra un *checkout
+limpio de HEAD* y no contra el árbol de trabajo (los directorios ignorados
+nunca llegan al runner e inflaban cada número): con la exclusión suben **1182
+archivos** y **ninguno** de `docs/internal/`, `/e2e/`, `/packages/` ni
+`/.forge/`; sin las reglas suben 52 más; y `docs/ELIGIBILITY.md` sube en los
+dos casos, que es lo que prueba que la sonda sí ve `docs/`. Dato que salió de
+paso: `docs/internal/` **dejó de estar rastreado** en el commit `569a57d`, así
+que su regla de exclusión es hoy un segundo cinturón sobre algo que ya no puede
+llegar al runner. (La medición del 2026-11-07 decía 1313 y 1317 sobre el árbol
+de trabajo; la de hoy la reemplaza.)
+
+**Y una trampa de la herramienta, que ya costó un archivo publicado.** Cuando
+Forge abre un documento en el pizarrón (`yujin.pizarron.create-tab`), lo
+**persiste solo** en `docs/<slug>.md` -- no en `docs/internal/`. Si el
+documento es interno, hay que **moverlo en el mismo turno**, porque si no queda
+publicado por omisión. Pasó dos veces: `lista-tmp.txt` quedó rastreado en la
+raíz el 2026-11-24 y se sirvió en una URL adivinable hasta que el ensayo en
+seco del `rsync` lo encontró (borrado en `593f2bf`, decisión D-23), y el
+reporte de cierre del 2026-11-25 nació otra vez en `docs/` y se movió a mano.
+Cómo se verifica en un segundo: `git status --short` después de abrir el
+pizarrón.
 
 **Lo que esto NO arregla:** un documento interno escrito directo en `docs/` --
 no bajo `docs/internal/` -- **sigue publicándose por omisión**, y los seis

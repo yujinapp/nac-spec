@@ -1055,11 +1055,23 @@ registra i nomi che questi livelli portavano prima della 2.5.0.
 <!-- u d73a01bfbec7 | 59 8. Conformance levels | prose -->
 Una pagina è al **NAC3 Conformance Level 1** se:
 
-<!-- u b8d1b21abef0 | 59 8. Conformance levels | prose -->
+<!-- u c1930925a457 | 59 8. Conformance levels | prose -->
 - Ogni widget cliccabile che un agente dovrebbe poter manovrare porta
   `data-nac-id` e `data-nac-role`.
-- Ogni elemento con `data-nac-role="action"` fa partire
-  `nac:action:succeeded` dopo il suo effetto.
+- Ogni elemento con `data-nac-role="action"` emette
+  `nac:action:succeeded` dopo il suo effetto -- **tranne quando quell'
+  effetto è una navigazione che scarica il documento**, dove non esiste
+  un «dopo»: non resta nessuno a emettere l'evento né nessuno ad
+  ascoltarlo. Un elemento così PUÒ emettere PRIMA di navigare, che è
+  ciò che permette a un agente di attendere una conferma, e un
+  validatore DEVE segnalare quelli che non lo fanno come naviganti e
+  non come falliti. (Fino alla 2.6 questo punto non portava
+  l'eccezione, così una pagina le cui azioni sono semplici link
+  `<a href>` non poteva raggiungere il livello 1 per nulla -- 31 delle
+  39 azioni della pagina iniziale di questo stesso progetto sono quei
+  link. Il validatore di riferimento li separava già e rispondeva
+  `unverified`; quello che mancava era la frase. Audit N-38, chiuso
+  nella 2.7.0.)
 - La pagina registra almeno un manifesto di plugin tramite
   `NAC.register()`.
 - `NAC.click(id)` funziona per ogni id annunciato.
@@ -1067,9 +1079,16 @@ Una pagina è al **NAC3 Conformance Level 1** se:
 <!-- u 8fea90259550 | 59 8. Conformance levels | prose -->
 Una pagina è al **NAC3 Conformance Level 2** se inoltre:
 
-<!-- u 548ba93fb7d9 | 59 8. Conformance levels | prose -->
-- Registra gli array `tabs[]`, `fields[]`, `actions[]` in modo
-  esplicito nel suo manifesto (non dedotti dal DOM).
+<!-- u 5e795ab46846 | 59 8. Conformance levels | prose -->
+- Dichiara la propria superficie ESPLICITAMENTE nel manifest invece
+  di lasciarla dedurre dal DOM, in una qualsiasi delle due forme
+  pubblicate: `elements[]` con un `role` su ogni voce, che è la forma
+  canonica della sezione 4, oppure gli array ereditati `tabs[]` /
+  `fields[]` / `actions[]`. (Fino alla 2.6 questo punto nominava solo i
+  tre array ereditati, così una pagina scritta come la sezione 4
+  documenta falliva il livello 2 così come era redatto -- compresa la
+  pagina iniziale di questo stesso progetto, i cui due manifest usano
+  `elements[]`. Audit N-37, chiuso nella 2.7.0.)
 - Fornisce `label_i18n` che copre tutte le 10 locale di NAC3 per ogni
   etichetta visibile all'utente.
 - Implementa le primitive brownfield della v2.0: albero di ambito,

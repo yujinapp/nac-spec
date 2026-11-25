@@ -170,6 +170,33 @@ function pageObservation() {
   });
 
   const g = N.validate_global();
+  /* 2.7.0: section 8 keys two different requirements on two different
+     calls -- level 2 wants {probe: false} and level 3 wants
+     {probe: true} -- so the validator makes BOTH instead of making one
+     and reporting it twice. A page serving a runtime older than 2.7.0
+     ignores the argument; `probed` is the runtime's own echo of it, and
+     it is what tells the decider whether the deeper call happened or
+     whether it is looking at the same report with a stricter
+     threshold. Neither call mutates the page. */
+  let gp = g;
+  let probeSupported = false;
+  try {
+    gp = N.validate_global({ probe: true }) || g;
+    probeSupported = gp.probed === true;
+  } catch (_) { gp = g; probeSupported = false; }
+  const flatten = function (report, buckets) {
+    return buckets.reduce(function (acc, b) {
+      (report[b] || []).forEach(function (f) {
+        acc.push({
+          bucket: b,
+          code: f.code || null,
+          severity: f.severity || 'unknown',
+          nac_id: f.nac_id || null,
+        });
+      });
+      return acc;
+    }, []);
+  };
 
   return {
     nac: true,
@@ -190,24 +217,19 @@ function pageObservation() {
        disagree about. `tolerated` is reported and NOT counted: the
        host registered it as tracked debt, which is a different claim
        than "clean". */
-    findings: ['duplicates', 'orphans', 'unmounted', 'convention_violations',
-      'plugin_instance_violations'].reduce(function (acc, b) {
-      (g[b] || []).forEach(function (f) {
-        /* severity 'unknown' rather than a guess: a runtime older than
-           2.5.0 attaches neither code nor severity to any bucket item
-           (audit N-14), and defaulting those to 'error' would make the
-           validator invent a severity the page never stated. Unknown
-           counts as failing -- fail closed -- and the report says why
-           instead of printing a number it made up. */
-        acc.push({
-          bucket: b,
-          code: f.code || null,
-          severity: f.severity || 'unknown',
-          nac_id: f.nac_id || null,
-        });
-      });
-      return acc;
-    }, []),
+    /* severity 'unknown' rather than a guess: a runtime older than
+       2.5.0 attaches neither code nor severity to any bucket item
+       (audit N-14), and defaulting those to 'error' would make the
+       validator invent a severity the page never stated. Unknown
+       counts as failing -- fail closed -- and the report says why
+       instead of printing a number it made up. */
+    findings: flatten(g, ['duplicates', 'orphans', 'unmounted',
+      'convention_violations', 'plugin_instance_violations']),
+    /* The probed report, with the two buckets only a probe fills. */
+    findings_probed: flatten(gp, ['duplicates', 'orphans', 'unmounted',
+      'convention_violations', 'plugin_instance_violations',
+      'ambiguous', 'unreachable']),
+    probe_supported: probeSupported,
     tolerated_count: (g.tolerated || []).length,
   };
 }
@@ -328,25 +350,44 @@ const DECIDERS = {
       : failV('no manifest is registered (finding code no_manifest)');
   },
 
-  manifest_declares_groups(ctx) {
-    /* Read LITERALLY: the sentence names tabs[], fields[] and
-       actions[]. That is the LEGACY manifest shape; section 4
-       documents elements[] as the canonical one, so a page written the
-       documented way fails this as worded. The validator does not
-       rewrite the requirement to what it probably meant -- that is
-       what the hash-keyed review in the sidecar is for, and the gap is
-       audit N-37. */
-    const missing = [];
-    for (const m of ctx.obs.manifests) {
-      const gaps = ['tabs', 'fields', 'actions'].filter((g) => !(m.groups[g] > 0));
-      if (gaps.length) missing.push((m.plugin_slug || '(unnamed)') + ' lacks ' + gaps.join('/'));
-    }
+  manifest_declares_surface(ctx) {
+    /* 2.7.0. This decider was `manifest_declares_groups` and read the
+       sentence LITERALLY, which is what a validator owes a published
+       requirement: the sentence named tabs[] / fields[] / actions[],
+       the LEGACY manifest shape, so a page written the way section 4
+       documents -- elements[] with a role per entry -- failed it as
+       worded. It was not the validator's place to decide what the
+       sentence probably meant; it was the owner's to fix the sentence,
+       which is what the hash-keyed review in the sidecar exists to
+       force. The sentence now accepts EITHER shape (audit N-37,
+       closed), so this reads both, and what it still fails is the
+       condition the requirement is really about: a manifest that
+       declares neither, leaving the surface to be inferred. */
     if (!ctx.obs.manifests.length) return failV('no manifest to read');
-    return missing.length === 0
-      ? pass('every manifest declares tabs[], fields[] and actions[]')
-      : failV(missing.length + ' of ' + ctx.obs.manifests.length + ' manifest(s) do not declare the three arrays: '
-          + missing.slice(0, 4).join('; ') + (missing.length > 4 ? '; ...' : '')
-          + ' -- note: these manifests use the canonical elements[] shape instead (audit N-37)');
+    const missing = [];
+    const byShape = { canonical: 0, legacy: 0, both: 0 };
+    for (const m of ctx.obs.manifests) {
+      const canonical = m.element_count > 0;
+      const legacy = ['tabs', 'fields', 'actions'].some((g) => m.groups[g] > 0);
+      if (canonical && legacy) byShape.both += 1;
+      else if (canonical) byShape.canonical += 1;
+      else if (legacy) byShape.legacy += 1;
+      else {
+        missing.push((m.plugin_slug || '(unnamed)')
+          + ' declares neither elements[] nor tabs[]/fields[]/actions[]');
+      }
+    }
+    if (missing.length) {
+      return failV(missing.length + ' of ' + ctx.obs.manifests.length
+        + ' manifest(s) declare no surface at all, so what an agent can address is left to be '
+        + 'inferred from the DOM: ' + missing.slice(0, 4).join('; ')
+        + (missing.length > 4 ? '; ...' : ''));
+    }
+    const shapes = [];
+    if (byShape.canonical) shapes.push(byShape.canonical + ' with elements[]');
+    if (byShape.legacy) shapes.push(byShape.legacy + ' with the legacy arrays');
+    if (byShape.both) shapes.push(byShape.both + ' with both');
+    return pass('every manifest declares its surface explicitly (' + shapes.join(', ') + ')');
   },
 
   label_i18n_covers_locales(ctx) {
@@ -386,16 +427,34 @@ const DECIDERS = {
   },
 
   validate_global_no_findings(ctx) {
-    const n = ctx.obs.findings.length;
-    /* The sentence asks for {probe: true}. validate_global() takes no
-       arguments and never reads `probe`, although SPEC.md 10.1
-       publishes the option -- audit N-35. So this is the level-2 check
-       with a stricter threshold, not the deeper probing the sentence
-       implies, and the report says so rather than quietly passing. */
-    const caveat = ' -- note: the runtime ignores the {probe: true} this requirement asks for (audit N-35), so this is the same call with a stricter threshold';
+    /* 2.7.0 (audit N-35, closed). The sentence asks for {probe: true}.
+       Until 2.7.0 validate_global() took no arguments and never read
+       `probe` although SPEC.md 10.1 published the option, so this was
+       the level-2 check with a stricter threshold and the report had
+       to SAY so rather than quietly pass. Runtimes from 2.7.0 on honour
+       it, and the validator reads the probed report -- two buckets
+       deeper -- when the page's own runtime says it probed. The caveat
+       survives for exactly the case it was written for: a page serving
+       an older runtime, where the deeper call is still being ignored. */
+    const probed = !!ctx.obs.probe_supported;
+    const findings = probed
+      ? (ctx.obs.findings_probed || ctx.obs.findings)
+      : ctx.obs.findings;
+    const n = findings.length;
+    const caveat = probed
+      ? ''
+      : ' -- note: the runtime on this page ignores the {probe: true} this requirement asks for'
+        + ' (audit N-35, fixed in 2.7.0), so this is the level-2 call with a stricter threshold'
+        + ' rather than the deeper inspection the sentence implies';
+    const deeper = probed
+      ? ' (probed: the ambiguous and unreachable buckets were asked for too)'
+      : '';
     return n === 0
-      ? pass('validate_global reports 0 findings of any severity' + caveat)
-      : failV(n + ' finding(s) of some severity' + caveat);
+      ? pass('validate_global reports 0 findings of any severity' + deeper + caveat)
+      : failV(n + ' finding(s) of some severity' + deeper + ': '
+          + findings.slice(0, 4).map((f) => (f.code || f.bucket)
+            + (f.nac_id ? '(' + f.nac_id + ')' : '')).join(', ')
+          + (n > 4 ? ', ...' : '') + caveat);
   },
 
   manifest_hmac_block_present(ctx) {
@@ -442,34 +501,40 @@ const DECIDERS = {
     const driven = ctx.driveResults.filter((r) => ctx.actionIds.indexOf(r.id) >= 0);
     if (!driven.length) return failV('no data-nac-role="action" element is advertised, so the page fires nothing');
     const navigated = driven.filter((r) => r.navigated);
-    /* A navigating anchor that emits nothing is NOT a measured failure.
-       Its side effect is leaving the page, and nothing can emit a
-       completion event after its own unload -- so the requirement as
-       written has no outcome a tool can record for it either way. The
-       validator says that, instead of counting it as a defect of the
-       page or quietly as a pass. Audit N-38. */
+    /* 2.7.0 (audit N-38, closed). A navigating anchor that emits
+       nothing is not a defect of the page and never was: nothing can
+       emit a completion event after its own unload. Until 2.7.0 the
+       requirement had no exception, so the only honest verdict for a
+       page with links was `unverified` -- and 31 of the 39 actions of
+       this project's own landing are links, which is how a sentence
+       with a hole blocked level 1 for most of the web. The sentence
+       exempts navigation now, so a navigating action is EXEMPT rather
+       than unmeasurable.
+
+       What did not get relaxed, and is the line worth holding: an
+       exemption that measured nothing is not a pass. If not one action
+       emitted, the verdict stays unverified -- otherwise a page whose
+       every action is a link would collect this requirement for free,
+       which is the overreach the sidecar's honesty rule forbids. */
+    const emitted = driven.filter((r) => r.succeeded);
     const navSilent = driven.filter((r) => !r.succeeded && !r.navigated && r.nav_link);
     const silent = driven.filter((r) => !r.succeeded && !r.navigated && !r.nav_link);
+    const exempt = navSilent.length + navigated.length;
     if (silent.length) {
       return failV(silent.length + ' of ' + driven.length + ' scripted action(s) did not fire nac:action:succeeded: '
         + silent.slice(0, 4).map((r) => r.id).join(', ') + (silent.length > 4 ? ', ...' : ''));
     }
-    if (navSilent.length) {
-      return unverified((driven.length - navSilent.length - navigated.length) + ' of ' + driven.length
-        + ' action(s) fired nac:action:succeeded. The other ' + navSilent.length
-        + ' are plain links whose side effect is a navigation, and no element can emit a completion'
-        + ' event after its own unload, so this requirement has no outcome a tool can record for them'
-        + ' (audit N-38): ' + navSilent.slice(0, 4).map((r) => r.id).join(', ')
-        + (navSilent.length > 4 ? ', ...' : ''));
+    if (exempt && !emitted.length) {
+      return unverified('all ' + driven.length + ' advertised action(s) are navigations, which '
+        + 'section 8 exempts from this requirement, so NOTHING was measured: an exemption is not '
+        + 'a measurement, and this page has no non-navigating action to decide it on');
     }
-    if (navigated.length) {
-      /* Not a pass. The event may well have fired; the page went away
-         before anything could watch it, and "probably fired" is not a
-         measurement. */
-      return unverified((driven.length - navigated.length) + ' of ' + driven.length
-        + ' action(s) fired nac:action:succeeded, and ' + navigated.length
-        + ' navigated the page away before the event could be observed: '
-        + navigated.slice(0, 4).map((r) => r.id).join(', ') + (navigated.length > 4 ? ', ...' : ''));
+    if (exempt) {
+      return pass(emitted.length + ' of ' + driven.length
+        + ' advertised action(s) fired nac:action:succeeded; the other ' + exempt
+        + ' navigate, which section 8 exempts because nothing survives an unload to emit it: '
+        + navSilent.concat(navigated).slice(0, 4).map((r) => r.id).join(', ')
+        + (exempt > 4 ? ', ...' : ''));
     }
     return pass('all ' + driven.length + ' advertised action(s) fired nac:action:succeeded');
   },
@@ -508,11 +573,33 @@ const DECIDERS = {
         + bad.slice(0, 4).map((r) => r.id + ' -> ' + r.click_error).join(', ')
         + (bad.length > 4 ? ', ...' : '') + '; ' + scope);
     }
-    if (navTimeout.length) {
+    /* 2.7.0 (audit N-38, closed). This used to stop at `unverified`
+       for a plain link, and the comment above already said why that
+       was uncomfortable: the click LANDED -- the element would have
+       navigated, and the validator cancelled the navigation on purpose
+       so the page would survive to be measured -- and it timed out
+       only waiting for a completion event. Section 8 exempts that
+       event for a navigation now, so the timeout stops being a hole
+       and becomes an exemption, and a page with links can reach level
+       1 at all. Without this the sentence would be fixed in one
+       requirement and still blocking in the next one, which is how
+       PND-047 described the damage: "the level 1 of ANY page with
+       links cannot be asserted".
+
+       Same line as the completion decider, and for the same reason: if
+       NOT ONE click produced an observable landing, nothing was
+       measured and the verdict stays unverified. */
+    const observed = ctx.driveResults.filter((r) => !r.click_error);
+    if (navTimeout.length && !observed.length) {
       return unverified('every advertised id resolves, and ' + scope
-        + '. ' + navTimeout.length + ' of the clicks timed out waiting for a completion event because'
-        + ' the element is a plain link: the click landed, and nothing can report it after unload'
-        + ' (audit N-38)');
+        + '. Every click measured was a plain link whose completion section 8 exempts, so NOTHING'
+        + ' was observed landing: an exemption is not a measurement');
+    }
+    if (navTimeout.length) {
+      return pass('every advertised id resolves, and ' + scope
+        + '. ' + navTimeout.length + ' of the clicks are plain links: the click landed and the'
+        + ' completion event is the one section 8 exempts, because nothing survives an unload to'
+        + ' report it (audit N-38)');
     }
     return pass('every advertised id resolves, and ' + scope);
   },
@@ -776,6 +863,12 @@ export async function validateUrl(url, opts = {}) {
     declared_ids: obs.total_ids,
     dom_ids: obs.dom_ids,
     findings: obs.findings,
+    /* 2.7.0: the probed report travels too, so a consumer of --json can
+       see what the deeper call found without having to drive the page
+       again. Equal to `findings` on a page whose runtime predates the
+       probe, and `probe_supported` says which of the two it is. */
+    findings_probed: obs.findings_probed || obs.findings,
+    probe_supported: !!obs.probe_supported,
     tolerated_count: obs.tolerated_count,
     console_errors: consoleErrors,
     drive,

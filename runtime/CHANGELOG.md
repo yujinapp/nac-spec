@@ -80,6 +80,42 @@ neither of which was possible before this release.
 
 ### Changed
 
+- **Section 8 stops asking for things that cannot be given, and two
+  conformance levels become reachable.** Both sentences were measured
+  against reality and both lost:
+  - Level 2 required `tabs[]` / `fields[]` / `actions[]` -- the LEGACY
+    manifest shape -- so a page written the way section 4 documents
+    (`elements[]` with a role per entry) failed level 2 AS WORDED,
+    including this project's own landing page. The sentence accepts
+    either published shape now, and the decider reads both; what it
+    still fails is a manifest that declares neither and leaves the
+    surface to be inferred. Renamed `manifest_declares_groups` ->
+    `manifest_declares_surface`, because it no longer checks three
+    groups (audit N-37, closed).
+  - Level 1 required every `data-nac-role="action"` element to fire
+    `nac:action:succeeded` AFTER its side effect. When the side effect
+    is a navigation there is no after: nothing survives the unload to
+    emit it or to hear it. 31 of the 39 actions of this project's own
+    landing are plain links, so the requirement had no outcome a tool
+    could record and level 1 was unassertable for most of the web. The
+    sentence exempts navigation now, and the same hole in the
+    neighbouring requirement (`NAC.click(id)` works for every
+    advertised id) is closed with it -- fixing one and not the other
+    would have left level 1 blocked anyway. What did NOT get relaxed:
+    an exemption that measured nothing is reported `unverified`, never
+    `pass` (audit N-38, closed).
+  - Measured consequence, on the one page nobody can accuse of being a
+    convenient fixture: **this project's own landing page now reports
+    NAC3 Conformance Level 2** through `npx nac3 validate <url>
+    --drive`. Before these two sentences changed it reported level 1
+    with the level-2 requirement failing.
+- **The CLI makes the call section 8 actually asks for.** Level 2 keys
+  on `validate_global({probe: false})` and level 3 on
+  `{probe: true}`; the validator made ONE call and reported it twice.
+  It makes both now, and the level-3 verdict reads the probed report --
+  two buckets deeper. Against a page serving a runtime older than
+  2.7.0 the old caveat still prints, because there the argument really
+  is being ignored.
 - **Two removal promises are withdrawn, in writing.** `HARD_DEDUP` and
   `STRICT_VERSIONING` each documented "removed in v2.6" while running
   inside 2.6, consulted in eight places. The removals are withdrawn

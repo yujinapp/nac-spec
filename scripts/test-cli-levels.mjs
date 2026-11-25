@@ -197,13 +197,40 @@ check('REFUSES: and names the requirement that blocked it',
   (summary(r1).blocked_by || []).join(','));
 check('REFUSES: a page at no level exits 1', r1.code === 1, 'exit ' + r1.code);
 
+/* 2.7.0 / audit N-37, and this case is the one that changed meaning.
+   Until 2.7.0 the level-2 sentence named only the LEGACY arrays, so
+   dropping them cost level 2 even though the manifest still declared
+   its whole surface in elements[] -- the shape section 4 documents.
+   This repository's own landing page failed level 2 for that reason.
+   The sentence accepts either shape now, so the assertion is the
+   opposite one: dropping the legacy arrays costs NOTHING, because
+   nothing was lost. */
 const noGroups = variant('no-legacy-groups', (s) =>
   s.replace(/\n\s*tabs:\s*\[[\s\S]*?\n\s*\]\n\s*\}\);/, '\n  });'));
 const r2 = await jsonReport(noGroups, ['--drive']);
-check('REFUSES: dropping the legacy tabs/fields/actions arrays costs level 2 and keeps level 1',
-  summary(r2).level === 1, 'level ' + JSON.stringify(summary(r2).level));
-check('REFUSES: and the level-2 requirement that fell is the one named in the spec sentence',
-  verdictsOf(r2).some((v) => v.requirement_id === 'L2-f6a7aa72' && v.verdict === 'fail'));
+check('ACCEPTS: a manifest that declares its surface in elements[] alone still reaches level 2',
+  summary(r2).level === 2, 'level ' + JSON.stringify(summary(r2).level));
+check('ACCEPTS: and the requirement passes, naming the shape it read',
+  verdictsOf(r2).some((v) => v.requirement_id === 'L2-a33b0c5d' && v.verdict === 'pass'),
+  JSON.stringify(verdictsOf(r2).find((v) => v.requirement_id === 'L2-a33b0c5d') || null));
+
+/* What the requirement is actually about, and what still fails it: a
+   manifest that declares NEITHER shape, leaving an agent to infer the
+   surface from the DOM. Nothing in the suite covered this before,
+   because the old wording made the legacy-array case look like the
+   condition under test. */
+const noSurface = variant('no-surface-declared', (s) => s
+  .replace(/\n\s*tabs:\s*\[[\s\S]*?\n\s*\]\n\s*\}\);/, '\n  });')
+  .replace(/\n\s*elements:\s*\[[\s\S]*?\n\s*\],/, '\n    elements: [],'));
+const r2b = await jsonReport(noSurface, ['--drive']);
+check('REFUSES: a manifest that declares no surface at all costs level 2',
+  summary(r2b).level !== 2, 'level ' + JSON.stringify(summary(r2b).level)
+    + ' -- it loses more than level 2, because an empty surface also takes the level-1'
+    + ' requirements that are decided on the declared ids');
+check('REFUSES: and it says the surface was left to be inferred, not that three arrays are missing',
+  verdictsOf(r2b).some((v) => v.requirement_id === 'L2-a33b0c5d' && v.verdict === 'fail'
+    && /declare no surface at all/.test(String(v.detail))),
+  JSON.stringify(verdictsOf(r2b).find((v) => v.requirement_id === 'L2-a33b0c5d') || null));
 
 const deadAction = variant('action-never-completes', (s) =>
   s.replace(/NAC\.bindAction\(/, 'window.__unbound = (') );
@@ -211,8 +238,63 @@ const r3 = await jsonReport(deadAction, ['--drive']);
 check('REFUSES: an action that never fires its completion event costs level 1',
   summary(r3).level === null, 'level ' + JSON.stringify(summary(r3).level));
 check('REFUSES: and the behavioural requirement is the one that failed, measured not assumed',
-  verdictsOf(r3).some((v) => v.requirement_id === 'L1-fc278d09' && v.verdict === 'fail'),
-  (verdictsOf(r3).find((v) => v.requirement_id === 'L1-fc278d09') || {}).detail);
+  verdictsOf(r3).some((v) => v.requirement_id === 'L1-7bd8a7a0' && v.verdict === 'fail'),
+  (verdictsOf(r3).find((v) => v.requirement_id === 'L1-7bd8a7a0') || {}).detail);
+
+/* 2.7.0 / audit N-38. A page whose actions are plain links used to be
+   unverifiable at level 1 -- nothing survives an unload to emit a
+   completion event, so the requirement had no outcome either way, and
+   that is 31 of the 39 actions of this project's own landing. Section
+   8 exempts navigation now. The two cases below are the exemption and
+   the line that was NOT relaxed with it. */
+/* Real hrefs, not fragments: the validator only counts an element as a
+   navigating link when it is an <a> with an href that is not a
+   fragment, which is the honest test -- a '#' href navigates nowhere
+   and unloads nothing. The handlers are unbound too, so these links
+   emit nothing: that is the page this exemption is about. */
+const asLinks = variant('actions-are-links', (s) => s
+  .replace('<button data-nac-id="fixture.action.save" data-nac-role="action" data-nac-action="save">Save</button>',
+    '<a href="elsewhere.html" data-nac-id="fixture.action.save" data-nac-role="action" data-nac-action="save">Save</a>')
+  .replace('<button data-nac-id="fixture.action.cancel" data-nac-role="action" data-nac-action="cancel">Cancel</button>',
+    '<a href="elsewhere.html" data-nac-id="fixture.action.cancel" data-nac-role="action" data-nac-action="cancel">Cancel</a>')
+  .replace(/NAC\.bindAction\(/g, 'window.__unbound = ('));
+const r6 = await jsonReport(asLinks, ['--drive']);
+const navVerdict = verdictsOf(r6).find((v) => v.requirement_id === 'L1-7bd8a7a0') || {};
+check('NAVIGATION: a page whose every action is a link is not FAILED for it any more',
+  navVerdict.verdict !== 'fail', navVerdict.verdict + ' -- ' + navVerdict.detail);
+check('NAVIGATION: but an exemption that measured nothing is not a pass either',
+  navVerdict.verdict === 'unverified' && /not a measurement/.test(String(navVerdict.detail)),
+  navVerdict.verdict + ' -- ' + navVerdict.detail);
+check('NAVIGATION: a page whose actions all emit still passes outright, with no exemption in it',
+  (verdictsOf(good).find((v) => v.requirement_id === 'L1-7bd8a7a0') || {}).verdict === 'pass'
+    && !/exempt/.test(String((verdictsOf(good).find((v) => v.requirement_id === 'L1-7bd8a7a0') || {}).detail)),
+  JSON.stringify(verdictsOf(good).find((v) => v.requirement_id === 'L1-7bd8a7a0') || null));
+
+/* The MIXED page, which is the shape a real site has: one action that
+   emits and one that navigates. This is the branch the landing page
+   needs -- it passes, and the report says how many were exempt rather
+   than folding them into the pass silently. */
+const mixed = variant('one-link-one-button', (s) => s
+  .replace('<button data-nac-id="fixture.action.cancel" data-nac-role="action" data-nac-action="cancel">Cancel</button>',
+    '<a href="elsewhere.html" data-nac-id="fixture.action.cancel" data-nac-role="action" data-nac-action="cancel">Cancel</a>')
+  /* bindAction binds by id, not by tag, so the anchor would emit too
+     and there would be nothing exempt to measure. A link that
+     navigates away does not get a handler in real life either. */
+  .replace("['save', 'cancel'].forEach", "['save'].forEach"));
+const r7 = await jsonReport(mixed, ['--drive']);
+const mixedVerdict = verdictsOf(r7).find((v) => v.requirement_id === 'L1-7bd8a7a0') || {};
+check('NAVIGATION: a page with one emitting action and one link PASSES',
+  mixedVerdict.verdict === 'pass', mixedVerdict.verdict + ' -- ' + mixedVerdict.detail);
+check('NAVIGATION: and the detail counts the exempt one instead of hiding it in the pass',
+  /1 of 2 advertised action\(s\) fired/.test(String(mixedVerdict.detail))
+    && /1 navigate/.test(String(mixedVerdict.detail)),
+  String(mixedVerdict.detail));
+check('NAVIGATION: and the page still reaches level 2, which is what unblocks a real site',
+  summary(r7).level === 2, 'level ' + JSON.stringify(summary(r7).level)
+    + ' blocked_by=' + JSON.stringify(summary(r7).blocked_by)
+    + ' unverified=' + JSON.stringify(summary(r7).blocked_by_unverified)
+    + ' verdicts=' + JSON.stringify(verdictsOf(r7).filter((v) => v.verdict !== 'pass')
+        .map((v) => v.requirement_id + ':' + v.verdict + ':' + String(v.detail).slice(0, 90))));
 
 /* ===================== group LEVEL 3 ================================= */
 
@@ -293,7 +375,7 @@ check('HONEST: a read-only run does NOT assert a level that needs the page drive
   summary(readOnly).level === null,
   'level ' + JSON.stringify(summary(readOnly).level));
 check('HONEST: and it says which requirements went unmeasured rather than passing them',
-  ['L1-fc278d09', 'L1-1f78457d']
+  ['L1-7bd8a7a0', 'L1-1f78457d']
     .every((id) => (summary(readOnly).blocked_by_unverified || []).includes(id)),
   (summary(readOnly).blocked_by_unverified || []).join(','));
 check('HONEST: the same page reaches level 2 WITH --drive, so the gate is not just refusing everything',

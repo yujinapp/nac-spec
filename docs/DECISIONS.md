@@ -925,6 +925,90 @@ gana nada porque `register()` la rechaza en el navegador).
 
 ---
 
+## D-18 -- Las dos frases de la sección 8 que pedían lo que no se puede dar
+
+**Traída al dueño:** no se trajo. Delegación del 2026-11-24 (**D-14**), aplicada
+a los dos pendientes que quedaban del bloque de la sección 8: **PND-046**
+(auditoría N-37) y **PND-047** (auditoría N-38). Los dos estaban marcados
+`user_blocked` con el cuerpo de la decisión ya redactado desde el 2026-10-26, y
+los dos la delegación los alcanza: son diferencias entre lo que el texto
+normativo dice y lo que el código hace.
+
+**El patrón de las dos, y por eso van juntas.** Cada una es una frase de la
+sección 8 que **ninguna página podía satisfacer**, por razones distintas, y en
+los dos casos el validador de referencia ya hacía lo correcto y contestaba
+`unverified` porque la frase no le daba resultado posible. No se reinterpretó la
+frase -- eso es certificar contra un documento que nadie escribió -- se la
+corrigió.
+
+* **N-37 / PND-046 -- el nivel 2 pedía la forma HEREDADA del manifiesto.**
+  Decía «Registers `tabs[]`, `fields[]`, `actions[]` arrays explicitly». Esas
+  tres arrays son la forma heredada; la sección 4 documenta `elements[]` como la
+  canónica. Leído literalmente -- que es como un validador tiene que leerlo --
+  una página escrita como el documento manda NO alcanzaba el nivel 2, y la
+  portada de este mismo proyecto es el caso: sus dos manifiestos usan
+  `elements[]` y el validador la dejaba en FAIL. **Decidido:** la frase pide
+  ahora que la superficie se declare EXPLÍCITAMENTE, en cualquiera de las dos
+  formas publicadas. Lo que sigue fallando es lo que el requisito siempre quiso
+  decir: un manifiesto que no declara ninguna de las dos y deja la superficie a
+  la inferencia del DOM. El decididor se llama `manifest_declares_surface`
+  porque ya no cuenta tres grupos.
+
+* **N-38 / PND-047 -- el nivel 1 pedía un evento imposible.** Decía que todo
+  elemento con rol `action` emite `nac:action:succeeded` DESPUÉS de su efecto.
+  Cuando el efecto es navegar no hay después: la página se descarga y no queda
+  nadie para emitir ni para escuchar. Medido el 2026-10-26: de los 39 elementos
+  con rol action que declara la portada, **31 son enlaces planos**. **Decidido:**
+  la frase exceptúa la navegación, y el elemento PUEDE emitir ANTES de navegar,
+  que es lo que le permite a un agente esperar una confirmación. Lo que la
+  decisión NO relajó, y es la línea que importa: una excepción que no midió nada
+  no es un pase. Si ni una acción emitió, el veredicto queda `unverified`.
+
+**El agujero gemelo, que la ficha no había visto.** Arreglar sólo la frase del
+evento dejaba el nivel 1 igual de bloqueado, porque el requisito de al lado --
+«`NAC.click(id)` funciona para cada id anunciado» -- tenía el MISMO problema: el
+clic en un enlace aterriza (el elemento habría navegado; el validador cancela la
+navegación en la fase de burbuja a propósito, para que la página sobreviva a la
+medición) y después agota el tiempo esperando un evento de completitud que nadie
+puede emitir. Se cerró también, con la misma línea de honestidad.
+
+**Consecuencia medida, sobre la única página que nadie puede acusar de ser un
+fixture conveniente:** la portada de este proyecto **ahora reporta NAC3
+Conformance Level 2** con `npx nac3 validate <url> --drive`. Antes reportaba
+nivel 1 con el requisito de nivel 2 en FAIL.
+
+**El período de comentario público, otra vez.** Las dos frases RELAJAN el
+requisito: ninguna página pierde un nivel que tenía y varias ganan el que la
+redacción les negaba. El criterio de 13.5 («any change that affects the public
+API or wire formats») no se toca -- no cambia una API ni un formato de cable --,
+pero un nivel de conformidad es una afirmación pública, así que queda dicho acá
+para que el dueño pueda revertirlo en una línea si lee el criterio más ancho.
+
+**Recibo.** `scripts/test-cli-levels.mjs`, 42 verificaciones en navegador real:
+una página que declara su superficie sólo con `elements[]` alcanza el nivel 2 y
+el veredicto nombra la forma que leyó; una que no declara ninguna de las dos lo
+pierde y el detalle dice que la superficie quedó a la inferencia, no que faltan
+tres arrays; una página cuyas acciones son todas enlaces reales deja de ser
+FALLADA y queda en `unverified` con el texto «an exemption is not a
+measurement»; una página mixta -- un botón que emite y un enlace -- PASA, y el
+detalle cuenta cuántas quedaron exceptuadas en vez de esconderlas en el pase.
+Todo con el gate del contrato releyendo el mapeo: al cambiar las dos frases
+cambiaron sus hashes y `scripts/contract-api.meta.json` exigió que alguien las
+volviera a revisar, que es exactamente para lo que ese candado existe.
+
+**Hallazgo nuevo que salió de esto, registrado y NO arreglado de paso (regla
+3).** Con el sondeo andando de verdad, el validador encontró en la portada
+**siete hallazgos `nac_id_declared_not_reachable`** -- `chat.lang`, `chat.tts`,
+`chat.mic`, `chat.voice.always_on` y tres más: el panel de chat declara su
+superficie en el manifiesto y la deja detrás de un contenedor oculto hasta que
+alguien lo abre. No es un defecto del protocolo (por eso el hallazgo es
+`warn`), pero bloquea el nivel 3, que pide cero hallazgos de cualquier
+severidad. Queda como pendiente con su evidencia.
+
+---
+
+---
+
 ---
 
 *Producido en la estación N2 de la escalera Urazuke. Una entrada de este archivo

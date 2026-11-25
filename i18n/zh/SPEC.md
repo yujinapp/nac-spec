@@ -1,5 +1,5 @@
 ---
-translation_source_hash: 95fe0ef9c4578a5458f9e4eadd8d76cf1847c4142bc94624e5085499c3c5351f
+translation_source_hash: 377a8bbdb810ffbcb41b577572247d53ae15ef8d134ad05c1bf114a9bbd4eb88
 translation_quality: machine_v1
 translation_date: 2026-10-27
 translation_engine: anthropic/claude-opus-5 (Yujin Forge)
@@ -1021,15 +1021,26 @@ NAC.register({
 
 - 每个代理应当能够操作的可点击控件都带有 `data-nac-id` 和
   `data-nac-role`。
-- 每个 `data-nac-role="action"` 的元素都在它的副作用之后发出
-  `nac:action:succeeded`。
+- 每一个带 `data-nac-role="action"` 的元素都在其副作用**之后**发出
+  `nac:action:succeeded`,**但当该副作用是一次卸载文档的导航时例外**:那
+  里没有「之后」——没有谁留下来发出这个事件,也没有谁留下来听它。这样的元
+  素**可以**在导航**之前**发出,这正是让代理能够等待确认的办法;而校验器
+  **必须**把没有发出的那些报告为「发生了导航」,而不是报告为失败。(直到
+  2.6,这一条都没有例外,所以一个动作全是朴素 `<a href>` 链接的页面根本
+  无法达到等级 1 ——本项目自己的首页上 39 个动作里有 31 个就是这样的链
+  接。参考校验器早就把它们分开并回答 `unverified`;缺的是这句话。审计
+  N-38,已在 2.7.0 关闭。)
 - 该页面通过 `NAC.register()` 至少注册一份插件清单。
 - 对每个已公布的 id, `NAC.click(id)` 都能工作。
 
 一个页面达到 **NAC3 Conformance Level 2**, 还要:
 
-- 在它的清单里显式注册 `tabs[]`、`fields[]`、`actions[]` 数组
-  (不是从 DOM 推断的)。
+- 在清单里**显式**声明自己的表面,而不是留给别人从 DOM 去推断;两种已发
+  布的形状都可以:每个条目都带 `role` 的 `elements[]`——这是第 4 节的规范形
+  状——或者历史遗留的 `tabs[]` / `fields[]` / `actions[]` 数组。(直到 2.6,
+  这一条只点了那三个遗留数组的名,所以一个按照第 4 节所记写法写出来的页面,
+  按它自己的字面就达不到等级 2 ——包括本项目自己的首页,它的两份清单用的是
+  `elements[]`。审计 N-37,已在 2.7.0 关闭。)
 - 对每个面向用户的标签, 提供覆盖 NAC3 全部 10 个区域设置的
   `label_i18n`。
 - 实现 v2.0 的棕地原语: 作用域树、瞬时捕获、autoRegister.watch。

@@ -1108,15 +1108,32 @@ A page is at **NAC3 Conformance Level 1** if:
 - Every clickable widget that an agent should be able to operate
   carries `data-nac-id` and `data-nac-role`.
 - Every `data-nac-role="action"` element fires
-  `nac:action:succeeded` after its side effect.
+  `nac:action:succeeded` after its side effect -- **except when that
+  side effect is a navigation that unloads the document**, where there
+  is no "after": nothing is left to emit the event and nothing is left
+  to hear it. Such an element MAY emit BEFORE navigating, which is what
+  lets an agent await a confirmation, and a validator MUST report the
+  ones that do not as navigating rather than as failing. (Through 2.6
+  this bullet carried no exception, so a page whose actions are plain
+  `<a href>` links could not reach level 1 at all -- 31 of the 39
+  actions of this project's own landing page are such links. The
+  reference validator already separated them and answered
+  `unverified`; what was missing was the sentence. Audit N-38, closed
+  in 2.7.0.)
 - The page registers at least one plugin manifest via
   `NAC.register()`.
 - `NAC.click(id)` works for every advertised id.
 
 A page is at **NAC3 Conformance Level 2** if it also:
 
-- Registers `tabs[]`, `fields[]`, `actions[]` arrays explicitly
-  in its manifest (not inferred from DOM).
+- Declares its surface EXPLICITLY in the manifest instead of leaving
+  it to be inferred from the DOM, in either published shape:
+  `elements[]` with a `role` on every entry, which is the canonical
+  shape of section 4, or the legacy `tabs[]` / `fields[]` /
+  `actions[]` arrays. (Through 2.6 this bullet named only the three
+  legacy arrays, so a page written the way section 4 documents failed
+  level 2 as worded -- including this project's own landing page,
+  whose two manifests use `elements[]`. Audit N-37, closed in 2.7.0.)
 - Provides `label_i18n` covering all 10 NAC3 locales for every
   user-facing label.
 - Implements the v2.0 brownfield primitives: scope tree,

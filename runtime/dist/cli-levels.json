@@ -80,15 +80,15 @@
           "note": "A tool cannot decide which widgets an agent SHOULD be able to operate. It can report unannotated interactive elements as candidates; whether each one belongs in the contract is the author's call. Any validator that reports this requirement as passed is overreaching."
         },
         {
-          "id": "L1-fc278d09",
-          "text": "Every `data-nac-role=\"action\"` element fires `nac:action:succeeded` after its side effect.",
-          "text_sha384": "sha384-6IyP2dxizNAvAGFY8nPrMQ6+0eKeerkXDFGJEF/aaFAVUtVSMFzxjuefOJpoviVy",
+          "id": "L1-7bd8a7a0",
+          "text": "Every `data-nac-role=\"action\"` element fires `nac:action:succeeded` after its side effect -- **except when that side effect is a navigation that unloads the document**, where there is no \"after\": nothing is left to emit the event and nothing is left to hear it. Such an element MAY emit BEFORE navigating, which is what lets an agent await a confirmation, and a validator MUST report the ones that do not as navigating rather than as failing. (Through 2.6 this bullet carried no exception, so a page whose actions are plain `<a href>` links could not reach level 1 at all -- 31 of the 39 actions of this project's own landing page are such links. The reference validator already separated them and answered `unverified`; what was missing was the sentence. Audit N-38, closed in 2.7.0.)",
+          "text_sha384": "sha384-0skLTEePAARZdx3hH9a7/QBDauYFJhTnoxa+Xp69FsB65Sh7dxvp7GcKRc+Jcy0y",
           "machine_checkable": true,
           "check": "behavioural",
           "decider": "action_completion_events",
           "requires_drive": true,
           "falsified_by": [],
-          "note": "Decidable only by clicking every advertised action and waiting for its completion event. No finding code covers it: a validator must drive the page and report the ids that never completed."
+          "note": "Decidable only by clicking every advertised action and waiting for its completion event; no finding code covers it, so a validator must drive the page and report the ids that never completed. REVIEWED AGAIN in 2.7.0 because the sentence changed: it now EXEMPTS an action whose side effect is a navigation that unloads the document, which is the case the old wording had no outcome for -- nothing survives an unload to emit the event, and the validator was answering unverified for every page with links (31 of the 39 actions of this project own landing). The decider now fails only a NON-navigating action that stayed silent, counts a navigating one as exempt, and still refuses to call it a pass when NOT ONE action emitted: an exemption that measured nothing is reported as unverified, not as satisfied. Audit N-38, closed."
         },
         {
           "id": "L1-bb23d963",
@@ -115,7 +115,7 @@
             "missing_in_dom",
             "plugin_not_mounted"
           ],
-          "note": "Resolution can be checked statically; that the click actually lands needs the page driven."
+          "note": "Resolution can be checked statically; that the click actually lands needs the page driven. REVIEWED AGAIN in 2.7.0 together with the completion requirement, because the same hole was in both: a click on a plain link LANDS -- the element would have navigated, and the validator cancels the navigation in the bubble phase on purpose so the page survives to be measured -- and then times out waiting for a completion event that nothing can emit after an unload. Section 8 exempts that event for a navigation now, so the timeout is an exemption and not a hole, and the decider passes instead of answering unverified. Fixing only the other requirement would have left level 1 blocked for any page with links, which is exactly the damage PND-047 recorded. The honesty line is the same in both: if NOT ONE click produced an observable landing, the verdict stays unverified -- an exemption is not a measurement."
         }
       ]
     },
@@ -127,15 +127,15 @@
       "cumulative": true,
       "requirements": [
         {
-          "id": "L2-f6a7aa72",
-          "text": "Registers `tabs[]`, `fields[]`, `actions[]` arrays explicitly in its manifest (not inferred from DOM).",
-          "text_sha384": "sha384-qfF53+n/AsHuAeu0Lfbo/3PoKFd+rlJL/xf88CO4qLLQban9Hdk1yEU4NlmbA2NS",
+          "id": "L2-a33b0c5d",
+          "text": "Declares its surface EXPLICITLY in the manifest instead of leaving it to be inferred from the DOM, in either published shape: `elements[]` with a `role` on every entry, which is the canonical shape of section 4, or the legacy `tabs[]` / `fields[]` / `actions[]` arrays. (Through 2.6 this bullet named only the three legacy arrays, so a page written the way section 4 documents failed level 2 as worded -- including this project's own landing page, whose two manifests use `elements[]`. Audit N-37, closed in 2.7.0.)",
+          "text_sha384": "sha384-Y5rpEn7GQ8P3R3azwHfLL3orUSbZYn0iTffIgJiB92VGXDzRSMX48TEJEdiVpo5B",
           "machine_checkable": true,
           "check": "static",
-          "decider": "manifest_declares_groups",
+          "decider": "manifest_declares_surface",
           "requires_drive": false,
           "falsified_by": [],
-          "note": "Decidable by reading the registered manifest: the three arrays are present and non-empty, rather than inferred from the DOM. No finding code reports their absence today. Read LITERALLY, as the validator must: the sentence names tabs[] / fields[] / actions[], which is the LEGACY manifest shape. Section 4 documents `elements: [{id, role}]` as the canonical one, and audit N-33 is the record of what reading only the legacy groups cost. A page written the documented way therefore fails this requirement as worded. The validator does not reinterpret the sentence -- that is what the hash-keyed review is for. Tracked as audit N-37."
+          "note": "Decidable by reading the registered manifest: the surface is declared there rather than inferred from the DOM. REVIEWED AGAIN in 2.7.0 because the sentence changed: it used to name only tabs[] / fields[] / actions[], which is the LEGACY manifest shape, so a page written the way section 4 documents (elements[] with a role per entry) failed this requirement as worded -- including this project own landing page. The sentence now accepts EITHER published shape and the decider reads both, which is why it was renamed from manifest_declares_groups to manifest_declares_surface: it no longer checks three groups, it checks that the surface is declared. What it still fails is a manifest that declares neither, which is the condition the requirement is actually about. Audit N-37, closed. The gap left over, named so it is not mistaken for covered: no finding code reports an undeclared surface, so this verdict comes from the decider and not from a published code."
         },
         {
           "id": "L2-610ad4be",

@@ -1041,11 +1041,22 @@ identificador `nac3-conformance-level-<1|2|3>` publicado en
 <!-- u d73a01bfbec7 | 59 8. Conformance levels | prose -->
 Una página está en **NAC3 Conformance Level 1** si:
 
-<!-- u b8d1b21abef0 | 59 8. Conformance levels | prose -->
+<!-- u c1930925a457 | 59 8. Conformance levels | prose -->
 - Todo widget clicable que un agente debería poder operar lleva
   `data-nac-id` y `data-nac-role`.
 - Todo elemento con `data-nac-role="action"` dispara
-  `nac:action:succeeded` después de su efecto.
+  `nac:action:succeeded` después de su efecto -- **salvo cuando ese
+  efecto es una navegación que descarga el documento**, donde no hay
+  «después»: no queda nadie para emitir el evento ni nadie para
+  escucharlo. Un elemento así PUEDE emitir ANTES de navegar, que es lo
+  que le permite a un agente esperar una confirmación, y un validador
+  DEBE reportar a los que no lo hacen como navegantes y no como
+  fallidos. (Hasta la 2.6 este punto no traía la excepción, así que una
+  página cuyas acciones son enlaces `<a href>` planos no podía
+  alcanzar el nivel 1 en absoluto -- 31 de las 39 acciones de la
+  portada de este mismo proyecto son esos enlaces. El validador de
+  referencia ya los separaba y contestaba `unverified`; lo que faltaba
+  era la frase. Auditoría N-38, cerrada en la 2.7.0.)
 - La página registra al menos un manifiesto de plugin mediante
   `NAC.register()`.
 - `NAC.click(id)` funciona para cada id anunciado.
@@ -1053,9 +1064,16 @@ Una página está en **NAC3 Conformance Level 1** si:
 <!-- u 8fea90259550 | 59 8. Conformance levels | prose -->
 Una página está en **NAC3 Conformance Level 2** si además:
 
-<!-- u 548ba93fb7d9 | 59 8. Conformance levels | prose -->
-- Registra los arreglos `tabs[]`, `fields[]`, `actions[]` de manera
-  explícita en su manifiesto (no inferidos del DOM).
+<!-- u 5e795ab46846 | 59 8. Conformance levels | prose -->
+- Declara su superficie EXPLÍCITAMENTE en el manifiesto en vez de
+  dejar que se infiera del DOM, en cualquiera de las dos formas
+  publicadas: `elements[]` con un `role` en cada entrada, que es la
+  forma canónica de la sección 4, o los arreglos heredados `tabs[]` /
+  `fields[]` / `actions[]`. (Hasta la 2.6 este punto nombraba sólo los
+  tres arreglos heredados, así que una página escrita como documenta la
+  sección 4 fallaba el nivel 2 tal como estaba redactado -- incluida la
+  portada de este mismo proyecto, cuyos dos manifiestos usan
+  `elements[]`. Auditoría N-37, cerrada en la 2.7.0.)
 - Provee `label_i18n` cubriendo las 10 locales de NAC3 para cada
   etiqueta que ve el usuario.
 - Implementa las primitivas brownfield de v2.0: árbol de alcance,

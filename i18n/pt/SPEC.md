@@ -1,5 +1,5 @@
 ---
-translation_source_hash: 95fe0ef9c4578a5458f9e4eadd8d76cf1847c4142bc94624e5085499c3c5351f
+translation_source_hash: 377a8bbdb810ffbcb41b577572247d53ae15ef8d134ad05c1bf114a9bbd4eb88
 translation_quality: machine_v1
 translation_date: 2026-10-27
 translation_engine: anthropic/claude-opus-5 (Yujin Forge)
@@ -1140,15 +1140,33 @@ Uma página está em **NAC3 Conformance Level 1** se:
 - Todo widget clicável que um agente deveria conseguir operar carrega
   `data-nac-id` e `data-nac-role`.
 - Todo elemento com `data-nac-role="action"` dispara
-  `nac:action:succeeded` depois do seu efeito.
+  `nac:action:succeeded` depois do seu efeito -- **exceto quando esse
+  efeito é uma navegação que descarrega o documento**, onde não existe
+  “depois”: não resta ninguém para emitir o evento nem ninguém para
+  escutá-lo. Um elemento assim PODE emitir ANTES de navegar, que é o
+  que permite a um agente esperar uma confirmação, e um validador DEVE
+  reportar os que não o fazem como navegantes, não como falhos. (Até a
+  2.6 este ponto não trazia a exceção, então uma página cujas ações
+  são links `<a href>` simples não podia alcançar o nível 1 de forma
+  alguma -- 31 das 39 ações da página inicial deste próprio projeto são
+  esses links. O validador de referência já os separava e respondia
+  `unverified`; o que faltava era a frase. Auditoria N-38, fechada na
+  2.7.0.)
 - A página registra ao menos um manifesto de plugin via
   `NAC.register()`.
 - `NAC.click(id)` funciona para cada id anunciado.
 
 Uma página está em **NAC3 Conformance Level 2** se, além disso:
 
-- Registra os arrays `tabs[]`, `fields[]`, `actions[]` explicitamente
-  no seu manifesto (não inferidos do DOM).
+- Declara a sua superfície EXPLICITAMENTE no manifesto em vez de
+  deixá-la ser inferida do DOM, em qualquer uma das duas formas
+  publicadas: `elements[]` com um `role` em cada entrada, que é a forma
+  canônica da seção 4, ou os arranjos herdados `tabs[]` / `fields[]` /
+  `actions[]`. (Até a 2.6 este ponto nomeava apenas os três arranjos
+  herdados, então uma página escrita como a seção 4 documenta falhava
+  o nível 2 tal como estava redigido -- incluindo a página inicial deste
+  próprio projeto, cujos dois manifestos usam `elements[]`. Auditoria
+  N-37, fechada na 2.7.0.)
 - Fornece `label_i18n` cobrindo todas as 10 locales do NAC3 para cada
   rótulo visível ao usuário.
 - Implementa as primitivas brownfield da v2.0: árvore de escopo,

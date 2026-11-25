@@ -32,6 +32,16 @@
 > migration switches (both escape hatches are permanent now), the undated open
 > question about `payload_schema` (decided: it stays informational), and the
 > state-read timeout the text put at 1000 ms and no release ever implemented.
+> And **two sentences of section 8 that no page could satisfy** are corrected,
+> which is what finally makes two conformance levels reachable: level 2 asked for
+> the LEGACY manifest shape, so a page written the way section 4 documents failed
+> it as worded -- this project's own landing page included; and level 1 asked
+> every action to fire a completion event *after* its side effect, which a
+> navigation cannot do, because nothing survives the unload to emit it (31 of the
+> 39 actions of that same landing are plain links). Measured consequence on the
+> one page nobody can call a convenient fixture: **the landing now reports NAC3
+> Conformance Level 2** under `npx nac3 validate <url> --drive`, where it used to
+> report level 1 with the level-2 requirement failing.
 > **A manifest written against 2.6.0 registers and runs unmodified.** Receipts:
 > 1048 assertions in the runtime battery, 0 failing, 33 suites -- the three new
 > ones carry 27 red proofs between them, and the level-3 case is driven through

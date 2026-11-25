@@ -1,5 +1,5 @@
 ---
-translation_source_hash: 95fe0ef9c4578a5458f9e4eadd8d76cf1847c4142bc94624e5085499c3c5351f
+translation_source_hash: 377a8bbdb810ffbcb41b577572247d53ae15ef8d134ad05c1bf114a9bbd4eb88
 translation_quality: machine_v1
 translation_date: 2026-10-27
 translation_engine: anthropic/claude-opus-5 (Yujin Forge)
@@ -1178,16 +1178,35 @@ Une page est au **NAC3 Conformance Level 1** si :
 
 - Tout widget cliquable qu'un agent devrait pouvoir manœuvrer porte
   `data-nac-id` et `data-nac-role`.
-- Tout élément `data-nac-role="action"` déclenche
-  `nac:action:succeeded` après son effet.
+- Tout élément portant `data-nac-role="action"` émet
+  `nac:action:succeeded` après son effet -- **sauf lorsque cet effet
+  est une navigation qui décharge le document**, où il n'y a pas
+  d'« après » : il ne reste personne pour émettre l'événement ni
+  personne pour l'entendre. Un tel élément PEUT émettre AVANT de
+  naviguer, ce qui permet à un agent d'attendre une confirmation, et un
+  validateur DOIT signaler ceux qui ne le font pas comme navigants et
+  non comme défaillants. (Jusqu'à la 2.6 ce point ne portait pas
+  l'exception, de sorte qu'une page dont les actions sont de simples
+  liens `<a href>` ne pouvait pas atteindre le niveau 1 du tout -- 31
+  des 39 actions de la page d'accueil de ce projet même sont de tels
+  liens. Le validateur de référence les séparait déjà et répondait
+  `unverified` ; ce qui manquait, c'était la phrase. Audit N-38, clos
+  en 2.7.0.)
 - La page enregistre au moins un manifeste de plugin via
   `NAC.register()`.
 - `NAC.click(id)` fonctionne pour chaque id annoncé.
 
 Une page est au **NAC3 Conformance Level 2** si, en plus :
 
-- Elle enregistre les tableaux `tabs[]`, `fields[]`, `actions[]`
-  explicitement dans son manifeste (non déduits du DOM).
+- Déclare sa surface EXPLICITEMENT dans le manifeste au lieu de la
+  laisser déduire du DOM, dans l'une ou l'autre des deux formes
+  publiées : `elements[]` avec un `role` sur chaque entrée, qui est la
+  forme canonique de la section 4, ou les tableaux hérités `tabs[]` /
+  `fields[]` / `actions[]`. (Jusqu'à la 2.6 ce point ne nommait que les
+  trois tableaux hérités, de sorte qu'une page écrite comme la section
+  4 la documente échouait au niveau 2 tel qu'il était rédigé -- y
+  compris la page d'accueil de ce projet même, dont les deux manifestes
+  utilisent `elements[]`. Audit N-37, clos en 2.7.0.)
 - Elle fournit `label_i18n` couvrant les 10 locales de NAC3 pour chaque
   libellé visible par l'utilisateur.
 - Elle implémente les primitives brownfield de la v2.0 : arbre de

@@ -1065,11 +1065,23 @@ Anzeigenamen. Abschnitt 8.1 hält die Namen fest, die diese Stufen vor
 <!-- u d73a01bfbec7 | 59 8. Conformance levels | prose -->
 Eine Seite ist auf **NAC3 Conformance Level 1**, wenn:
 
-<!-- u b8d1b21abef0 | 59 8. Conformance levels | prose -->
+<!-- u c1930925a457 | 59 8. Conformance levels | prose -->
 - Jedes klickbare Widget, das ein Agent bedienen können sollte,
   `data-nac-id` und `data-nac-role` trägt.
-- Jedes Element mit `data-nac-role="action"` nach seiner Wirkung
-  `nac:action:succeeded` auslöst.
+- Jedes Element mit `data-nac-role="action"` feuert
+  `nac:action:succeeded` nach seiner Wirkung -- **außer wenn diese
+  Wirkung eine Navigation ist, die das Dokument entlädt**, wo es kein
+  „danach“ gibt: es bleibt niemand, der das Ereignis feuert, und
+  niemand, der es hört. Ein solches Element DARF VOR dem Navigieren
+  feuern, und genau das erlaubt einem Agenten, auf eine Bestätigung zu
+  warten; ein Validator MUSS die, die es nicht tun, als navigierend
+  melden und nicht als fehlgeschlagen. (Bis 2.6 trug dieser Punkt keine
+  Ausnahme, sodass eine Seite, deren Aktionen einfache `<a href>`-Links
+  sind, Stufe 1 überhaupt nicht erreichen konnte -- 31 der 39 Aktionen
+  der Startseite dieses Projekts selbst sind solche Links. Der
+  Referenz-Validator trennte sie bereits ab und antwortete
+  `unverified`; was fehlte, war der Satz. Audit N-38, in 2.7.0
+  geschlossen.)
 - Die Seite mindestens ein Plugin-Manifest über `NAC.register()`
   registriert.
 - `NAC.click(id)` für jede angekündigte id funktioniert.
@@ -1077,9 +1089,16 @@ Eine Seite ist auf **NAC3 Conformance Level 1**, wenn:
 <!-- u 8fea90259550 | 59 8. Conformance levels | prose -->
 Eine Seite ist auf **NAC3 Conformance Level 2**, wenn sie außerdem:
 
-<!-- u 548ba93fb7d9 | 59 8. Conformance levels | prose -->
-- Die Arrays `tabs[]`, `fields[]`, `actions[]` ausdrücklich in ihrem
-  Manifest registriert (nicht aus dem DOM abgeleitet).
+<!-- u 5e795ab46846 | 59 8. Conformance levels | prose -->
+- Deklariert ihre Oberfläche EXPLIZIT im Manifest, statt sie aus dem
+  DOM ableiten zu lassen, in einer der beiden veröffentlichten Formen:
+  `elements[]` mit einem `role` je Eintrag, der kanonischen Form aus
+  Abschnitt 4, oder den altgedienten Arrays `tabs[]` / `fields[]` /
+  `actions[]`. (Bis 2.6 nannte dieser Punkt nur die drei alten Arrays,
+  sodass eine Seite, die so geschrieben ist, wie Abschnitt 4 es
+  dokumentiert, Stufe 2 nach ihrem eigenen Wortlaut verfehlte -- auch
+  die Startseite dieses Projekts selbst, deren zwei Manifeste
+  `elements[]` verwenden. Audit N-37, in 2.7.0 geschlossen.)
 - `label_i18n` für jedes dem Benutzer sichtbare Label mit allen 10
   NAC3-Locales bereitstellt.
 - Die Brownfield-Primitive von v2.0 umsetzt: Geltungsbereichsbaum,

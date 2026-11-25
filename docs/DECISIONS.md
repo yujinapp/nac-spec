@@ -1427,6 +1427,22 @@ cuando hay un adoptante real que la pida.
 
 > Haz los dos por favor.
 
+**Confirmación del dueño, mismo día, textual** (al retomar el turno que se había
+cortado por tamaño, con el trabajo ya commiteado en `6d3771b`):
+
+> mi respuesta fue errónea, haz los dos. Cuando quería redefinir el protocolo
+> como interfaz de capacidades.
+
+**Por qué esta segunda frase queda escrita al lado de la primera.** "Haz los
+dos" se podía leer como elegir las dos salidas para no elegir; ésta dice cuál
+era la que importaba. El dueño confirma que lo que pedía era el **encuadre** ---
+el protocolo como interfaz de capacidades, la salida que esta ronda había
+recomendado posponer --- y no sólo el intermediario barato. Lo construido
+coincide con esa intención y **no se rehace nada**: la sección 19 y las tres
+frases de la portada que se reescribieron en los diez idiomas son exactamente
+ese cambio de definición, y el candado `check-surface-doors.mjs` rechaza un
+árbol que traiga cualquiera de las tres de vuelta.
+
 **Qué eligió:** las dos, no una. El intermediario documentado **y** el encuadre
 ampliado, en el mismo commit. Es la única superficie de la tabla 15.12 que entra
 por **dos puertas**, y queda escrito así:

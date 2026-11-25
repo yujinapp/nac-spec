@@ -6,8 +6,8 @@
   "files": [
     {
       "path": "js/nac.js",
-      "bytes": 463390,
-      "sha384": "sha384-JYC/UNxADRgScBtHs0gJfa+i43etqWLGgJSvlE97tz1jDsFXpq9t1dZF2EBBmj6W"
+      "bytes": 464169,
+      "sha384": "sha384-lp+D5g5TvsNUtkemnWRd5uGDBlyvkjabQs0JJySWS1YkauxIvHUuyL3E86n7KVbC"
     },
     {
       "path": "js/nac-v2-extensions.js",

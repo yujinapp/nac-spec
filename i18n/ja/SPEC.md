@@ -1,5 +1,5 @@
 ---
-translation_source_hash: 4037faab88b2499d87b46187a3ea298eae464bac828017df440c6df62b784b98
+translation_source_hash: 45929e8582fdd9b95da60e29f6e721ad735fc5008281eb91590f33bf650176dc
 translation_quality: machine_v1
 translation_date: 2026-10-27
 translation_engine: anthropic/claude-opus-5 (Yujin Forge)
@@ -7,18 +7,18 @@ translation_normative: false
 translation_status: complete
 translation_lang: ja
 translation_source: SPEC.md
-translation_source_version: 2.7.0
+translation_source_version: 2.8.0
 translation_source_date: 2026-10-27
-translation_sections: 101
-translation_sections_canonical: 101
-translation_units: 383
-translation_units_canonical: 383
+translation_sections: 107
+translation_sections_canonical: 107
+translation_units: 503
+translation_units_canonical: 503
 translation_canonical_url: /nac-spec/SPEC.html
 ---
 
 <!-- translation-banner: produced by scripts/build-translation-banners.mjs -->
 
-> **機械翻訳であり、規範ではありません。** 2026-10-27 時点の英語版 (NAC3 v2.7.0) を翻訳したもので、現在の原文の 101 / 101 節を収録しています。規範となる本文は英語版です。本翻訳と英語版が食い違う場合は英語版が優先します。
+> **機械翻訳であり、規範ではありません。** 2026-10-27 時点の英語版 (NAC3 v2.8.0) を翻訳したもので、現在の原文の 107 / 107 節を収録しています。規範となる本文は英語版です。本翻訳と英語版が食い違う場合は英語版が優先します。
 >
 > *Non-normative machine translation. The normative text of NAC3 is the English one.*
 >
@@ -28,10 +28,10 @@ translation_canonical_url: /nac-spec/SPEC.html
 
 # NAC3 -- Native Agent Contract
 
-**バージョン:** 2.7.0 (安定版 -- v2.5 の表面、v2.6 のプラグイン拡張フック (発見、自己記述、emitter-listen)、そして v2.7 の真正性の表面: HMAC で検証されるマニフェスト、ディスパッチの出所、探査するバリデータ、そして 15.12 の表面の扉)
-**状態:** 安定リリース。npm の dist-tag `latest` はここを指します。それが何を保証し、プレリリースが何を保証しないかは 9.1 節に書いてあります。この文書は自身のバージョンをちょうど一箇所、すぐ上の行だけに書きます。公開済みの RFC とその第 2 層 + 第 3 層の証跡は `README.md` と `runtime/CHANGELOG.md` に一覧があります。
+**バージョン:** 2.8.0（安定版 -- v2.5 のサーフェス、v2.6 のプラグイン拡張フック（発見、自己記述、emitter-listen）、v2.7 の真正性サーフェス（HMAC 検証済みマニフェスト、ディスパッチの出所、探査する検証器、15.12 のサーフェスの扉、画面なしプロファイル）、そして v2.8 の語彙: 45 のサーフェスロール、7 の宣言済みエイリアス、6.4 の完全なイベント表、`register_role`）
+**状態:** 安定リリース。npm の配布タグ `latest` はここを指す。それが何を保証し、プレリリースが何を保証しないかは 9.1 節が述べる。この文書は自身のバージョンをちょうど一箇所、上の行で宣言する。公開済みの RFC とその第 2 層 + 第 3 層の証拠は `README.md` と `runtime/CHANGELOG.md` に列挙されている。
 **ライセンス:** Apache-2.0
-**編集者:** Yujin (yujin.app)
+**編者:** Yujin (yujin.app)
 
 ---
 
@@ -60,8 +60,12 @@ NAC3 は、あなたがすでに描画に使っているフレームワークの
 
 ## 1. 役割
 
-エージェントに関わるすべての DOM 要素は `data-nac-role` を持ちます。
-正規の役割は次のとおりです。
+エージェントに関係するすべての DOM 要素は `data-nac-role` を持つ。
+
+### 1.1 中核のロール
+
+以下のロールは、プロトコルが v1.0 以来宣言してきた語彙に、各行が注記
+する追加分を加えたものである:
 
 | 役割 | 意味 | 例 |
 |------|---------|---------|
@@ -86,6 +90,180 @@ NAC3 は、あなたがすでに描画に使っているフレームワークの
 | `drop-target` | `draggable` を落とせる場所 (1.6.2 以降)。 | `<ul data-nac-role="drop-target">` |
 | `button` | **許容はするが推奨しません。** クリックできるだけでよく、動作の契約を持たない旧来のボタン。ランタイムは `action` として扱います。明示した `data-nac-action` を伴う `action` を選んでください。 | `<button data-nac-role="button">` |
 
+### 1.2 サーフェスのロール（v2.8）
+
+上の二十のロールは、プロトコルが v2.7 まで宣言していた語彙である。
+プロトコルが実際に*使っていた*語彙ではない。2026-11-25 にこのツリーに
+対して計測した結果、**67 の異なるロールが使用されており、そのうち 52 は
+どこにも宣言されていなかった** -- この表にもなく、ランタイムの既知ロール
+集合にもなく、クリックの完了イベントの対応表にもなかった。ランタイムは
+すでに 121 の異なる `nac:*` イベントを発行しており、この文書が名前を
+与えていたのはそのうち 16 だった。
+
+この穴は見かけの問題ではなかった。`NAC.click()` は待つイベントを対象
+要素のロールから選ぶ。知らないロールは `action` ファミリーに落ちるので、
+`nac:map:marker_selected` で応答するウィジェットへのクリックは
+`nac:action:succeeded` を五秒待ち、時間切れになり、*ウィジェット*が
+確認を返さなかったと報告していた。プロトコルは、自分が持っていない言葉を
+話さなかったことでページを責めていた。
+
+以下のロールはその穴を閉じる。これらは**追加のみ**である。上の表は何も
+意味を変えておらず、12 節の約束 3（正規ロールの集合は決して縮まない）は
+そのまま成り立つ。1.5 節は、このツリーが育ててしまった七つの旧来の
+綴りを宣言し、それぞれが意味する正規ロールに対応づける。したがって、
+動いていたマークアップが動かなくなることはない。
+
+**地図。** 地図の内部は描画されるもので、マークアップされるものでは
+ない。ホストは自分が所有するものをアドレス指定する。ピクセルは手の届か
+ないままである（15.12 節）。
+
+| ロール | 意味 | 例 |
+|------|---------|---------|
+| `map` | 地図のビューポート。自身の状態（中心、ズーム）は読み取れる。内部は以下の要素を通して到達し、id の中の座標では決して到達しない。 | `<div data-nac-role="map">` |
+| `map-layer` | オン・オフを切り替えられる地図のレイヤー。 | `<li data-nac-role="map-layer">` |
+| `map-marker` | 地図上の関心地点。 | `<button data-nac-role="map-marker">` |
+
+**グラフ。** エージェントが必要とするのが押すことではなく*読む*ことで
+ある唯一のファミリー。`chart-series` が操作できる部分で、`chart-point`
+はデータを運び、読み取り専用である。
+
+| ロール | 意味 | 例 |
+|------|---------|---------|
+| `chart` | グラフのホスト。 | `<figure data-nac-role="chart">` |
+| `chart-series` | グラフの一系列。クリック可能: 系列の表示を切り替えることがグラフが提供する操作である。 | `<li data-nac-role="chart-series">` |
+| `chart-point` | 系列の一データ点。読み取り専用: アドレス指定できるのは、そうでなければピクセルから推測せざるを得ない値をエージェントが読めるようにするためである。 | `<circle data-nac-role="chart-point">` |
+
+**カレンダー。**
+
+| ロール | 意味 | 例 |
+|------|---------|---------|
+| `calendar` | カレンダーのホスト。自身のビュー状態（月 / 週 / 日）を持ち、それはどの要素も操作されずに変わる。 | `<div data-nac-role="calendar">` |
+| `calendar-event` | カレンダー上の一項目。 | `<li data-nac-role="calendar-event">` |
+
+**ツリー。**
+
+| ロール | 意味 | 例 |
+|------|---------|---------|
+| `tree` | ツリーのホスト。 | `<ul data-nac-role="tree">` |
+| `tree-node` | ツリーの一ノード。その展開状態は `data-nac-state` であり、別のロールではない。 | `<li data-nac-role="tree-node">` |
+| `tree-children` | `tree-node` の子を保持するコンテナ。ロールとして存在するのは、折りたたまれた部分木が DOM に存在していながら操作できないからで、それこそエージェントが見分けられなければならない区別である。 | `<ul data-nac-role="tree-children">` |
+
+**タイムライン。** タイムラインは通常ページ分割されており、だからこそ
+その読み込みイベントは規範的である（6.4 節）。
+`nac:timeline:loaded_more` を聞けないエージェントは、最初のページを
+記録の全体として報告してしまう。
+
+| ロール | 意味 | 例 |
+|------|---------|---------|
+| `timeline` | 時系列のフィード。 | `<ol data-nac-role="timeline">` |
+| `timeline-item` | タイムラインの一項目。 | `<li data-nac-role="timeline-item">` |
+
+**カルーセル。** プロトコルが時間について語らなければならない唯一の
+ファミリー。自動再生のあるカルーセルは誰も触らずに変わるので、
+エージェントが少し前に読んだことが真でなくなりうる。6.4 節は
+`nac:carousel:advanced`（動詞が成就した）を
+`nac:carousel:slide_changed`（状態が動いた。自分で動いた場合も含む）と
+区別して保つ。
+
+| ロール | 意味 | 例 |
+|------|---------|---------|
+| `carousel` | 自分で進むことが「できる」スライドのコンテナ。 | `<div data-nac-role="carousel">` |
+| `carousel-slide` | カルーセルの一スライド。 | `<li data-nac-role="carousel-slide">` |
+
+**ライブリージョン。** エージェントが求めなかったが、それでも知らなけれ
+ばならないもの。これらは ARIA に一対一で対応しており、それは意図的である。
+`docs/ACCESSIBILITY.md` は、インターフェースをエージェントが辿れるように
+する性質がスクリーンリーダーでも辿れるようにすると主張している。ここで
+それは一つの文であることをやめる。
+
+| ロール | 意味 | 例 |
+|------|---------|---------|
+| `status` | 現在の状態の短い言明。その場で置き換えられる（ARIA `role="status"`、polite）。 | `<span data-nac-role="status">` |
+| `log` | 追記のみの記録。新しい項目は末尾に来る（ARIA `role="log"`）。 | `<div data-nac-role="log">` |
+| `toast` | 自分で消える一時的な通知。クリックすると閉じる。 | `<div data-nac-role="toast">` |
+| `toast-region` | `toast` が追加されるコンテナ。`data-table` と `row` と同じ要素／コンテナの対。 | `<div data-nac-role="toast-region">` |
+| `banner` | 閉じられるまで残る通知。 | `<div data-nac-role="banner">` |
+| `feedback` | ひとつの操作の結果。それを生んだコントロールに結びつく: 状態、メッセージ、任意のエラー。`status` より狭く、`NAC.read_feedback()` が読むので、独立したロールである。 | `<span data-nac-role="feedback">` |
+
+**オーバーレイ。** オーバーレイは、エージェントが自力で回避できない唯一
+の問題を作る。背後にあったものは DOM に残っていながら、もう操作できない。
+覆うホストは、覆った項目に `undrivable_until`（19.1 節）を宣言する
+**べきである**。そうすれば拒否が、隠れた要素を報告する代わりに、開ける
+べき門の名前を告げる。
+
+| ロール | 意味 | 例 |
+|------|---------|---------|
+| `modal` | 背後のサーフェス全体を覆うオーバーレイ。`confirm-dialog` は確認を求めるモーダルという特殊な場合で、`modal` は一般の場合である。 | `<div data-nac-role="modal">` |
+| `drawer` | 端に固定されたオーバーレイ。自身の中間状態を持つ唯一のロール（`peek`: 部分的に開いており、その状態で何が操作できるかはホストが宣言する）。 | `<aside data-nac-role="drawer">` |
+| `bottom-sheet` | 下端に固定されたオーバーレイ。 | `<div data-nac-role="bottom-sheet">` |
+
+**値がテキストではないコントロール。** コンボボックスは「アルゼンチン」
+と表示して `AR` を送り、スライダーは位置を表示して数値を送る。これらは、
+そのフィールドに解決可能な選択肢があるか数値の範囲があることを宣言する。
+それが、見えているものを打ち込む代わりに `NAC.options()` /
+`NAC.set_options_resolver()`（5.1.3 節）を通れとエージェントに告げる。
+
+| ロール | 意味 | 例 |
+|------|---------|---------|
+| `combobox` | 表示テキストが値ではないフィールド。 | `<input data-nac-role="combobox">` |
+| `listbox` | 選択が値となる選択肢のリスト。その子は `option` である。 | `<ul data-nac-role="listbox">` |
+| `slider` | 連続値のコントロール。 | `<input type="range" data-nac-role="slider">` |
+| `richtext` | リッチテキストエディタ。その操作（書式、リンク、メンション）は値の編集ではなく、独自のイベントを持つ。 | `<div data-nac-role="richtext">` |
+
+**タブ、ステップ、アコーディオン: プロトコルに欠けていたコンテナ。**
+この三つのファミリーはいずれも*コントロール*を宣言し、*内容*を宣言して
+いなかった。だからエージェントはタブを有効化できても、現れたものに名前を
+与える手段がなかった。
+
+| ロール | 意味 | 例 |
+|------|---------|---------|
+| `tablist` | `tab` コントロールのコンテナ（ARIA `role="tablist"`）。 | `<div data-nac-role="tablist">` |
+| `tabpanel` | `tab` が現す内容（ARIA `role="tabpanel"`）。 | `<section data-nac-role="tabpanel">` |
+| `stepper` | `step` インジケータのコンテナ。 | `<ol data-nac-role="stepper">` |
+| `accordion-section` | `accordion-toggle` が現す内容。 | `<section data-nac-role="accordion-section">` |
+
+**ナビゲーションのコンテナ。** 推測ではなく計測した結果: このツリーでは
+`breadcrumb` は `<nav>` の上にあり、`pagination-control` はページャの
+コンテナの上にある。したがってどちらも `breadcrumb-item` /
+`pagination-item` の対立する綴りではなかった。これらはコンテナであり、
+コンテナは一度も宣言されていなかった。
+
+| ロール | 意味 | 例 |
+|------|---------|---------|
+| `breadcrumb` | `breadcrumb-item` の各段のコンテナ。 | `<nav data-nac-role="breadcrumb">` |
+| `pagination-control` | `pagination-item` コントロールのコンテナ。 | `<div data-nac-role="pagination-control">` |
+
+**同一性と、インターフェース自身の状態。** 最後の二つはエージェントに
+とって最も重要で、言葉にするのが最も難しかったものである。「まだ読み込ま
+れていない」「ここには何もない、そしてそれはエラーではない」「失敗した」
+の違いは、待つ・先へ進む・問題を報告するの違いである。四つのいずれも
+クリック可能ではなく、完了イベントの対応表にも入っていない -- そこに
+入れれば、`click()` が誰も発行しない完了を約束することになる。
+
+| ロール | 意味 | 例 |
+|------|---------|---------|
+| `avatar` | 人またはアカウントの視覚的な同一性。読み取り専用。 | `<span data-nac-role="avatar">` |
+| `presence-indicator` | 人またはアカウントの在席状況。操作されずに変わる。値は `data-nac-state` にある。 | `<span data-nac-role="presence-indicator">` |
+| `skeleton` | 実際の内容が入る場所に立つ仮の埋め。**まだ読み込まれていない**を意味し、「空」を意味することは決してない。 | `<div data-nac-role="skeleton">` |
+| `empty-state` | 内容がないときに内容の代わりに表示される要素。**見せるものがない、そしてこれはエラーではない**を意味する。 | `<div data-nac-role="empty-state">` |
+
+**構造。** 最後のグループは、何を宣言**しない**かに作業の大半があった
+ところである（棄却の記録は 1.5 節にある）。この七つが残ったのは、どれも
+何かに消費されているからである。三つは参照ランタイム自身が照会し、一つは
+文書化された動詞のホストで、一つは 15.12 節が決めた扉である。
+
+| ロール | 意味 | 例 |
+|------|---------|---------|
+| `list` | 順序のあるコレクション。`NAC.reorder()` のホストで、その完了イベントは `nac:list:reordered` である。 | `<ul data-nac-role="list">` |
+| `row` | `data-table` の一行。参照ランタイムがセルの id を配置するために読む。 | `<tr data-nac-role="row">` |
+| `menu` | ポップアップメニュー。**`navigation` のランドマークではない**: メニューは一時的で覆うものであり、ランドマークは恒久的である。 | `<div data-nac-role="menu">` |
+| `label` | コントロールの人間向けの名前。参照ランタイムが、ラベルを持たない要素のラベルを導くときに読む。 | `<span data-nac-role="label">` |
+| `value` | データの描画された値。読み取り専用で、存在する理由はこれである: 画面を持たないエージェント（19 節）には、画面にしかない数値をアドレス指定する他の手段がない。 | `<strong data-nac-role="value">` |
+| `paragraph` | 読むためにアドレス指定できる散文のブロック。`value` と同じ理由で宣言される: 19 節のもとでは読むことは能力であり、画面を持つことの副作用ではない。 | `<p data-nac-role="paragraph">` |
+| `canvas` | 内部が **DOM にない**ホスト。操作するにはロールでは足りない: その内部は 15 節のプラグイン拡張契約を通じて到達し、それが 15.12 節がこのサーフェスに割り当てた扉である。その契約なしに `canvas` を宣言することは、届けられないものを約束することになる。 | `<div data-nac-role="canvas">` |
+
+### 1.3 未知のロール
+
 この一覧にない役割は将来のために予約されています。NAC-strict な
 ランタイムは、登録の時点で未知の役割を拒否すべきです (v2.2)。
 NAC-permissive なランタイムは、後方互換のために未知の役割を `action` と
@@ -97,6 +275,112 @@ NAC-permissive なランタイムは、後方互換のために未知の役割�
 付けてあるので、散文を読まずに二つの一覧を比べられます。v2.5 の時点で
 両者は一致しています。将来のずれは、文書と実装の見解の相違の中に隠れる
 のではなく、その印の中に見えるようになります。
+
+### 1.4 ロールを登録する（v2.8）
+
+1.1 節と 1.2 節は**閉じた**語彙であり、1.3 節はそこにない言葉を
+ランタイムがどう扱うかを述べる。その閉じていることこそが、ロールを読む
+価値のあるものにしている。`data-nac-role="action"` に出会った
+エージェントは、ページに尋ねることなくその意味を知る。
+
+それは同時に、語彙を広げるにはこの文書、参照ランタイム、静的検証器、
+そして九つの翻訳を編集する必要があることも意味していた -- つまり、この
+リポジトリの外の誰もそれをできなかった。これは理論上の制約ではない。この
+リリースが取り込んだ五十二の未宣言ロールの、計測された原因である。誰かが
+言葉を必要とし、開いていた唯一の扉はそれを HTML に書くことで、マークアップ
+と語彙を突き合わせる規則は存在しなかった。だから四年のあいだ通ってしまった。
+
+v2.8 からは扉がある:
+
+```js
+NAC.register_role('gantt-bar', {
+  events:    ['nac:gantt:bar_moved'],  // its completion event
+  describes: 'one bar of a Gantt chart',
+  plugin:    'scheduling'
+});
+```
+
+その呼び出し以降、そのページの中では: マニフェスト検証器は
+`manifest_role_unknown` を報告する代わりにそのロールを受け入れ、
+`NAC.click()` は `action` ファミリーに落ちて時間切れになる代わりに
+`nac:gantt:bar_moved` を待ち、`NAC.roles()` はそのロールを
+`source: "registered"` 付きで報告するので、消費者はある言葉が契約の
+どちらの半分から来たのかを常に言える。
+
+登録は例外を投げて拒否される。名前が正規ロールのとき（ページが
+`action` を再定義することは許されない: プロトコルの意味を信じた
+エージェントは、ページごとに異なる契約を読むことになる）、1.5 節の
+宣言済みエイリアスのとき、名前が `^[a-z][a-z0-9-]*$` を満たさないとき、
+完了イベントが `nac:` の名前でないときである。同じロールを同じ定義で
+二度登録するのは冪等である -- 描画ごとに登録するページが二回目で
+失敗してはならない。*異なる*定義で登録すると投げる。ひとつの言葉に
+二つの定義があることこそ、この登録簿が防ぐために存在するずれだからである。
+
+**静的な半分と、それが任意でない理由。** 登録されたロールはページが
+読み込まれている間だけ存在し、`npx nac3 lint` はページなしで走る。
+ファイルを読むのである。JavaScript で宣言されたロールはそれには見えない
+ので、lint は、そのページ自身が宣言しているロールを使ったことでページを
+誤りとして報告してしまう。検証対象のページを lint に実行させるのは
+選択肢ではない -- 対象を実行する検証器は検証器であることをやめている。
+そこで、ロールを登録するページはそれらを二度目に、lint が読める
+`nac3.roles.json` の中で宣言する:
+
+```json
+{
+  "roles": [
+    { "role": "gantt-bar",
+      "events": ["nac:gantt:bar_moved"],
+      "describes": "one bar of a Gantt chart" }
+  ]
+}
+```
+
+ひとつの事実に二つの宣言があることは、このリリースの他の部分が時間を
+かけて取り除いてきた生産者／消費者の非対称性そのものである。だから善意に
+任せない。lint は、ページが `register_role` を呼ぶのにその
+`nac3.roles.json` がそのロールを載せていないとき
+`role_registration_undeclared` を報告し、逆方向では
+`role_registration_orphan` を報告する。登録されたロールは**ページの
+範囲**のものである。この文書に言葉を加える提案ではなく、12 節の安定性の
+保証を一切持たない。
+
+
+---
+
+## 1.5 宣言済みエイリアス
+
+すでに名前を持つロールのために、あるいはロールではない概念のために、
+七つの綴りがこのツリーで使われていた。それらは削除されるのではなく
+ここで宣言される。12 節が述べる理由による: 一度動いた綴りは動き続ける。
+ランタイムは、他の何かがそれを見る前にエイリアスをその正規ロールへ解決
+する。静的 lint は `dom_role_legacy_spelling`（重大度 `warn`）を報告
+するので、ツリーは一度に全部ではなく意図して移行できる。
+
+| 使われている綴り | 正規ロール | なぜ独立したロールでないか |
+|-----------------|----------------|----------------------------|
+| `treenode` | `tree-node` | 一節の二語以上の正規ロールはすべてハイフンを持つ（`breadcrumb-item`、`accordion-toggle`、`sort-control`、`data-table`、`drop-target`）。ハイフンのない綴りは例外であって、別の概念ではなかった。 |
+| `timeline-entry` | `timeline-item` | 接尾辞 `-item` はすでに二度正規である（`breadcrumb-item`、`pagination-item`）。「このうちの一つ」を表す接尾辞は二つではなく 1 つ。 |
+| `input` | `field` | `field` はユーザーが入力または切り替えるものすべての正規ロールであり、v1.0 以来そうである。 |
+| `textbox` | `field` | 同じ。ARIA のロール名は `textbox` だが、NAC3 のロール名は `field` であり、NAC3 のロール名については 1 節が権威である。 |
+| `panel` | `region` | セクションの内側で名前を付けられる領域は `region` である。`panel` はその二番目の言葉だった。 |
+| `fab` | `action` | 浮いているアクションボタンはボタンである。どこに浮くかは表示の問題で、契約は `action` である。 |
+| `dropzone` | `drop-target` | `drop-target` は 1.6.2 以来正規であり、`NAC.drag_drop()` が解決するのはそれである。 |
+
+二つの候補は**エイリアスとして却下され、ロールとして残された**。
+`label` は表示の問題に見えたが、計測の結果、参照ランタイムがラベルを
+持たない要素の名前を導くために `[data-nac-role="label"]` を照会して
+いることが分かった。実装が読むロールは、文書がそう言っていなくても契約の
+一部である。これは `docs/WORKING_AGREEMENT.md` の規則 10 を、文ではなく
+ロールに適用したものである。そして `feedback` は `status` の二番目の
+言葉に見えたが、同じ計測が `NAC.read_feedback()` ---v1.3 以来の公開
+された動詞--- がそれで絞り込んでいるのを見つけた。同じ計測は `row`、
+`toast`、`toast-region`、`banner` も残した。
+
+四つの概念はエイリアスにされるのではなく端から棄却された。ツリーの中で
+どれも使われておらず、それらにロールを発明することはこの作業の逆だった
+からである。ピクセル、座標、ビューポートのオフセット、フレームは
+**引数**であって名前ではない。15.12 節はすでにそれを決めている。瞬間、
+座標、面積は動詞の引数として渡され、id の一部としては決して渡されない。
 
 ---
 
@@ -841,12 +1125,43 @@ NAC.userCapabilities(): string[]
 
 ### 5.2 内省
 
+エージェントが何も変えずに**尋ねられる**ことのすべて。これらはすべて
+同期である: 文書と登録簿を読み、どのサーフェスにも到達しない。
+
 ```ts
+/* the document, as the protocol sees it */
 NAC.describe():    { active: string|null, plugins: PluginSnap[] }
 NAC.describe_v2(): { v2_scope_entries: [...], sitemap: ..., data_tables: [...] }
 NAC.manifest(plugin_slug: string): Manifest|null
+
+/* resolution: one element, or every element of a role */
+NAC.find(nac_id: string, opts?: {plugin?: string}): ElementSnap|null
+NAC.list(role?: string): ElementSnap[]
+
+/* state an agent must be able to read rather than infer */
+NAC.read_feedback(): Array<{ nac_id, state, message, error }>
+NAC.snapshot_state(): { errors: [...], ... }
+
+/* the role vocabulary, with the provenance of every word (v2.8, 1.4) */
+NAC.roles(): { spec_version, canonical: string[], aliases: {...},
+               registered: [...], click_events: {...}, no_click_event: string[] }
+NAC.canonical_role(role: string): string
+
+/* conformance */
 NAC.validate_global(opts?: {probe?: boolean}): GlobalReport   // named buckets, see 10.1
 ```
+
+`find` は指し示すに値するものである。他のすべての verb がその上に
+建っている解決器であり、しかもこの文書がそれに名前を与えないまま
+七つのマイナー版にわたって公開されていた。`find(id)` は*この id は
+何で、そこにあるか*に答える ---クリックせず、フォーカスを与えず、
+ページに触れずに。行動の前に前提を確かめたいエージェントは最初から
+まさにそれを必要としていた。v2.8 までは、その verb が存在することを
+知るために `js/nac.js` を読まなければならなかった。監査 PND-129。
+
+`list(role)` はその複数形である: そのロールでページが宣言している
+すべての要素、あるいは引数を省いたときは宣言されたすべての要素。
+どちらも 10.1 の各かごが使うのと同じ要素の形を返す。
 
 ### 5.3 データ表 (2.1 以降)
 
@@ -1044,6 +1359,47 @@ document.addEventListener('nac:disambiguation_requested', (e) => {
 | `sort-control` | `nac:table:sort_changed` | -- |
 | `filter-control` | `nac:table:filter_changed` | -- |
 
+| `map-layer` | `nac:map:layer_toggled` | -- |
+| `map-marker` | `nac:map:marker_selected` | -- |
+| `chart-series` | `nac:chart:series_toggled` | -- |
+| `calendar-event` | `nac:calendar:event_selected` | -- |
+| `tree-node` | `nac:tree:selected` | -- |
+| `carousel-slide` | `nac:carousel:slide_changed` | -- |
+| `toast` | `nac:toast:dismissed` | -- |
+| `banner` | `nac:banner:dismissed` | -- |
+| `combobox` | `nac:field:changed` | -- |
+| `listbox` | `nac:field:changed` | -- |
+| `slider` | `nac:slider:value_changed` | -- |
+| `richtext` | `nac:richtext:format_applied` | -- |
+
+上の `tab` の行は v2.8 で失敗イベントを得た。
+`nac:tab:activation_failed` は v2.2 以来ランタイムに存在していながら
+この表にはなかったので、活性化を拒否されたタブに対する `NAC.click()`
+は、ただちに拒否する代わりに待ち時間を使い切っていた。
+
+**固有の完了イベントを持たない四十一のロール。** ここに列挙するのは、
+その不在が契約の一部であって見落としではないからである:
+`plugin`、`section`、`region`、`navigation`、`data-table`、
+`confirm-dialog`、`draggable`、`drop-target`、`map`、`chart`、
+`chart-point`、`calendar`、`tree`、`tree-children`、`timeline`、
+`timeline-item`、`carousel`、`status`、`log`、`toast-region`、
+`feedback`、`modal`、`drawer`、`bottom-sheet`、`tablist`、`tabpanel`、
+`stepper`、`accordion-section`、`breadcrumb`、`pagination-control`、
+`avatar`、`presence-indicator`、`skeleton`、`empty-state`、`list`、
+`row`、`menu`、`label`、`value`、`paragraph`、`canvas`。
+
+そのうち四つは構造的なホスト、二つはクリックではなく
+`NAC.drag_drop()` が動かすもので、残りは読み取り専用か、イベントを
+コントロールが運ぶコンテナである。`NAC.click()` がそれらに対して行うこと
+は変わっていない。クリックし、`action` ファミリーを聞き続ける。ホストが
+リージョンをクリック可能にして `nac:action:succeeded` を発行するのは
+自由だからである。v2.7 で変わったのは、時間切れがウィジェットを責める
+代わりに二つのうちどちらが起きたかを述べるようになったこと。v2.8 で
+変わったのは、上の一覧が完全になったことである -- それ以前は、v2.8 が
+この一覧に加えた三十三のロールのいずれかへのクリックが、誰も考えていなかった
+ロールと区別できない形で `action` ファミリーに落ちていた。
+
+
 ### 6.1 イベントの detail の形
 
 すべてのイベントの detail は、正規の id の欄に加えて `plugin` を
@@ -1090,6 +1446,312 @@ DOM の `click` のイベントは、処理関数が走る前に出ます。NAC3
 時点です。だから別のイベント群があります。
 
 ---
+
+### 6.4 イベントの完全な語彙（v2.8）
+
+v2.7 まで、この文書は **16** のイベントに名前を与え、参照ランタイムは
+**121** を発行していた。残る 105 は、システムが生み出していながら、仕様を
+読んでは知りえない信号だった -- 実装を読むしかなく、それこそプロトコルが
+不要にするために存在する唯一のものである。
+
+以下の表が語彙の全体である。これらは 1 節と同じ意味で規範的である。
+参照ランタイムが発行していてこの節が名前を与えていないイベントは欠陥で
+あり、そうなったとき `scripts/check-event-vocabulary.mjs` はビルドを
+拒否する -- 両方向に拒否するので、コードから取り下げられた名前をここに
+宣言したまま残すこともできない。
+
+繰り返し出てくるので一度だけ述べる三つの約束事:
+
+- **完了は状態ではない。** `nac:carousel:advanced` は動詞が終わったと
+  言う。`nac:carousel:slide_changed` は表示が動いたと言い、自動再生が
+  走っていれば自分で発火する。エージェントが待てるのは前者だけである。
+- **四つの対は重複であり、意図して残している。** 以下の各対は一方の綴り
+  を**正規**とし、他方も発行し続ける。どちらも公開されており、リスナーが
+  どちらに結びついているかわからないからである。12 節の約束二が、
+  それらを削除しない理由である。
+- **2 区切りの名前はファミリーの一員ではない。** それは要素ではなく
+  ランタイムやページについて語るので、属すファミリーを持たない。
+
+**`action` -- 既定の契約**
+
+すべての `action` とすべての `button` が応答するファミリー。`requested` と `dispatching` は出ていく呼び出しの二つの半分、`succeeded` と `failed` は着地する効果である。`nac:action:confirmed` を発行するホストは確認の門を解決した（5.1.4 節）。
+
+| イベント | 意味 |
+|-------|---------------|
+| `nac:action:requested` | 動詞が求められた。いかなる効果より前に発行される。ホストがペイロードを検証するのはここである。 |
+| `nac:action:dispatching` | 要求は検証を通り、ホストのハンドラへ向かっている。 |
+| `nac:action:succeeded` | 効果が起きた。`action` と `button` の完了イベント。 |
+| `nac:action:failed` | 効果が起きなかった。理由を運ぶ。 |
+| `nac:action:confirmed` | アクションの前の確認の門が肯定で解決された。 |
+
+**`command` -- ランタイム自身が拒否したもの**
+
+これらはウィジェットから来るものではない。ランタイムが自分の動詞について発行するので、黙って失敗したことを投げられるだけでなく聞くことができる（v1.8）。
+
+| イベント | 意味 |
+|-------|---------------|
+| `nac:command_pending` | 動詞が受理され、まだ解決していない。 |
+| `nac:command_done` | 動詞が解決した。 |
+| `nac:command_failed` | 動詞が対象に届いた後で失敗した。 |
+| `nac:command_rejected` | 動詞が対象に届く前に拒否された（見つからない、隠れている、無効、門がある）。 |
+| `nac:command:failed` | `nac:command_failed` の三区切りの綴り。ファミリーで絞るリスナーのために v1.8 以来一緒に発行される。 |
+| `nac:command:rejected` | `nac:command_rejected` の三区切りの綴り。 |
+
+**`field` と値のコントロール**
+
+コントロールが何であれ、値の変化にはひとつのイベント。`slider` が独自のものを持つのは、値が連続的でホストがまとめることがあるからである。
+
+| イベント | 意味 |
+|-------|---------------|
+| `nac:field:changed` | `field`、`option`、`combobox`、`listbox` の値が変わった。 |
+| `nac:slider:value_changed` | `slider` の値が変わった。 |
+| `nac:tags:added` | 多値フィールドにタグが追加された。 |
+| `nac:tags:removed` | 多値フィールドからタグが取り除かれた。 |
+
+**`richtext` -- 値を変えない編集**
+
+書式を変えることは打ち込むことではない。文書は内容ではなく形を変えた。`format_applied` は `richtext` へのクリックの正規の完了であり、`formatted` は先に公開されリスナーが結びついている可能性があるので残されている。
+
+| イベント | 意味 |
+|-------|---------------|
+| `nac:richtext:format_applied` | 書式操作が完了した。**正規。** |
+| `nac:richtext:formatted` | `format_applied` の廃止された綴り。まだ発行される。 |
+| `nac:richtext:link_inserted` | リンクが挿入された。 |
+| `nac:richtext:mention_picked` | エディタの選択器からメンションが選ばれた。これは入力中に起きている選択肢の解決である（5.1.3 節）。 |
+
+**`tab`、`step`、`accordion`、`section` -- 段階的な開示**
+
+コントロールは宣言されていながら内容が v2.8 まで宣言されていなかった三つのファミリー。`section:reached` は誰も何も操作せずに発火する唯一のもので、スクロールがランドマークを視界に入れたことを意味する。
+
+| イベント | 意味 |
+|-------|---------------|
+| `nac:tab:activated` | タブが有効化された。`tab` の完了イベント。 |
+| `nac:tab:changed` | `tablist` の有効なタブが変わった。ホストが自分で変えた場合も含む。 |
+| `nac:tab:activation_failed` | タブが有効化を拒否した。`tab` の失敗イベント。 |
+| `nac:step:advanced` | ウィザードが前に進んだ。 |
+| `nac:step:back` | ウィザードが後ろに戻った。 |
+| `nac:step:completed` | `stepper` の最後のステップが完了した。 |
+| `nac:accordion:expanded` | `accordion-section` が開いた。 |
+| `nac:accordion:collapsed` | `accordion-section` が閉じた。 |
+| `nac:section:expanded` | 折りたためる `section` が開いた。 |
+| `nac:section:collapsed` | 折りたためる `section` が閉じた。 |
+| `nac:section:reached` | `section` が視界に入った。完了ではなく状態である: 誰も求めていない。 |
+
+**`table` と `dt` -- データテーブルのサーフェス**
+
+`nac:table:*` は列見出しやページャが生む三つの完了である。十一個の `nac:dt:*` は 2.1 の編集可能テーブルのサーフェスで、クリックではなく*モデル*について語る。セルを編集するエージェントは、検証された編集と確定した編集を見分けられなければならない。
+
+| イベント | 意味 |
+|-------|---------------|
+| `nac:table:sort_changed` | 列の並び順が変わった。`sort-control` の完了イベント。 |
+| `nac:table:filter_changed` | 列のフィルタが変わった。`filter-control` の完了イベント。 |
+| `nac:table:page_changed` | ページ分割されたテーブルのページが変わった。`pagination-item` の完了イベント。 |
+| `nac:dt:registered` | データテーブルがランタイムに登録された。 |
+| `nac:dt:unregistered` | データテーブルが取り除かれた。 |
+| `nac:dt:cell_edited` | セルが編集バッファで新しい値を取った。まだ確定していない。 |
+| `nac:dt:validation_failed` | テーブルの検証器が編集を拒否した。バッファは古い値を保持している。 |
+| `nac:dt:committed` | 編集バッファが書き通された。 |
+| `nac:dt:discarded` | 編集バッファが書かずに捨てられた。 |
+| `nac:dt:row_added` | 行が追加された。 |
+| `nac:dt:row_removed` | 行が取り除かれた。 |
+| `nac:dt:selection_changed` | 選択された行が変わった。 |
+| `nac:dt:aggregate_changed` | フッタの集計が再計算された。 |
+| `nac:dt:matrix_cell_set` | 行列型テーブルのセルが値を取った。 |
+
+**`map` -- 内部に DOM を持たないサーフェスのための六イベント**
+
+`marker_selected` は `map-marker` へのクリックの正規の完了であり、`marker_clicked` は先に公開されたので残されている。`moved` と `zoom_changed` は状態であり、誰も要素を操作せずに届く。だからエージェントは地図の二回の読み取りを比較可能なものとして扱ってはならない（15.12 節）。
+
+| イベント | 意味 |
+|-------|---------------|
+| `nac:map:marker_selected` | マーカーが選択になった。`map-marker` の**正規**の完了。 |
+| `nac:map:marker_clicked` | `marker_selected` の廃止された綴り。まだ発行される。 |
+| `nac:map:layer_toggled` | `map-layer` がオンまたはオフになった。`map-layer` の完了。 |
+| `nac:map:focused` | 地図が、焦点を合わせるよう求められたものに中心を合わせた。 |
+| `nac:map:moved` | ビューポートが動いた。状態。 |
+| `nac:map:zoom_changed` | ズームの水準が変わった。状態。 |
+
+**`chart` -- 押すのではなく読む**
+
+| イベント | 意味 |
+|-------|---------------|
+| `nac:chart:series_toggled` | `chart-series` が表示または非表示になった。`chart-series` の完了。 |
+| `nac:chart:filtered` | グラフのデータが絞り込まれた。 |
+| `nac:chart:data_loaded` | 新しいデータが届いた。このイベントより前に読んだ `chart-point` はすべて古い。 |
+
+**`calendar`**
+
+地図と同じ形: 重複した対と、要素ではなくビュー全体について語るイベントが一つ。
+
+| イベント | 意味 |
+|-------|---------------|
+| `nac:calendar:event_selected` | `calendar-event` が選択になった。`calendar-event` の**正規**の完了。 |
+| `nac:calendar:event_clicked` | `event_selected` の廃止された綴り。まだ発行される。 |
+| `nac:calendar:date_selected` | 日付が選択された。 |
+| `nac:calendar:view_changed` | カレンダーがビューを変えた（月 / 週 / 日）。要素ではなく `calendar` の状態。 |
+
+**`tree`**
+
+`invalidated` は誤解しやすいものである。これはキャッシュの無効化であって成功ではない。これを完了として読むエージェントは、始まってもいないことが終わったと信じてしまう。
+
+| イベント | 意味 |
+|-------|---------------|
+| `nac:tree:selected` | `tree-node` が選択になった。`tree-node` の完了。 |
+| `nac:tree:expanded` | ノードが開いた。その `tree-children` はこれで操作できる。 |
+| `nac:tree:collapsed` | ノードが閉じた。その `tree-children` は DOM にあり操作できない。 |
+| `nac:tree:invalidated` | キャッシュされたツリーの形はもう有効でない。**完了ではない。** |
+
+**`timeline` -- エージェントが一ページを記録の全体として報告するのを防ぐ二つのイベント**
+
+| イベント | 意味 |
+|-------|---------------|
+| `nac:timeline:loaded` | タイムラインの最初のページが届いた。 |
+| `nac:timeline:loaded_more` | さらに一ページ届いた。このイベントがまだ発火しうる間、記録は不完全である。 |
+
+**`carousel` -- プロトコルが時間について語る唯一のファミリー**
+
+`advanced` と `slide_changed` は二つの名前を持つ同じイベントではない。そしてこの区別こそ、この対を残す価値を与えている。一方は*成就した動詞*、他方は*動いた状態*であり、自動再生が走っていれば状態は自分で動く。
+
+| イベント | 意味 |
+|-------|---------------|
+| `nac:carousel:advanced` | カルーセルが求められて進んだ。成就した動詞。 |
+| `nac:carousel:slide_changed` | 見えているスライドが変わった。自分で変わった場合も含む。`carousel-slide` の完了。 |
+| `nac:carousel:autoplay_paused` | 自動再生が止まった。ここからはカルーセルの読み取りは真のままである。 |
+| `nac:carousel:autoplay_resumed` | 自動再生が再び走り出した。ここからは真のままではない。 |
+
+**`toast`、`banner` -- エージェントが求めなかったもの**
+
+`shown` が正規の出現である。`fired` は先に公開され、描画の時点ではなく呼び出しの時点で発行されるので残されている。
+
+| イベント | 意味 |
+|-------|---------------|
+| `nac:toast:shown` | `toast` が現れた。**正規。** |
+| `nac:toast:fired` | トーストが求められた。出現の信号としては廃止されたが、まだ発行される。 |
+| `nac:toast:dismissed` | トーストが、クリックか時間切れで去った。`toast` の完了。 |
+| `nac:banner:dismissed` | `banner` が閉じられた。`banner` の完了。 |
+
+**`drawer`、`editor`、`plugin` -- 開いて閉じるコンテナ**
+
+`nac:drawer:peek` はプロトコルが持つ唯一のコンテナの中間状態である: 開いてもいなければ閉じてもいない。その状態で何が操作できるかはホストが `undrivable_until`（19.1 節）で宣言する。
+
+| イベント | 意味 |
+|-------|---------------|
+| `nac:drawer:opened` | `drawer` が開いた。 |
+| `nac:drawer:closed` | `drawer` が閉じた。 |
+| `nac:drawer:peek` | ドロワーが部分的に開いている。 |
+| `nac:editor:opened` | 5.1.3 節のフィールドエディタが開いた。 |
+| `nac:editor:closed` | フィールドエディタが閉じた。 |
+| `nac:plugin:opened` | プラグインのサーフェスが開いた。 |
+| `nac:plugin:closed` | プラグインのサーフェスが閉じた。 |
+| `nac:plugin:minimized` | プラグインのサーフェスが最小化された。 |
+| `nac:plugin:maximized` | プラグインのサーフェスが最大化された。 |
+| `nac:plugin:restored` | プラグインのサーフェスが以前の大きさに戻った。 |
+| `nac:plugin:reset` | プラグインのサーフェスが初期状態に戻された。 |
+| `nac:plugin:invalidated` | プラグインのサーフェスが、キャッシュされた記述を古いと宣言した。 |
+| `nac:plugin:invoked` | 15 節のプリミティブが登録済みプラグインに対して呼び出された。 |
+| `nac:plugin:read` | 15 節の `read` が解決した。 |
+| `nac:plugin:event` | 15 節の `subscribe` がイベントを届けた。 |
+
+最後の三つは発行の時点で組み立てられ（`'nac:plugin:' + kind`）、
+リテラルとしては書かれていないので、ランタイムの文字列定数を走査しても
+見えない。この節の九つの名前がそうである -- この三つに
+`nac:authority:*` ファミリーと `nac:action:confirmed` を加えたもので
+ある。`scripts/check-event-vocabulary.mjs` はその一覧を持たない。
+それらを組み立てる三つの発行器が呼ばれている箇所から種類を読むので、
+新しいものが動的であることによって機械的な錠を逃れることはできない。
+
+**`confirm` -- 破壊的な操作の前の門**
+
+| イベント | 意味 |
+|-------|---------------|
+| `nac:confirm:requested` | 確認が求められた。いまは `confirm-dialog` がサーフェスである。 |
+| `nac:confirm:confirmed` | 肯定の枝が取られた。 |
+| `nac:confirm:cancelled` | 否定の枝が取られた。`confirm-button` の失敗イベント。 |
+| `nac:confirm:resolved` | 門が、どちらの枝であれ閉じた。`confirm-button` の完了。 |
+| `nac:action:confirm:requested` | 名前のあるアクションの前に確認の門が開いた（v1.9 のファミリー、四区切り）。 |
+| `nac:action:confirm:granted` | 門が許可された。 |
+| `nac:action:confirm:denied` | 門が拒否された。 |
+
+**`drag` -- `NAC.drag_drop()` の四イベント**
+
+この動詞は 1.6.2 以来文書化されていたが、そのイベントはされていなかった。四つはすべて同じ所作について語り、終端なのは最後の二つだけである。
+
+| イベント | 意味 |
+|-------|---------------|
+| `nac:drag:started` | `draggable` が持ち上げられた。 |
+| `nac:drag:over` | ポインタが、落下を受け入れるであろう `drop-target` の上にある。 |
+| `nac:drag:dropped` | 落下が起きた。終端。 |
+| `nac:drag:cancelled` | 所作が落下なしに終わった。終端。 |
+
+**`list` -- `NAC.reorder()` のイベント**
+
+| イベント | 意味 |
+|-------|---------------|
+| `nac:list:reordered` | `list` が新しい順序を取った。実際に適用された添字を運び、それは求められたものとは必ずしも一致しない（5.1 節）。 |
+
+**ナビゲーションとフォーカス**
+
+| イベント | 意味 |
+|-------|---------------|
+| `nac:breadcrumb:navigated` | `breadcrumb-item` が辿られた。`breadcrumb-item` の完了。 |
+| `nac:focus:moved` | ランタイムがフォーカスを移した（17 節）。 |
+| `nac:state:changed` | アドレス指定可能な要素の `data-nac-state` の値が変わった。 |
+| `nac:mode:requested` | ホストが定義したモードの変更が求められた。 |
+| `nac:authority:requested` | 高い権限の段が求められた（5.1.7 節）。 |
+| `nac:authority:granted` | 範囲が許可された。許可された `high` は `medium` と `low` を満たす。許可された `low` は上の二つのいずれも満たさない。 |
+| `nac:authority:denied` | 範囲が拒否された。 |
+| `nac:authority:revoked` | 以前に許可された範囲が取り消された。冪等である: 一度も許可されていないものを取り消しても何も発行しない。 |
+| `nac:authority:expired` | 許可された範囲が時間の上限に達した。これは誰も何もせずに届くので、能力をキャッシュしたエージェントはこれを聞かなければならない。 |
+
+**ランタイム自身のライフサイクル**
+
+二区切りの名前であり、それは意図的である: どの要素についても語らないので、入れるファミリーがない。
+
+| イベント | 意味 |
+|-------|---------------|
+| `nac:installed` | ランタイムがページに据えられた。 |
+| `nac:v2_installed` | v2 の拡張モジュールが据えられた。 |
+| `nac:registered` | マニフェストが登録された。 |
+| `nac:locale_changed` | 有効な言語が変わった（4.3 節）。 |
+| `nac:role_registered` | ホストが `NAC.register_role()` でページ範囲のロールを宣言した（1.4 節）。このイベント以降、そのロールは解決する。 |
+| `nac:source_changed` | 合成された操作の出所が変わった（15.7 節）。 |
+| `nac:fatal` | ランタイムが、そこから先へ進まない状態に達した。 |
+
+**解決の警告 -- プロトコルがページを告発する**
+
+これらは適合性の実行と並べて読むべきものである。それぞれは、ランタイムが答えられたこと、そしてその答えがページの直すべき何かに依っていたことを述べている。
+
+| イベント | 意味 |
+|-------|---------------|
+| `nac:duplicate_warn` | 二つの要素が同じ `data-nac-id` を持っていた。文書順で最初のものが使われた。 |
+| `nac:depth_warn` | 解決が、プロトコルの想定を超える入れ子の層を越えた。 |
+| `nac:disambiguation_requested` | ひとつの名前が複数の要素に一致し、ランタイムは選ぶことを拒んだ（5.4 節）。 |
+| `nac:autoregister_orphan_warn` | どのマニフェストも要求しなかったため、要素が自動登録された。 |
+| `nac:adopt_failed` | 要素をマニフェストに取り込めなかった。 |
+| `nac:i18n_skipped` | カタログの項目が欠けていたため、ラベルが翻訳されなかった（4.3 節）。 |
+| `nac:virtual_resolver_slow` | 仮想化サーフェスの解決器が、割り当てられた予算より長くかかった（15.12 節）。 |
+
+**Shadow DOM**
+
+| イベント | 意味 |
+|-------|---------------|
+| `nac:shadow_blocked` | 解決が、公開を申し出ていない閉じた shadow ルートで止まった（5.1.6 節）。 |
+| `nac:shadow_depth_exceeded` | shadow の入れ子が設定された上限を超えた。 |
+| `nac:shadow_protocol_violation` | shadow ルートが、プロトコルの許さないものを公開した。 |
+
+**フレーム間**
+
+ひとつの問いに対する七つのイベント -- そのフレームの文書はこのプロトコルを話すか、そしてその主張は信頼できるか（7 節）。
+
+| イベント | 意味 |
+|-------|---------------|
+| `nac:iframe_describe_received` | フレーム内の文書が記述の要求に応えた。 |
+| `nac:iframe_handshake_timeout` | フレーム内の文書が時間内に応えなかった。 |
+| `nac:iframe_version_mismatch` | フレーム内の文書が異なるバージョンのプロトコルを走らせている。 |
+| `nac:iframe_untrusted` | 信頼一覧にない出所からメッセージが届いた。 |
+| `nac:iframe_signature_missing` | 署名が要求される場でフレーム内の主張が署名なしで届いた。 |
+| `nac:iframe_signature_invalid` | フレーム内の主張が、検証に通らない署名付きで届いた。 |
+| `nac:iframe_no_secret_at_nac3` | 秘密が登録されていなかったため、署名を検証できなかった。 |
 
 ## 7. 来歴
 
@@ -1644,10 +2306,21 @@ NAC.provenanceStatus(): ProvenanceStatus
   届かなかった行を数える (19.4 節)。四つとも同期的である。局所的な
   状態を読み書きするだけで、どの面にも到達しない。
 
-`call`、`read`、`subscribe` は表面に到達するため非同期である (Promise
-を返す)。`unsubscribe`、`plugins`、`describePlugin` とハンドルの
-レジストリはローカルな状態にしか触れないので同期的であり、
+`call` と `read` はサーフェスに到達するので非同期である（Promise を
+返す）。`subscribe` は**同期**である: プラグイン、イベントのパス、
+バックエンドを検証し、リスナーを取り付け、ハンドルを返す。これらを
+すべて戻る前に行うので、失敗は `NacError` を**投げて**知らせ、
+拒否では知らせない。`unsubscribe`、`plugins`、`describePlugin`、
+ハンドルの登録簿はローカルな状態しか触らないのでこれらも同期であり、
 `unsubscribe` はさらに冪等である。
+
+`subscribe` が同期であることは正面から述べるに値する。v2.7 まで
+この文書は逆のことを言っており、その三段落上の署名は真実を宣言して
+いたからである。散文を信じた消費者は `await NAC.subscribe(...)` と
+書くだろう ---Promise でないものを待つのは無料なので、これは動く---
+そしてそれを `.catch()` で守るだろうが、それは動かない: 例外は
+捕まえられずに抜け、このプロトコルがわざわざ名前を与えたまさにその
+エラーをページは失う。
 
 ### 15.3 プラグインのマニフェストの形
 
@@ -1757,14 +2430,15 @@ Sumi、そして将来のどの道具も、これらをデータとして生み�
 `emitter-listen` こそが、この文書が 2.5.3 ではなく 2.6 である理由で
 ある。
 
-**観測対象を何も持たない観測者に対するフェイルクローズの規則 (v2.6)。**
+**観測するものを持たない観測者のための失敗時閉鎖の規則（v2.6）。**
 `synthetic-mutation` は観測される各状態パスを、その主たる
-`dom-mirror` のバインディングが選ぶ DOM 要素へと解決する。セレクタが
-どの要素にも一致しないとき、`subscribe` は `backend_target_missing`
-で拒否しなければならず、解決しなかった状態パスとセレクタを名指し
-しなければならない。ハンドルを返してはならない。何も観測しない購読は
-成功として解決し、その後まったく発火しない。それはこのプロトコルが
-取り除くために存在する、まさにその静かな損害である -- そして 2.5.2
+`dom-mirror` バインディングが選ぶ DOM 要素へ解決する。あるセレクタが
+どの要素にも一致しないとき、`subscribe` は
+`backend_target_missing` で拒まなければならない ---同期なので投げる
+ことで（15.2）--- そして解決しなかった状態パスとセレクタの名を挙げ
+なければならない。ハンドルを返しては**ならない**: 何も観測しない
+購読は成功として解決し、その後決して発火しない。それはまさに、この
+プロトコルが取り除くために存在する静かな損害であり ---そして 2.5.2
 までは参照ランタイムがそうしていた。
 
 観測されるノードが正当に現れたり消えたりするマニフェスト -- 仮想化
@@ -1906,8 +2580,8 @@ Python のスクリプトの橋に落ちます。エージェントは、どの�
 
 ### 15.9 誤り
 
-`NAC.call` / `read` / `subscribe` は、`code` が次のいずれかである
-`NacError` で拒否します。
+`NAC.call` と `NAC.read` は拒否し、`subscribe` は投げる（15.2）。
+その `NacError` の `code` は次のいずれかである:
 
 - `plugin_not_registered` -- その slug には v2.5 のマニフェストがない。
 - `verb_not_declared` -- 動詞の経路がマニフェストにない。

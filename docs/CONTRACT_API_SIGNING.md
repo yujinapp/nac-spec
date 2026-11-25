@@ -133,8 +133,8 @@ una comparacion que da verde contra el valor equivocado.
 |---|---|
 | key_id | nac3-contract-2026 |
 | key_fingerprint_sha384 | sha384-joOCEsjN728DRxS8WI/xBGVTkWN7LsK/xQWhQM8mf561GUu84rzItUxh7rliE4ft |
-| chain_head | sha384-6phnFguitJFr2P2QTz/H6VfaJzKdMthudGrqXzsz0rQzkTUkZG1YMhJIzYjTv2aY |
-| index_sha384 | sha384-7VKTbcID3H4OcIuaFTcVUUaZQCwAX+7wY2dAfKlXLDuqVoq9+sGpaN6+8zMj0422 |
+| chain_head | sha384-YIjNtmPhGteLviMePORZyn7rHfNEY9nJXrVsuw+n8Kya8ITv6XtuS6Atpq/Wf061 |
+| index_sha384 | sha384-45ALA0DnhO1tnMoi52RMg4SM5/nTXfl3gQexoJLqpgkZA6P1IWJCaCCGZNCynQ5m |
 | entry_count | 8 |
 | versions | 2.5.0-alpha.5 2.5.0 2.5.1 2.5.2 2.6.0 2.6.1 2.7.0 2.8.0 |
 | signed_at | 2026-11-25T21:39:48Z |
@@ -144,7 +144,7 @@ ni en este repositorio:
 
 ```
 node scripts/verify-contract-api.mjs --base https://yujin.app/nac-spec/ \
-  --expect-head sha384-6phnFguitJFr2P2QTz/H6VfaJzKdMthudGrqXzsz0rQzkTUkZG1YMhJIzYjTv2aY \
+  --expect-head sha384-YIjNtmPhGteLviMePORZyn7rHfNEY9nJXrVsuw+n8Kya8ITv6XtuS6Atpq/Wf061 \
   --expect-key  sha384-joOCEsjN728DRxS8WI/xBGVTkWN7LsK/xQWhQM8mf561GUu84rzItUxh7rliE4ft
 ```
 <!-- NAC3-WITNESS-END -->

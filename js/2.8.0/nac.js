@@ -1872,19 +1872,25 @@
           detail: { plugin: slug, source: source, role: role }
         });
       }
-      /* v2.8.0: a declared alias (SPEC.md 1.5) is legal and is
-         reported, because the manifest is the one place where the
-         spelling can be fixed without touching markup. Severity is
-         carried by the code, not by this function. */
+      /* v2.8.0: a declared alias (SPEC.md 1.5) is legal, and is
+         REPORTED WITHOUT JOINING `findings` -- emitted straight at
+         warn severity instead.
+
+         That distinction is the whole point, and the first draft of
+         this block got it wrong: every entry of `findings` is emitted
+         as an error AND makes register() throw under
+         STRICT_VALIDATION, which has been the default since 2.3. So
+         pushing this one would have meant that a page using a spelling
+         v2.8 declares legal stops registering at all on upgrade --
+         breaking exactly the adopter the alias table exists to
+         protect, in the same release that promised not to. The suite
+         that caught it is runtime/test/role-vocabulary.mjs. */
       if (role && role !== _canonicalRole(role)) {
-        findings.push({
-          code: 'manifest_role_legacy_spelling',
-          nac_id: id,
-          message: 'plugin "' + slug + '" id="' + id + '" uses the legacy role spelling "' +
-                   role + '"; the canonical role is "' + _canonicalRole(role) +
-                   '" (SPEC.md 1.5). The alias resolves, so nothing is broken.',
-          detail: { plugin: slug, source: source, role: role, canonical: _canonicalRole(role) }
-        });
+        _v22Emit('warn', 'manifest_role_legacy_spelling', id,
+          'plugin "' + slug + '" id="' + id + '" uses the legacy role spelling "' +
+          role + '"; the canonical role is "' + _canonicalRole(role) +
+          '" (SPEC.md 1.5). The alias resolves, so nothing is broken today.',
+          { plugin: slug, source: source, role: role, canonical: _canonicalRole(role) });
       }
 
       /* Check 2: tab-id naming convention -- id like "tab.X" MUST
@@ -2894,7 +2900,14 @@
 
      Provenance on document:
        nac:authority:requested / :granted / :denied / :revoked / :expired
-       nac:action:confirmed / :rejected */
+       nac:action:confirmed
+
+     (2.8.0: this comment used to name `nac:action:rejected` as well.
+     No call site produces it -- the comment was the only place that
+     name existed, which is the same defect as an event the spec names
+     and the runtime never emits, one layer in. Found by
+     scripts/check-event-vocabulary.mjs, which now refuses both
+     directions.) */
 
   const _V25_SCOPE_RANK = { low: 1, medium: 2, high: 3 };
   const _v25_authority_grants = new Map();

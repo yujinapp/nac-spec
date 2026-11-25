@@ -93,8 +93,17 @@ ok('every line of SPEC.md lands in exactly one block (round trip)',
                      counted ten codes and now count twelve, the 15.12
                      table, the paragraph that declared the surface
                      undecided, and the closing note) -- translated, with
-                     the six orphans dropped. 383 units per locale. */
-const CANONICAL_SECTIONS = 101;
+                     the six orphans dropped. 383 units per locale.
+    107  2026-11-25  the v2.8 vocabulary (D-27, D-28). Section 1 split
+                     into 1.1 Core roles, 1.2 Surface roles, 1.3 Unknown
+                     roles and 1.4 Registering a role, plus 1.5 Declared
+                     aliases and 6.4 The complete event vocabulary. The
+                     nine stores followed in the same commit: 118 new
+                     units each -- the six new sections, the 45 role rows,
+                     the 23 event family tables, and the version line --
+                     translated, with the two orphans dropped. 499 units
+                     per locale. */
+const CANONICAL_SECTIONS = 107;
 ok('the canonical spec splits into the ' + CANONICAL_SECTIONS + ' sections every other gate counts',
   U.coverage(BLOCKS, new Map()).sectionsTotal === CANONICAL_SECTIONS,
   'got ' + U.coverage(BLOCKS, new Map()).sectionsTotal);

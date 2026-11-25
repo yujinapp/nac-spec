@@ -309,6 +309,26 @@ function extractFindingCodes(src) {
     add(m[1], 'error', enclosingFunction(src, m.index), 'thrown_error');
   }
 
+  /* v2.8.0: the direct-emit shape, _v22Emit(severity, code, ...).
+
+     Until 2.8.0 every strict-validation finding went through
+     findings.push({ code }), which the object pattern above sees, and
+     this pattern did not exist. Then manifest_role_legacy_spelling
+     needed to be a WARNING: every entry of `findings` is emitted as an
+     error and makes register() throw under STRICT_VALIDATION, so a
+     page using a spelling SPEC.md 1.5 declares legal would have
+     stopped registering on upgrade. Emitting it directly is what fixed
+     that -- and it made the code invisible here, so the catalogue
+     reported it as documented-and-no-longer-emitted. The gate caught
+     it; this pattern is the fix.
+
+     The severity is read from the call, not guessed: that argument is
+     the one thing that distinguishes this shape from the one above. */
+  const emitRx = /_v22Emit\('([a-z]+)',\s*'([a-z0-9_]+)'/g;
+  while ((m = emitRx.exec(src))) {
+    add(m[2], m[1], enclosingFunction(src, m.index), 'direct_emit');
+  }
+
   return Array.from(found.values())
     .map((r) => ({
       code: r.code,

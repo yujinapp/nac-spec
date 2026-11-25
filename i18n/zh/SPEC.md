@@ -1,5 +1,5 @@
 ---
-translation_source_hash: 4037faab88b2499d87b46187a3ea298eae464bac828017df440c6df62b784b98
+translation_source_hash: 45929e8582fdd9b95da60e29f6e721ad735fc5008281eb91590f33bf650176dc
 translation_quality: machine_v1
 translation_date: 2026-10-27
 translation_engine: anthropic/claude-opus-5 (Yujin Forge)
@@ -7,18 +7,18 @@ translation_normative: false
 translation_status: complete
 translation_lang: zh
 translation_source: SPEC.md
-translation_source_version: 2.7.0
+translation_source_version: 2.8.0
 translation_source_date: 2026-10-27
-translation_sections: 101
-translation_sections_canonical: 101
-translation_units: 383
-translation_units_canonical: 383
+translation_sections: 107
+translation_sections_canonical: 107
+translation_units: 503
+translation_units_canonical: 503
 translation_canonical_url: /nac-spec/SPEC.html
 ---
 
 <!-- translation-banner: produced by scripts/build-translation-banners.mjs -->
 
-> **机器翻译，非规范性文本。** 本文翻译的是 2026-10-27 的英文版 (NAC3 v2.7.0)，覆盖当前原文的 101 / 101 节。规范性文本为英文版；本译文与英文版不一致时，以英文版为准。
+> **机器翻译，非规范性文本。** 本文翻译的是 2026-10-27 的英文版 (NAC3 v2.8.0)，覆盖当前原文的 107 / 107 节。规范性文本为英文版；本译文与英文版不一致时，以英文版为准。
 >
 > *Non-normative machine translation. The normative text of NAC3 is the English one.*
 >
@@ -28,10 +28,10 @@ translation_canonical_url: /nac-spec/SPEC.html
 
 # NAC3 -- Native Agent Contract
 
-**版本:** 2.7.0 (稳定版 -- v2.5 的全部表面, v2.6 的插件扩展挂钩 (发现、自我描述、emitter-listen), 以及 v2.7 的真实性表面: 经 HMAC 校验的清单、派发出处、会探查的校验器, 以及 15.12 的表面之门)
-**状态:** 稳定发布。npm 的 dist-tag `latest` 指向这里; 9.1 节说明它保证什么、预发布版不保证什么。本文档只在一个地方写明自己的版本, 就是上面那一行。已发布的 RFC 及其第 2 层 + 第 3 层证据列在 `README.md` 和 `runtime/CHANGELOG.md` 中。
-**许可:** Apache-2.0
-**编者:** Yujin (yujin.app)
+**版本：** 2.8.0（稳定版 -- v2.5 的表面、v2.6 的插件扩展挂钩（发现、自描述、emitter-listen）、v2.7 的真实性表面（HMAC 校验的清单、派发来源、会探查的校验器、15.12 的表面之门、无屏配置），以及 v2.8 的词汇：45 个表面角色、7 个已声明别名、6.4 的完整事件表，以及 `register_role`）
+**状态：** 稳定发布。npm 的分发标签 `latest` 指向这里；9.1 节说明这保证了什么，以及预发布版不保证什么。本文档只在一个地方声明自己的版本，即上面那一行。已发布的 RFC 及其第 2 层 + 第 3 层证据列在 `README.md` 与 `runtime/CHANGELOG.md`。
+**许可：** Apache-2.0
+**编者：** Yujin (yujin.app)
 
 ---
 
@@ -56,7 +56,11 @@ React、Vue, 也不替代你的设计系统。
 
 ## 1. 角色
 
-每个与代理有关的 DOM 元素都带有 `data-nac-role`。规范的角色如下:
+每个与智能体相关的 DOM 元素都带有 `data-nac-role`。
+
+### 1.1 核心角色
+
+下面的角色是协议自 v1.0 起声明的词汇，加上每行所注明的新增：
 
 | 角色 | 含义 | 示例 |
 |------|---------|---------|
@@ -81,6 +85,162 @@ React、Vue, 也不替代你的设计系统。
 | `drop-target` | 可以放下 `draggable` 的位置 (自 1.6.2 起)。 | `<ul data-nac-role="drop-target">` |
 | `button` | **容忍, 但不推荐。** 只需要可点击、没有动作契约的旧式按钮。运行时把它当作 `action`。请优先使用带明确 `data-nac-action` 的 `action`。 | `<button data-nac-role="button">` |
 
+### 1.2 表面角色（v2.8）
+
+上面的二十个角色是协议到 v2.7 为止声明的词汇。它们不是协议实际*使用*
+的词汇：2026-11-25 对这棵树的测量显示，**有 67 个不同角色在使用，其中
+52 个在任何地方都没有被声明** -- 不在本表中，不在运行时的已知角色集合
+中，也不在点击完成事件的对照表中。运行时当时已经发出 121 个不同的
+`nac:*` 事件，而本文档只为其中 16 个命名。
+
+这个缺口不是表面问题。`NAC.click()` 依据目标元素的角色来选择它等待的
+事件，而它不认识的角色会回落到 `action` 族 -- 于是对一个以
+`nac:map:marker_selected` 回应的部件的点击，会等待
+`nac:action:succeeded` 五秒，超时，然后报告*那个部件*没有确认。协议在
+责怪页面不说一个协议自己没有的词。
+
+下面的角色补上了那个缺口。它们是**只增不改**的：上表没有任何一项改变
+含义，第 12 节的承诺 3（正规角色集合永不缩小）依然成立。1.5 节声明了这
+棵树长出来的七种旧拼写，每一种都对应到它所表示的正规角色，因此任何原本
+能用的标记都不会失效。
+
+**地图。** 地图的内部是画出来的，不是标记出来的。宿主寻址它所拥有的
+东西；像素仍然在触及范围之外（15.12 节）。
+
+| 角色 | 含义 | 示例 |
+|------|---------|---------|
+| `map` | 地图的视口。它自身的状态（中心、缩放）可读；其内部通过下面的元素到达，绝不通过 id 中的坐标。 | `<div data-nac-role="map">` |
+| `map-layer` | 地图的一个可开关图层。 | `<li data-nac-role="map-layer">` |
+| `map-marker` | 地图上的一个兴趣点。 | `<button data-nac-role="map-marker">` |
+
+**图表。** 唯一一个智能体需要的是*读*而不是按的族。`chart-series` 是
+可操作的部分；`chart-point` 承载数据，只读。
+
+| 角色 | 含义 | 示例 |
+|------|---------|---------|
+| `chart` | 图表的宿主。 | `<figure data-nac-role="chart">` |
+| `chart-series` | 图表的一个序列。可点击：开关一个序列就是图表提供的操作。 | `<li data-nac-role="chart-series">` |
+| `chart-point` | 一个序列中的一个数据点。只读：之所以可寻址，是为了让智能体能读到一个否则只能从像素推断的值。 | `<circle data-nac-role="chart-point">` |
+
+**日历。**
+
+| 角色 | 含义 | 示例 |
+|------|---------|---------|
+| `calendar` | 日历的宿主。带有它自己的视图状态（月 / 周 / 日），该状态会在没有任何元素被操作的情况下改变。 | `<div data-nac-role="calendar">` |
+| `calendar-event` | 日历上的一个条目。 | `<li data-nac-role="calendar-event">` |
+
+**树。**
+
+| 角色 | 含义 | 示例 |
+|------|---------|---------|
+| `tree` | 树的宿主。 | `<ul data-nac-role="tree">` |
+| `tree-node` | 树的一个节点。它的展开状态是 `data-nac-state`，不是另一个角色。 | `<li data-nac-role="tree-node">` |
+| `tree-children` | 承载某个 `tree-node` 的子节点的容器。它作为角色存在，是因为一个折叠的子树存在于 DOM 中却不可操作，而这正是智能体必须能够分辨的区别。 | `<ul data-nac-role="tree-children">` |
+
+**时间线。** 时间线通常是分页的，这正是它的加载事件具有规范性的原因
+（6.4 节）：听不到 `nac:timeline:loaded_more` 的智能体，会把第一页当作
+全部记录来报告。
+
+| 角色 | 含义 | 示例 |
+|------|---------|---------|
+| `timeline` | 一个按时间排列的流。 | `<ol data-nac-role="timeline">` |
+| `timeline-item` | 时间线中的一个条目。 | `<li data-nac-role="timeline-item">` |
+
+**轮播。** 唯一一个协议必须谈论时间的族：带自动播放的轮播在没有人触碰
+它的情况下也会改变，所以智能体刚才读到的东西可能不再为真。6.4 节把
+`nac:carousel:advanced`（动词完成了）与
+`nac:carousel:slide_changed`（状态动了，而且可能是自己动的）区分开。
+
+| 角色 | 含义 | 示例 |
+|------|---------|---------|
+| `carousel` | 一个**可能**自行前进的幻灯片容器。 | `<div data-nac-role="carousel">` |
+| `carousel-slide` | 轮播中的一张幻灯片。 | `<li data-nac-role="carousel-slide">` |
+
+**实时区域。** 智能体没有要求、却仍然必须知道的东西。这些与 ARIA 一一
+对应，而且是有意为之：`docs/ACCESSIBILITY.md` 声称，使界面可被智能体导航
+的性质也使它可被屏幕阅读器导航，而在这里那句话不再只是一句话。
+
+| 角色 | 含义 | 示例 |
+|------|---------|---------|
+| `status` | 对当前状态的简短陈述，原地替换（ARIA `role="status"`，polite）。 | `<span data-nac-role="status">` |
+| `log` | 只增的记录，新条目出现在末尾（ARIA `role="log"`）。 | `<div data-nac-role="log">` |
+| `toast` | 会自行消失的瞬时通知。点击它即关闭。 | `<div data-nac-role="toast">` |
+| `toast-region` | `toast` 被追加进去的容器。与 `data-table` 和 `row` 相同的元素／容器配对。 | `<div data-nac-role="toast-region">` |
+| `banner` | 一直留着直到被关闭的通知。 | `<div data-nac-role="banner">` |
+| `feedback` | 一次操作的结果，附着在产生它的控件上：一个状态、一条消息和一个可选的错误。比 `status` 更窄，并且由 `NAC.read_feedback()` 读取，这正是它自成一个角色的原因。 | `<span data-nac-role="feedback">` |
+
+**覆盖层。** 覆盖层造成了智能体无法自行绕开的唯一问题：原本在后面的东西
+仍在 DOM 中，却已不可操作。进行覆盖的宿主**应当**在它遮住的条目上声明
+`undrivable_until`（19.1 节），这样一次拒绝就会说出该先开哪道门，而不是
+报告一个被隐藏的元素。
+
+| 角色 | 含义 | 示例 |
+|------|---------|---------|
+| `modal` | 遮住其后整个表面的覆盖层。`confirm-dialog` 是请求确认的模态这一特例；`modal` 是一般情形。 | `<div data-nac-role="modal">` |
+| `drawer` | 锚定在某一边缘的覆盖层。唯一拥有自己的中间状态的角色（`peek`：部分打开，而该状态下什么可操作由宿主声明）。 | `<aside data-nac-role="drawer">` |
+| `bottom-sheet` | 锚定在下边缘的覆盖层。 | `<div data-nac-role="bottom-sheet">` |
+
+**值不是其文本的控件。** 一个组合框显示"阿根廷"却发送 `AR`；一个滑块
+显示一个位置却发送一个数。这些角色声明该字段拥有可解析的选项或一个数值
+区间，而这正是告诉智能体去走 `NAC.options()` /
+`NAC.set_options_resolver()`（5.1.3 节），而不是照着看到的内容敲进去。
+
+| 角色 | 含义 | 示例 |
+|------|---------|---------|
+| `combobox` | 显示文本不是其值的字段。 | `<input data-nac-role="combobox">` |
+| `listbox` | 一个选项列表，其选择即为值。它的子元素是 `option`。 | `<ul data-nac-role="listbox">` |
+| `slider` | 一个连续值控件。 | `<input type="range" data-nac-role="slider">` |
+| `richtext` | 一个富文本编辑器。它的操作（格式、链接、提及）不是值的修改，并且有自己的事件。 | `<div data-nac-role="richtext">` |
+
+**标签页、步骤与手风琴：协议此前缺少的容器。** 这三个族都声明了自己的
+*控件*而没有声明自己的*内容*，所以智能体可以激活一个标签页，却没有办法
+为出现的东西命名。
+
+| 角色 | 含义 | 示例 |
+|------|---------|---------|
+| `tablist` | `tab` 控件的容器（ARIA `role="tablist"`）。 | `<div data-nac-role="tablist">` |
+| `tabpanel` | 某个 `tab` 所揭示的内容（ARIA `role="tabpanel"`）。 | `<section data-nac-role="tabpanel">` |
+| `stepper` | `step` 指示器的容器。 | `<ol data-nac-role="stepper">` |
+| `accordion-section` | 某个 `accordion-toggle` 所揭示的内容。 | `<section data-nac-role="accordion-section">` |
+
+**导航容器。** 测量所得，而非假定：在这棵树里 `breadcrumb` 位于一个
+`<nav>` 上，`pagination-control` 位于分页器自己的容器上，所以两者都不是
+`breadcrumb-item` / `pagination-item` 的竞争拼写。它们是容器，而容器从未
+被声明过。
+
+| 角色 | 含义 | 示例 |
+|------|---------|---------|
+| `breadcrumb` | `breadcrumb-item` 各级跳转的容器。 | `<nav data-nac-role="breadcrumb">` |
+| `pagination-control` | `pagination-item` 控件的容器。 | `<div data-nac-role="pagination-control">` |
+
+**身份，以及界面自身的状态。** 最后两个是对智能体最重要、也最难说清的：
+"还没加载"、"这里什么都没有，而这不是错误"和"失败了"之间的区别，就是
+等待、继续前进和报告问题之间的区别。这四个都不可点击，也都不在点击完成
+事件的对照表里 -- 把它们放进去会让 `click()` 承诺一个没有人发出的完成。
+
+| 角色 | 含义 | 示例 |
+|------|---------|---------|
+| `avatar` | 一个人或一个账户的视觉身份。只读。 | `<span data-nac-role="avatar">` |
+| `presence-indicator` | 一个人或一个账户的在线状况。不被操作也会改变；它的值在 `data-nac-state` 中。 | `<span data-nac-role="presence-indicator">` |
+| `skeleton` | 占在真实内容将要出现的位置上的填充物。意思是**还没加载**，绝不是"空"。 | `<div data-nac-role="skeleton">` |
+| `empty-state` | 在没有内容时代替内容显示的元素。意思是**没有东西可显示，而这不是错误**。 | `<div data-nac-role="empty-state">` |
+
+**结构。** 最后这一组的工作大半在于**不**声明什么（舍弃的记录在 1.5
+节）。这七个留下来，是因为每一个都被某样东西消费：三个由参考运行时自己
+查询，一个是一个有文档的动词的宿主，还有一个是 15.12 节决定的那道门。
+
+| 角色 | 含义 | 示例 |
+|------|---------|---------|
+| `list` | 一个有序集合。`NAC.reorder()` 的宿主，其完成事件是 `nac:list:reordered`。 | `<ul data-nac-role="list">` |
+| `row` | 一个 `data-table` 的一行。参考运行时读取它来放置单元格的 id。 | `<tr data-nac-role="row">` |
+| `menu` | 一个弹出菜单。**不是 `navigation` 地标**：菜单是瞬时的并且会遮挡，地标是长期存在的。 | `<div data-nac-role="menu">` |
+| `label` | 一个控件的人类可读名称。参考运行时在为没有标签的元素推导标签时读取它。 | `<span data-nac-role="label">` |
+| `value` | 一个数据的渲染值。只读，而它存在的理由正是：无屏的智能体（19 节）没有别的办法去寻址一个只在屏幕上的数字。 | `<strong data-nac-role="value">` |
+| `paragraph` | 一个可被寻址以供阅读的散文块。与 `value` 出于同一理由而被声明：在 19 节之下，阅读是一种能力，而不是拥有屏幕的副作用。 | `<p data-nac-role="paragraph">` |
+| `canvas` | 内部**不在 DOM 中**的宿主。仅有一个角色不足以操作它：它的内部要通过 15 节的插件扩展契约到达，而那正是 15.12 节分配给这一表面的门。不带那份契约就声明 `canvas`，等于承诺交付不出来的东西。 | `<div data-nac-role="canvas">` |
+
+### 1.3 未知角色
+
 不在此列表中的角色保留给将来使用。NAC-strict 的运行时应该在注册时拒绝
 未知的角色 (v2.2)。NAC-permissive 的运行时可以为了向后兼容, 把未知的
 角色当作 `action` (v1.9 和 v2.0 的默认行为)。
@@ -90,6 +250,99 @@ React、Vue, 也不替代你的设计系统。
 `declared_in_spec_table`, 于是两份清单可以不读散文就相互比对。到 v2.5
 为止它们一致。将来的任何分歧都会显示在那个标记里, 而不是藏在文档与
 实现的意见分歧中。
+
+### 1.4 注册一个角色（v2.8）
+
+1.1 节与 1.2 节是一个**封闭的**词汇，而 1.3 节说明运行时如何处理不在
+其中的词。正是这种封闭性让一个角色值得被读：遇到
+`data-nac-role="action"` 的智能体不必询问页面就知道它的含义。
+
+这同时也意味着，扩展词汇需要修改本文档、参考运行时、静态校验器和九份
+译文 -- 于是这个仓库之外的任何人都做不到。这不是理论上的限制。这是本次
+发布所吸收的五十二个未声明角色的、经过测量的原因：有人需要一个词，唯一
+开着的门就是把它写进 HTML，而没有任何规则把标记与词汇对照，所以它管用
+了四年。
+
+从 v2.8 起有了一道门：
+
+```js
+NAC.register_role('gantt-bar', {
+  events:    ['nac:gantt:bar_moved'],  // its completion event
+  describes: 'one bar of a Gantt chart',
+  plugin:    'scheduling'
+});
+```
+
+从那次调用起，在那个页面之内：清单校验器接受该角色，而不再报告
+`manifest_role_unknown`；`NAC.click()` 等待 `nac:gantt:bar_moved`，而
+不再回落到 `action` 族并超时；`NAC.roles()` 带着
+`source: "registered"` 报告该角色，于是消费者永远能说出一个词来自契约的
+哪一半。
+
+注册会通过抛出而被拒绝：名称是正规角色时（页面无权重新定义 `action`：
+信任了协议含义的智能体会在每个页面读到不同的契约）、名称是 1.5 节的已
+声明别名时、名称不满足 `^[a-z][a-z0-9-]*$` 时，或完成事件不是 `nac:`
+名称时。用同一定义注册同一个角色两次是幂等的 -- 每次渲染都注册的页面不
+应在第二次失败。用*不同的*定义注册会抛出，因为一个词有两个定义，正是这
+个注册表存在以防止的漂移。
+
+**静态的那一半，以及为什么它不是可选的。** 注册的角色只在页面加载期间
+存在，而 `npx nac3 lint` 在没有页面的情况下运行：它读文件。用 JavaScript
+声明的角色对它不可见，于是 lint 会因为页面使用了它自己声明的角色而把该
+页面报告为错误。让 lint 去执行它所校验的页面不是一个选项 -- 运行自己对象
+的校验器已经不再是校验器。所以，注册角色的页面会把它们第二次声明出来，
+写在一个 lint 能读的 `nac3.roles.json` 里：
+
+```json
+{
+  "roles": [
+    { "role": "gantt-bar",
+      "events": ["nac:gantt:bar_moved"],
+      "describes": "one bar of a Gantt chart" }
+  ]
+}
+```
+
+同一个事实有两处声明，恰恰是本次发布其余部分花时间清除的生产者／消费者
+不对称，所以这件事不交给善意：当一个页面为某个角色调用 `register_role`
+而它的 `nac3.roles.json` 并未载有该角色时，lint 报告
+`role_registration_undeclared`；反方向则报告
+`role_registration_orphan`。注册的角色属于**页面范围**：它不是向本文档
+添加一个词的提案，也不带有第 12 节的任何稳定性保证。
+
+
+---
+
+## 1.5 已声明的别名
+
+这棵树里有七种拼写被用于已经有名字的角色，或者用于根本不是角色的概念。
+它们在这里被声明而不是被删除，理由如第 12 节所言：一度能用的拼写继续能
+用。运行时会在任何别的东西看到它之前，把别名解析为它的正规角色；静态
+lint 报告 `dom_role_legacy_spelling`（严重度 `warn`），好让一棵树可以有意
+地迁移，而不是一次性全改。
+
+| 在用的拼写 | 正规角色 | 为何它不是独立的角色 |
+|-----------------|----------------|----------------------------|
+| `treenode` | `tree-node` | 第 1 节中所有多词的正规角色都带连字符（`breadcrumb-item`、`accordion-toggle`、`sort-control`、`data-table`、`drop-target`）。不带连字符的拼写是例外，而不是另一个概念。 |
+| `timeline-entry` | `timeline-item` | 后缀 `-item` 已经两次成为正规（`breadcrumb-item`、`pagination-item`）。表示"其中一个"的后缀只要一个，不要两个。 |
+| `input` | `field` | `field` 是用户输入或切换的任何东西的正规角色，自 v1.0 起就是。 |
+| `textbox` | `field` | 同上。ARIA 中的角色名是 `textbox`；NAC3 中的角色名是 `field`，而第 1 节是 NAC3 角色名的权威。 |
+| `panel` | `region` | 一个 section 内部可命名的区域就是 `region`。`panel` 只是它的第二个词。 |
+| `fab` | `action` | 浮动操作按钮就是按钮。它浮在哪里属于呈现；契约是 `action`。 |
+| `dropzone` | `drop-target` | `drop-target` 自 1.6.2 起就是正规的，并且是 `NAC.drag_drop()` 所解析的那个。 |
+
+有两个候选**被拒绝作为别名、保留为角色**。`label` 看起来像是呈现，而后
+测量显示参考运行时会查询 `[data-nac-role="label"]`，以便为没有标签的元素
+推导一个名称。实现所读取的角色就是契约的一部分，无论文档是否这么说，这是
+把 `docs/WORKING_AGREEMENT.md` 的规则 10 应用到一个角色而不是一句话上。
+还有 `feedback`，它看起来像 `status` 的第二个词，直到同一次测量发现
+`NAC.read_feedback()` ---一个自 v1.3 起公开的动词--- 正按它过滤。同一次
+测量也保留了 `row`、`toast`、`toast-region` 和 `banner`。
+
+有四个概念被直接舍弃，而不是变成别名，因为树里没有任何地方使用它们，而
+为它们发明一个角色会与这项工作正好相反：一个像素、一个坐标、一个视口偏移
+和一帧都是**参数**，不是名字。15.12 节已经决定过这件事：一个瞬间、一个
+坐标或一个区域作为动词的参数传递，绝不作为 id 的一部分。
 
 ---
 
@@ -764,12 +1017,41 @@ NAC.userCapabilities(): string[]
 
 ### 5.2 自省
 
+智能体可以在不改变任何东西的情况下**询问**的一切。这些全都是同步的：
+它们读取文档和注册表，不触及任何表面。
+
 ```ts
+/* the document, as the protocol sees it */
 NAC.describe():    { active: string|null, plugins: PluginSnap[] }
 NAC.describe_v2(): { v2_scope_entries: [...], sitemap: ..., data_tables: [...] }
 NAC.manifest(plugin_slug: string): Manifest|null
+
+/* resolution: one element, or every element of a role */
+NAC.find(nac_id: string, opts?: {plugin?: string}): ElementSnap|null
+NAC.list(role?: string): ElementSnap[]
+
+/* state an agent must be able to read rather than infer */
+NAC.read_feedback(): Array<{ nac_id, state, message, error }>
+NAC.snapshot_state(): { errors: [...], ... }
+
+/* the role vocabulary, with the provenance of every word (v2.8, 1.4) */
+NAC.roles(): { spec_version, canonical: string[], aliases: {...},
+               registered: [...], click_events: {...}, no_click_event: string[] }
+NAC.canonical_role(role: string): string
+
+/* conformance */
 NAC.validate_global(opts?: {probe?: boolean}): GlobalReport   // named buckets, see 10.1
 ```
+
+`find` 是值得单独指出的那一个，因为所有其他动词都建立在这个解析器
+之上，而它在公开了七个小版本之后本文档都没有为它命名。`find(id)`
+回答*这个 id 是什么，它在不在* ---不点击它，不给它焦点，不触碰页面。
+一个想在行动之前检查前置条件的智能体从一开始就正需要这个；直到 v2.8
+它还得去读 `js/nac.js` 才能知道这个动词存在。审计 PND-129。
+
+`list(role)` 是它的复数：页面以该角色声明的每一个元素，或者在省略
+参数时声明的每一个元素。两者返回的元素形状与 10.1 各个篮子所用的
+相同。
 
 ### 5.3 数据表 (自 2.1 起)
 
@@ -957,6 +1239,44 @@ document.addEventListener('nac:disambiguation_requested', (e) => {
 | `sort-control` | `nac:table:sort_changed` | -- |
 | `filter-control` | `nac:table:filter_changed` | -- |
 
+| `map-layer` | `nac:map:layer_toggled` | -- |
+| `map-marker` | `nac:map:marker_selected` | -- |
+| `chart-series` | `nac:chart:series_toggled` | -- |
+| `calendar-event` | `nac:calendar:event_selected` | -- |
+| `tree-node` | `nac:tree:selected` | -- |
+| `carousel-slide` | `nac:carousel:slide_changed` | -- |
+| `toast` | `nac:toast:dismissed` | -- |
+| `banner` | `nac:banner:dismissed` | -- |
+| `combobox` | `nac:field:changed` | -- |
+| `listbox` | `nac:field:changed` | -- |
+| `slider` | `nac:slider:value_changed` | -- |
+| `richtext` | `nac:richtext:format_applied` | -- |
+
+上面的 `tab` 一行在 v2.8 获得了它的失败事件：
+`nac:tab:activation_failed` 自 v2.2 起就存在于运行时，却不在这张表里，
+于是对一个激活被拒绝的标签页调用 `NAC.click()`，会耗尽整个等待时间，而
+不是立即拒绝。
+
+**没有自己的完成事件的四十一个角色。** 之所以列出来，是因为这种缺失
+属于契约的一部分，而不是疏忽：`plugin`、`section`、`region`、
+`navigation`、`data-table`、`confirm-dialog`、`draggable`、
+`drop-target`、`map`、`chart`、`chart-point`、`calendar`、`tree`、
+`tree-children`、`timeline`、`timeline-item`、`carousel`、`status`、
+`log`、`toast-region`、`feedback`、`modal`、`drawer`、`bottom-sheet`、
+`tablist`、`tabpanel`、`stepper`、`accordion-section`、`breadcrumb`、
+`pagination-control`、`avatar`、`presence-indicator`、`skeleton`、
+`empty-state`、`list`、`row`、`menu`、`label`、`value`、`paragraph`
+和 `canvas`。
+
+其中四个是结构性宿主，两个由 `NAC.drag_drop()` 而不是点击来驱动，其余
+的是只读的，或者是由其控件承载事件的容器。`NAC.click()` 对它们的处理没有
+改变：它会点击，并且仍然监听 `action` 族，因为宿主完全可以让一个区域变成
+可点击并发出 `nac:action:succeeded`。v2.7 改变的是，超时会说出发生的是
+两者中的哪一种，而不是责怪部件；v2.8 改变的是，上面这份名单完整了 --
+在此之前，对 v2.8 加入这份名单的那三十三个角色中任何一个的点击，都会落到
+`action` 族，与一个谁都没想过的角色无从区分。
+
+
 ### 6.1 事件 detail 的形状
 
 每个事件的 detail 都带着规范的 id 字段, 再加上 `plugin`:
@@ -1000,6 +1320,308 @@ DOM 的 `click` 事件在处理函数运行之前就发出了。NAC3 的契约�
 **副作用何时完成**, 而不是点击何时开始。因此才有这一族独立的事件。
 
 ---
+
+### 6.4 完整的事件词汇（v2.8）
+
+到 v2.7 为止，本文档为 **16** 个事件命名，而参考运行时发出 **121** 个。
+另外那 105 个是系统产生的信号，任何消费者都无法通过阅读规范得知 --
+只能通过阅读实现，而那恰恰是协议存在以使之变得不必要的唯一一件事。
+
+下面的表格就是全部词汇。它们与第 1 节具有同样意义上的规范性：参考运行时
+发出而本节未命名的事件是一个缺陷，当这种情况发生时
+`scripts/check-event-vocabulary.mjs` 会拒绝构建 -- 两个方向都拒绝，因此
+已从代码中撤下的名称也不能留在这里继续被声明。
+
+三条约定，因为反复出现所以只说一次：
+
+- **完成不是状态。** `nac:carousel:advanced` 说一个动词结束了；
+  `nac:carousel:slide_changed` 说视图动了，而在自动播放运行时它会自己
+  触发。只有前者是智能体可以等待的东西。
+- **有四对是重复的，而且是有意保留的。** 下面每一对都把一种拼写标为
+  **正规**，并让另一种继续发出，因为两者都已发布，而监听器可能绑在任何
+  一种上。第 12 节的承诺 2 就是不删除它们的理由。
+- **两段式的名称不属于任何族。** 它谈的是运行时或页面而不是某个元素，
+  所以它没有可归属的族。
+
+**`action` -- 默认契约**
+
+每一个 `action` 和每一个 `button` 都以这个族回应。`requested` 与 `dispatching` 是调用离开的两半；`succeeded` 与 `failed` 是效果落地。发出 `nac:action:confirmed` 的宿主已解决了一道确认门（5.1.4 节）。
+
+| 事件 | 含义 |
+|-------|---------------|
+| `nac:action:requested` | 请求了一个动词。在任何效果之前发出；宿主就是在这里校验载荷。 |
+| `nac:action:dispatching` | 请求通过了校验，正在前往宿主的处理器。 |
+| `nac:action:succeeded` | 效果发生了。`action` 与 `button` 的完成事件。 |
+| `nac:action:failed` | 效果没有发生。带有原因。 |
+| `nac:action:confirmed` | 一个动作之前的确认门被肯定地解决了。 |
+
+**`command` -- 运行时自己拒绝的事**
+
+这些不来自部件：运行时就自己的动词发出它们，这样一次沉默的失手可以被听到，而不是只能被抛出（v1.8）。
+
+| 事件 | 含义 |
+|-------|---------------|
+| `nac:command_pending` | 一个动词被接受，还没有解决。 |
+| `nac:command_done` | 一个动词解决了。 |
+| `nac:command_failed` | 一个动词在到达目标之后失败了。 |
+| `nac:command_rejected` | 一个动词在到达目标之前被拒绝（未找到、被隐藏、被禁用、有门）。 |
+| `nac:command:failed` | `nac:command_failed` 的三段式拼写，自 v1.8 起与它一同发出，供按族过滤的监听器使用。 |
+| `nac:command:rejected` | `nac:command_rejected` 的三段式拼写。 |
+
+**`field` 与值控件**
+
+无论是什么控件，值的改变只用一个事件。`slider` 有自己的，因为它的值是连续的，宿主可能会把多次变化合并。
+
+| 事件 | 含义 |
+|-------|---------------|
+| `nac:field:changed` | 一个 `field`、`option`、`combobox` 或 `listbox` 的值改变了。 |
+| `nac:slider:value_changed` | 一个 `slider` 的值改变了。 |
+| `nac:tags:added` | 一个多值字段中添加了一个标签。 |
+| `nac:tags:removed` | 一个多值字段中移除了一个标签。 |
+
+**`richtext` -- 不改变值的编辑**
+
+排版不是打字：文档改变的是形态，不是内容。`format_applied` 是对一个 `richtext` 的点击的正规完成；`formatted` 之所以保留，是因为它先发布，而监听器可能绑在它上面。
+
+| 事件 | 含义 |
+|-------|---------------|
+| `nac:richtext:format_applied` | 一次排版操作完成了。**正规。** |
+| `nac:richtext:formatted` | `format_applied` 的废弃拼写，仍在发出。 |
+| `nac:richtext:link_inserted` | 插入了一个链接。 |
+| `nac:richtext:mention_picked` | 从编辑器的选择器中选了一个提及。这是在打字过程中发生的选项解析（5.1.3 节）。 |
+
+**`tab`、`step`、`accordion` 与 `section` -- 渐进披露**
+
+这三个族的控件此前已被声明，而内容直到 v2.8 才被声明。`section:reached` 是唯一一个在没有人操作任何东西时也会触发的：它意味着一次滚动把一个地标带进了视野。
+
+| 事件 | 含义 |
+|-------|---------------|
+| `nac:tab:activated` | 一个标签页被激活了。`tab` 的完成事件。 |
+| `nac:tab:changed` | 一个 `tablist` 的活动标签页变了，包括宿主自己改变它的情况。 |
+| `nac:tab:activation_failed` | 一个标签页拒绝了激活。`tab` 的失败事件。 |
+| `nac:step:advanced` | 一个向导前进了。 |
+| `nac:step:back` | 一个向导后退了。 |
+| `nac:step:completed` | 一个 `stepper` 的最后一步完成了。 |
+| `nac:accordion:expanded` | 一个 `accordion-section` 打开了。 |
+| `nac:accordion:collapsed` | 一个 `accordion-section` 关闭了。 |
+| `nac:section:expanded` | 一个可折叠的 `section` 打开了。 |
+| `nac:section:collapsed` | 一个可折叠的 `section` 关闭了。 |
+| `nac:section:reached` | 一个 `section` 进入了视野。这是状态，不是完成：没有人要求过它。 |
+
+**`table` 与 `dt` -- 数据表表面**
+
+`nac:table:*` 是列头或分页器产生的三个完成。十一个 `nac:dt:*` 是 2.1 的可编辑表格表面，谈的是*模型*而不是一次点击：编辑单元格的智能体必须能分辨一次通过校验的编辑和一次已提交的编辑。
+
+| 事件 | 含义 |
+|-------|---------------|
+| `nac:table:sort_changed` | 某列的排序变了。`sort-control` 的完成事件。 |
+| `nac:table:filter_changed` | 某列的过滤变了。`filter-control` 的完成事件。 |
+| `nac:table:page_changed` | 一个分页表格的页变了。`pagination-item` 的完成事件。 |
+| `nac:dt:registered` | 一个数据表在运行时注册了。 |
+| `nac:dt:unregistered` | 一个数据表被移除了。 |
+| `nac:dt:cell_edited` | 一个单元格在编辑缓冲区里取了新值。尚未提交。 |
+| `nac:dt:validation_failed` | 表格的校验器拒绝了一次编辑；缓冲区仍持有旧值。 |
+| `nac:dt:committed` | 编辑缓冲区被写了下去。 |
+| `nac:dt:discarded` | 编辑缓冲区未写入即被丢弃。 |
+| `nac:dt:row_added` | 添加了一行。 |
+| `nac:dt:row_removed` | 移除了一行。 |
+| `nac:dt:selection_changed` | 选中的行变了。 |
+| `nac:dt:aggregate_changed` | 一个表尾聚合值被重新计算。 |
+| `nac:dt:matrix_cell_set` | 一个矩阵型表格的单元格取了一个值。 |
+
+**`map` -- 为一个内部没有 DOM 的表面准备的六个事件**
+
+`marker_selected` 是对一个 `map-marker` 的点击的正规完成；`marker_clicked` 之所以保留是因为它先发布。`moved` 和 `zoom_changed` 是状态，并且在没有人操作任何元素时就会到来，这正是智能体不得把对一张地图的两次读取当作可比较的原因（15.12 节）。
+
+| 事件 | 含义 |
+|-------|---------------|
+| `nac:map:marker_selected` | 一个标记成为了选择。`map-marker` 的**正规**完成。 |
+| `nac:map:marker_clicked` | `marker_selected` 的废弃拼写，仍在发出。 |
+| `nac:map:layer_toggled` | 一个 `map-layer` 被打开或关闭。`map-layer` 的完成。 |
+| `nac:map:focused` | 地图中心对准了被要求聚焦的东西。 |
+| `nac:map:moved` | 视口移动了。状态。 |
+| `nac:map:zoom_changed` | 缩放级别变了。状态。 |
+
+**`chart` -- 读，而不是按**
+
+| 事件 | 含义 |
+|-------|---------------|
+| `nac:chart:series_toggled` | 一个 `chart-series` 被显示或隐藏。`chart-series` 的完成。 |
+| `nac:chart:filtered` | 图表数据被过滤了。 |
+| `nac:chart:data_loaded` | 新数据到了。在这个事件之前读到的每一个 `chart-point` 都已过期。 |
+
+**`calendar`**
+
+与地图同样的形状：一对重复，加上一个谈整个视图而不是某个元素的事件。
+
+| 事件 | 含义 |
+|-------|---------------|
+| `nac:calendar:event_selected` | 一个 `calendar-event` 成为了选择。`calendar-event` 的**正规**完成。 |
+| `nac:calendar:event_clicked` | `event_selected` 的废弃拼写，仍在发出。 |
+| `nac:calendar:date_selected` | 选中了一个日期。 |
+| `nac:calendar:view_changed` | 日历换了视图（月 / 周 / 日）。这是 `calendar` 的状态，不是某个元素的。 |
+
+**`tree`**
+
+`invalidated` 是容易弄错的那一个：它是缓存失效，不是成功。把它读成完成的智能体，会以为某件从未开始的事情已经结束了。
+
+| 事件 | 含义 |
+|-------|---------------|
+| `nac:tree:selected` | 一个 `tree-node` 成为了选择。`tree-node` 的完成。 |
+| `nac:tree:expanded` | 一个节点打开了；它的 `tree-children` 现在可操作。 |
+| `nac:tree:collapsed` | 一个节点关闭了；它的 `tree-children` 在 DOM 中且不可操作。 |
+| `nac:tree:invalidated` | 树的缓存形态不再有效。**不是一次完成。** |
+
+**`timeline` -- 这两个事件让智能体不会把一页当作全部记录来报告**
+
+| 事件 | 含义 |
+|-------|---------------|
+| `nac:timeline:loaded` | 一条时间线的第一页到了。 |
+| `nac:timeline:loaded_more` | 又到了一页。只要这个事件还可能触发，记录就是不完整的。 |
+
+**`carousel` -- 协议唯一谈论时间的族**
+
+`advanced` 与 `slide_changed` 不是同一个事件的两个名字，而这个区别正是这一对值得保留的原因：一个是*动词完成了*，另一个是*状态动了*，而自动播放运行时状态会自己动。
+
+| 事件 | 含义 |
+|-------|---------------|
+| `nac:carousel:advanced` | 一个轮播因为被要求而前进了。动词完成了。 |
+| `nac:carousel:slide_changed` | 可见的幻灯片变了，包括它自己变的情况。`carousel-slide` 的完成。 |
+| `nac:carousel:autoplay_paused` | 自动播放停了。从这里起，对轮播的一次读取保持为真。 |
+| `nac:carousel:autoplay_resumed` | 自动播放又开始了。从这里起，它不再保持为真。 |
+
+**`toast`、`banner` -- 智能体没有要求的东西**
+
+`shown` 是正规的出现；`fired` 之所以保留，是因为它先发布，而且是在调用的时刻而不是绘制的时刻发出。
+
+| 事件 | 含义 |
+|-------|---------------|
+| `nac:toast:shown` | 一个 `toast` 出现了。**正规。** |
+| `nac:toast:fired` | 请求了一个 toast。作为出现信号已废弃，仍在发出。 |
+| `nac:toast:dismissed` | 一个 toast 离开了，因点击或因超时。`toast` 的完成。 |
+| `nac:banner:dismissed` | 一个 `banner` 被关闭了。`banner` 的完成。 |
+
+**`drawer`、`editor`、`plugin` -- 打开与关闭的容器**
+
+`nac:drawer:peek` 是协议拥有的唯一一个容器中间状态：既不是开也不是关。那个状态下什么可操作由宿主用 `undrivable_until`（19.1 节）声明。
+
+| 事件 | 含义 |
+|-------|---------------|
+| `nac:drawer:opened` | 一个 `drawer` 打开了。 |
+| `nac:drawer:closed` | 一个 `drawer` 关闭了。 |
+| `nac:drawer:peek` | 一个 drawer 部分打开。 |
+| `nac:editor:opened` | 5.1.3 节的字段编辑器打开了。 |
+| `nac:editor:closed` | 字段编辑器关闭了。 |
+| `nac:plugin:opened` | 一个插件表面打开了。 |
+| `nac:plugin:closed` | 一个插件表面关闭了。 |
+| `nac:plugin:minimized` | 一个插件表面被最小化。 |
+| `nac:plugin:maximized` | 一个插件表面被最大化。 |
+| `nac:plugin:restored` | 一个插件表面回到了之前的尺寸。 |
+| `nac:plugin:reset` | 一个插件表面被恢复到初始状态。 |
+| `nac:plugin:invalidated` | 一个插件表面宣布它缓存的描述已过期。 |
+| `nac:plugin:invoked` | 在一个已注册插件上调用了 15 节的某个原语。 |
+| `nac:plugin:read` | 15 节的一次 `read` 解决了。 |
+| `nac:plugin:event` | 15 节的一次 `subscribe` 送达了一个事件。 |
+
+最后三个是在发出时拼接出来的（`'nac:plugin:' + kind`），不是作为字面量
+写出来的，所以扫描运行时的字符串常量看不到它们。本节有九个名称是这样的
+-- 这三个，加上 `nac:authority:*` 族和 `nac:action:confirmed`。
+`scripts/check-event-vocabulary.mjs` 并不携带它们的清单：它从拼接这些名称
+的三个发出器被调用的位置读取各个变体，于是一个新的名称无法靠"动态"逃过
+一道机械的锁。
+
+**`confirm` -- 破坏性操作之前的门**
+
+| 事件 | 含义 |
+|-------|---------------|
+| `nac:confirm:requested` | 请求了一次确认；现在 `confirm-dialog` 就是表面。 |
+| `nac:confirm:confirmed` | 走了肯定的分支。 |
+| `nac:confirm:cancelled` | 走了否定的分支。`confirm-button` 的失败事件。 |
+| `nac:confirm:resolved` | 门关上了，无论走哪一支。`confirm-button` 的完成。 |
+| `nac:action:confirm:requested` | 在一个有名字的动作之前打开了一道确认门（v1.9 的族，四段）。 |
+| `nac:action:confirm:granted` | 门被许可了。 |
+| `nac:action:confirm:denied` | 门被拒绝了。 |
+
+**`drag` -- `NAC.drag_drop()` 的四个事件**
+
+这个动词自 1.6.2 起就有文档，而它的事件没有。四个都在谈同一个手势，只有最后两个是终结的。
+
+| 事件 | 含义 |
+|-------|---------------|
+| `nac:drag:started` | 一个 `draggable` 被拿起了。 |
+| `nac:drag:over` | 指针位于一个会接受这次放下的 `drop-target` 之上。 |
+| `nac:drag:dropped` | 放下发生了。终结。 |
+| `nac:drag:cancelled` | 手势在没有放下的情况下结束了。终结。 |
+
+**`list` -- `NAC.reorder()` 的事件**
+
+| 事件 | 含义 |
+|-------|---------------|
+| `nac:list:reordered` | 一个 `list` 取了新的顺序。它带的是真正被应用的下标，而那不一定是被请求的那个（5.1 节）。 |
+
+**导航与焦点**
+
+| 事件 | 含义 |
+|-------|---------------|
+| `nac:breadcrumb:navigated` | 跟随了一个 `breadcrumb-item`。`breadcrumb-item` 的完成。 |
+| `nac:focus:moved` | 运行时移动了焦点（17 节）。 |
+| `nac:state:changed` | 一个可寻址元素上的 `data-nac-state` 值变了。 |
+| `nac:mode:requested` | 请求了一次由宿主定义的模式变更。 |
+| `nac:authority:requested` | 请求了一步更高权限（5.1.7 节）。 |
+| `nac:authority:granted` | 范围被许可了。被许可的 `high` 满足 `medium` 和 `low`；被许可的 `low` 不满足更高的两个中的任何一个。 |
+| `nac:authority:denied` | 范围被拒绝了。 |
+| `nac:authority:revoked` | 先前许可的一个范围被收回了。幂等：撤销从未许可过的东西不会发出任何事件。 |
+| `nac:authority:expired` | 一个被许可的范围到达了它的时限。这一个在没有人做任何事的情况下到来，所以缓存了某项能力的智能体必须监听它。 |
+
+**运行时自身的生命周期**
+
+两段式的名称，而且是有意的：它们不谈任何元素，所以没有可以放进去的族。
+
+| 事件 | 含义 |
+|-------|---------------|
+| `nac:installed` | 运行时在页面上装好了。 |
+| `nac:v2_installed` | v2 扩展模块装好了。 |
+| `nac:registered` | 注册了一个清单。 |
+| `nac:locale_changed` | 活动语言变了（4.3 节）。 |
+| `nac:role_registered` | 宿主用 `NAC.register_role()` 声明了一个页面范围的角色（1.4 节）。从这个事件起，该角色可解析。 |
+| `nac:source_changed` | 合成动作的来源变了（15.7 节）。 |
+| `nac:fatal` | 运行时到达了一个它不会继续下去的状态。 |
+
+**解析警告 -- 协议揭发页面**
+
+这些应当与一次合规运行并排着读：每一个都是运行时在说它本来能回答，而这个回答依赖于页面应该修正的某件事。
+
+| 事件 | 含义 |
+|-------|---------------|
+| `nac:duplicate_warn` | 两个元素带着相同的 `data-nac-id`；使用了文档顺序中的第一个。 |
+| `nac:depth_warn` | 解析穿过的嵌套层数超过了协议的预期。 |
+| `nac:disambiguation_requested` | 一个名称匹配到多于一个元素，运行时拒绝替人选择（5.4 节）。 |
+| `nac:autoregister_orphan_warn` | 一个元素自动注册了，因为没有清单声明拥有它。 |
+| `nac:adopt_failed` | 一个元素无法被纳入某个清单。 |
+| `nac:i18n_skipped` | 一个标签没有被翻译，因为它的目录条目缺失（4.3 节）。 |
+| `nac:virtual_resolver_slow` | 一个虚拟化表面的解析器用的时间超过了它的预算（15.12 节）。 |
+
+**Shadow DOM**
+
+| 事件 | 含义 |
+|-------|---------------|
+| `nac:shadow_blocked` | 解析在一个没有主动提供暴露的封闭 shadow 根处停下了（5.1.6 节）。 |
+| `nac:shadow_depth_exceeded` | shadow 的嵌套超过了配置的上限。 |
+| `nac:shadow_protocol_violation` | 一个 shadow 根暴露了协议不允许的东西。 |
+
+**跨框架**
+
+七个事件回答同一个问题 -- 那个框架里的文档是否说这个协议，以及它的声明是否可信（7 节）。
+
+| 事件 | 含义 |
+|-------|---------------|
+| `nac:iframe_describe_received` | 一个框架内的文档回应了一次描述请求。 |
+| `nac:iframe_handshake_timeout` | 一个框架内的文档没有及时回应。 |
+| `nac:iframe_version_mismatch` | 一个框架内的文档运行着不同版本的协议。 |
+| `nac:iframe_untrusted` | 一条消息来自不在信任名单上的来源。 |
+| `nac:iframe_signature_missing` | 在要求签名的地方，一个框架内的声明没有签名就到了。 |
+| `nac:iframe_signature_invalid` | 一个框架内的声明带着通不过校验的签名到了。 |
+| `nac:iframe_no_secret_at_nac3` | 由于没有注册任何密钥，签名无法被校验。 |
 
 ## 7. 来源
 
@@ -1487,9 +2109,18 @@ NAC.provenanceStatus(): ProvenanceStatus
   通道还活着, 并数出每一条两边都没到的记录 (见 19.4 节)。这四个都是
   同步的: 它们只读写本地状态, 不到达任何界面。
 
-`call`、`read` 和 `subscribe` 要到达一个表面, 因此是异步的 (返回
-Promise)。`unsubscribe`、`plugins`、`describePlugin` 以及句柄注册表
-只触碰本地状态, 因此是同步的; `unsubscribe` 还是幂等的。
+`call` 与 `read` 会触及一个表面，因此是异步的（返回 Promise）。
+`subscribe` 是**同步的**：它校验插件、事件路径和后端，挂上监听器并
+返回句柄，这些都在返回之前完成 -- 所以它用**抛出** `NacError` 来
+报告失败，而不是用拒绝。`unsubscribe`、`plugins`、`describePlugin`
+和句柄注册表只触及本地状态，因此也是同步的；`unsubscribe` 还是
+幂等的。
+
+`subscribe` 是同步的这件事值得明说，因为本文档直到 v2.7 都在说相反
+的话，而三段之上的签名却声明了实情。相信那段散文的消费者会写
+`await NAC.subscribe(...)` ---这碰巧能用，因为等待一个不是 Promise
+的东西是免费的--- 然后再用 `.catch()` 去兜住它，而那不管用：异常未
+被捕获地逃走，页面恰好失去了这个协议费心为它命名的那个错误。
 
 ### 15.3 插件清单的形状
 
@@ -1592,13 +2223,14 @@ type BackendKind =
 拒绝声明了它们的清单 (不得默默跳过)。
 `emitter-listen` 正是本文档为 2.6 而不是 2.5.3 的原因。
 
-**针对无可观察之物的观察者的失败即关闭规则 (v2.6)。**
-`synthetic-mutation` 会把每一条被观察的状态路径解析到其主
-`dom-mirror` 绑定所选中的 DOM 元素。当一个选择器匹配不到任何元素时,
-`subscribe` 必须以 `backend_target_missing` 拒绝, 并指名那些没有解析
-成功的状态路径与选择器。它不得返回句柄: 一个什么都不观察的订阅会成功
-解析, 然后永远不会触发, 而这恰恰是本协议为之而存在、要予以消除的静默
-损害 -- 并且直到 2.5.2 为止, 参考运行时做的就是这件事。
+**没有东西可观察的观察者的失败即关闭规则（v2.6）。**
+`synthetic-mutation` 把每一条被观察的状态路径解析到它的主
+`dom-mirror` 绑定所选择的那个 DOM 元素。当某个选择器匹配不到任何
+元素时，`subscribe` **必须**以 `backend_target_missing` 拒绝
+---通过抛出，因为它是同步的（15.2）--- 并指名那些没有解析成功的状态
+路径和选择器。它**不得**返回句柄：一个什么都不观察的订阅会成功解析，
+然后永远不触发，而这正是本协议存在以消除的那种无声损害 ---并且直到
+2.5.2 参考运行时就是这么做的。
 
 如果一份清单所观察的节点合理地时有时无 -- 虚拟化表格的一行, 只有在被
 滚动进视野时才存在 -- 那就声明 `root`: 一个比该节点活得更久的容器。
@@ -1733,8 +2365,8 @@ v2.5 不支持组合; 一个抽取器就恰好是上面的某一行。需要复�
 
 ### 15.9 错误
 
-`NAC.call` / `read` / `subscribe` 会以一个 `NacError` 拒绝, 其 `code`
-是下列之一:
+`NAC.call` 与 `NAC.read` 会拒绝，而 `subscribe` 会抛出（15.2），
+抛出的 `NacError` 其 `code` 是下列之一：
 
 - `plugin_not_registered` -- 该 slug 没有 v2.5 的清单。
 - `verb_not_declared` -- 该动词路径不在清单里。

@@ -170,9 +170,9 @@
         "check"
       ],
       "fix": "Replace the spelling with the canonical role the message names. The manifest is the one place where this can be fixed without touching markup.",
-      "severity": null,
+      "severity": "warn",
       "shapes": [
-        "finding_object"
+        "direct_emit"
       ],
       "since": "2.8.0",
       "what": "A manifest element declares one of the seven legacy role spellings of SPEC.md section 1.5 (treenode, timeline-entry, input, textbox, panel, fab, dropzone). The alias resolves, so nothing is broken: the element works and click() waits for the right completion event."

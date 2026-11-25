@@ -69,7 +69,7 @@ through v2.7. They are not the vocabulary the protocol *used*:
 measured against this tree on 2026-11-25, **67 distinct roles were
 in use and 52 of them were not declared anywhere** -- not in this
 table, not in the runtime's known-role set, not in the click
-completion map. The runtime already emitted 84 distinct `nac:*`
+completion map. The runtime already emitted 121 distinct `nac:*`
 events, of which this document named 16.
 
 That gap was not cosmetic. `NAC.click()` picks the event it waits
@@ -353,13 +353,15 @@ can be migrated deliberately instead of all at once.
 | `dropzone` | `drop-target` | `drop-target` has been canonical since 1.6.2 and is what `NAC.drag_drop()` resolves. |
 
 Two candidates were **rejected as aliases and kept as roles**.
-`label` It looked like presentation, and then measurement showed
+`label` looked like presentation, and then measurement showed
 the reference runtime queries `[data-nac-role="label"]` to derive a
 name for an element that has none. A role the implementation reads
 is part of the contract whether the document says so or not, which
 is rule 10 of `docs/WORKING_AGREEMENT.md` applied to a role instead
-of a sentence. The same measurement kept `row`, `toast`,
-`toast-region` and `banner`.
+of a sentence. And `feedback`, which looked like a second word for
+`status` until the same measurement found `NAC.read_feedback()` -- a
+published verb, since v1.3 -- filtering on it. The same measurement
+kept `row`, `toast`, `toast-region` and `banner`.
 
 Four concepts were discarded outright rather than aliased, because
 nothing in the tree used them and inventing a role for them would
@@ -1127,12 +1129,44 @@ All async methods reject with `NacError` whose `code` is one of:
 
 ### 5.2 Introspection
 
+Everything an agent can ASK without changing anything. All of it is
+synchronous: it reads the document and the registry and reaches no
+surface.
+
 ```ts
+/* the document, as the protocol sees it */
 NAC.describe():    { active: string|null, plugins: PluginSnap[] }
 NAC.describe_v2(): { v2_scope_entries: [...], sitemap: ..., data_tables: [...] }
 NAC.manifest(plugin_slug: string): Manifest|null
+
+/* resolution: one element, or every element of a role */
+NAC.find(nac_id: string, opts?: {plugin?: string}): ElementSnap|null
+NAC.list(role?: string): ElementSnap[]
+
+/* state an agent must be able to read rather than infer */
+NAC.read_feedback(): Array<{ nac_id, state, message, error }>
+NAC.snapshot_state(): { errors: [...], ... }
+
+/* the role vocabulary, with the provenance of every word (v2.8, 1.4) */
+NAC.roles(): { spec_version, canonical: string[], aliases: {...},
+               registered: [...], click_events: {...}, no_click_event: string[] }
+NAC.canonical_role(role: string): string
+
+/* conformance */
 NAC.validate_global(opts?: {probe?: boolean}): GlobalReport   // named buckets, see 10.1
 ```
+
+`find` is the one worth pointing at, because it is the resolver every
+other verb is built on and it was published for seven minor versions
+without this document naming it. `find(id)` answers *what is this id,
+and is it there* -- without clicking it, without focusing it, without
+touching the page. An agent that wants to check a precondition before
+acting has needed exactly that from the start; until v2.8 it had to
+read `js/nac.js` to learn the verb existed. Audit PND-129.
+
+`list(role)` is its plural: every element the page declares with that
+role, or every declared element when the argument is omitted. Both
+return the same element shape the buckets of 10.1 use.
 
 ### 5.3 Data tables (since 2.1)
 
@@ -1355,13 +1389,13 @@ The `tab` row above gained its failure event in v2.8:
 not in this table, so `NAC.click()` on a tab whose activation was
 refused waited out its full timeout instead of rejecting at once.
 
-**The forty roles with no completion event of their own.** They are
+**The forty-one roles with no completion event of their own.** They are
 listed because the absence is part of the contract, not an
 oversight: `plugin`, `section`, `region`, `navigation`,
 `data-table`, `confirm-dialog`, `draggable`, `drop-target`, `map`,
 `chart`, `chart-point`, `calendar`, `tree`, `tree-children`,
 `timeline`, `timeline-item`, `carousel`, `status`, `log`,
-`toast-region`, `modal`, `drawer`, `bottom-sheet`, `tablist`,
+`toast-region`, `feedback`, `modal`, `drawer`, `bottom-sheet`, `tablist`,
 `tabpanel`, `stepper`, `accordion-section`, `breadcrumb`,
 `pagination-control`, `avatar`, `presence-indicator`, `skeleton`,
 `empty-state`, `list`, `row`, `menu`, `label`, `value`, `paragraph`
@@ -1376,7 +1410,7 @@ make a region clickable and emit `nac:action:succeeded`. What
 changed in v2.7 is that the timeout says which of the two happened
 instead of blaming the widget, and what changed in v2.8 is that
 the list above is complete -- before it, a click on any of the
-twenty-eight roles added in v2.8 fell through to the `action`
+thirty-three roles v2.8 added to it fell through to the `action`
 family indistinguishably from a role nobody had thought about.
 
 
@@ -1637,10 +1671,12 @@ Same shape as the map: a duplicated pair, and one event that is about the whole 
 
 The last three are composed at emit time (`'nac:plugin:' + kind`)
 rather than written as literals, so a scan of the runtime's string
-constants cannot see them. `scripts/check-event-vocabulary.mjs`
-carries them as three declared exceptions with that reason written
-next to each, which is the only honest way to keep a mechanical
-gate over a dynamic name.
+constants cannot see them. Nine names in this section are like that
+-- these three plus the `nac:authority:*` family and
+`nac:action:confirmed`. `scripts/check-event-vocabulary.mjs` does
+not carry a list of them: it reads the kinds off the call sites of
+the three emitters that compose them, so a new one cannot slip past
+a mechanical gate by being dynamic.
 
 **`confirm` -- the gate in front of a destructive action**
 
@@ -2309,10 +2345,21 @@ NAC.provenanceStatus(): ProvenanceStatus
   row that reached neither (sec 19.4). All four are SYNCHRONOUS: they
   read or write local state and reach no surface.
 
-`call`, `read` and `subscribe` reach a surface and are therefore async
-(Promise-returning). `unsubscribe`, `plugins`, `describePlugin` and the
-handle registry only touch local state and are synchronous;
-`unsubscribe` is also idempotent.
+`call` and `read` reach a surface and are therefore async
+(Promise-returning). `subscribe` is **synchronous**: it validates the
+plugin, the event path and the backend, attaches the listener and
+returns the handle, all before returning -- so it signals failure by
+THROWING a `NacError`, not by rejecting. `unsubscribe`, `plugins`,
+`describePlugin` and the handle registry only touch local state and are
+synchronous too; `unsubscribe` is also idempotent.
+
+That `subscribe` is synchronous is worth stating plainly, because this
+document said the opposite through v2.7 while the signature three
+paragraphs above declared the truth. A consumer that believed the prose
+would write `await NAC.subscribe(...)` -- which happens to work, since
+awaiting a non-Promise is free -- and then guard it with `.catch()`,
+which does not: the throw escapes uncaught and the page loses the very
+error this protocol named for it.
 
 ### 15.3 Plugin manifest shape
 
@@ -2424,9 +2471,9 @@ this document is 2.6 and not 2.5.3.
 **Fail-closed rule for an observer with nothing to observe (v2.6).**
 `synthetic-mutation` resolves every observed state path to the DOM
 element its primary `dom-mirror` binding selects. When a selector
-matches no element, `subscribe` MUST reject with
-`backend_target_missing`, naming the state paths and selectors that
-did not resolve. It MUST NOT return a handle: a subscription that
+matches no element, `subscribe` MUST refuse with
+`backend_target_missing` -- by throwing, since it is synchronous (15.2)
+-- naming the state paths and selectors that did not resolve. It MUST NOT return a handle: a subscription that
 observes nothing resolves successfully and then never fires, which is
 precisely the silent damage this protocol exists to remove -- and
 until 2.5.2 that is what the reference runtime did.
@@ -2571,8 +2618,8 @@ never knows or cares which source answered.
 
 ### 15.9 Errors
 
-`NAC.call` / `read` / `subscribe` reject with `NacError` whose `code`
-is one of:
+`NAC.call` and `NAC.read` reject, and `subscribe` throws (15.2), with
+a `NacError` whose `code` is one of:
 
 - `plugin_not_registered` -- the slug has no v2.5 manifest.
 - `verb_not_declared` -- the verb path is not in the manifest.

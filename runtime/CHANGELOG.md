@@ -92,6 +92,35 @@ the one role instead of the class. This release fixes the class.
 - The canonical role table and the alias table are both DERIVED from
   SPEC.md by `scripts/spec-levels.mjs`. Neither is typed twice.
 
+### Fixed -- two places where the document and the code disagreed
+
+Both are rule 10 of `docs/WORKING_AGREEMENT.md` applied as written: the
+current behaviour IS the specification, so the text is what moved.
+
+- **`subscribe` is synchronous, and section 15.2 said it was not**
+  (PND-131). The published signature already returned a
+  `SubscriptionHandle` and `js/nac.js` already declared
+  `function subscribe(...)` -- not `async` -- throwing a `NacError` on
+  every failure path. One sentence of prose said the opposite, and
+  three more inherited the mistake by lumping `subscribe` in with
+  `call` and `read` (the fail-closed rule of 15.4 and the error list of
+  15.9 both said "reject"). All four corrected.
+
+  Why it was not a typo: a consumer that believed the prose writes
+  `await NAC.subscribe(...)` -- which happens to work, since awaiting a
+  non-Promise is free -- and then guards it with `.catch()`, which does
+  not. The throw escapes uncaught and the page loses the very error the
+  protocol named for it.
+
+- **The READ surface was published and never declared** (PND-129).
+  Section 5.2 listed four introspection verbs; the runtime's own
+  `/* read */` export group holds eight. `NAC.find` -- the resolver
+  every other verb is built on -- appeared in this document exactly
+  once, in the sentence the audit added the day it was found. `list`
+  and `snapshot_state` were in the same state. Section 5.2 now declares
+  the whole group, including the three v2.8 additions, and says what
+  `find` is for: checking a precondition without touching the page.
+
 ### Kept, deliberately
 
 - `feedback` is a role, not an alias of `status`. It looked like a

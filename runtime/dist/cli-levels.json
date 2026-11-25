@@ -1,8 +1,8 @@
 {
   "generated_by": "runtime/build.mjs from SPEC.md section 8 via scripts/spec-levels.mjs",
   "note": "Build input for the CLI validator. The published, signed copy of the same facts is api/v/<version>/levels.json.",
-  "version": "2.7.0",
-  "spec_version": "2.7",
+  "version": "2.8.0",
+  "spec_version": "2.8",
   "locales_required": [
     "es",
     "en",
@@ -24,7 +24,8 @@
       "nac:field:changed"
     ],
     "tab": [
-      "nac:tab:activated"
+      "nac:tab:activated",
+      "nac:tab:activation_failed"
     ],
     "breadcrumb-item": [
       "nac:breadcrumb:navigated"
@@ -55,6 +56,42 @@
     "button": [
       "nac:action:succeeded",
       "nac:action:failed"
+    ],
+    "map-marker": [
+      "nac:map:marker_selected"
+    ],
+    "map-layer": [
+      "nac:map:layer_toggled"
+    ],
+    "chart-series": [
+      "nac:chart:series_toggled"
+    ],
+    "calendar-event": [
+      "nac:calendar:event_selected"
+    ],
+    "tree-node": [
+      "nac:tree:selected"
+    ],
+    "carousel-slide": [
+      "nac:carousel:slide_changed"
+    ],
+    "toast": [
+      "nac:toast:dismissed"
+    ],
+    "banner": [
+      "nac:banner:dismissed"
+    ],
+    "combobox": [
+      "nac:field:changed"
+    ],
+    "listbox": [
+      "nac:field:changed"
+    ],
+    "slider": [
+      "nac:slider:value_changed"
+    ],
+    "richtext": [
+      "nac:richtext:format_applied"
     ]
   },
   "reporting": {

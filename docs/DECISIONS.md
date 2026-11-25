@@ -1540,6 +1540,183 @@ commit:**
 
 ---
 
+## D-27 -- El único adoptante es el dueño, y eso cambia qué cambios son aceptables
+
+**Fecha:** 2026-11-25
+**Decidió:** Pablo (dueño del proyecto)
+**Frase textual:** *"quisiera solucionar TODOS los bugs, que no quede ninguno, y
+agregar Toda la funcionalidad propuesta que se pueda, en /docs/internal hay
+muchos docs con nueva funcionalidad quiero que la analices y que la metamos,
+Quiero un super paquete, ya que el único adopter soy yo y los sistemas que
+hago, aprovecho ahora"*
+
+### Qué estaba en juego
+
+El contrato de convivencia (`docs/WORKING_AGREEMENT.md`, regla 7) prohíbe
+reescribir, y su fundamento está escrito: *"este sistema está publicado y tiene
+adoptantes: «lo mejoré» y «lo rompí para un adoptante» son el mismo cambio visto
+de dos lados"*. Esa regla venía frenando una clase entera de trabajo ---
+cualquier cosa que agrandara la superficie del protocolo--- porque el costo de
+equivocarse lo pagaba un tercero.
+
+El dueño declara que ese tercero **no existe**: los adoptantes son él y los
+sistemas que construye. Y hay una medición propia del proyecto que lo sostiene
+en vez de dejarlo como una afirmación: **PND-076** mide que las descargas de npm
+que se habían reportado como señal de adopción **cuentan robots**, así que la
+premisa de la regla 7 nunca estuvo verificada del lado de los números.
+
+### Qué se decidió
+
+**La regla 7 sigue vigente en su letra --- nada se reescribe --- y pierde su
+veto sobre lo ADITIVO.** La distinción es la que importa y es la que esta
+entrada fija:
+
+* **Sigue prohibido:** reescribir un módulo, cambiar el significado de un rol
+  canónico, renombrar un evento publicado, retirar una promesa de la sección 12,
+  romper un marcado que funcionaba.
+* **Queda habilitado:** agregar vocabulario, agregar verbos, agregar eventos,
+  agregar candados, y declarar como alias una ortografía heredada en vez de
+  rechazarla.
+
+Lo que esto NO es: una licencia para no tener cuidado. La primera cosa que la
+decisión produjo --- la versión 2.8.0 --- es **enteramente aditiva**, y el único
+cambio de comportamiento que lleva es que una negativa que antes tardaba cinco
+segundos y culpaba a la página ahora llega al instante y nombra la causa.
+
+### Lo que queda abierto, dicho de frente
+
+Si mañana aparece un adoptante que no sea el dueño, esta entrada **no se
+deshace**: lo publicado no se despublica. Lo que cambia es que la próxima
+decisión de la misma clase vuelve a tener el costo que esta no tiene, y
+conviene que eso esté escrito acá y no se redescubra.
+
+---
+
+## D-28 -- El vocabulario del protocolo: 52 palabras en uso que el texto no declaraba
+
+**Fecha:** 2026-11-25
+**Decidió:** el modelo, bajo la delegación de D-14 (*"Toma tú las decisiones que
+consideres más apropiadas en cada caso, no me preguntes"*) y el encuadre de
+D-27. Se registra acá, con su fundamento, porque son decisiones de **texto
+normativo** y la regla 10 pide que una diferencia entre el código y el documento
+la resuelva el dueño: lo que D-14 delegó fue la resolución, no el registro.
+
+### El hueco, medido el 2026-11-25 sobre el árbol
+
+| Qué | Antes | Después |
+|---|---|---|
+| Roles que declara el texto normativo | 20 | 65 |
+| Roles distintos en uso en el árbol | 67 | 67 |
+| En uso y declarados **en ninguna parte** | **52** | **0** |
+| Eventos que el runtime emite | 121 | 121 |
+| Eventos que el texto normativo nombra | 16 | **131** |
+| Candados que enfrenten los registros de roles | 0 | 2 |
+| Lo que el lint contestaba a un rol inventado al azar | `Total findings: 0` | lo reporta |
+
+El hueco no era cosmético: `click()` elige el evento que espera a partir del rol
+del elemento, y un rol que no conoce cae a la familia `action`. Un clic sobre un
+widget que contesta `nac:map:marker_selected` esperaba cinco segundos
+`nac:action:succeeded`, se le vencía el plazo, y reportaba que **el widget** no
+había confirmado. El proyecto ya había pagado eso dos veces --- `field` en la
+1.6.4, `sort-control` en la 1.6.6 --- y las dos veces arregló el rol, no la
+clase.
+
+### Las decisiones, una por una
+
+**1. Se declaran 45 roles de superficie** (`SPEC.md` 1.2), agrupados por familia.
+Aditivo: ninguna fila de la tabla vieja cambió de significado, y la promesa 3 de
+la sección 12 ---el conjunto de roles canónicos no se encoge--- sigue en pie.
+
+**2. Siete ortografías heredadas se declaran ALIAS, no errores** (`SPEC.md` 1.5):
+`treenode`, `timeline-entry`, `input`, `textbox`, `panel`, `fab` y `dropzone`. El
+runtime resuelve el alias **antes** de que cualquier otra cosa mire el rol, así
+que una página escrita antes de la 2.8 recibe el evento correcto en vez del
+respaldo de `action`. El lint lo reporta como `dom_role_legacy_spelling`
+(severidad `warn`) para que un árbol se migre a propósito y no de golpe.
+
+Las dos reglas que eligieron el ganador de cada par, para que no parezca gusto:
+**todo rol canónico de más de una palabra lleva guion** (`breadcrumb-item`,
+`accordion-toggle`, `sort-control`, `data-table`, `drop-target`), lo que decide
+`tree-node` sobre `treenode`; y **el sufijo `-item` ya es canónico dos veces**
+(`breadcrumb-item`, `pagination-item`), lo que decide `timeline-item` sobre
+`timeline-entry`.
+
+**3. Dos cosas que el manual interno llamaba «ortografías en conflicto» NO lo
+eran, y eso se midió en vez de suponerse.** `breadcrumb` está sobre un `<nav>` y
+`pagination-control` sobre el elemento del paginador: no competían con
+`breadcrumb-item` ni con `pagination-item`, eran **los contenedores**, y los
+contenedores nunca se habían declarado. Las dos quedan como roles.
+
+**4. Cinco candidatos a alias se quedaron como roles propios, por una sola
+razón: el runtime de referencia los consume.** `feedback` ---que parecía un
+segundo nombre de `status`--- lo filtra `NAC.read_feedback()`, publicado desde la
+1.3; y `label`, `row`, `toast`, `toast-region` y `banner` los consulta el propio
+runtime por selector. **Un rol que la implementación lee es parte del contrato
+aunque el documento no lo dijera**, que es la regla 10 aplicada a un rol en vez
+de a una frase. Alias-ar `feedback` habría roto un verbo publicado.
+
+**5. `canvas` se declara rol Y se declara insuficiente.** Su interior no está en
+el DOM, así que se alcanza por el contrato de extensión de la sección 15, que es
+la puerta que D-25 le asignó a esa superficie. Declararlo sin eso sería prometer
+lo que no se puede cumplir.
+
+**6. Se nombran los 131 eventos** (`SPEC.md` 6.4), con lo que significa cada uno,
+en 23 familias. Cuatro pares duplicados quedan resueltos ---una ortografía
+canónica, la otra sigue emitiéndose, porque las dos se publicaron--- y la
+distinción entre una **finalización** y un **estado** queda dicha una vez y
+aplicada en todas: `nac:carousel:advanced` es un verbo que terminó,
+`nac:carousel:slide_changed` es la vista que se movió, y se mueve sola cuando el
+autoplay corre.
+
+**7. `payload_schema` no se reabre.** D-15 lo dejó informativo y esta ronda no lo
+toca, aunque la delegación de D-27 alcanzaría: una decisión reciente del dueño no
+se revisa porque el alcance se agrandó.
+
+**8. El vocabulario se vuelve extensible desde afuera** (`NAC.register_role`,
+`SPEC.md` 1.4). Esa es la puerta por la que entraron las 52 palabras: no había
+ninguna legítima, así que la gente usó la única que estaba abierta, que era
+escribir la palabra en el HTML y que nadie la mirara. Un rol registrado es
+**del alcance de la página**, no una propuesta de agregarlo al documento, y no
+lleva ninguna de las garantías de la sección 12.
+
+### Los candados, con su rojo
+
+* `scripts/check-role-registries.mjs` enfrenta los **cinco** lugares donde vive
+  el vocabulario de roles. El manual interno había contado cuatro; el quinto
+  apareció midiendo: `scripts/build-contract-api.mjs` publica la lista de roles
+  leyéndola del `Set` del runtime, mientras el lint valida contra la tabla del
+  texto normativo --- dos listas escritas a mano, las dos de carga, nunca
+  enfrentadas. Lo que el candado verifica no es un conteo sino la **partición**:
+  41 de los 65 roles no tienen evento de finalización y eso es correcto, así que
+  un candado que reportara 65-contra-24 como deriva habría gritado sobre el
+  estado bueno y lo habrían apagado. Su rojo es
+  `scripts/test-role-registries.mjs`, 15 casos, 14 de ellos divergencias
+  plantadas.
+* `scripts/check-event-vocabulary.mjs` enfrenta los eventos **en las dos
+  direcciones**. La segunda importa igual: un evento declarado y ya no emitido
+  deja a un consumidor con un listener que nunca dispara y sin nada que lo diga.
+  Nueve nombres se componen en el momento de emitir y **no están escritos a
+  mano** en el candado: se derivan de los sitios donde se los llama, así que una
+  variante nueva no se escapa por ser dinámica. Su rojo es
+  `scripts/test-event-vocabulary.mjs`, 10 casos, cuatro de los cuales verifican
+  que el candado **se niegue en vez de quedarse ciego**.
+
+### Dos defectos que aparecieron escribiendo esto, y se arreglaron
+
+* **La advertencia de ortografía heredada iba a romper al adoptante que el alias
+  existe para proteger.** El primer borrador la empujaba a `findings`, y toda
+  entrada de `findings` se emite como error **y hace lanzar a `register()`** bajo
+  `STRICT_VALIDATION`, que es el default desde la 2.3. O sea: una página que usa
+  una ortografía que la 2.8 declara legal habría dejado de registrarse al
+  actualizar. Hoy se emite directo a severidad `warn`. Lo encontró
+  `runtime/test/role-vocabulary.mjs`.
+* **Un comentario del runtime nombraba `nac:action:rejected` y ningún sitio lo
+  emite.** El comentario era el único lugar donde ese nombre existía --- el mismo
+  defecto que un evento que la especificación nombra y el runtime no emite, una
+  capa más abajo. Lo encontró el candado de eventos.
+
+---
+
 ---
 
 *Producido en la estación N2 de la escalera Urazuke. Una entrada de este archivo

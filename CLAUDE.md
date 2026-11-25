@@ -42,7 +42,7 @@ NAC3 es un **protocolo** y su **presentación web**. No es un proyecto nuevo: ya
 publicado, ya tiene adoptantes, y cada cambio sale a producción.
 
 * **La versión se declara una sola vez:** la constante `version:` del export `NAC` al final
-  de `js/nac.js` (en el árbol `2.7.0`, especificación `2.7`; lo último **publicado a npm**
+  de `js/nac.js` (en el árbol `2.8.0`, especificación `2.8`; lo último **publicado a npm**
   sigue siendo `2.6.0`). Todo lo demás la **deriva** o la **declara**, y un gate
   rechaza el build si alguien discrepa (`npm run check:version`). Subir la versión = editar
   ese archivo y correr los generadores; nunca escribirla a mano en otro lado.
@@ -92,6 +92,22 @@ publicado, ya tiene adoptantes, y cada cambio sale a producción.
   mutaciones rojas. Un pedido de hacer el perfil automático (inferirlo en vez de
   declararlo) o de traer el reconocimiento de voz adentro de la especificación contradice
   esta decisión.
+* **El vocabulario es cerrado, tiene 65 palabras, y desde la 2.8.0 tiene una puerta ---
+  decisiones D-27 y D-28, 2026-11-25.** Hasta la 2.7 el texto normativo declaraba **20
+  roles** y el árbol usaba **67**: 52 estaban en uso y declarados en ninguna parte, y eso
+  no era cosmético --- `click()` elige el evento que espera según el rol, y un rol
+  desconocido caía a la familia `action`, esperaba cinco segundos y reportaba que el
+  widget no había confirmado. Hoy la sección 1 declara **65 roles**, la 1.5 declara
+  **7 alias** (una ortografía que alguna vez funcionó sigue funcionando), la 6.4 nombra
+  los **131 eventos** que el runtime emite, y `NAC.register_role()` (sección 1.4) deja a
+  una página declarar un rol propio sin tocar el protocolo. Dos candados lo sostienen:
+  `check-role-registries.mjs` enfrenta los **cinco** lugares donde vive el vocabulario de
+  roles ---el quinto apareció midiendo: el contrato publica la lista leyéndola del `Set`
+  del runtime mientras el lint valida contra la tabla del texto--- y
+  `check-event-vocabulary.mjs` enfrenta los eventos en las dos direcciones. Los dos con
+  su rojo. Un pedido de **cambiar** el significado de un rol canónico, renombrar un evento
+  publicado o rechazar un alias contradice D-28; **agregar** vocabulario no lo contradice,
+  eso es justamente lo que D-27 habilitó.
 * **Lo que NO es parte del sistema** (decisión del dueño, 2026-10-24): el CRM y el
   intermediario de chat son **ejemplos de consumidor**, no el producto. No se los toma, no
   se los audita como parte de esto.
@@ -103,8 +119,9 @@ publicado, ya tiene adoptantes, y cada cambio sale a producción.
 Un cambio **no está entregado** hasta que las dos puertas coinciden con el árbol:
 
 * **Paquete:** `npm install @nac3/runtime` — se publica desde `runtime/` (publicado hoy
-  `2.6.0`; el árbol está en `2.7.0`, sin publicar y sin firmar: **PND-119**,
-  Apache-2.0). Candado: `scripts/verify-npm-publication.mjs` **trae de vuelta el tarball
+  `2.6.0`; el árbol está en `2.8.0`, sin publicar: **PND-119**, Apache-2.0). La
+  distancia entre lo publicado y el árbol es hoy de **dos** versiones menores, no
+  de una, y las dos son aditivas. Candado: `scripts/verify-npm-publication.mjs` **trae de vuelta el tarball
   publicado** desde el registro, verifica sus bytes contra el hash que el registro declara,
   lo desempaqueta y compara todos los archivos en las dos direcciones contra el árbol de
   **esa** versión. Corre en cada push, en `check:release` y en el `postpublish` del paquete.
@@ -145,7 +162,7 @@ entera **antes** del paso que despliega.
   y corre los siete pasos de navegador antes del upload --- eso cerró **PND-049**, y esta
   línea afirmaba lo contrario porque estaba copiada del texto del pendiente en vez de
   medida. (b) Los cinco scripts de etapa que nadie ejecutaba entraron a la batería
-  (TF-C02 / C05 / C06). Hoy `check:release` tiene **42 pasos** y
+  (TF-C02 / C05 / C06). Hoy `check:release` tiene **46 pasos** y
   `check-chain-coherence.mjs` **refuse** un árbol donde las dos listas de la batería
   ---la de `package.json` y la del workflow--- discrepen, así que agregar un candado a una
   sola de las dos ya no es posible. Re-medido el 2026-11-25 (después de D-24, que agregó
@@ -153,7 +170,8 @@ entera **antes** del paso que despliega.
   ninguno, hizo crecer el de superficies de 71 a 94 comprobaciones): **41 en verde y uno
   rojo**, la firma del índice del contrato, que es del dueño (**PND-119**). Dato operativo:
   la cadena está unida por `&&`, así que ese rojo **tapa** a los pasos que vienen detrás
-  --- para medir los 42 hay que correrlos de a uno.
+  --- para medir los 46 hay que correrlos de a uno. (Los cuatro pasos nuevos son los dos
+  candados del vocabulario de la 2.8.0 y sus dos rojos.)
 * Y lo que sigue siendo cierto, que es la razón por la que esta viñeta existe: **"la cadena
   está verde" no significa "todo lo que hay está probado"**, y no se dice como si lo fuera.
   Ejemplo medido el mismo 2026-11-25: el demo que es el único recibo de la sección 15 contra

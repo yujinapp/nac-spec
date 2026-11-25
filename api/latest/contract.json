@@ -58,6 +58,10 @@
         "name": "call"
       },
       {
+        "arity": 1,
+        "name": "canonical_role"
+      },
+      {
         "arity": 0,
         "name": "capabilities"
       },
@@ -347,6 +351,10 @@
       },
       {
         "arity": 2,
+        "name": "register_role"
+      },
+      {
+        "arity": 2,
         "name": "remove_tag"
       },
       {
@@ -388,6 +396,10 @@
       {
         "arity": 3,
         "name": "richtext_insert_mention"
+      },
+      {
+        "arity": 0,
+        "name": "roles"
       },
       {
         "arity": 0,
@@ -816,6 +828,7 @@
     "nac:richtext:formatted",
     "nac:richtext:link_inserted",
     "nac:richtext:mention_picked",
+    "nac:role_registered",
     "nac:section:collapsed",
     "nac:section:expanded",
     "nac:section:reached",
@@ -847,11 +860,11 @@
   ],
   "generated_by": "scripts/build-contract-api.mjs",
   "generated_from": {
-    "runtime_bytes": 446669,
+    "runtime_bytes": 463390,
     "runtime_path": "js/nac.js",
-    "runtime_sha384": "sha384-43y8J54tw7FM0aYDemxHxgQUoax0HC4TeqQLWbFRRwaumUd97KOoQj18QErIPF17",
+    "runtime_sha384": "sha384-JYC/UNxADRgScBtHs0gJfa+i43etqWLGgJSvlE97tz1jDsFXpq9t1dZF2EBBmj6W",
     "spec_path": "SPEC.md",
-    "spec_sha384": "sha384-DLqqJxNW54TexmlVd4iiuA2dZZ/EYS5p7JZ68iDVt8+lbUSzMK5SyiF+/2n29msm"
+    "spec_sha384": "sha384-AGep27Ao6Nf4s11JJYeADQVmnNTAElaVbGQhvf8yRavnt0ftaIxa+xekpT4mVtNn"
   },
   "locales": {
     "note": "Every label_i18n MUST cover all 10 locales (SPEC.md section 4.3). This is a requirement on the adopter manifest, not on the language of the specification.",
@@ -909,7 +922,8 @@
     },
     {
       "completion_events": [
-        "nac:tab:activated"
+        "nac:tab:activated",
+        "nac:tab:activation_failed"
       ],
       "declared_in_spec_table": true,
       "role": "tab"
@@ -997,9 +1011,258 @@
       ],
       "declared_in_spec_table": true,
       "role": "button"
+    },
+    {
+      "completion_events": [],
+      "declared_in_spec_table": true,
+      "role": "map"
+    },
+    {
+      "completion_events": [
+        "nac:map:layer_toggled"
+      ],
+      "declared_in_spec_table": true,
+      "role": "map-layer"
+    },
+    {
+      "completion_events": [
+        "nac:map:marker_selected"
+      ],
+      "declared_in_spec_table": true,
+      "role": "map-marker"
+    },
+    {
+      "completion_events": [],
+      "declared_in_spec_table": true,
+      "role": "chart"
+    },
+    {
+      "completion_events": [
+        "nac:chart:series_toggled"
+      ],
+      "declared_in_spec_table": true,
+      "role": "chart-series"
+    },
+    {
+      "completion_events": [],
+      "declared_in_spec_table": true,
+      "role": "chart-point"
+    },
+    {
+      "completion_events": [],
+      "declared_in_spec_table": true,
+      "role": "calendar"
+    },
+    {
+      "completion_events": [
+        "nac:calendar:event_selected"
+      ],
+      "declared_in_spec_table": true,
+      "role": "calendar-event"
+    },
+    {
+      "completion_events": [],
+      "declared_in_spec_table": true,
+      "role": "tree"
+    },
+    {
+      "completion_events": [
+        "nac:tree:selected"
+      ],
+      "declared_in_spec_table": true,
+      "role": "tree-node"
+    },
+    {
+      "completion_events": [],
+      "declared_in_spec_table": true,
+      "role": "tree-children"
+    },
+    {
+      "completion_events": [],
+      "declared_in_spec_table": true,
+      "role": "timeline"
+    },
+    {
+      "completion_events": [],
+      "declared_in_spec_table": true,
+      "role": "timeline-item"
+    },
+    {
+      "completion_events": [],
+      "declared_in_spec_table": true,
+      "role": "carousel"
+    },
+    {
+      "completion_events": [
+        "nac:carousel:slide_changed"
+      ],
+      "declared_in_spec_table": true,
+      "role": "carousel-slide"
+    },
+    {
+      "completion_events": [],
+      "declared_in_spec_table": true,
+      "role": "status"
+    },
+    {
+      "completion_events": [],
+      "declared_in_spec_table": true,
+      "role": "log"
+    },
+    {
+      "completion_events": [
+        "nac:toast:dismissed"
+      ],
+      "declared_in_spec_table": true,
+      "role": "toast"
+    },
+    {
+      "completion_events": [],
+      "declared_in_spec_table": true,
+      "role": "toast-region"
+    },
+    {
+      "completion_events": [
+        "nac:banner:dismissed"
+      ],
+      "declared_in_spec_table": true,
+      "role": "banner"
+    },
+    {
+      "completion_events": [],
+      "declared_in_spec_table": true,
+      "role": "feedback"
+    },
+    {
+      "completion_events": [],
+      "declared_in_spec_table": true,
+      "role": "modal"
+    },
+    {
+      "completion_events": [],
+      "declared_in_spec_table": true,
+      "role": "drawer"
+    },
+    {
+      "completion_events": [],
+      "declared_in_spec_table": true,
+      "role": "bottom-sheet"
+    },
+    {
+      "completion_events": [
+        "nac:field:changed"
+      ],
+      "declared_in_spec_table": true,
+      "role": "combobox"
+    },
+    {
+      "completion_events": [
+        "nac:field:changed"
+      ],
+      "declared_in_spec_table": true,
+      "role": "listbox"
+    },
+    {
+      "completion_events": [
+        "nac:slider:value_changed"
+      ],
+      "declared_in_spec_table": true,
+      "role": "slider"
+    },
+    {
+      "completion_events": [
+        "nac:richtext:format_applied"
+      ],
+      "declared_in_spec_table": true,
+      "role": "richtext"
+    },
+    {
+      "completion_events": [],
+      "declared_in_spec_table": true,
+      "role": "tablist"
+    },
+    {
+      "completion_events": [],
+      "declared_in_spec_table": true,
+      "role": "tabpanel"
+    },
+    {
+      "completion_events": [],
+      "declared_in_spec_table": true,
+      "role": "stepper"
+    },
+    {
+      "completion_events": [],
+      "declared_in_spec_table": true,
+      "role": "accordion-section"
+    },
+    {
+      "completion_events": [],
+      "declared_in_spec_table": true,
+      "role": "breadcrumb"
+    },
+    {
+      "completion_events": [],
+      "declared_in_spec_table": true,
+      "role": "pagination-control"
+    },
+    {
+      "completion_events": [],
+      "declared_in_spec_table": true,
+      "role": "avatar"
+    },
+    {
+      "completion_events": [],
+      "declared_in_spec_table": true,
+      "role": "presence-indicator"
+    },
+    {
+      "completion_events": [],
+      "declared_in_spec_table": true,
+      "role": "skeleton"
+    },
+    {
+      "completion_events": [],
+      "declared_in_spec_table": true,
+      "role": "empty-state"
+    },
+    {
+      "completion_events": [],
+      "declared_in_spec_table": true,
+      "role": "list"
+    },
+    {
+      "completion_events": [],
+      "declared_in_spec_table": true,
+      "role": "row"
+    },
+    {
+      "completion_events": [],
+      "declared_in_spec_table": true,
+      "role": "menu"
+    },
+    {
+      "completion_events": [],
+      "declared_in_spec_table": true,
+      "role": "label"
+    },
+    {
+      "completion_events": [],
+      "declared_in_spec_table": true,
+      "role": "value"
+    },
+    {
+      "completion_events": [],
+      "declared_in_spec_table": true,
+      "role": "paragraph"
+    },
+    {
+      "completion_events": [],
+      "declared_in_spec_table": true,
+      "role": "canvas"
     }
   ],
-  "spec_version": "2.7",
+  "spec_version": "2.8",
   "surface": "contract",
-  "version": "2.7.0"
+  "version": "2.8.0"
 }

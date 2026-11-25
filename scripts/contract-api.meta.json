@@ -29,6 +29,11 @@
       "fix": "Use one of the roles published in contract.json, or drop the role and let the element default to action behaviour.",
       "since": "2.2.0"
     },
+    "manifest_role_legacy_spelling": {
+      "what": "A manifest element declares one of the seven legacy role spellings of SPEC.md section 1.5 (treenode, timeline-entry, input, textbox, panel, fab, dropzone). The alias resolves, so nothing is broken: the element works and click() waits for the right completion event.",
+      "fix": "Replace the spelling with the canonical role the message names. The manifest is the one place where this can be fixed without touching markup.",
+      "since": "2.8.0"
+    },
     "tab_id_manifest_role_drift": {
       "what": "An id matching the reserved tab. prefix carries a role other than tab, so NAC.tab() and NAC.tab_by_label() will never resolve it.",
       "fix": "Set role to tab, or rename the id out of the reserved tab. prefix.",

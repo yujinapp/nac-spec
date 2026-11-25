@@ -22,7 +22,7 @@ import url from 'node:url';
 /* ONE reader of SPEC.md section 8, shared with the contract generator.
    A second copy would let the validator certify pages against a spec
    nobody is reading. */
-import { extractLevels, extractLocales, extractRoles } from '../scripts/spec-levels.mjs';
+import { extractLevels, extractLocales, extractRoles, extractRoleAliases } from '../scripts/spec-levels.mjs';
 /* The decider table, imported from the SOURCE the CLI is stamped from,
    so the build compares against what will actually ship instead of
    against a list repeated here. */
@@ -342,6 +342,26 @@ export interface NACRuntime {
   list(...args: unknown[]): unknown;
   find(...args: unknown[]): unknown;
   read_feedback(...args: unknown[]): unknown;
+
+  /* the role vocabulary (v2.8). Typed out in full rather than as
+     unknown[], because the whole point of 2.8 is that a consumer can
+     learn the vocabulary without reading the implementation -- and a
+     declaration that says unknown sends it back to the source. */
+  roles(): {
+    spec_version: string;
+    canonical: string[];
+    aliases: Record<string, string>;
+    registered: Array<{
+      role: string; events: string[]; clickable: boolean;
+      describes: string | null; plugin: string | null; source: 'registered';
+    }>;
+    click_events: Record<string, string[]>;
+    no_click_event: string[];
+  };
+  canonical_role(role: string): string;
+  register_role(name: string, spec?: {
+    events?: string[]; describes?: string; plugin?: string;
+  }): { ok: true; role: string; already: boolean };
   snapshot_state(...args: unknown[]): unknown;
   validate(...args: unknown[]): unknown;
   validate_global(): ValidateGlobalReport;
@@ -730,6 +750,13 @@ function buildCliLint() {
      - opens_dangling            (data-nac-opens naming an id the page does not have)
      - label_i18n_incomplete     (a label missing a locale the levels require)
      - drag_type_unsatisfiable   (a drag type no drop target on the page accepts)
+     - dom_role_legacy_spelling  (a declared alias of SPEC.md 1.5 in the MARKUP)
+     - manifest_role_legacy_spelling (a declared alias in a MANIFEST entry)
+     - role_registration_undeclared (register_role called for a role no
+       nac3.roles.json declares, so this lint cannot see it)
+     - role_registration_orphan  (nac3.roles.json declares a role nobody registers)
+     - role_registry_empty       (nac3.roles.json present and declaring nothing)
+     - role_registry_unreadable  (nac3.roles.json present and unparseable)
 
      The last four were added 2026-11-24. Their SEVERITIES were chosen
      by measuring what each reports over demos/, because
@@ -751,9 +778,11 @@ function buildCliLint() {
      made the lint report manifest_role_unknown on conforming pages. */
   code = code.split('__NAC_CANONICAL_ROLES__')
              .join(JSON.stringify(extractRoles(SPEC_SRC)))
+             .split('__NAC_ROLE_ALIASES__')
+             .join(JSON.stringify(extractRoleAliases(SPEC_SRC)))
              .split('__NAC_REQUIRED_LOCALES__')
              .join(JSON.stringify(extractLocales(SPEC_SRC)));
-  for (const ph of ['__NAC_CANONICAL_ROLES__', '__NAC_REQUIRED_LOCALES__']) {
+  for (const ph of ['__NAC_CANONICAL_ROLES__', '__NAC_ROLE_ALIASES__', '__NAC_REQUIRED_LOCALES__']) {
     if (before.indexOf(ph) < 0) {
       console.error('build: runtime/src/cli-lint.mjs no longer contains ' + ph + '.');
       console.error('build: refusing to emit a lint whose derived data was typed instead of read.');

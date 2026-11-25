@@ -193,6 +193,41 @@ export function extractRoles(specSrc) {
   return roles;
 }
 
+/* The declared role aliases of SPEC.md section 1.5 (v2.8).
+
+   Seven spellings this tree had grown for roles that already had a
+   name. The runtime resolves them and the static lint reports them,
+   so BOTH need the table -- which is exactly the shape of defect the
+   role list itself had (one table, two hand-typed copies, four minor
+   versions of drift). One reader, both consumers, same as
+   extractRoles above.
+
+   Anchored to the section heading rather than to a line number, and
+   it THROWS on a short read: an empty alias table here would make the
+   lint report a legal spelling as unknown and the runtime refuse a
+   page that works today. */
+export function extractRoleAliases(specSrc) {
+  const secStart = specSrc.indexOf('\n## 1.5 Declared aliases');
+  if (secStart < 0) {
+    throw new Error('cannot find SPEC.md section 1.5 -- the declared role aliases are what lets a page written before v2.8 keep working, and guessing them is how a spelling that shipped stops resolving');
+  }
+  const secEnd = specSrc.indexOf('\n## ', secStart + 1);
+  const body = specSrc.slice(secStart, secEnd < 0 ? specSrc.length : secEnd);
+
+  /* Rows are | `spelling` | `canonical` | why |. The header row has
+     no backticks and the separator row has no letters. */
+  const out = {};
+  for (const line of body.split('\n')) {
+    const m = line.match(/^\|\s*`([a-z][a-z0-9-]*)`\s*\|\s*`([a-z][a-z0-9-]*)`\s*\|/);
+    if (m) out[m[1]] = m[2];
+  }
+  const n = Object.keys(out).length;
+  if (n < 7) {
+    throw new Error('SPEC.md section 1.5 yielded ' + n + ' declared alias(es) and the table declares at least 7 -- refusing to emit a validator that would call a legal spelling unknown');
+  }
+  return out;
+}
+
 /* The conformance_tier vocabulary (audit N-29).
 
    `NAC.conformance_tier` is a WIRE value a host may be comparing, and

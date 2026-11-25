@@ -505,6 +505,47 @@ jobs:
           node scripts/check-surface-doors.mjs
           node scripts/test-surface-doors.mjs
 
+      - name: The role vocabulary agrees in all five places it lives
+        # v2.8.0 (C18). The protocol keeps the same role vocabulary in
+        # five places and until this release nothing compared them. They
+        # had already drifted: the normative table of SPEC.md section 1
+        # carried draggable and drop-target for four minor versions while
+        # the static lint's hand-typed copy did not, so the validator
+        # would have called a conforming page wrong -- and nobody heard,
+        # because the rule that used the copy only read manifests and no
+        # test manifest used those two roles.
+        #
+        # What makes this gate non-trivial is the distinction it has to
+        # make: the click completion map is deliberately SMALLER than the
+        # role table, because 41 of the 65 roles have no completion event.
+        # A gate that reported 65-vs-24 as drift would have cried wolf on
+        # the correct state and been switched off, so what it checks is
+        # the PARTITION. Its red is scripts/test-role-registries.mjs, 15
+        # cases, 14 of them planted divergences.
+        run: |
+          node scripts/check-role-registries.mjs
+          node scripts/test-role-registries.mjs
+
+      - name: Every event the runtime emits is named in the specification
+        # v2.8.0 (C19). Measured on 2026-11-25: the runtime emitted 121
+        # distinct nac:* events and the normative text named 16. The other
+        # 105 were signals a consumer could only discover by reading the
+        # implementation, which is the one thing a protocol exists to make
+        # unnecessary. Section 6.4 now names all of them and this gate
+        # refuses BOTH directions -- the second one matters as much: an
+        # event declared and no longer emitted means a consumer writes a
+        # listener that never fires and nothing says why.
+        #
+        # Nine of the names are composed at emit time rather than written
+        # as literals. They are not hand-listed: the gate derives them
+        # from the call sites of the three emitters that compose them, so
+        # a new kind cannot slip past by being dynamic. Its red is
+        # scripts/test-event-vocabulary.mjs, 10 cases, four of which
+        # check that the gate refuses rather than going blind.
+        run: |
+          node scripts/check-event-vocabulary.mjs
+          node scripts/test-event-vocabulary.mjs
+
       - name: What docs/ publishes is what the site declares
         # Owner decision D-24 (2026-11-25, docs/DECISIONS.md), verbatim:
         # "Por ahora seran publicos solo los 9 que enlaza el sitio".

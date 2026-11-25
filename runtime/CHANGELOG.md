@@ -1,5 +1,116 @@
 # Changelog
 
+## 2.8.0 -- 2026-11-25
+
+A MINOR release, and the largest addition of surface the protocol has
+had: **the vocabulary**. Additive throughout -- no canonical role
+changed meaning, no event was renamed, and every spelling that worked
+before still works.
+
+### Why this release exists, measured
+
+Counted on the tree, not read off a document:
+
+| What | Before | After |
+|---|---|---|
+| Roles the normative text declares | 20 | 65 |
+| Distinct roles in use in the tree | 67 | 67 |
+| In use and declared **nowhere** | **52** | **0** |
+| Events the runtime emits | 121 | 121 |
+| Events the normative text names | 16 | **121** |
+| Gates confronting the role registries | 0 | 2 |
+| What `nac3 validate <dir>` said about a role invented at random | `Total findings: 0` | reports it |
+
+The 52 undeclared roles were not cosmetic. `NAC.click()` picks the
+event it waits for from the role on the target, and a role it does not
+know falls back to the `action` family -- so a click on a widget that
+answers with `nac:map:marker_selected` waited five seconds for
+`nac:action:succeeded`, timed out, and reported that **the widget** had
+not acknowledged. The project had already paid that bill twice, for
+`field` in 1.6.4 and for `sort-control` in 1.6.6, and both times fixed
+the one role instead of the class. This release fixes the class.
+
+### Added
+
+- **45 surface roles** (SPEC.md 1.2): maps (3), charts (3), calendar
+  (2), tree (3), timeline (2), carousel (2), live regions (6),
+  overlays (3), value-bearing controls (4), the containers whose
+  controls were already declared (6), identity and interface state
+  (4), and structure (7). Grouped by family, each with what it means
+  and what it emits.
+- **The complete event vocabulary** (SPEC.md 6.4): all 121 events the
+  reference runtime emits, with what each one means, in 23 families.
+  Four duplicate pairs are resolved -- one spelling marked canonical,
+  the other kept emitted -- and the distinction between a *completion*
+  and a *state* is stated once and applied throughout
+  (`nac:carousel:advanced` is a verb finishing;
+  `nac:carousel:slide_changed` is the view moving, which it does on its
+  own when autoplay runs).
+- **12 click completion families** for the clickable surface roles,
+  and **33 more roles declared as having no completion event** (41 in
+  total now) -- the absence is part of the contract, so the timeout
+  message can say which of the two happened instead of blaming the
+  widget. The two maps partition the 65 canonical roles exactly: 24
+  with a completion event, 41 declared without one, nothing in both
+  and nothing in neither, and a gate that refuses any other state.
+- `tab` gained its failure event. `nac:tab:activation_failed` had been
+  emitted since 2.2 and was not in the map, so a click on a tab whose
+  activation was *refused* waited out the full timeout instead of
+  rejecting at once.
+- **`NAC.register_role(name, spec)`** (SPEC.md 1.4) -- the vocabulary
+  becomes extensible from outside the repository, which is the hole
+  the 52 undeclared roles came through. A host declares a role and its
+  completion events; from then on the manifest validator accepts it,
+  `click()` waits for *its* events, and `NAC.roles()` reports where it
+  came from. It refuses to redefine a canonical role or a declared
+  alias, and refuses a second, different definition of the same name.
+- **`NAC.roles()`** and **`NAC.canonical_role(role)`** -- the
+  vocabulary published as data, with the provenance of every word.
+- **The static half of the registry**: `nac3.roles.json`, which
+  `nac3 validate <dir>` reads so a role declared in JavaScript is not
+  reported as unknown by a validator that cannot execute the page.
+  Kept honest in both directions by `role_registration_undeclared`
+  (error) and `role_registration_orphan` (warn).
+- **Two new gates with their red proofs**:
+  `scripts/check-role-registries.mjs` confronts the five places the
+  role vocabulary lives, and `scripts/check-event-vocabulary.mjs`
+  confronts the events the runtime emits against the ones section 6.4
+  names, in both directions.
+
+### Changed
+
+- **7 declared aliases** (SPEC.md 1.5): `treenode`, `timeline-entry`,
+  `input`, `textbox`, `panel`, `fab` and `dropzone` resolve to their
+  canonical roles instead of being treated as unknown. The runtime
+  resolves an alias before anything else looks at a role, so a page
+  written before 2.8 gets the *right* completion event rather than the
+  action fallback.
+- The static lint separates `dom_role_unknown` (this word does not
+  exist) from `dom_role_legacy_spelling` (this word has a canonical
+  form, and here it is). The same split on the manifest side gives
+  `manifest_role_legacy_spelling`.
+- The canonical role table and the alias table are both DERIVED from
+  SPEC.md by `scripts/spec-levels.mjs`. Neither is typed twice.
+
+### Kept, deliberately
+
+- `feedback` is a role, not an alias of `status`. It looked like a
+  second word for the same thing until measurement found
+  `NAC.read_feedback()` -- published since 1.3 -- filtering on it. The
+  same measurement kept `label`, `row`, `toast`, `toast-region` and
+  `banner`, each of which this runtime queries by selector. A role the
+  implementation reads is part of the contract whether the document
+  said so or not.
+- `breadcrumb` and `pagination-control` are **containers**, not rival
+  spellings of `breadcrumb-item` and `pagination-item`. That was
+  measured, not assumed: in this tree `breadcrumb` sits on a `<nav>`
+  and `pagination-control` on the pager's own element.
+- `canvas` is declared as a role **and** declared insufficient: its
+  interior is not in the DOM, so it is reached through the section 15
+  extension contract, which is the door 15.12 assigned to that
+  surface.
+
+
 ## 2.7.0 -- 2026-11-25
 
 A MINOR release, and it carries the work that was staged as 2.6.1 on

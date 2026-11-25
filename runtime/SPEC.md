@@ -1,6 +1,6 @@
 # NAC3 -- Native Agent Contract
 
-**Version:** 2.7.0 (stable -- the v2.5 surface, the v2.6 plugin extension hooks (discovery, self-description, emitter-listen), and the v2.7 authenticity surface: HMAC-verified manifests, dispatch provenance, the probing validator, and the surface doors of 15.12)
+**Version:** 2.8.0 (stable -- the v2.5 surface, the v2.6 plugin extension hooks (discovery, self-description, emitter-listen), the v2.7 authenticity surface (HMAC-verified manifests, dispatch provenance, the probing validator, the surface doors of 15.12, the headless profile) and the v2.8 vocabulary: 45 surface roles, 7 declared aliases, the complete event table of 6.4, and `register_role`)
 **Status:** Stable release. The npm dist-tag `latest` points here; section 9.1 states what that guarantees and what a prerelease does not. This document states its version in exactly one place, the line above. The shipped RFCs and their Layer 2 + Layer 3 evidence are listed in `README.md` and `runtime/CHANGELOG.md`.
 **License:** Apache-2.0
 **Editor:** Yujin (yujin.app)
@@ -32,8 +32,12 @@ system.
 
 ## 1. Roles
 
-Every agent-relevant DOM element carries `data-nac-role`. The
-canonical roles are:
+Every agent-relevant DOM element carries `data-nac-role`.
+
+### 1.1 Core roles
+
+The roles below are the vocabulary the protocol has declared since
+v1.0, plus the additions each row notes:
 
 | Role | Meaning | Example |
 |------|---------|---------|
@@ -58,6 +62,186 @@ canonical roles are:
 | `drop-target` | A place a `draggable` can be dropped (since 1.6.2). | `<ul data-nac-role="drop-target">` |
 | `button` | **Tolerated, not recommended.** A legacy button that only needs to be clickable, with no action contract. The runtime treats it as `action`. Prefer `action` with an explicit `data-nac-action`. | `<button data-nac-role="button">` |
 
+### 1.2 Surface roles (v2.8)
+
+The twenty roles above are the vocabulary the protocol declared
+through v2.7. They are not the vocabulary the protocol *used*:
+measured against this tree on 2026-11-25, **67 distinct roles were
+in use and 52 of them were not declared anywhere** -- not in this
+table, not in the runtime's known-role set, not in the click
+completion map. The runtime already emitted 84 distinct `nac:*`
+events, of which this document named 16.
+
+That gap was not cosmetic. `NAC.click()` picks the event it waits
+for from the role on the target, and a role it does not know falls
+back to the `action` family -- so a click on a widget that answers
+with `nac:map:marker_selected` waited five seconds for
+`nac:action:succeeded`, timed out, and reported that *the widget*
+had not acknowledged. The protocol blamed the page for not speaking
+a word the protocol did not have.
+
+The roles below close that gap. They are **additive**: nothing in
+the table above changed meaning, and section 12 promise 3 (the
+canonical role set never shrinks) holds. Section 1.5 declares the
+seven legacy spellings this tree had grown, each mapped to the
+canonical role it means, so no markup that worked before stops
+working.
+
+**Maps.** The interior of a map is drawn, not marked up. The host
+addresses what it owns; the pixels stay out of reach (section
+15.12).
+
+| Role | Meaning | Example |
+|------|---------|---------|
+| `map` | A map viewport. Its own state (centre, zoom) is readable; its interior is reached through the elements below, never by coordinates in an id. | `<div data-nac-role="map">` |
+| `map-layer` | A layer of a map that can be turned on and off. | `<li data-nac-role="map-layer">` |
+| `map-marker` | A point of interest on a map. | `<button data-nac-role="map-marker">` |
+
+**Charts.** The one family where what an agent needs is to *read*,
+not to press. `chart-series` is the operable part; `chart-point`
+carries the datum and is read-only.
+
+| Role | Meaning | Example |
+|------|---------|---------|
+| `chart` | A chart host. | `<figure data-nac-role="chart">` |
+| `chart-series` | One series of a chart. Clickable: toggling a series is the operation a chart offers. | `<li data-nac-role="chart-series">` |
+| `chart-point` | One datum of a series. Read-only: it is addressable so an agent can read a value it would otherwise have to infer from pixels. | `<circle data-nac-role="chart-point">` |
+
+**Calendar.**
+
+| Role | Meaning | Example |
+|------|---------|---------|
+| `calendar` | A calendar host. Carries its own view state (month / week / day), which changes without any element being operated. | `<div data-nac-role="calendar">` |
+| `calendar-event` | An entry on a calendar. | `<li data-nac-role="calendar-event">` |
+
+**Tree.**
+
+| Role | Meaning | Example |
+|------|---------|---------|
+| `tree` | A tree host. | `<ul data-nac-role="tree">` |
+| `tree-node` | A node of a tree. Its expanded state is `data-nac-state`, not a separate role. | `<li data-nac-role="tree-node">` |
+| `tree-children` | The container holding the children of a `tree-node`. It exists as a role because a collapsed subtree is present in the DOM and not operable, which is exactly what an agent has to be able to tell. | `<ul data-nac-role="tree-children">` |
+
+**Timeline.** A timeline is usually paginated, and that is why its
+load events are normative (section 6.4): an agent that cannot hear
+`nac:timeline:loaded_more` reports the first page as the whole
+record.
+
+| Role | Meaning | Example |
+|------|---------|---------|
+| `timeline` | A chronological feed. | `<ol data-nac-role="timeline">` |
+| `timeline-item` | One entry of a timeline. | `<li data-nac-role="timeline-item">` |
+
+**Carousel.** The only family where the protocol has to talk about
+time: a carousel with autoplay changes without anyone touching it,
+so what an agent read a moment ago can stop being true. Section 6.4
+keeps `nac:carousel:advanced` (the verb completed) distinct from
+`nac:carousel:slide_changed` (the state moved, possibly on its
+own).
+
+| Role | Meaning | Example |
+|------|---------|---------|
+| `carousel` | A slide container that MAY advance on its own. | `<div data-nac-role="carousel">` |
+| `carousel-slide` | One slide of a carousel. | `<li data-nac-role="carousel-slide">` |
+
+**Live regions.** What the agent did not ask for and has to learn
+about anyway. These map one-to-one onto ARIA, which is deliberate:
+`docs/ACCESSIBILITY.md` claims that what makes an interface
+navigable by an agent makes it navigable by a screen reader, and
+this is where that stops being a sentence.
+
+| Role | Meaning | Example |
+|------|---------|---------|
+| `status` | A short statement of current state, replaced in place (ARIA `role="status"`, polite). | `<span data-nac-role="status">` |
+| `log` | An append-only record where new entries arrive at the end (ARIA `role="log"`). | `<div data-nac-role="log">` |
+| `toast` | A transient notification that disappears on its own. Clicking it dismisses it. | `<div data-nac-role="toast">` |
+| `toast-region` | The container a `toast` is appended to. Same element/container pairing as `data-table` and `row`. | `<div data-nac-role="toast-region">` |
+| `banner` | A notification that persists until dismissed. | `<div data-nac-role="banner">` |
+| `feedback` | The outcome of one operation, attached to the control that produced it: a state, a message and an optional error. Narrower than `status` and read by `NAC.read_feedback()`, which is why it is its own role. | `<span data-nac-role="feedback">` |
+
+**Overlays.** An overlay creates the one problem an agent cannot
+work around on its own: what was behind it is still in the DOM and
+is no longer operable. An overlay host SHOULD declare
+`undrivable_until` (section 19.1) on the entries it occludes, so a
+refusal names the gate instead of reporting a hidden element.
+
+| Role | Meaning | Example |
+|------|---------|---------|
+| `modal` | An overlay that occludes the whole surface behind it. `confirm-dialog` is the special case of a modal that asks a confirmation; `modal` is the general one. | `<div data-nac-role="modal">` |
+| `drawer` | An edge-anchored overlay. The only role with an intermediate state of its own (`peek`: partially open, and what is operable in that state is up to the host to declare). | `<aside data-nac-role="drawer">` |
+| `bottom-sheet` | A bottom-anchored overlay. | `<div data-nac-role="bottom-sheet">` |
+
+**Controls whose value is not their text.** A combobox shows
+"Argentina" and sends `AR`; a slider shows a position and sends a
+number. These declare that the field has resolvable options or a
+numeric range, which is what tells an agent to go through
+`NAC.options()` / `NAC.set_options_resolver()` (section 5.1.3)
+instead of typing what it sees.
+
+| Role | Meaning | Example |
+|------|---------|---------|
+| `combobox` | A field whose displayed text is not its value. | `<input data-nac-role="combobox">` |
+| `listbox` | A list of options whose selection is the value. Its children are `option`. | `<ul data-nac-role="listbox">` |
+| `slider` | A continuous value control. | `<input type="range" data-nac-role="slider">` |
+| `richtext` | A rich-text editor. Its operations (format, link, mention) are not value edits and have their own events. | `<div data-nac-role="richtext">` |
+
+**Tabs, steps and accordions: the containers the protocol was
+missing.** Each of these three families declared its *control* and
+not its *content*, so an agent could activate a tab and had no way
+to name what appeared.
+
+| Role | Meaning | Example |
+|------|---------|---------|
+| `tablist` | The container of `tab` controls (ARIA `role="tablist"`). | `<div data-nac-role="tablist">` |
+| `tabpanel` | The content a `tab` reveals (ARIA `role="tabpanel"`). | `<section data-nac-role="tabpanel">` |
+| `stepper` | The container of `step` indicators. | `<ol data-nac-role="stepper">` |
+| `accordion-section` | The content an `accordion-toggle` reveals. | `<section data-nac-role="accordion-section">` |
+
+**Navigation containers.** Measured, not assumed: in this tree
+`breadcrumb` sits on a `<nav>` and `pagination-control` on the
+pager's container, so neither was a rival spelling of
+`breadcrumb-item` / `pagination-item`. They were the containers,
+and the containers were never declared.
+
+| Role | Meaning | Example |
+|------|---------|---------|
+| `breadcrumb` | The container of `breadcrumb-item` hops. | `<nav data-nac-role="breadcrumb">` |
+| `pagination-control` | The container of `pagination-item` controls. | `<div data-nac-role="pagination-control">` |
+
+**Identity, and the state of the interface itself.** The last two
+are the ones that matter most to an agent and were hardest to say:
+the difference between "it has not loaded yet", "there is nothing
+here, and that is not an error" and "it failed" is the difference
+between waiting, moving on, and reporting a problem. None of the
+four is clickable, and none of them is in the click completion map
+-- putting them there would make `click()` promise a completion
+nobody emits.
+
+| Role | Meaning | Example |
+|------|---------|---------|
+| `avatar` | The visual identity of a person or account. Read-only. | `<span data-nac-role="avatar">` |
+| `presence-indicator` | The availability of a person or account. Changes without being operated; its value is in `data-nac-state`. | `<span data-nac-role="presence-indicator">` |
+| `skeleton` | A placeholder standing where real content will be. Means **not loaded yet**, never "empty". | `<div data-nac-role="skeleton">` |
+| `empty-state` | The element shown in place of content when there is none. Means **nothing to show, and this is not an error**. | `<div data-nac-role="empty-state">` |
+
+**Structure.** The last group is the one where the work was mostly
+in what NOT to declare (section 1.5 has the discards). These seven
+stayed because each one is consumed by something: three are queried
+by the reference runtime itself, one is the host of a documented
+verb, and one is the door section 15.12 decided on.
+
+| Role | Meaning | Example |
+|------|---------|---------|
+| `list` | An ordered collection. The host of `NAC.reorder()`, whose completion event is `nac:list:reordered`. | `<ul data-nac-role="list">` |
+| `row` | One row of a `data-table`. Read by the reference runtime to place cell ids. | `<tr data-nac-role="row">` |
+| `menu` | A popup menu. **Not a `navigation` landmark**: a menu is transient and occludes, a landmark is permanent. | `<div data-nac-role="menu">` |
+| `label` | The human name of a control. Read by the reference runtime when deriving a label for an element that has none. | `<span data-nac-role="label">` |
+| `value` | The rendered value of a datum. Read-only, and the reason it exists: a screenless agent (section 19) has no other way to address a number that is only on screen. | `<strong data-nac-role="value">` |
+| `paragraph` | A prose block addressable for reading. Declared for the same reason as `value`: under section 19 reading is a capability, not a side effect of having a screen. | `<p data-nac-role="paragraph">` |
+| `canvas` | A host whose interior is **not in the DOM**. A role is not enough to operate it: its interior is reached through the plugin extension contract of section 15, which is the door section 15.12 assigned to this surface. Declaring `canvas` without that contract would promise what cannot be delivered. | `<div data-nac-role="canvas">` |
+
+### 1.3 Unknown roles
+
 Roles outside this list are reserved for future use. A NAC-strict
 runtime SHOULD reject unknown roles at register-time (v2.2). A
 NAC-permissive runtime MAY treat unknown roles as `action` for
@@ -70,6 +254,119 @@ every role the reference runtime accepts, each flagged with
 reading prose. They agree as of v2.5. Any future divergence is
 visible in that flag rather than hidden in a difference of opinion
 between a document and an implementation.
+
+### 1.4 Registering a role (v2.8)
+
+Sections 1.1 and 1.2 are a **closed** vocabulary, and section 1.3
+says what a runtime does with a word that is not in it. That
+closure is what makes a role worth reading: an agent that meets
+`data-nac-role="action"` knows what it means without asking the
+page.
+
+It also meant that extending the vocabulary required editing this
+document, the reference runtime, the static validator and nine
+translations -- so nobody outside this repository could do it. That
+is not a theoretical limitation. It is the measured cause of the
+fifty-two undeclared roles this release absorbed: somebody needed a
+word, the only door that was open was writing it into the HTML, and
+no rule compared the markup against the vocabulary, so it worked
+for four years.
+
+From v2.8 there is a door:
+
+```js
+NAC.register_role('gantt-bar', {
+  events:    ['nac:gantt:bar_moved'],  // its completion event
+  describes: 'one bar of a Gantt chart',
+  plugin:    'scheduling'
+});
+```
+
+From that call on, within that page: the manifest validator accepts
+the role instead of reporting `manifest_role_unknown`,
+`NAC.click()` waits for `nac:gantt:bar_moved` instead of falling
+back to the `action` family and timing out, and `NAC.roles()`
+reports the role with `source: "registered"` so a consumer can
+always tell which half of the contract a word came from.
+
+A registration is refused, by throwing, when the name is a
+canonical role (a page does not get to redefine `action`: an agent
+that trusted the protocol's meaning would be reading a different
+contract on every page), when it is a declared alias of section
+1.5, when the name is not `^[a-z][a-z0-9-]*$`, or when a completion
+event is not a `nac:` name. Registering the same role twice with
+the same definition is idempotent -- a page that registers on every
+render must not fail on the second one. Registering it with a
+*different* definition throws, because two definitions of one word
+is the drift this registry exists to prevent.
+
+**The static half, and why it is not optional.** A registered role
+exists only while the page is loaded, and `npx nac3 lint` runs with
+no page: it reads files. A role declared in JavaScript is invisible
+to it, so the lint would report a page as wrong for using a role
+that page itself declares. Making the lint execute the page it is
+validating is not an option -- a validator that runs its subject
+has stopped being one. So a page that registers roles declares them
+a second time, in a `nac3.roles.json` the lint can read:
+
+```json
+{
+  "roles": [
+    { "role": "gantt-bar",
+      "events": ["nac:gantt:bar_moved"],
+      "describes": "one bar of a Gantt chart" }
+  ]
+}
+```
+
+Two declarations of one fact is exactly the producer/consumer
+asymmetry the rest of this release spent its time removing, so it
+is not left to good intentions: the lint reports
+`role_registration_undeclared` when a page calls `register_role`
+for a role its `nac3.roles.json` does not carry, and
+`role_registration_orphan` in the other direction. A registered
+role is **page-scoped**: it is not a proposal to add a word to this
+document, and it carries none of the stability guarantees of
+section 12.
+
+
+---
+
+## 1.5 Declared aliases
+
+Seven spellings were in use in this tree for roles that already had
+a name, or for concepts that are not roles. They are declared here
+rather than deleted, for the reason section 12 gives: a spelling
+that ever worked keeps working. The runtime resolves an alias to
+its canonical role before anything else looks at it; the static
+lint reports `dom_role_legacy_spelling` (severity `warn`) so a tree
+can be migrated deliberately instead of all at once.
+
+| Spelling in use | Canonical role | Why it is not its own role |
+|-----------------|----------------|----------------------------|
+| `treenode` | `tree-node` | Every multi-word canonical role in section 1 is hyphenated (`breadcrumb-item`, `accordion-toggle`, `sort-control`, `data-table`, `drop-target`). The unhyphenated spelling was the odd one out, not a different concept. |
+| `timeline-entry` | `timeline-item` | The `-item` suffix is already canonical twice (`breadcrumb-item`, `pagination-item`). One suffix for "one of these", not two. |
+| `input` | `field` | `field` is the canonical role for anything the user types or toggles, and has been since v1.0. |
+| `textbox` | `field` | Same. The ARIA role name is `textbox`; the NAC3 role name is `field`, and section 1 is the authority on NAC3 role names. |
+| `panel` | `region` | A nameable area inside a section is a `region`. `panel` was a second word for it. |
+| `fab` | `action` | A floating action button is a button. Where it floats is presentation; the contract is `action`. |
+| `dropzone` | `drop-target` | `drop-target` has been canonical since 1.6.2 and is what `NAC.drag_drop()` resolves. |
+
+Two candidates were **rejected as aliases and kept as roles**.
+`label` It looked like presentation, and then measurement showed
+the reference runtime queries `[data-nac-role="label"]` to derive a
+name for an element that has none. A role the implementation reads
+is part of the contract whether the document says so or not, which
+is rule 10 of `docs/WORKING_AGREEMENT.md` applied to a role instead
+of a sentence. The same measurement kept `row`, `toast`,
+`toast-region` and `banner`.
+
+Four concepts were discarded outright rather than aliased, because
+nothing in the tree used them and inventing a role for them would
+have been the opposite of this work: a pixel, a coordinate, a
+viewport offset and a frame are **arguments**, not names. Section
+15.12 already decided that: an instant, a coordinate or an area
+travels as an argument to a verb and never as part of an id.
 
 ---
 
@@ -1040,6 +1337,49 @@ Every action emits a deterministic completion event. The runtime's
 | `sort-control` | `nac:table:sort_changed` | -- |
 | `filter-control` | `nac:table:filter_changed` | -- |
 
+| `map-layer` | `nac:map:layer_toggled` | -- |
+| `map-marker` | `nac:map:marker_selected` | -- |
+| `chart-series` | `nac:chart:series_toggled` | -- |
+| `calendar-event` | `nac:calendar:event_selected` | -- |
+| `tree-node` | `nac:tree:selected` | -- |
+| `carousel-slide` | `nac:carousel:slide_changed` | -- |
+| `toast` | `nac:toast:dismissed` | -- |
+| `banner` | `nac:banner:dismissed` | -- |
+| `combobox` | `nac:field:changed` | -- |
+| `listbox` | `nac:field:changed` | -- |
+| `slider` | `nac:slider:value_changed` | -- |
+| `richtext` | `nac:richtext:format_applied` | -- |
+
+The `tab` row above gained its failure event in v2.8:
+`nac:tab:activation_failed` existed in the runtime from v2.2 and was
+not in this table, so `NAC.click()` on a tab whose activation was
+refused waited out its full timeout instead of rejecting at once.
+
+**The forty roles with no completion event of their own.** They are
+listed because the absence is part of the contract, not an
+oversight: `plugin`, `section`, `region`, `navigation`,
+`data-table`, `confirm-dialog`, `draggable`, `drop-target`, `map`,
+`chart`, `chart-point`, `calendar`, `tree`, `tree-children`,
+`timeline`, `timeline-item`, `carousel`, `status`, `log`,
+`toast-region`, `modal`, `drawer`, `bottom-sheet`, `tablist`,
+`tabpanel`, `stepper`, `accordion-section`, `breadcrumb`,
+`pagination-control`, `avatar`, `presence-indicator`, `skeleton`,
+`empty-state`, `list`, `row`, `menu`, `label`, `value`, `paragraph`
+and `canvas`.
+
+Four of those are structural hosts, two are driven by
+`NAC.drag_drop()` rather than by a click, and the rest are
+read-only or are containers whose control carries the event. What
+`NAC.click()` does with them has not changed: it clicks, and it
+still listens for the `action` family, because a host is free to
+make a region clickable and emit `nac:action:succeeded`. What
+changed in v2.7 is that the timeout says which of the two happened
+instead of blaming the widget, and what changed in v2.8 is that
+the list above is complete -- before it, a click on any of the
+twenty-eight roles added in v2.8 fell through to the `action`
+family indistinguishably from a role nobody had thought about.
+
+
 ### 6.1 Event detail shape
 
 Every event detail carries the canonical id field plus `plugin`:
@@ -1085,6 +1425,315 @@ needs to know when the **side effect completed**, not when the
 click started. Hence the separate event family.
 
 ---
+
+### 6.4 The complete event vocabulary (v2.8)
+
+Through v2.7 this document named **16** events and the reference
+runtime emitted **121**. The other 105 were signals the system
+produced that no consumer could learn about by reading the
+specification -- only by reading the implementation, which is the
+one thing a protocol exists to make unnecessary.
+
+The tables below are the whole vocabulary. They are normative in
+the same sense as section 1: an event the reference runtime emits
+and this section does not name is a defect, and
+`scripts/check-event-vocabulary.mjs` refuses the build when that
+happens -- in both directions, so a name retired from the code
+cannot be left declared here either.
+
+Three conventions, stated once because they recur:
+
+- **A completion is not a state.** `nac:carousel:advanced` says a
+  verb finished; `nac:carousel:slide_changed` says the view moved,
+  and it fires on its own when autoplay runs. Only the first is
+  something an agent can wait for.
+- **Four pairs are duplicates, kept on purpose.** Each pair below
+  marks one spelling **canonical** and keeps the other emitted,
+  because both shipped and a listener may be bound to either.
+  Section 12 promise 2 is why they are not deleted.
+- **A two-segment name is not a family member.** It is about the
+  runtime or the page rather than about one element, so it has no
+  family to belong to.
+
+**`action` -- the default contract**
+
+The family every `action` and `button` answers with. `requested` and `dispatching` are the two halves of the call leaving; `succeeded` and `failed` are the effect landing. A host that emits `nac:action:confirmed` has resolved a confirmation gate (section 5.1.4).
+
+| Event | What it means |
+|-------|---------------|
+| `nac:action:requested` | A verb was asked for. Emitted before any effect; this is where a host validates a payload. |
+| `nac:action:dispatching` | The request passed validation and is on its way to the host handler. |
+| `nac:action:succeeded` | The effect happened. The completion event of `action` and `button`. |
+| `nac:action:failed` | The effect did not happen. Carries the reason. |
+| `nac:action:confirmed` | A confirmation gate in front of an action was resolved affirmatively. |
+
+**`command` -- what the runtime itself refused**
+
+These do not come from a widget: the runtime emits them about its own verbs, so a silent miss can be heard instead of only thrown (v1.8).
+
+| Event | What it means |
+|-------|---------------|
+| `nac:command_pending` | A verb was accepted and has not resolved yet. |
+| `nac:command_done` | A verb resolved. |
+| `nac:command_failed` | A verb rejected after reaching its target. |
+| `nac:command_rejected` | A verb was refused before reaching a target (not found, hidden, disabled, gated). |
+| `nac:command:failed` | The three-segment spelling of `nac:command_failed`, emitted alongside it since v1.8 for listeners that filter by family. |
+| `nac:command:rejected` | The three-segment spelling of `nac:command_rejected`. |
+
+**`field` and value controls**
+
+One event for a value change, whatever the control. A `slider` has its own because the value is continuous and the host may coalesce.
+
+| Event | What it means |
+|-------|---------------|
+| `nac:field:changed` | The value of a `field`, `option`, `combobox` or `listbox` changed. |
+| `nac:slider:value_changed` | The value of a `slider` changed. |
+| `nac:tags:added` | A tag was added to a multi-value field. |
+| `nac:tags:removed` | A tag was removed from a multi-value field. |
+
+**`richtext` -- editing that is not a value change**
+
+Formatting is not typing: the document changed shape, not content. `format_applied` is the canonical completion of a `richtext` click; `formatted` is kept because it shipped first and a listener may be bound to it.
+
+| Event | What it means |
+|-------|---------------|
+| `nac:richtext:format_applied` | A formatting operation completed. **Canonical.** |
+| `nac:richtext:formatted` | Deprecated spelling of `format_applied`, still emitted. |
+| `nac:richtext:link_inserted` | A link was inserted. |
+| `nac:richtext:mention_picked` | A mention was chosen from the editor picker. This is an option resolution happening while typing (section 5.1.3). |
+
+**`tab`, `step`, `accordion` and `section` -- progressive disclosure**
+
+The three families whose control was declared and whose content was not until v2.8. `section:reached` is the only one that fires without anybody operating anything: it means a scroll brought a landmark into view.
+
+| Event | What it means |
+|-------|---------------|
+| `nac:tab:activated` | A tab was activated. The completion event of `tab`. |
+| `nac:tab:changed` | The active tab of a `tablist` changed, including when the host changed it on its own. |
+| `nac:tab:activation_failed` | A tab refused activation. The failure event of `tab`. |
+| `nac:step:advanced` | A wizard moved forward. |
+| `nac:step:back` | A wizard moved backward. |
+| `nac:step:completed` | The last step of a `stepper` was completed. |
+| `nac:accordion:expanded` | An `accordion-section` opened. |
+| `nac:accordion:collapsed` | An `accordion-section` closed. |
+| `nac:section:expanded` | A collapsible `section` opened. |
+| `nac:section:collapsed` | A collapsible `section` closed. |
+| `nac:section:reached` | A `section` came into view. State, not a completion: nobody asked for it. |
+
+**`table` and `dt` -- the data-table surface**
+
+`nac:table:*` are the three completions a column header or pager produces. The eleven `nac:dt:*` are the editable-table surface of 2.1 and are about the *model*, not about a click: an agent that edits a cell has to be able to tell a validated edit from a committed one.
+
+| Event | What it means |
+|-------|---------------|
+| `nac:table:sort_changed` | A column sort changed. The completion event of `sort-control`. |
+| `nac:table:filter_changed` | A column filter changed. The completion event of `filter-control`. |
+| `nac:table:page_changed` | The page of a paginated table changed. The completion event of `pagination-item`. |
+| `nac:dt:registered` | A data table was registered with the runtime. |
+| `nac:dt:unregistered` | A data table was removed. |
+| `nac:dt:cell_edited` | A cell took a new value in the edit buffer. Not yet committed. |
+| `nac:dt:validation_failed` | An edit was rejected by the table validator; the buffer still holds the old value. |
+| `nac:dt:committed` | The edit buffer was written through. |
+| `nac:dt:discarded` | The edit buffer was dropped without writing. |
+| `nac:dt:row_added` | A row was added. |
+| `nac:dt:row_removed` | A row was removed. |
+| `nac:dt:selection_changed` | The selected rows changed. |
+| `nac:dt:aggregate_changed` | A footer aggregate recomputed. |
+| `nac:dt:matrix_cell_set` | A cell of a matrix-shaped table took a value. |
+
+**`map` -- six events for a surface with no DOM inside**
+
+`marker_selected` is the canonical completion of a click on a `map-marker`; `marker_clicked` is kept because it shipped first. `moved` and `zoom_changed` are state and arrive without anybody operating an element, which is why an agent must not treat two reads of a map as comparable (section 15.12).
+
+| Event | What it means |
+|-------|---------------|
+| `nac:map:marker_selected` | A marker became the selection. **Canonical** completion of `map-marker`. |
+| `nac:map:marker_clicked` | Deprecated spelling of `marker_selected`, still emitted. |
+| `nac:map:layer_toggled` | A `map-layer` was turned on or off. Completion of `map-layer`. |
+| `nac:map:focused` | The map centred on something it was asked to focus. |
+| `nac:map:moved` | The viewport moved. State. |
+| `nac:map:zoom_changed` | The zoom level changed. State. |
+
+**`chart` -- reading, not pressing**
+
+| Event | What it means |
+|-------|---------------|
+| `nac:chart:series_toggled` | A `chart-series` was shown or hidden. Completion of `chart-series`. |
+| `nac:chart:filtered` | The chart data was filtered. |
+| `nac:chart:data_loaded` | New data arrived. Every `chart-point` read before this event is stale. |
+
+**`calendar`**
+
+Same shape as the map: a duplicated pair, and one event that is about the whole view rather than about an element.
+
+| Event | What it means |
+|-------|---------------|
+| `nac:calendar:event_selected` | A `calendar-event` became the selection. **Canonical** completion of `calendar-event`. |
+| `nac:calendar:event_clicked` | Deprecated spelling of `event_selected`, still emitted. |
+| `nac:calendar:date_selected` | A date was selected. |
+| `nac:calendar:view_changed` | The calendar changed view (month / week / day). State of the `calendar`, not of an element. |
+
+**`tree`**
+
+`invalidated` is the one that is easy to get wrong: it is a cache invalidation, not a success. An agent that reads it as a completion believes something finished that never started.
+
+| Event | What it means |
+|-------|---------------|
+| `nac:tree:selected` | A `tree-node` became the selection. Completion of `tree-node`. |
+| `nac:tree:expanded` | A node opened; its `tree-children` is now operable. |
+| `nac:tree:collapsed` | A node closed; its `tree-children` is in the DOM and not operable. |
+| `nac:tree:invalidated` | The cached shape of the tree is no longer valid. **Not a completion.** |
+
+**`timeline` -- the two events that stop an agent from reporting a page as the whole record**
+
+| Event | What it means |
+|-------|---------------|
+| `nac:timeline:loaded` | The first page of a timeline arrived. |
+| `nac:timeline:loaded_more` | A further page arrived. While this can still fire, the record is incomplete. |
+
+**`carousel` -- the one family where the protocol talks about time**
+
+`advanced` and `slide_changed` are not the same event with two names, and this is the distinction that makes the pair worth keeping: one is *the verb completed*, the other is *the state moved*, and the state moves on its own when autoplay is running.
+
+| Event | What it means |
+|-------|---------------|
+| `nac:carousel:advanced` | A carousel advanced because it was asked to. The verb completed. |
+| `nac:carousel:slide_changed` | The visible slide changed, including on its own. Completion of `carousel-slide`. |
+| `nac:carousel:autoplay_paused` | Autoplay stopped. From here a read of the carousel stays true. |
+| `nac:carousel:autoplay_resumed` | Autoplay started again. From here it does not. |
+
+**`toast`, `banner` -- what the agent did not ask for**
+
+`shown` is the canonical appearance; `fired` is kept because it shipped first and is emitted at call time rather than at paint time.
+
+| Event | What it means |
+|-------|---------------|
+| `nac:toast:shown` | A `toast` appeared. **Canonical.** |
+| `nac:toast:fired` | A toast was requested. Deprecated as the appearance signal, still emitted. |
+| `nac:toast:dismissed` | A toast went away, by click or by timeout. Completion of `toast`. |
+| `nac:banner:dismissed` | A `banner` was dismissed. Completion of `banner`. |
+
+**`drawer`, `editor`, `plugin` -- containers opening and closing**
+
+`nac:drawer:peek` is the only intermediate container state in the protocol: neither open nor closed. What is operable in that state is for the host to declare, with `undrivable_until` (section 19.1).
+
+| Event | What it means |
+|-------|---------------|
+| `nac:drawer:opened` | A `drawer` opened. |
+| `nac:drawer:closed` | A `drawer` closed. |
+| `nac:drawer:peek` | A drawer is partially open. |
+| `nac:editor:opened` | The field editor of section 5.1.3 opened. |
+| `nac:editor:closed` | The field editor closed. |
+| `nac:plugin:opened` | A plugin surface opened. |
+| `nac:plugin:closed` | A plugin surface closed. |
+| `nac:plugin:minimized` | A plugin surface was minimized. |
+| `nac:plugin:maximized` | A plugin surface was maximized. |
+| `nac:plugin:restored` | A plugin surface returned to its previous size. |
+| `nac:plugin:reset` | A plugin surface was reset to its initial state. |
+| `nac:plugin:invalidated` | A plugin surface declared its cached description stale. |
+| `nac:plugin:invoked` | A section 15 primitive was invoked on a registered plugin. |
+| `nac:plugin:read` | A section 15 `read` resolved. |
+| `nac:plugin:event` | A section 15 `subscribe` delivered an event. |
+
+The last three are composed at emit time (`'nac:plugin:' + kind`)
+rather than written as literals, so a scan of the runtime's string
+constants cannot see them. `scripts/check-event-vocabulary.mjs`
+carries them as three declared exceptions with that reason written
+next to each, which is the only honest way to keep a mechanical
+gate over a dynamic name.
+
+**`confirm` -- the gate in front of a destructive action**
+
+| Event | What it means |
+|-------|---------------|
+| `nac:confirm:requested` | A confirmation was asked for; a `confirm-dialog` is now the surface. |
+| `nac:confirm:confirmed` | The affirmative branch was taken. |
+| `nac:confirm:cancelled` | The negative branch was taken. Failure event of `confirm-button`. |
+| `nac:confirm:resolved` | The gate closed, either way. Completion of `confirm-button`. |
+| `nac:action:confirm:requested` | A confirmation gate opened in front of a named action (v1.9 family, four segments). |
+| `nac:action:confirm:granted` | The gate was granted. |
+| `nac:action:confirm:denied` | The gate was denied. |
+
+**`drag` -- the four events of `NAC.drag_drop()`**
+
+The verb has been documented since 1.6.2 and its events were not. All four are about the same gesture and only the last two are terminal.
+
+| Event | What it means |
+|-------|---------------|
+| `nac:drag:started` | A `draggable` was picked up. |
+| `nac:drag:over` | The pointer is over a `drop-target` that would accept the drop. |
+| `nac:drag:dropped` | The drop happened. Terminal. |
+| `nac:drag:cancelled` | The gesture ended with no drop. Terminal. |
+
+**`list` -- the event of `NAC.reorder()`**
+
+| Event | What it means |
+|-------|---------------|
+| `nac:list:reordered` | A `list` took a new order. Carries the index that was actually applied, which is not necessarily the one asked for (section 5.1). |
+
+**Navigation and focus**
+
+| Event | What it means |
+|-------|---------------|
+| `nac:breadcrumb:navigated` | A `breadcrumb-item` was followed. Completion of `breadcrumb-item`. |
+| `nac:focus:moved` | The runtime moved focus (section 17). |
+| `nac:state:changed` | A `data-nac-state` value changed on an addressable element. |
+| `nac:mode:requested` | A host-defined mode change was asked for. |
+| `nac:authority:requested` | An elevated-authority step was asked for (section 5.1.7). |
+| `nac:authority:granted` | The scope was granted. A granted `high` satisfies `medium` and `low`; a granted `low` satisfies neither of the higher two. |
+| `nac:authority:denied` | The scope was refused. |
+| `nac:authority:revoked` | A previously granted scope was withdrawn. Idempotent: revoking what was never granted emits nothing. |
+| `nac:authority:expired` | A granted scope reached its time limit. This one arrives without anybody doing anything, so an agent that cached a capability has to listen for it. |
+
+**Lifecycle of the runtime itself**
+
+Two-segment names, and that is deliberate: they are not about any element, so there is no family to put them in.
+
+| Event | What it means |
+|-------|---------------|
+| `nac:installed` | The runtime installed on the page. |
+| `nac:v2_installed` | The v2 extension module installed. |
+| `nac:registered` | A manifest was registered. |
+| `nac:locale_changed` | The active locale changed (section 4.3). |
+| `nac:role_registered` | A host declared a page-scoped role with `NAC.register_role()` (section 1.4). From this event on, that role resolves. |
+| `nac:source_changed` | The provenance source for synthetic actions changed (section 15.7). |
+| `nac:fatal` | The runtime reached a state it will not continue from. |
+
+**Resolution warnings -- the protocol telling on the page**
+
+These are the ones a conformance run should be read against: each one is the runtime saying it could answer, and that the answer rested on something the page should fix.
+
+| Event | What it means |
+|-------|---------------|
+| `nac:duplicate_warn` | Two elements carried the same `data-nac-id`; the first in document order was used. |
+| `nac:depth_warn` | Resolution crossed more nesting levels than the protocol expects. |
+| `nac:disambiguation_requested` | A name matched more than one element and the runtime refused to choose (section 5.4). |
+| `nac:autoregister_orphan_warn` | An element was auto-registered because no manifest claimed it. |
+| `nac:adopt_failed` | An element could not be adopted into a manifest. |
+| `nac:i18n_skipped` | A label was not translated because its catalogue entry was missing (section 4.3). |
+| `nac:virtual_resolver_slow` | A virtualised-surface resolver took longer than its budget (section 15.12). |
+
+**Shadow DOM**
+
+| Event | What it means |
+|-------|---------------|
+| `nac:shadow_blocked` | Resolution stopped at a closed shadow root that had not volunteered exposure (section 5.1.6). |
+| `nac:shadow_depth_exceeded` | Shadow nesting went past the configured limit. |
+| `nac:shadow_protocol_violation` | A shadow root exposed something the protocol does not allow. |
+
+**Cross-frame**
+
+Seven events for one question -- is the document in that frame speaking this protocol, and can its claims be trusted (section 7).
+
+| Event | What it means |
+|-------|---------------|
+| `nac:iframe_describe_received` | A framed document answered a description request. |
+| `nac:iframe_handshake_timeout` | A framed document did not answer in time. |
+| `nac:iframe_version_mismatch` | A framed document runs a different protocol version. |
+| `nac:iframe_untrusted` | A message arrived from an origin that is not on the trust list. |
+| `nac:iframe_signature_missing` | A framed claim arrived unsigned where a signature is required. |
+| `nac:iframe_signature_invalid` | A framed claim arrived with a signature that did not verify. |
+| `nac:iframe_no_secret_at_nac3` | A signature could not be checked because no secret was registered. |
 
 ## 7. Provenance
 

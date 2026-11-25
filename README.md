@@ -4,8 +4,8 @@
 > agents, voice runners, RPA bots, and accessibility tools --
 > without per-app glue code.
 
-[![Status: stable](https://img.shields.io/badge/status-2.7.0_stable-green)](https://yujin.app/nac-spec/)
-[![Spec: v2.7](https://img.shields.io/badge/spec-v2.7-blue)](SPEC.md)
+[![Status: stable](https://img.shields.io/badge/status-2.8.0_stable-green)](https://yujin.app/nac-spec/)
+[![Spec: v2.8](https://img.shields.io/badge/spec-v2.8-blue)](SPEC.md)
 [![License: Apache 2.0](https://img.shields.io/badge/license-Apache--2.0-green)](LICENSE)
 [![npm: @nac3/runtime](https://img.shields.io/npm/v/@nac3/runtime?label=npm)](https://www.npmjs.com/package/@nac3/runtime)
 [![Tests: passing](https://img.shields.io/badge/tests-1048_passing-success)](runtime/test/)

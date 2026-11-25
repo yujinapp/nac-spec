@@ -45,3 +45,8 @@ docs/internal/
 # its only producer is that script.
 _deploy_docs.filter
 _htaccess_probe/
+
+# Scratch directory for the one-off edit scripts a session writes to patch
+# this tree (the 2.8.0 vocabulary pass used it heavily). Never committed:
+# a throwaway script that survives reads like a tool nobody maintains.
+.tmpwork/

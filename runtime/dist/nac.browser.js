@@ -6,7 +6,7 @@
    =====================================================================
 
    AUTHORITATIVE VERSION CONSTANT: see the global.NAC export at the
-   bottom of this file. `version: '2.7.0', spec_version: '2.7'`
+   bottom of this file. `version: '2.8.0', spec_version: '2.8'`
    is the normative declaration. The dated changelog sections below are
    historical notes; if they ever drift from the export, the export
    wins.
@@ -1738,8 +1738,108 @@
     'draggable', 'drop-target',
     /* Tolerated for legacy buttons that just need to be clickable
        without contract. Falls back to action behaviour at runtime. */
-    'button'
+    'button',
+
+    /* ---- v2.8.0: the surface vocabulary (SPEC.md 1.2) ------------
+       THE DEFECT THIS CLOSES. Measured on this tree on 2026-11-25:
+       the normative table declared 20 roles, the tree USED 67, and
+       52 of those were declared nowhere -- not here, not in the
+       spec table, not in the click completion map. Every one of
+       them had been written into a page by somebody who needed the
+       word, and the protocol's answer was to treat it as `action`
+       and wait five seconds for an event that role never emits.
+
+       This Set is the runtime's half of the contract and section 1
+       of SPEC.md is the document's half. They are hand-written in
+       two places on purpose -- the runtime must refuse an unknown
+       role with no network and no spec file at hand -- and from
+       2.8.0 scripts/check-role-registries.mjs refuses the build
+       when the two halves disagree. Before that gate existed the
+       two lists had already drifted once (the spec table carried
+       draggable / drop-target for four minor versions while the
+       lint's copy did not), so this is not a hypothetical. */
+
+    /* Maps. The interior is drawn, not marked up. */
+    'map', 'map-layer', 'map-marker',
+    /* Charts: chart-series is the operable part, chart-point the
+       readable one. */
+    'chart', 'chart-series', 'chart-point',
+    'calendar', 'calendar-event',
+    /* tree-children exists as a role because a collapsed subtree is
+       IN the DOM and not operable, and that is the distinction an
+       agent has to be able to make. */
+    'tree', 'tree-node', 'tree-children',
+    'timeline', 'timeline-item',
+    'carousel', 'carousel-slide',
+    /* Live regions. One-to-one with ARIA on purpose. `feedback` is
+       narrower than `status` and is what NAC.read_feedback() reads. */
+    'status', 'log', 'toast', 'toast-region', 'banner', 'feedback',
+    /* Overlays. `modal` is the general case of `confirm-dialog`. */
+    'modal', 'drawer', 'bottom-sheet',
+    /* Controls whose value is not their text: these are what tell an
+       agent to resolve through options() instead of typing. */
+    'combobox', 'listbox', 'slider', 'richtext',
+    /* The containers of controls that were already declared. */
+    'tablist', 'tabpanel', 'stepper', 'accordion-section',
+    'breadcrumb', 'pagination-control',
+    /* Identity, and the state of the interface itself. `skeleton`
+       means NOT LOADED YET and `empty-state` means NOTHING HERE,
+       AND THAT IS NOT AN ERROR -- the difference between waiting,
+       moving on, and reporting a problem. */
+    'avatar', 'presence-indicator', 'skeleton', 'empty-state',
+    /* Structure. Every one of these is consumed by something: three
+       are queried by this runtime, `list` hosts reorder(), and
+       `canvas` is the door section 15.12 assigned to that surface. */
+    'list', 'row', 'menu', 'label', 'value', 'paragraph', 'canvas'
   ]);
+
+  /* ---- Declared aliases (SPEC.md 1.5) ---------------------------
+     Seven spellings this tree had grown for roles that already had a
+     name. They are RESOLVED, not rejected: a spelling that ever
+     worked keeps working (section 12 promise 2), and the migration
+     of a tree is a decision its owner makes one page at a time, not
+     something an upgrade imposes.
+
+     Resolution happens in _canonicalRole() below, before anything
+     else in the runtime looks at a role -- so an alias reaches the
+     known-role check, the click completion map and the manifest
+     validator already spelled canonically. The static lint reports
+     them as `dom_role_legacy_spelling` at severity warn, which is
+     how a tree gets migrated deliberately.
+
+     NOT in this table, measured and kept as roles of their own:
+     `feedback` (NAC.read_feedback() filters on it), `label`, `row`,
+     `toast`, `toast-region` and `banner` (this runtime queries each
+     of them by selector). A role the implementation reads is part
+     of the contract whether the document said so or not. */
+  const _ROLE_ALIASES = {
+    'treenode':       'tree-node',
+    'timeline-entry': 'timeline-item',
+    'input':          'field',
+    'textbox':        'field',
+    'panel':          'region',
+    'fab':            'action',
+    'dropzone':       'drop-target'
+  };
+
+  /* Roles registered at runtime by a host (NAC.register_role, v2.8).
+     Kept apart from _KNOWN_ROLES_V22 so introspection can always
+     say which half of the vocabulary a role came from: the protocol
+     or this page. */
+  const _REGISTERED_ROLES = new Map();
+
+  function _canonicalRole(role) {
+    if (!role) return role;
+    const r = String(role);
+    return Object.prototype.hasOwnProperty.call(_ROLE_ALIASES, r)
+      ? _ROLE_ALIASES[r]
+      : r;
+  }
+
+  function _roleIsKnown(role) {
+    const r = _canonicalRole(role);
+    return _KNOWN_ROLES_V22.has(r) || _REGISTERED_ROLES.has(r);
+  }
 
   function _v22Emit(severity, code, nac_id, message, detail) {
     const fn = severity === 'error'
@@ -1764,7 +1864,7 @@
       if (!id) return; /* spec-level error caught elsewhere */
 
       /* Check 1: role enumeration. */
-      if (role && !_KNOWN_ROLES_V22.has(role)) {
+      if (role && !_roleIsKnown(role)) {
         findings.push({
           code: 'manifest_role_unknown',
           nac_id: id,
@@ -1772,6 +1872,26 @@
                    '". Known roles: ' + Array.from(_KNOWN_ROLES_V22).join(', '),
           detail: { plugin: slug, source: source, role: role }
         });
+      }
+      /* v2.8.0: a declared alias (SPEC.md 1.5) is legal, and is
+         REPORTED WITHOUT JOINING `findings` -- emitted straight at
+         warn severity instead.
+
+         That distinction is the whole point, and the first draft of
+         this block got it wrong: every entry of `findings` is emitted
+         as an error AND makes register() throw under
+         STRICT_VALIDATION, which has been the default since 2.3. So
+         pushing this one would have meant that a page using a spelling
+         v2.8 declares legal stops registering at all on upgrade --
+         breaking exactly the adopter the alias table exists to
+         protect, in the same release that promised not to. The suite
+         that caught it is runtime/test/role-vocabulary.mjs. */
+      if (role && role !== _canonicalRole(role)) {
+        _v22Emit('warn', 'manifest_role_legacy_spelling', id,
+          'plugin "' + slug + '" id="' + id + '" uses the legacy role spelling "' +
+          role + '"; the canonical role is "' + _canonicalRole(role) +
+          '" (SPEC.md 1.5). The alias resolves, so nothing is broken today.',
+          { plugin: slug, source: source, role: role, canonical: _canonicalRole(role) });
       }
 
       /* Check 2: tab-id naming convention -- id like "tab.X" MUST
@@ -2781,7 +2901,14 @@
 
      Provenance on document:
        nac:authority:requested / :granted / :denied / :revoked / :expired
-       nac:action:confirmed / :rejected */
+       nac:action:confirmed
+
+     (2.8.0: this comment used to name `nac:action:rejected` as well.
+     No call site produces it -- the comment was the only place that
+     name existed, which is the same defect as an event the spec names
+     and the runtime never emits, one layer in. Found by
+     scripts/check-event-vocabulary.mjs, which now refuses both
+     directions.) */
 
   const _V25_SCOPE_RANK = { low: 1, medium: 2, high: 3 };
   const _v25_authority_grants = new Map();
@@ -3237,6 +3364,152 @@
       });
   }
 
+  /* ---- NAC.register_role(name, spec) (v2.8.0, SPEC.md 1.4) ------
+     THE PROBLEM THIS SOLVES. The nineteen pieces of work that built
+     the v2.8 vocabulary all shared one assumption: that adding a
+     role means editing the protocol. Six layers, two of them
+     published, one of them in nine languages. That is why the 52
+     undeclared roles of 2026-11-25 existed at all -- somebody
+     needed a word, the only door open was writing it into the HTML
+     and hoping nobody looked, and for four years nobody did,
+     because no rule compared the markup against the vocabulary.
+
+     So the vocabulary gets a door. A host declares a role at
+     runtime, with the completion events it answers with, and from
+     that moment:
+       - the manifest validator accepts it instead of reporting
+         manifest_role_unknown,
+       - click() waits for ITS events instead of falling back to the
+         action family and timing out at five seconds,
+       - describe() / roles() report where it came from.
+
+     THE HARD PART, and how it is answered. A registered role exists
+     only while the page is loaded, and the static lint runs with no
+     page -- reading files. A role registered in JavaScript is
+     invisible to it, so the lint would report a page as wrong for
+     using a role that page itself declares. The answer is NOT to
+     make the lint execute the page (a validator that runs the code
+     it is validating has stopped being a validator). It is a second
+     declaration the lint CAN read: a `nac3.roles.json` next to the
+     markup, with the same shape as this argument. Two declarations
+     of one fact is exactly the producer/consumer asymmetry this
+     release spent its time removing, so it is not left to good
+     intentions: `npx nac3 lint` reports role_registration_undeclared
+     when a page calls register_role for a role its
+     nac3.roles.json does not carry, and role_registration_orphan in
+     the other direction.
+
+     WHAT IT REFUSES, and why each refusal is not negotiable:
+       - a canonical role (SPEC.md 1.1 / 1.2). A page cannot
+         redefine `action`: an agent that trusted the protocol's
+         meaning of a canonical role would be reading a different
+         contract on every page. This is the whole value of a closed
+         vocabulary and a registry does not get to open it.
+       - a declared alias (SPEC.md 1.5). Same reason, one level down.
+       - a name that is not /^[a-z][a-z0-9-]*$/. Ids are opaque and
+         roles are not: a role is compared, printed and published.
+       - an event name that is not `nac:*`. A completion event that
+         does not belong to this protocol cannot be waited for by
+         anything that speaks it.
+     Re-registering the SAME role with the SAME spec is idempotent
+     and returns ok -- a page that registers on every render must not
+     fail on the second one. Re-registering with a DIFFERENT spec
+     throws: that is the one case where silence would leave two
+     meanings for one word, which is where this release started. */
+  function register_role(name, spec) {
+    const raw = String(name == null ? '' : name);
+    if (!/^[a-z][a-z0-9-]*$/.test(raw)) {
+      throw NacError('invalid_role',
+        'register_role: "' + raw + '" is not a legal role name. A role is lowercase'
+        + ' letters, digits and hyphens, starting with a letter (SPEC.md 1.4).');
+    }
+    if (_KNOWN_ROLES_V22.has(raw)) {
+      throw NacError('role_is_canonical',
+        'register_role: "' + raw + '" is a canonical role of SPEC.md section 1 and cannot be'
+        + ' redefined. An agent relies on a canonical role meaning the same thing on every'
+        + ' page; a page that could change it would be publishing a different protocol.');
+    }
+    if (Object.prototype.hasOwnProperty.call(_ROLE_ALIASES, raw)) {
+      throw NacError('role_is_alias',
+        'register_role: "' + raw + '" is a declared alias of "' + _ROLE_ALIASES[raw] +
+        '" (SPEC.md 1.5) and cannot be redefined.');
+    }
+    spec = spec || {};
+    const events = Array.isArray(spec.events) ? spec.events.slice(0, 2) : [];
+    for (const ev of events) {
+      if (typeof ev !== 'string' || ev.indexOf('nac:') !== 0) {
+        throw NacError('invalid_role',
+          'register_role("' + raw + '"): completion event "' + String(ev) + '" is not a NAC3'
+          + ' event name. A completion event must be nac:<family>:<name> so anything that'
+          + ' speaks this protocol can wait for it (SPEC.md 6.4).');
+      }
+    }
+    const entry = {
+      role:      raw,
+      events:    events,
+      clickable: events.length > 0,
+      describes: (typeof spec.describes === 'string') ? spec.describes : null,
+      plugin:    (typeof spec.plugin === 'string') ? spec.plugin : null,
+      source:    'registered'
+    };
+    const prior = _REGISTERED_ROLES.get(raw);
+    if (prior) {
+      /* Idempotent on an identical re-registration: a page that
+         registers its roles on every render must not fail on the
+         second render. Different spec, same name -> throw, because
+         that is two meanings for one word. */
+      if (JSON.stringify(prior) === JSON.stringify(entry)) {
+        return { ok: true, role: raw, already: true };
+      }
+      throw NacError('role_conflict',
+        'register_role("' + raw + '"): already registered with a different definition.'
+        + ' Prior events=[' + prior.events.join(', ') + '], new events=[' +
+        events.join(', ') + ']. Two definitions of one role is the drift this'
+        + ' registry exists to prevent.');
+    }
+    _REGISTERED_ROLES.set(raw, entry);
+    try {
+      document.dispatchEvent(new CustomEvent('nac:role_registered', {
+        detail: { role: raw, events: events, clickable: entry.clickable,
+                  describes: entry.describes, plugin: entry.plugin },
+        bubbles: true
+      }));
+    } catch (_) { /* headless (section 19): no document to dispatch on */ }
+    return { ok: true, role: raw, already: false };
+  }
+
+  /* NAC.roles() -- the vocabulary, with the provenance of every
+     word. Built so a consumer never has to ask which half of the
+     contract a role came from: `canonical` is the protocol,
+     `registered` is this page, `aliases` is what resolves to what.
+     Published as data for the same reason section 1 is: a list a
+     consumer has to reconstruct from prose is a list that rots. */
+  function roles() {
+    const registered = [];
+    _REGISTERED_ROLES.forEach(function (v) { registered.push(v); });
+    const click_events = {};
+    for (const r in _CLICK_EVENT_FAMILY) {
+      if (Object.prototype.hasOwnProperty.call(_CLICK_EVENT_FAMILY, r)) {
+        click_events[r] = _CLICK_EVENT_FAMILY[r].slice();
+      }
+    }
+    return {
+      spec_version:   '2.8',
+      canonical:      Array.from(_KNOWN_ROLES_V22),
+      aliases:        Object.assign({}, _ROLE_ALIASES),
+      registered:     registered,
+      click_events:   click_events,
+      no_click_event: Array.from(_CLICK_NO_EVENT_ROLES)
+    };
+  }
+
+  /* NAC.canonical_role(role) -- what a spelling means. One line, and
+     it exists because every consumer that compares a role to a
+     constant needs the same answer this runtime gives itself. */
+  function canonical_role(role) {
+    return _canonicalRole(role);
+  }
+
   function snapshot_state() {
     const errs = _allElements()
       .filter(function (el) {
@@ -3400,7 +3673,11 @@
   const _CLICK_EVENT_FAMILY = {
     'action':           ['nac:action:succeeded', 'nac:action:failed'],
     'option':           ['nac:field:changed'],
-    'tab':              ['nac:tab:activated'],
+    /* v2.8.0: the failure half. nac:tab:activation_failed has been
+       emitted since v2.2 and was not in this map, so click() on a
+       tab whose activation was REFUSED waited out its full timeout
+       instead of rejecting the moment the refusal arrived. */
+    'tab':              ['nac:tab:activated', 'nac:tab:activation_failed'],
     'breadcrumb-item':  ['nac:breadcrumb:navigated'],
     'accordion-toggle': ['nac:accordion:expanded', 'nac:accordion:collapsed'],
     'step':             ['nac:step:advanced'],
@@ -3429,6 +3706,34 @@
        apart. Declaring it costs one line and removes the ambiguity
        that let the other eight hide. */
     'button':           ['nac:action:succeeded', 'nac:action:failed'],
+
+    /* ---- v2.8.0: the twelve clickable surface roles -------------
+       Each line removes one five-second timeout that blamed the
+       page. The runtime ALREADY emitted every event named here --
+       nac:map:marker_selected has existed since 2.5 -- so the
+       defect was never that the signal was missing: it was that
+       click() did not know the signal belonged to that role, took
+       the `|| _CLICK_EVENT_FAMILY['action']` fallback below, waited
+       for nac:action:succeeded, heard nothing and reported that the
+       WIDGET had not acknowledged. The project paid this twice
+       before (v1.6.4 for `field`, v1.6.6 for `sort-control`, both
+       comments above) and both times fixed one role instead of the
+       class. These twelve are the class.
+
+       Where two events existed for the same thing, the canonical
+       one is here and the other stays emitted (SPEC.md 6.4). */
+    'map-marker':       ['nac:map:marker_selected'],
+    'map-layer':        ['nac:map:layer_toggled'],
+    'chart-series':     ['nac:chart:series_toggled'],
+    'calendar-event':   ['nac:calendar:event_selected'],
+    'tree-node':        ['nac:tree:selected'],
+    'carousel-slide':   ['nac:carousel:slide_changed'],
+    'toast':            ['nac:toast:dismissed'],
+    'banner':           ['nac:banner:dismissed'],
+    'combobox':         ['nac:field:changed'],
+    'listbox':          ['nac:field:changed'],
+    'slider':           ['nac:slider:value_changed'],
+    'richtext':         ['nac:richtext:format_applied'],
   };
 
   /* The canonical roles that have NO completion event of their own,
@@ -3463,6 +3768,32 @@
   const _CLICK_NO_EVENT_ROLES = new Set([
     'plugin', 'section', 'region', 'navigation', 'data-table',
     'confirm-dialog', 'draggable', 'drop-target',
+
+    /* ---- v2.8.0 ------------------------------------------------
+       Thirty-three more, and declaring them is the whole point: a
+       role in this Set gets a timeout message that says "this role
+       has no completion event in the protocol", and a role in
+       NEITHER map gets "no completion event is declared for this
+       role" -- which is the protocol admitting a gap instead of
+       blaming the widget. Until 2.8.0 these thirty-three were in
+       neither map and were indistinguishable from a typo.
+
+       Why each is here rather than in the family map above: four
+       are structural hosts (map, chart, calendar, tree, timeline,
+       carousel, list), six are containers whose CONTROL carries the
+       event (tablist, tabpanel, stepper, accordion-section,
+       breadcrumb, pagination-control, toast-region), and the rest
+       are read-only. Putting a read-only role in the family map
+       would make click() promise a completion nobody emits, which
+       is worse than the omission it would be fixing. */
+    'map', 'chart', 'chart-point', 'calendar',
+    'tree', 'tree-children', 'timeline', 'timeline-item',
+    'carousel', 'status', 'log', 'toast-region', 'feedback',
+    'modal', 'drawer', 'bottom-sheet',
+    'tablist', 'tabpanel', 'stepper', 'accordion-section',
+    'breadcrumb', 'pagination-control',
+    'avatar', 'presence-indicator', 'skeleton', 'empty-state',
+    'list', 'row', 'menu', 'label', 'value', 'paragraph', 'canvas',
   ]);
 
   /* v1.6.4: field types whose click() act on a value (toggle).
@@ -3608,8 +3939,13 @@
         await _resolveVersionExpectations(opts, el);
       }
     }
-    const role = el.getAttribute('data-nac-role') || 'action';
-    const family = _CLICK_EVENT_FAMILY[role] || _CLICK_EVENT_FAMILY['action'];
+    /* v2.8.0: resolve a declared alias (SPEC.md 1.5) BEFORE picking
+       the family, so a page that still writes `treenode` gets the
+       tree-node completion event instead of the action fallback. */
+    const role = _canonicalRole(el.getAttribute('data-nac-role') || 'action');
+    const family = _CLICK_EVENT_FAMILY[role]
+                || (_REGISTERED_ROLES.has(role) && _REGISTERED_ROLES.get(role).events)
+                || _CLICK_EVENT_FAMILY['action'];
     /* The first event in each family is the "success" signal; if a
        second entry exists it is the "failure" signal. Some families
        (option, tab, breadcrumb, step, pagination) have no failure
@@ -9878,8 +10214,8 @@
 
   global.NAC = {
     __nac_v1_installed: true,
-    version:      '2.7.0',
-    spec_version: '2.7',
+    version:      '2.8.0',
+    spec_version: '2.8',
     /* v2.2.0 (V22-01) -- strict validation toggle. When true,
        NAC.register throws on findings (manifest_role_unknown,
        tab_id_manifest_role_drift, manifest_dom_role_mismatch).
@@ -10029,6 +10365,10 @@
     list:            list,
     find:            find,
     read_feedback:   read_feedback,
+    /* v2.8.0 -- the role vocabulary, and the door into it. */
+    roles:           roles,
+    canonical_role:  canonical_role,
+    register_role:   register_role,
     snapshot_state:  snapshot_state,
     /* write */
     click:           click,

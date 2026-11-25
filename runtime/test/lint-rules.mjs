@@ -126,20 +126,36 @@ if (fs.existsSync(specPath)) {
   const emitted = [...new Set(
     [...src.matchAll(/code:\s*'([a-z0-9_]+)'/g)].map((m) => m[1])
   )].sort();
-  /* EIGHT since 2026-11-24: four rules existed, four were added for
-     the findings the lint was silent about. Sorted, so the assertion
-     does not depend on emission order. */
+  /* FOURTEEN since 2.8.0. Four rules existed; four were added on
+     2026-11-24 for findings the lint was silent about; six came with
+     the v2.8 vocabulary -- two that split a spelling with a canonical
+     form away from a word that does not exist (which the old
+     dom_role_unknown conflated, giving the reader no way to tell
+     "migrate this" from "this is wrong"), and four for the static half
+     of the role registry of SPEC.md 1.4.
+
+     Sorted, so the assertion does not depend on emission order, and
+     exhaustive, so a rule added without being documented fails here.
+     That is the point: the red this case exists for is the comment
+     that named `duplicate_nac_id` long enough for a reader to rely
+     on it. */
   const expected = [
+    'dom_role_legacy_spelling',
     'dom_role_unknown',
     'drag_type_unsatisfiable',
     'label_i18n_incomplete',
     'manifest_dom_role_mismatch',
+    'manifest_role_legacy_spelling',
     'manifest_role_unknown',
     'opens_dangling',
+    'role_registration_orphan',
+    'role_registration_undeclared',
+    'role_registry_empty',
+    'role_registry_unreadable',
     'tab_id_manifest_role_drift',
     'tab_role_drift',
   ];
-  check('the lint emits exactly the eight documented finding codes',
+  check('the lint emits exactly the fourteen documented finding codes',
     JSON.stringify(emitted) === JSON.stringify(expected),
     'emitted ' + JSON.stringify(emitted));
   check('duplicate_nac_id is not claimed anywhere in the shipped lint',

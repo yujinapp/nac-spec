@@ -1,6 +1,6 @@
 {
   "demo": "V27-03 headless voice (SPEC 19 + 11.1 + 15.12.7)",
-  "run_at": "2026-11-25T18:01:00.623Z",
+  "run_at": "2026-11-25T21:19:29.042Z",
   "runtime": "2.7.0",
   "runtime_entry": "runtime/dist/nac.mjs",
   "document_present": false,

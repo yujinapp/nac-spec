@@ -47,6 +47,15 @@ import path from 'node:path';
 // specification exactly. Never type this list again.
 const CANONICAL_ROLES = new Set(__NAC_CANONICAL_ROLES__);
 
+// The declared aliases of SPEC.md section 1.5 (v2.8), DERIVED from
+// that section by the same module. Seven spellings this tree had
+// grown for roles that already had a name. They are legal -- the
+// runtime resolves them -- and they are reported, so a tree gets
+// migrated deliberately instead of all at once. Never type this one
+// either: the whole v2.8 release exists because two hand-typed copies
+// of a role list drifted for four minor versions.
+const ROLE_ALIASES = __NAC_ROLE_ALIASES__;
+
 // The locales a conformance level requires, DERIVED from SPEC.md
 // section 4.3 by the same module, and substituted by the build. Rule 7
 // below needs them; the URL-mode half of the validator has read them
@@ -291,6 +300,47 @@ export function manifestInventory(dir) {
 export function staticLint(dir) {
   const findings = [];
   const files = walk(dir, ['.html', '.htm', '.php']);
+
+  /* The page-scoped role registry of SPEC.md 1.4, read ONCE. A
+     missing file is the normal case and is not a finding: almost no
+     page registers a role. A file that is present and unparseable IS
+     a finding, because the alternative is silently linting against an
+     empty registry and reporting every registered role as unknown --
+     the failure mode this release spent its length removing. */
+  const registryPath = path.join(dir, 'nac3.roles.json');
+  const registeredRoles = new Map();
+  const usedRegistrations = new Set();
+  let registryPresent = false;
+  if (fs.existsSync(registryPath)) {
+    registryPresent = true;
+    try {
+      const parsed = JSON.parse(fs.readFileSync(registryPath, 'utf8'));
+      const list = Array.isArray(parsed && parsed.roles) ? parsed.roles : [];
+      for (const r of list) {
+        if (r && typeof r.role === 'string') registeredRoles.set(r.role, r);
+      }
+      if (!list.length) {
+        findings.push({
+          severity: 'warn',
+          code: 'role_registry_empty',
+          file: 'nac3.roles.json',
+          message: 'nac3.roles.json is present and declares no roles. If this directory ' +
+                   'registers none, delete the file; an empty registry and a missing one ' +
+                   'mean the same thing to this lint and only one of them says so.'
+        });
+      }
+    } catch (e) {
+      findings.push({
+        severity: 'error',
+        code: 'role_registry_unreadable',
+        file: 'nac3.roles.json',
+        message: 'nac3.roles.json could not be parsed (' + (e && e.message) + '). Linting ' +
+                 'against an empty registry would report every registered role as unknown, ' +
+                 'so this refuses instead (SPEC.md 1.4).'
+      });
+    }
+  }
+
   for (const file of files) {
     let content;
     try { content = fs.readFileSync(file, 'utf8'); }
@@ -315,7 +365,18 @@ export function staticLint(dir) {
 
     // Rule 2: manifest_role_unknown -- manifest element role outside canonical set.
     for (const e of manifestEntries) {
-      if (!CANONICAL_ROLES.has(e.role)) {
+      /* v2.8.0: same split as rule 5, on the manifest side. The
+         manifest is the one place where a spelling can be fixed
+         without touching markup, so it is worth naming separately. */
+      if (Object.prototype.hasOwnProperty.call(ROLE_ALIASES, e.role)) {
+        findings.push({
+          severity: 'warn',
+          code: 'manifest_role_legacy_spelling',
+          file: rel,
+          message: 'plugin "' + e.plugin + '" id="' + e.id + '" declares role="' + e.role +
+                   '"; the canonical role is "' + ROLE_ALIASES[e.role] + '" (SPEC.md 1.5)'
+        });
+      } else if (!CANONICAL_ROLES.has(e.role) && !registeredRoles.has(e.role)) {
         findings.push({
           severity: 'error',
           code: 'manifest_role_unknown',
@@ -385,7 +446,27 @@ export function staticLint(dir) {
        would turn every existing page red and would force a decision
        about those 14,460 that belongs to the owner, not to a lint. */
     for (const p of domPairs) {
-      if (p.role && !CANONICAL_ROLES.has(p.role)) {
+      if (!p.role) continue;
+      /* v2.8.0: a declared alias (SPEC.md 1.5) is NOT unknown. Before
+         this branch the seven legacy spellings of this tree were
+         reported as vocabulary the spec does not declare, which was
+         true of the spelling and false of the concept -- and it gave
+         the reader no way to tell "this word does not exist" from
+         "this word has a canonical form". They are now separate
+         codes, and the fix is in the message. */
+      if (Object.prototype.hasOwnProperty.call(ROLE_ALIASES, p.role)) {
+        findings.push({
+          severity: 'warn',
+          code: 'dom_role_legacy_spelling',
+          file: rel,
+          message: 'data-nac-id="' + p.id + '" carries data-nac-role="' + p.role +
+                   '"; the canonical role is "' + ROLE_ALIASES[p.role] +
+                   '" (SPEC.md 1.5). The alias resolves at runtime, so nothing is broken ' +
+                   'today; migrating the spelling is what keeps one concept to one word.'
+        });
+        continue;
+      }
+      if (!CANONICAL_ROLES.has(p.role) && !registeredRoles.has(p.role)) {
         findings.push({
           severity: 'warn',
           code: 'dom_role_unknown',
@@ -394,6 +475,42 @@ export function staticLint(dir) {
                    '", which SPEC.md section 1 does not declare'
         });
       }
+    }
+
+    /* Rule 5b: the static half of NAC.register_role (SPEC.md 1.4).
+                        role_registration_undeclared  severity: error
+                        role_registration_orphan      severity: warn
+
+       THE PROBLEM. A role registered with NAC.register_role() exists
+       only while the page is loaded. This lint runs with no page: it
+       reads files. So a page that declares its own vocabulary in
+       JavaScript is invisible here, and rule 5 would report it as
+       wrong for using a role the page itself declares.
+
+       Making the lint EXECUTE the page it is validating was never an
+       option -- a validator that runs its subject has stopped being
+       one. So section 1.4 asks for a second declaration this can
+       read, a nac3.roles.json next to the markup, and these two codes
+       are what stops two declarations of one fact from drifting,
+       which is the asymmetry this whole release exists to remove.
+
+       error on undeclared, and that asymmetry is deliberate: a role
+       the lint cannot see makes every OTHER finding about that
+       element unreliable, while a declaration nobody uses yet is
+       merely untidy. */
+    for (const m of content.matchAll(/\bregister_role\s*\(\s*['"]([a-z][a-z0-9-]*)['"]/g)) {
+      if (!registeredRoles.has(m[1])) {
+        findings.push({
+          severity: 'error',
+          code: 'role_registration_undeclared',
+          file: rel,
+          message: 'this file calls NAC.register_role("' + m[1] + '") and no nac3.roles.json ' +
+                   'in ' + (registryPath || 'the linted directory') + ' declares it. A static ' +
+                   'validator cannot see a role declared in JavaScript, so every finding about ' +
+                   'an element carrying that role would be unreliable (SPEC.md 1.4).'
+        });
+      }
+      usedRegistrations.add(m[1]);
     }
 
     /* Rule 6: opens_dangling -- data-nac-opens pointing at an id this
@@ -518,6 +635,25 @@ export function staticLint(dir) {
       }
     }
   }
+  /* The other direction: a role declared for the lint that no page
+     registers. warn, not error -- an unused declaration misleads a
+     reader of nac3.roles.json and breaks nothing. */
+  if (registryPresent) {
+    for (const role of registeredRoles.keys()) {
+      if (!usedRegistrations.has(role)) {
+        findings.push({
+          severity: 'warn',
+          code: 'role_registration_orphan',
+          file: 'nac3.roles.json',
+          message: 'nac3.roles.json declares role "' + role + '" and no file in this ' +
+                   'directory calls NAC.register_role("' + role + '"). A declaration ' +
+                   'nobody uses is a reader believing a role exists on a page where it ' +
+                   'does not (SPEC.md 1.4).'
+        });
+      }
+    }
+  }
+
   return findings;
 }
 

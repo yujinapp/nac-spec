@@ -1323,6 +1323,89 @@ a mano y la regla 7 dice que no se reescribe lo que no se pidió. Quedan
 arreglar. Tampoco se resolvió que `scripts/` se publique entero, que es otra
 pregunta y de otra forma.
 
+## D-25 -- Qué superficie entra por qué puerta
+
+**Traída al dueño:** 2026-11-25, como la decisión 2 de la ronda de 14
+(`PND-125`). La compuerta era `PND-096` y arrastraba siete fichas, una por
+superficie (`PND-098` a `PND-104`): grillas virtualizadas, agentes por captura
+de pantalla, lienzos de mapa, reproductores de video y audio, visores de PDF
+embebidos, interfaces de sólo voz, y XR y 3D. Se le llevaron las tres puertas
+posibles --- primitivo propio, contrato de extensión, fuera de alcance
+declarado --- con el costo medido de cada una y una recomendación por
+superficie.
+
+**Decisión del dueño, 2026-11-25, textual:**
+
+> aplica toda tu recomendación a cada superficie. Adelante
+
+**Qué eligió:** el reparto completo que se le propuso, superficie por
+superficie. Seis de las siete quedaron asignadas; la séptima --- las interfaces
+de **sólo voz** --- quedó deliberadamente **afuera de esta decisión** porque no
+es una pregunta de ruteo sino de encuadre (si el manifiesto alcanza para operar
+una aplicación sin ver nada, NAC3 deja de ser una capa de marcado y pasa a ser
+una interfaz de capacidades), y se le pregunta aparte.
+
+| Superficie | Puerta |
+|---|---|
+| **Grillas** virtualizadas (react-window, TanStack Virtual, ag-grid) | contrato de extensión |
+| Lienzos de **mapa** (Leaflet, Mapbox GL, Google Maps) | contrato de extensión |
+| Reproductores de **video** y audio alcanzables por script | contrato de extensión |
+| Los **controles nativos** del navegador (la barra de `<video controls>`) | fuera de alcance, declarado |
+| Visores de **PDF** embebidos: el visor nativo afuera, un visor con DOM por el contrato | fuera de alcance / contrato de extensión |
+| **XR** y 3D (WebXR, Three.js, Babylon, Unity WebGL) | fuera de alcance, por su propio nombre |
+| Agentes por **captura de pantalla** (computer use) | comparación **medida**, publicada con sus datos crudos |
+
+**Consecuencia --- lo que esta decisión obligó a construir, el mismo día:**
+
+* **El texto normativo.** `SPEC.md` **15.12**, con la tabla de puertas y seis
+  subsecciones: la identidad que sobrevive al nodo en una colección
+  virtualizada (15.12.1, con los dos códigos distinguibles
+  `plugin.row_not_materialized` y `plugin.row_not_found`), la regla que decide
+  las tres superficies de espacio continuo de una sola vez --- **una posición,
+  un instante o un área es un ARGUMENTO declarado con su unidad, no un nombre**,
+  y el efecto se confirma con el evento propio de la superficie y nunca con una
+  igualdad sobre un valor que se mueve (15.12.2) --- los mapas (15.12.3), los
+  reproductores con la línea entre el elemento y la barra del navegador
+  (15.12.4), el PDF visor por visor (15.12.5) y XR por su nombre (15.12.6).
+  **No agrega ningún primitivo ni ningún campo de manifiesto:** un manifiesto
+  escrito contra 2.5 o 2.6 sigue valiendo sin cambios.
+* **La vidriera, en diez idiomas.** Dos límites nuevos y direccionables (PDF y
+  XR, que llevan los límites publicados de ocho a **diez**), tres superficies
+  que entran por el contrato nombradas con su recibo, y el bloque de
+  comparación. Diecinueve claves nuevas en los diez catálogos.
+* **Dos plugins de referencia nuevos, con recibo corrido.**
+  `demos/v27-virtual-grid/` --- diez mil filas sobre un virtualizador escrito a
+  mano, **29 de 29** aserciones --- y `demos/v27-media-player/` --- el instante
+  como argumento, la confirmación por el evento `seeked`, y la barra nativa
+  **medida** en cero nodos direccionables, **25 de 25**. El mapa ya tenía el
+  suyo (Leaflet 1.9.4, 37 de 37). Los tres no necesitan red.
+* **La comparación es medida, no prosa.**
+  `scripts/bench-screenshot-vs-protocol.mjs` corre el bucle de los dos caminos
+  sobre páginas de este mismo árbol y publica los datos crudos en
+  `bench/screenshot-vs-protocol.json`, enlazado desde la portada. Medido: abrir
+  la fila 4000 de la grilla le cuesta al protocolo **3 pasos y 2,7 kB**, y al
+  camino de píxeles **261 cuadros y 301 megapíxeles**. Y donde la captura
+  **gana** aparece con su número: en la portada **36 de 73** elementos
+  interactivos llevan nombre, y una cámara ve los 73.
+* **El candado.** `scripts/check-surface-doors.mjs` es el único productor del
+  reparto en forma legible por máquina y **rechaza** un árbol donde el SPEC, la
+  portada, los diez catálogos, el registro de decisiones, los tres plugins de
+  referencia y las cifras medidas dejen de coincidir --- incluidas las cifras
+  que la prosa **cita** del banco. Su rojo es
+  `scripts/test-surface-doors.mjs`. La cadena pasa de 40 a **42 pasos**.
+
+**Abierto --- lo que esta decisión no resolvió, y queda registrado:**
+
+* **La mitad de la comparación que necesita plata.** El banco mide el costo, no
+  el acierto: si un modelo de visión completa la tarea, con qué frecuencia hace
+  daño silencioso y cuánto cuesta la inferencia **no se midieron**, porque hacen
+  falta la clave de un proveedor y gasto real. El JSON publicado lo declara en
+  su propia sección `not_measured`, y queda en `PND-127`.
+* **Las interfaces de sólo voz** (`PND-103`), que es la próxima pregunta.
+* **Los 37 elementos interactivos sin nombre de la portada**, que salieron de
+  paso al medir la cobertura. No se tocaron --- regla 3 --- y quedan
+  registrados con su medición.
+
 ---
 
 ---

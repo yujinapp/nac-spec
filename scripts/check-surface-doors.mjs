@@ -1,0 +1,318 @@
+#!/usr/bin/env node
+/* =====================================================================
+   check-surface-doors.mjs -- refuse a tree where the surface doors stop
+   agreeing with each other.
+
+   WHY THIS EXISTS. On 2026-11-25 the owner decided which door each
+   surface an adopter brings enters by (docs/DECISIONS.md D-25). That one
+   decision now lives in FIVE places at once: the normative text (SPEC.md
+   15.12), the published landing page (the limit cards, the surface
+   cards, the comparison block), ten translation catalogues, the decision
+   log, and -- for the three surfaces that enter through the extension
+   contract -- a reference plugin with a run receipt. A decision spread
+   over five consumers with nothing comparing them is a decision that
+   will drift, and the drift is invisible: every page still renders.
+
+   So this is the producer. The table below is the only place the reparto
+   is written down in machine-readable form, and every check reads the
+   tree and compares it against the table.
+
+   WHAT IT CHECKS
+     1. SPEC 15.12 exists, and its table row for each surface declares
+        the door this table says it has
+     2. every SPEC subsection the table cites exists
+     3. every landing id is PAINTED in index.html and DECLARED in its
+        manifest (producer/consumer symmetry, SQ 14)
+     4. every i18n key exists and is non-empty in all ten catalogues
+     5. docs/DECISIONS.md carries D-25 and names every surface
+     6. the three extension-contract surfaces have their demo, their
+        README and their runner on disk, and the SPEC cites the runner
+     7. the figures the landing QUOTES match bench/screenshot-vs-protocol.json
+        -- the measured data is the producer of those numbers and the
+        prose is a consumer of it
+     8. the landing links the bench data and the file is really there
+     9. the one surface that is NOT decided (voice-only) is declared
+        undecided in the SPEC and is not sold as covered on the landing
+
+   WHAT IT DELIBERATELY DOES NOT CHECK: the TIMINGS the comparison
+   paragraph quotes (5 ms, 19.5 s). Those are properties of the machine
+   that ran the bench, not of this tree, and a gate that locked them
+   would go red on a slower laptop while everything was correct. The
+   locked figures are the ones that are properties of the pages: steps,
+   bytes, frames, megapixels, coverage, and the ratio between them.
+
+   Its red is scripts/test-surface-doors.mjs.
+
+   Usage:  node scripts/check-surface-doors.mjs [--survey]
+   Exit:   0 the five places agree, 1 at least one disagreement
+   ASCII-only.
+   ===================================================================== */
+
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const SURVEY = process.argv.includes('--survey');
+
+/* The reparto, owner decision D-25 (2026-11-25). Adding a surface here
+   is the whole decision; everything else in the tree is checked against
+   it. `door` is one of:
+     extension-contract -- reachable, by a plugin that declares routing
+     out-of-scope       -- declared as a published limit, refused not degraded
+     measured-comparison -- not a surface: the way in that competes      */
+export const SURFACE_DOORS = [
+  {
+    slug: 'virtualised-grids',
+    door: 'extension-contract',
+    spec: '15.12.1',
+    spec_row: /Virtualised collections.*extension contract/,
+    landing_id: 'nac_landing.surface.grid',
+    i18n: ['surf.s1.h', 'surf.s1.p'],
+    demo: 'demos/v27-virtual-grid',
+    runner: 'scripts/run-demo-v27-virtual-grid.mjs',
+    decision_word: 'grilla',
+  },
+  {
+    slug: 'map-canvases',
+    door: 'extension-contract',
+    spec: '15.12.3',
+    spec_row: /Map canvases.*extension contract/,
+    landing_id: 'nac_landing.surface.map',
+    i18n: ['surf.s2.h', 'surf.s2.p'],
+    demo: 'demos/v26-leaflet-plugin',
+    runner: 'scripts/run-demo-v26-leaflet-plugin.mjs',
+    decision_word: 'mapa',
+  },
+  {
+    slug: 'media-players',
+    door: 'extension-contract',
+    spec: '15.12.4',
+    spec_row: /Media players reachable by script.*extension contract/,
+    landing_id: 'nac_landing.surface.player',
+    i18n: ['surf.s3.h', 'surf.s3.p'],
+    demo: 'demos/v27-media-player',
+    runner: 'scripts/run-demo-v27-media-player.mjs',
+    decision_word: 'video',
+  },
+  {
+    slug: 'native-media-controls',
+    door: 'out-of-scope',
+    spec: '15.12.4',
+    spec_row: /media control bar.*out of scope/,
+    landing_id: 'nac_landing.surface.player',   /* named in the same card */
+    i18n: ['surf.s3.p'],
+    decision_word: 'controles nativos',
+  },
+  {
+    slug: 'embedded-pdf',
+    door: 'out-of-scope',
+    spec: '15.12.5',
+    spec_row: /built-in viewer.*out of scope/,
+    landing_id: 'nac_landing.limit.pdf',
+    i18n: ['limits.l9.h', 'limits.l9.p'],
+    decision_word: 'PDF',
+  },
+  {
+    slug: 'xr-and-3d',
+    door: 'out-of-scope',
+    spec: '15.12.6',
+    spec_row: /XR and 3D scenes.*out of scope/,
+    landing_id: 'nac_landing.limit.xr',
+    i18n: ['limits.l10.h', 'limits.l10.p'],
+    decision_word: 'XR',
+  },
+  {
+    slug: 'screenshot-agents',
+    door: 'measured-comparison',
+    spec: null,
+    spec_row: null,
+    landing_id: 'nac_landing.compare.screenshot',
+    i18n: ['cmp.label', 'cmp.p1', 'cmp.p2', 'cmp.p3'],
+    bench: 'bench/screenshot-vs-protocol.json',
+    decision_word: 'captura de pantalla',
+  },
+];
+
+export const LANGS = ['en', 'es', 'pt', 'fr', 'it', 'de', 'ja', 'zh', 'hi', 'ar'];
+export const SPEC_SECTION = '### 15.12 Which surface enters by which door';
+export const BENCH_FILE = 'bench/screenshot-vs-protocol.json';
+export const DECISION_ID = 'D-25';
+
+/* The figures the English comparison paragraphs quote. Each one names
+   where the measured value lives in the bench data, so the prose cannot
+   drift from the run that produced it. */
+export const QUOTED_FIGURES = [
+  { label: 'coverage, named elements', key: 'cmp.p1', re: /(\d+) of (\d+) interactive elements/,
+    from: (b) => [b.coverage_where_screenshots_win.carrying_a_nac3_name,
+                  b.coverage_where_screenshots_win.interactive_elements] },
+  { label: 'grid task, protocol steps', key: 'cmp.p2', re: /protocol (\d+) steps/,
+    from: (b) => [task(b, 'grid.open_row_4000').protocol.steps] },
+  { label: 'grid task, protocol kB read', key: 'cmp.p2', re: /([\d.]+) kB of declaration/,
+    from: (b) => [Math.round(task(b, 'grid.open_row_4000').protocol.bytes_read / 100) / 10] },
+  { label: 'grid task, screenshot frames', key: 'cmp.p2', re: /(\d+) frames/,
+    from: (b) => [task(b, 'grid.open_row_4000').screenshot.frames] },
+  { label: 'grid task, screenshot megapixels', key: 'cmp.p2', re: /(\d+) megapixels/,
+    from: (b) => [Math.round(task(b, 'grid.open_row_4000').screenshot.pixels / 1e6)] },
+];
+
+function task(bench, id) {
+  const t = (bench.tasks || []).filter((x) => x.id === id)[0];
+  if (!t) throw new Error('the bench data has no task ' + id);
+  return t;
+}
+
+/* ------------------------------------------------------------------ */
+
+function main() {
+const findings = [];
+let checks = 0;
+function check(name, ok, detail) {
+  checks++;
+  if (ok) { if (SURVEY) console.log('OK    ' + name + (detail ? ' -- ' + detail : '')); return; }
+  findings.push(name + (detail ? ': ' + detail : ''));
+  console.log('FAIL  ' + name + (detail ? ' -- ' + detail : ''));
+}
+
+function read(rel) {
+  const p = path.join(ROOT, rel);
+  return fs.existsSync(p) ? fs.readFileSync(p, 'utf8') : null;
+}
+
+const spec = read('SPEC.md');
+const landing = read('index.html');
+const decisions = read('docs/DECISIONS.md');
+
+/* ---- 1 + 2: the normative text ---- */
+check('SPEC.md carries section 15.12', !!spec && spec.includes(SPEC_SECTION));
+if (spec) {
+  const subs = [...new Set(SURFACE_DOORS.map((s) => s.spec).filter(Boolean))];
+  for (const sub of subs) {
+    check('SPEC.md has subsection ' + sub, spec.includes('#### ' + sub + ' '));
+  }
+  for (const s of SURFACE_DOORS) {
+    if (!s.spec_row) continue;
+    check('SPEC 15.12 table sends ' + s.slug + ' to ' + s.door, s.spec_row.test(spec),
+      s.spec_row.source);
+  }
+  /* 9: the surface that is NOT decided says so */
+  check('SPEC 15.12 declares the voice-only surface undecided',
+    /voice-only\s+interface with no nodes/.test(spec) && /undecided/.test(spec));
+}
+
+/* ---- 3: painted and declared on the landing ---- */
+if (landing) {
+  for (const s of SURFACE_DOORS) {
+    const painted = (landing.match(new RegExp('data-nac-id="' + s.landing_id + '"', 'g')) || []).length;
+    const declared = landing.includes("id: '" + s.landing_id + "'");
+    check('landing paints ' + s.landing_id + ' exactly once', painted === 1, String(painted));
+    check('landing manifest declares ' + s.landing_id, declared);
+  }
+  check('landing links the bench raw data',
+    landing.includes('href="' + BENCH_FILE + '"'), BENCH_FILE);
+  /* 9, the other half: the undecided surface is not sold as covered */
+  check('the landing does not claim the voice-only surface',
+    !/voice-only/i.test(landing));
+}
+
+/* ---- 4: the ten catalogues ---- */
+const cats = {};
+for (const lang of LANGS) {
+  const raw = read('i18n/' + lang + '.json');
+  if (!raw) { check('i18n/' + lang + '.json exists', false); continue; }
+  try { cats[lang] = JSON.parse(raw); }
+  catch (e) { check('i18n/' + lang + '.json parses', false, e.message); }
+}
+const keys = [...new Set(SURFACE_DOORS.flatMap((s) => s.i18n))];
+for (const lang of Object.keys(cats)) {
+  const missing = keys.filter((k) => !String(cats[lang][k] || '').trim());
+  check('i18n/' + lang + '.json carries every surface key', missing.length === 0,
+    missing.length ? missing.join(', ') : keys.length + ' keys');
+}
+
+/* ---- 5: the decision log ---- */
+check('docs/DECISIONS.md carries ' + DECISION_ID, !!decisions && decisions.includes(DECISION_ID));
+if (decisions && decisions.includes(DECISION_ID)) {
+  const block = decisions.slice(decisions.indexOf(DECISION_ID));
+  for (const s of SURFACE_DOORS) {
+    check(DECISION_ID + ' names the surface ' + s.slug,
+      block.toLowerCase().includes(s.decision_word.toLowerCase()), s.decision_word);
+  }
+}
+
+/* ---- 6: the reference plugins and their receipts ---- */
+for (const s of SURFACE_DOORS.filter((x) => x.door === 'extension-contract')) {
+  check(s.slug + ' has its demo on disk', fs.existsSync(path.join(ROOT, s.demo)), s.demo);
+  check(s.slug + ' demo carries a README',
+    fs.existsSync(path.join(ROOT, s.demo, 'README.md')));
+  check(s.slug + ' has its runner on disk', fs.existsSync(path.join(ROOT, s.runner)), s.runner);
+  if (spec) {
+    check('SPEC 15.12 cites the runner of ' + s.slug, spec.includes(s.runner), s.runner);
+  }
+}
+
+/* ---- 7: the quoted figures against the measured data ---- */
+const benchRaw = read(BENCH_FILE);
+check('the bench data is on disk', !!benchRaw, BENCH_FILE);
+let bench = null;
+if (benchRaw) {
+  try { bench = JSON.parse(benchRaw); }
+  catch (e) { check('the bench data parses', false, e.message); }
+}
+if (bench) {
+  check('the bench data carries its three tasks',
+    (bench.tasks || []).length === 3, String((bench.tasks || []).length));
+  check('the bench data declares what it did NOT measure',
+    Array.isArray(bench.not_measured) && bench.not_measured.length >= 2,
+    String((bench.not_measured || []).length));
+  check('the bench data still declares the vision-model gap as unmeasured',
+    JSON.stringify(bench.not_measured || []).toLowerCase().includes('vision model'));
+
+  const en = cats.en || {};
+  for (const fig of QUOTED_FIGURES) {
+    const text = String(en[fig.key] || '');
+    const m = fig.re.exec(text);
+    if (!m) { check('the landing quotes ' + fig.label, false, 'not found in ' + fig.key); continue; }
+    let expected;
+    try { expected = fig.from(bench); }
+    catch (e) { check('the bench data carries ' + fig.label, false, e.message); continue; }
+    const got = m.slice(1).map(Number);
+    const same = expected.length === got.length &&
+      expected.every((v, i) => Math.abs(v - got[i]) < 0.051);
+    check('the landing figure matches the measurement: ' + fig.label, same,
+      'prose ' + got.join('/') + ' vs measured ' + expected.join('/'));
+  }
+  /* the ratio the prose rounds */
+  const g = task(bench, 'grid.open_row_4000');
+  const ratio = g.derived.screenshot_image_tokens_estimate / g.derived.protocol_text_tokens_estimate;
+  const quoted = /about (\d+) times the input/.exec(String((cats.en || {})['cmp.p2']) || '');
+  check('the landing quotes the input ratio', !!quoted);
+  if (quoted) {
+    const q = Number(quoted[1]);
+    check('the quoted ratio is within 5 per cent of the measured one',
+      Math.abs(q - ratio) / ratio < 0.05, 'prose ' + q + ' vs measured ' + ratio.toFixed(0));
+  }
+}
+
+/* ---- 8: the link target really exists ---- */
+check('the file the landing links is the file the bench writes',
+  fs.existsSync(path.join(ROOT, BENCH_FILE)), BENCH_FILE);
+
+console.log('');
+if (findings.length) {
+  console.log('REFUSED -- ' + findings.length + ' of ' + checks + ' checks disagree.');
+  console.log('The surface doors are an owner decision (D-25) with five consumers. One of them');
+  console.log('has drifted: fix the consumer, or change SURFACE_DOORS in this file if the');
+  console.log('DECISION itself changed -- and then bring the other four along in the same commit.');
+  process.exit(1);
+}
+console.log('OK -- the surface doors agree across SPEC 15.12, the landing, ten catalogues, the');
+console.log('decision log, three reference plugins and the measured bench (' + checks + ' checks).');
+process.exit(0);
+}
+
+/* Imported for its exported table (its own red suite does that) it must
+   stay silent; run only when it IS the command. */
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  main();
+}

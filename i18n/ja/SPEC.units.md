@@ -9,8 +9,8 @@ engine: anthropic/claude-opus-5 (Yujin Forge)
 <!-- u 5e3e86e7f989 | 1 NAC3 -- Native Agent Contract | heading -->
 # NAC3 -- Native Agent Contract
 
-<!-- u 78e61a372f35 | 1 NAC3 -- Native Agent Contract | prose -->
-**バージョン:** 2.7.0 (安定版 -- v2.5 の表面、v2.6 のプラグイン拡張フック (発見、自己記述、emitter-listen)、そして v2.7 の真正性の表面: HMAC で検証されるマニフェスト、ディスパッチの出所、探査するバリデータ)
+<!-- u 68cad27de882 | 1 NAC3 -- Native Agent Contract | prose -->
+**バージョン:** 2.7.0 (安定版 -- v2.5 の表面、v2.6 のプラグイン拡張フック (発見、自己記述、emitter-listen)、そして v2.7 の真正性の表面: HMAC で検証されるマニフェスト、ディスパッチの出所、探査するバリデータ、そして 15.12 の表面の扉)
 **状態:** 安定リリース。npm の dist-tag `latest` はここを指します。それが何を保証し、プレリリースが何を保証しないかは 9.1 節に書いてあります。この文書は自身のバージョンをちょうど一箇所、すぐ上の行だけに書きます。公開済みの RFC とその第 2 層 + 第 3 層の証跡は `README.md` と `runtime/CHANGELOG.md` に一覧があります。
 **ライセンス:** Apache-2.0
 **編集者:** Yujin (yujin.app)
@@ -1375,8 +1375,8 @@ NAC3 は今のところ Yujin が世話をしています。仕様、文書、�
 エージェントなら Rust など)。拠りどころは仕様であって、JS のコードでは
 ありません。
 
-<!-- u dd63cad87d7d | 72 15. Plugin extension contract -- canvas + API surfaces  | heading -->
-## 15. プラグイン拡張コントラクト -- canvas + API の表面 (v2.5、v2.6 で拡張)
+<!-- u 7f5696ea67d1 | 72 15. Plugin extension contract -- canvas + API surfaces  | heading -->
+## 15. プラグイン拡張コントラクト -- canvas + API の表面 (v2.5、v2.6 と v2.7 で拡張)
 
 <!-- u 7d116da9b14a | 72 15. Plugin extension contract -- canvas + API surfaces  | prose -->
 1-14 節は、エージェントに関わる面が **DOM** であることを前提に
@@ -1410,6 +1410,14 @@ v2.6 はアプリケーションに到達する新しい手段を一切追加し
 引数)、観測対象を何も持たない観測者に対するフェイルクローズの規則、
 そしてプラグイン自身のエラーのために宣言されたコード空間 (15.9)。v2.5
 に対して書かれたマニフェストは変更を必要としない。
+
+<!-- u eb9b5da3f8a1 | 72 15. Plugin extension contract -- canvas + API surfaces  | prose -->
+v2.7 もプリミティブを足さず、マニフェストの項目も足しません。足すのは
+15.12 です。どの表面が三つの扉のどれから入るのか、そしてなぜか -- 仮想
+スクロールの表、地図、再生プレーヤー、埋め込み PDF、3D の場面を抱えて
+来た採用者が、自分の事例を沈黙から推し量るのではなく、名前で見つけられ
+るようにするためです。v2.5 や v2.6 のマニフェストの振る舞いは何も変わり
+ません。
 
 <!-- u 6d9a90384f28 | 73 15.1 Why a new primitive set | heading -->
 ### 15.1 なぜ新しい原語の組が必要か
@@ -1741,24 +1749,276 @@ Python のスクリプトの橋に落ちます。エージェントは、どの�
    アプリケーションの言語で書かれる。別の言語を話すホストは自分の
    層で地域化する (4.3 節)。
 
-<!-- u f92a4c02f492 | 84 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5 / | heading -->
+<!-- u a52fa1c39c18 | 84 15.12 Which surface enters by which door (v2.7) | heading -->
+### 15.12 どの表面がどの扉から入るか (v2.7)
+
+<!-- u 58d2df275836 | 84 15.12 Which surface enters by which door (v2.7) | prose -->
+15.1 節から 15.11 節までは、プラグインが表面に「どう」到達するかを述べて
+います。採用者が「どの」表面を持ち込むと見込まれているかは、一度も述べて
+いませんでした。そのため仮想スクロールの表、地図、動画プレーヤー、埋め込み
+PDF、WebXR の場面を抱えて来た評価者は、自分の事例をどちらの一覧にも --
+protocol が覆うものにも、対象外と宣言したものにも -- 見つけられず、推測す
+るしかありませんでした。protocol に有利なほうへ推測するのは高くつく方向
+です。移行の前ではなく、後で分かるからです。
+
+<!-- u 89fb80dcb7f5 | 84 15.12 Which surface enters by which door (v2.7) | prose -->
+この節がその答えで、表面ごとに書いてあります。プリミティブも、バックエンド
+も、マニフェストの項目も足しません。v2.5 や v2.6 に対して書かれたマニフェ
+ストに変更は不要です。足すのは、表面ごとの扉と、その理由です。
+
+<!-- u bc236975a142 | 84 15.12 Which surface enters by which door (v2.7) | prose -->
+扉は三つあり、三つだけです。
+
+<!-- u aa7f88b00c42 | 84 15.12 Which surface enters by which door (v2.7) | prose -->
+- **DOM** (1-14 節)。操作の対象はノードであり、名前は文書への問い合わせで
+  解決されます。
+- **この拡張コントラクト** (15 節)。操作の対象がノードでない、あるいは動作
+  がクリックでない場合です。プラグインがルーティングを宣言し、ランタイムは
+  アプリケーションに対して中立のままです。
+- **対象外**、ただし宣言済み。その表面は公開された限界として名前が与えら
+  れ、protocol は劣化する代わりに拒否します。宣言された限界は、黙って害を
+  与えないことだけを主張する protocol の美点です。
+
+<!-- u 5cc7212244fe | 84 15.12 Which surface enters by which door (v2.7) | prose -->
+| 表面 | 扉 | 場所 |
+|---|---|---|
+| 仮想化されたコレクション (react-window, TanStack Virtual, ag-grid) | 拡張コントラクト | 15.12.1 |
+| 地図のキャンバス (Leaflet, Mapbox GL, Google Maps) | 拡張コントラクト | 15.12.3 |
+| スクリプトから届くプレーヤー (Video.js, Plyr, YouTube の iframe API、素の `<video>` や `<audio>`) | 拡張コントラクト | 15.12.4 |
+| ブラウザ自身の操作バー | 対象外 | 15.12.4 |
+| DOM ベースのビューアに埋め込まれた PDF (pdf.js とその仲間) | 拡張コントラクト | 15.12.5 |
+| ブラウザ内蔵のビューアに埋め込まれた PDF | 対象外 | 15.12.5 |
+| XR と 3D の場面 (WebXR, Three.js, Babylon, Unity WebGL) | 対象外 | 15.12.6 |
+
+<!-- u f27aed87ec83 | 84 15.12 Which surface enters by which door (v2.7) | prose -->
+その表から意図的に外してある表面が一つあります。印を付けるノードが一つも
+ない、音声だけのインタフェースです。これはルーティングの問いではありません
+-- マニフェストだけでアプリケーションを操作できるのかを問うもので、もしで
+きるなら、これはマークアップの層ではなく能力のインタフェースになります --
+そして未決です。決まるまで表はそう言い続けます。評価者には、沈黙より「まだ
+決めていない」のほうが役に立つからです。
+
+<!-- u 1b08735f2960 | 85 15.12.1 Virtualised collections | heading -->
+#### 15.12.1 仮想化されたコレクション
+
+<!-- u 89a7be5cbf1b | 85 15.12.1 Virtualised collections | prose -->
+業務ソフトウェアで最もよくある表面であり、この protocol が自分自身の敵に
+最も似てしまう場所です。最初の二十行は答えるのに、4000 行目は答えません。
+仮想化機構がそれを一度もマウントしなかったからです。利用者がスクロールする
+までは動く名前こそ、NAC3 が消すために存在する、あの黙った損害です。
+
+<!-- u 381211d999de | 85 15.12.1 Virtualised collections | prose -->
+難しいのはルーティングではありません -- 仮想化機構には API があり、
+`sdk-call` がそこへ届きます。難しいのは、仮想化されたコレクションでは
+同一性がノードより長く生きるのに、7 節は文書への問い合わせで名前を解決する
+という点です。規則は次のとおりです。
+
+<!-- u a108628cc0c1 | 85 15.12.1 Virtualised collections | prose -->
+1. 行の名前はデータ上の鍵 -- 主キー、安定した序数 -- から導かれ、画面上の
+   位置からは決して導かれません。「見えている三番目の行」という意味の名前は
+   アドレス可能ではありません。スクロールのあとは別の行を指します。
+2. DOM のプリミティブ (5 節) の意味はそのままです。行がマウントされていな
+   いとき `NAC.find` は何も解決せず、`NAC.click` は閉じて失敗します。それが
+   正しい姿であり、ランタイムは自分からスクロールしてそれを回避してはなりま
+   せん。検索を満たすために利用者の表示位置を動かすのは、誰も頼んでいない
+   副作用です。
+3. データにはあって DOM にはない行に届くのはプラグイン呼び出しであり、プラグ
+   インは二つの失敗を自分の二つのコードで区別しなければなりません (15.9)。
+   - `plugin.row_not_materialized` -- 行はコレクションに存在し、マウントされ
+     ていない。実体化のあとで再試行できる。
+   - `plugin.row_not_found` -- そのような行はない。再試行しても決して動かな
+     い。
+   両方に同じコードを使うのが、この規則が禁じる欠陥です。コードが一つだと、
+   エージェントは「スクロールしてやり直せ」と「やめろ」を区別できません。
+4. 実体化はプラグインの宣言された動詞であり、その持ち主は採用者です。どの
+   コンテナがスクロールし、どの API が行を連れてくるかを知っているのは採用者
+   だけだからです。この動詞は冪等でなければなりません。すでに画面にある行を
+   求めたときは、何も動かさずに成功します。
+5. マウントされていない行を対象とする購読は、宣言された選択であって事故では
+   ありません。`root` なしで宣言した場合は `backend_target_missing` で拒否
+   されなければなりません (15.4)。一度も発火しないハンドルは、成功の形をした
+   黙った失敗です。`root` -- 行より長く生きるコンテナ -- を付けて宣言した場合
+   は受け付けられ、行がマウントされたときに発火します。仮想化されたコレクショ
+   ンが公開すべきなのはその形です。
+6. 行が画面にあるあいだに取った名前を、アンマウントのあとに使った場合は (2)
+   と (3) の言うとおりに振る舞います。名前は有効なまま、ノードは無効になり、
+   答えはそのどちらが起きたのかを述べます。
+
+<!-- u e76018f0da87 | 85 15.12.1 Virtualised collections | prose -->
+参照プラグインと受領証: `demos/v27-virtual-grid/`、手書きの仮想化機構の上に
+10,000 行。駆動するのは `scripts/run-demo-v27-virtual-grid.mjs` です。
+
+<!-- u df82cffa9cd1 | 86 15.12.2 Positions, instants and areas are arguments, no | heading -->
+#### 15.12.2 位置、瞬間、領域は引数であって名前ではない
+
+<!-- u e7815238fc61 | 86 15.12.2 Positions, instants and areas are arguments, no | prose -->
+表にある三つの表面 -- 地図、プレーヤーの時間軸、3D の場面 -- は、到達の仕方
+とは無関係な一つの問題を共有しています。利用者が操作したいのは連続した空間
+の中の一点だということです。「ベルリンを中心に。」「四分のところへ。」
+「この半径の中のものを全部選んで。」名前ではそれを言えませんし、そうした点
+は無限にあるので、どんな名前の登録簿も数え上げられません。
+
+<!-- u 5d0b538d5da4 | 86 15.12.2 Positions, instants and areas are arguments, no | prose -->
+NAC3 は連続的なアドレッシングの仕組みを足しません。これは決定であり、見落
+としではありません。語彙は 15.11 がすでに公開しているものです。
+
+<!-- u 6728245d35db | 86 15.12.2 Positions, instants and areas are arguments, no | prose -->
+- 名前が与えられるのは要素です。地図、プレーヤー、場面。id は一つ。
+- 位置は宣言された動詞の引数です -- 型が付き、単位と範囲が `params` に書か
+  れます (15.11)。`view.set` は度を取り、`media.seek` は秒を取り、半径は
+  メートルを取ります。
+- エージェントはその宣言から呼び出しを組み立て、単位を推測する必要がまったく
+  ありません。`unit` が存在する理由はそれだけです。
+
+<!-- u e5aba4edecf5 | 86 15.12.2 Positions, instants and areas are arguments, no | prose -->
+**動いている値の上で効果を確認する。** 6 節と 18 節は、離散的な変化を観測
+して動作を確認します。連続した値はそれを破ります。読み取りが戻ってくるまでに
+値は動いているので、標本化した値の等価は確認ではありません -- 毎秒六十フレ
+ームでは protocol が負ける競走です。コントラクトはこうです。
+
+<!-- u 717a747f285a | 86 15.12.2 Positions, instants and areas are arguments, no | prose -->
+1. 表面が自分の落ち着きを知らせる出来事 -- `moveend`、`seeked`、
+   `ratechange` -- を出すなら、プラグインはそれを宣言しなければならず
+   (`emitter-listen`、15.4)、その出来事が確認になります。表面自身がいつ動き
+   を止めたかを述べるので、これが望ましい形です。
+2. 何も出さないなら、プラグインの動詞は等価の判定で解決してはなりません。
+   そのバックエンドが、プラグイン自身が持ち自身の文書で宣言する許容差の中で
+   要求された値を観測したときに解決します -- 移動の確認は一フレームの中で
+   あって、マイクロ秒単位ではありません。許容差はプラグインのものであり、
+   決してランタイムのものではありません。何も知らない表面の上で「十分に近い」
+   が何を意味するか、ランタイムには分かりません。
+3. エージェントは連続した状態を二度読んで、その差から効果を推し量ってはなり
+   ません。別のものが動かしたのかもしれません。利用者、アニメーション、
+   メディアの時計です。
+
+<!-- u 3317dea36491 | 87 15.12.3 Map canvases | heading -->
+#### 15.12.3 地図のキャンバス
+
+<!-- u f38573b32e79 | 87 15.12.3 Map canvases | prose -->
+現実の地図は混ざり物であり、公開されているキャンバスの限界はそうでないかの
+ように読めます。操作部 -- 拡大縮小のボタン、レイヤの切り替え、検索欄 -- は
+ふつうの DOM で、1-14 節が覆っています。タイルはいつも画像です。マーカーは
+Leaflet では DOM、Mapbox GL や deck.gl ではピクセルです。つまり「地図は
+キャンバスだから除外される」は両方向に誤りで、その限界を読んで自分の地図は
+丸ごと覆われていると結論した Leaflet の採用者も、間違った答えを持っていた
+ことになります。
+
+<!-- u 7aefc4f180fe | 87 15.12.3 Map canvases | prose -->
+扉はこうです。操作部は DOM から、それ以外はこのコントラクトから。表示は、
+`params` が度と拡大段階を宣言する動詞で設定し (15.11)、状態のパスで読み戻
+し、ライブラリ自身の `moveend` で確認します (15.12.2 規則 1)。ピクセルは
+決して読みませんし、キャンバスに描かれたマーカーに届くのは、ライブラリが
+自分の API でそれに名前を付けられる場合だけです -- それはプラグインが行う
+宣言であって、この protocol がプラグインの代わりにする約束ではありません。
+
+<!-- u 251be4a9c6e3 | 87 15.12.3 Map canvases | prose -->
+参照プラグインと受領証: Leaflet 1.9.4 に対する `demos/v26-leaflet-plugin/`。
+駆動するのは `scripts/run-demo-v26-leaflet-plugin.mjs` で、このプロジェクト
+が支配しておらず、コントラクトが合わなくても調整できないライブラリです。
+
+<!-- u 40540a64315a | 88 15.12.4 Media players | heading -->
+#### 15.12.4 メディアプレーヤー
+
+<!-- u f717ea5d46ff | 88 15.12.4 Media players | prose -->
+プレーヤーで操作の対象になるものは、半分がボタンで、半分が瞬間です。プレー
+ヤーが自分でボタンを描くならそれは DOM で、瞬間のほうは 15.12.2 です。場合
+は二つあり、その境目は採用者が思っている場所にはありません。
+
+<!-- u 170d72d15e50 | 88 15.12.4 Media players | prose -->
+- **スクリプトから届くプレーヤー** -- Video.js、Plyr、YouTube の iframe
+  API、あるいは素の `<video>` / `<audio>` 要素 -- はこのコントラクトから
+  入ります。メディア要素そのものが API です。`currentTime`、
+  `playbackRate`、`textTracks` はスクリプトで操作できるので、操作部が
+  ブラウザのものであるプレーヤーでさえ、その要素を通して駆動できます。
+- **ブラウザ自身の操作バー** -- `<video controls>` が描くもの -- は対象外
+  です。閉じたシャドウルートと同じ理由で、描いているのはユーザエージェント
+  であって文書ではありません。ノードを一つも公開せず、属性を持てず、NAC3 は
+  ピクセルを読みません。ネイティブのバーの一時停止ボタンを求めたエージェント
+  は、それを得られません。得られるのは要素に対する `media.pause` で、存在
+  する扉を通った同じ効果です。
+
+<!-- u 7116480ea294 | 88 15.12.4 Media players | prose -->
+動詞は単位を宣言します。移動は秒を取り、速度は倍率を取り、字幕のトラックは
+BCP 47 の言語タグを取ります。確認には要素自身の出来事 -- `seeked`、
+`ratechange`、`cuechange` -- を使います (15.12.2 規則 1)。どれも出さない
+プレーヤーは規則 2 に落ちます。
+
+<!-- u 2965b9078c8a | 88 15.12.4 Media players | prose -->
+参照プラグインと受領証: `demos/v27-media-player/`。駆動するのは
+`scripts/run-demo-v27-media-player.mjs` です。
+
+<!-- u 34d6c2201305 | 89 15.12.5 Embedded PDF | heading -->
+#### 15.12.5 埋め込み PDF
+
+<!-- u e5a271c2c169 | 89 15.12.5 Embedded PDF | prose -->
+表の中で、正直な答えが protocol ではなくビューアに左右される唯一の表面です。
+だから一つの判定ではなく、答えの両方の半分を受け取ります。
+
+<!-- u 245dd2830a58 | 89 15.12.5 Embedded PDF | prose -->
+- **ブラウザ内蔵のビューア** -- 素の `<embed>`、あるいは `.pdf` を指した
+  `<iframe>` で得られるもの -- は対象外です。これはユーザエージェントの内部
+  の表面です。ノードもなく、属性もなく、文書が印を付けられるものが何もなく、
+  読むとはピクセルを読むことになります。そのビューアの「7 ページ目」を求めた
+  エージェントが受け取るのは、推測ではなく拒否です。
+- **DOM ベースのビューア** -- pdf.js とその仲間 -- はこのコントラクトから
+  入ります。ページは名前ではなく、単位 (`page`) を持つ引数です (15.12.2)。
+  テキスト層は本物の DOM です。AcroForm の項目はページではなく文書の中に住む
+  ので、ビューアの API を通してしか届かず、プラグインが一つずつ宣言するか、
+  まったく宣言しないかになります。
+
+<!-- u 442b8bbef951 | 89 15.12.5 Embedded PDF | prose -->
+どちらの半分も OCR、レイアウトの推定、ピクセルの読み取りを約束しません。紙を
+走査した PDF には届くべき文字がなく、この protocol のどの扉もそれを変えま
+せん。
+
+<!-- u c74611798cf7 | 90 15.12.6 XR and 3D scenes | heading -->
+#### 15.12.6 XR と 3D の場面
+
+<!-- u f088bbd44442 | 90 15.12.6 XR and 3D scenes | prose -->
+対象外です。キャンバスの特別な場合としてではなく、それ自身の名前で。理由が
+別であり、採用者は本当の理由を知るに値します。WebXR の場面は WebGL を通して
+描かれるので、キャンバスの限界がたまたまそれを含みますが、届かない理由は
+ピクセルではありません。
+
+<!-- u c83f58d03992 | 90 15.12.6 XR and 3D scenes | prose -->
+1. アドレス可能な単位は、三次元の中で姿勢と向きを持ち、他の実体に遮られる
+   実体です。名前ではその位置を指せませんし、15.12.2 は、この protocol が
+   連続した空間をアドレスしないと宣言しています。
+2. クリックがありません。選択は視線、つかみ、コントローラで行われ、継続時間
+   を持ちます。
+3. 場面は毎秒 72 から 90 フレームで描かれ、動作が起きたと告げる離散的な
+   出来事がないので、18 節の効果検出は錨を下ろす先がありません。
+
+<!-- u 85ed56cedc5a | 90 15.12.6 XR and 3D scenes | prose -->
+ルーティング先となる DOM の形をした標準もありません。Three.js、Babylon、
+A-Frame、Unity WebGL はそれぞれ別の場面木を公開していて、そのどれも文書では
+ありません。
+
+<!-- u e908f4c118df | 90 15.12.6 XR and 3D scenes | prose -->
+採用者が本物の案件を持ってきたなら、扉は一つのエンジンの場面木に対するこの
+コントラクトになるでしょう -- 実体が要素である A-Frame が現実的な的です --
+が、それは将来の決定であって、ここでした約束ではありません。最もありふれた
+表面 (15.12.1) より先に、最も珍しい表面へ protocol の予算を使うのは、順番を
+間違えることになります。
+
+<!-- u f92a4c02f492 | 91 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5 / | heading -->
 ## 16. 木のたどり方 (v2.5 -- 2.5.0-alpha.5 で出荷 / RFC V25-02)
 
-<!-- u 7a50acadcc20 | 84 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5 / | prose -->
+<!-- u 7a50acadcc20 | 91 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5 / | prose -->
 今の焦点から何ができるかを説明する必要のある支援の流れや音声の
 実行系のための、命令の階層をたどる原語です。
 
-<!-- u 726350183f41 | 84 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5 / | prose -->
+<!-- u 726350183f41 | 91 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5 / | prose -->
 **API の面:**
 
-<!-- u c57b2345c081 | 84 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5 / | prose -->
+<!-- u c57b2345c081 | 91 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5 / | prose -->
 - `NAC.context(plugin) -> { breadcrumb: [{nac_id, label}, ...] }`
   `document.activeElement` から、`data-nac-id` を持つ祖先の要素を
   たどって上がり、プラグインの根で止まります。プラグインの中で何も
   焦点を持っていなければ、空のパン屑を返します。各段の `label` は
   `narrate` から来ます (17 節)。
 
-<!-- u 9345bb2ecfe1 | 84 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5 / | prose -->
+<!-- u 9345bb2ecfe1 | 91 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5 / | prose -->
 - `NAC.tree(plugin, rootId?) -> [{nac_id, label, opens?, leaf?}, ...]`
   `rootId` (省けばプラグインの根) の、番地を持つ**直下**の子を列挙し
   ます。「直下」とは、出発点と子のあいだに `data-nac-id` を持つ別の
@@ -1767,34 +2027,34 @@ Python のスクリプトの橋に落ちます。エージェントは、どの�
   - `opens` は、`data-nac-opens` の属性があればそれを映す
   - `leaf` は、`data-nac-leaf` があれば `true`
 
-<!-- u b19ace6221f6 | 84 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5 / | prose -->
+<!-- u b19ace6221f6 | 91 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5 / | prose -->
 **書く人のための属性:**
 
-<!-- u 8c4475faabe9 | 84 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5 / | prose -->
+<!-- u 8c4475faabe9 | 91 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5 / | prose -->
 - `data-nac-opens="<target-nac-id>"`: この節点が、対象の id で示される
   要素を開く / そこへ掘り進むことを宣言します。エージェントは名前を
   当てずに、たどる鎖を追えます。
 - `data-nac-leaf`: 明示した終端の印。後続のエージェントは、これ以上
   掘り進めないことを知ります。
 
-<!-- u 6a2e330ae9a8 | 84 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5 / | prose -->
+<!-- u 6a2e330ae9a8 | 91 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5 / | prose -->
 **誤り:** `tree` は未知の rootId には `[]` を返します (黙って空で、
 誤りではありません)。`context` は未知のプラグインにはいつでも
 `{ breadcrumb: [] }` を返します。
 
-<!-- u 7a9670811789 | 85 17. Assistive labels (v2.5 -- SHIPPED in 2.5.0-alpha.5  | heading -->
+<!-- u 7a9670811789 | 92 17. Assistive labels (v2.5 -- SHIPPED in 2.5.0-alpha.5  | heading -->
 ## 17. 支援のラベル (v2.5 -- 2.5.0-alpha.5 で出荷 / RFC V25-03)
 
-<!-- u e6e2f1eecf4e | 85 17. Assistive labels (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
+<!-- u e6e2f1eecf4e | 92 17. Assistive labels (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
 人が読めるラベルの正規の解決です。スクリーンリーダー、音声の読み上げ、
 音声の流れ、監査の記録、携帯の支援の面のための、ひとつの関数です。
 
-<!-- u 2ee6d3c1ba46 | 85 17. Assistive labels (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
+<!-- u 2ee6d3c1ba46 | 92 17. Assistive labels (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
 - `NAC.narrate(plugin, nac_id) -> string | null`
   プラグインか nac_id が見つからなければ `null` を返します。見つかれば、
   次の厳密な優先の順に従うラベルを返します。
 
-<!-- u d1332c239eaf | 85 17. Assistive labels (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
+<!-- u d1332c239eaf | 92 17. Assistive labels (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
   1. **`aria-label`** -- まず支援技術。空白だけでなければ尊重します。
   2. **見える文字列** -- その要素の `textContent` から、`data-nac-id`
      を持つ入れ子の部分木を除いたもの (それらには自分の narrate の
@@ -1804,53 +2064,53 @@ Python のスクリプトの橋に落ちます。エージェントは、どの�
   4. **最後の頼みの `nac_id`** -- 最悪の場合で、「ラベルが書かれて
      いない」ことを示します。
 
-<!-- u ca12e3704975 | 85 17. Assistive labels (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
+<!-- u ca12e3704975 | 92 17. Assistive labels (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
   どの段でも、空白だけの値は次の段へ落ちます。
 
-<!-- u 05527df57e48 | 85 17. Assistive labels (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
+<!-- u 05527df57e48 | 92 17. Assistive labels (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
 **検証:** `validate_global()` は、上の段のラベルをどれも持たない
 序数の形の nac_id (`btn-1`、`btn-2`、...) について、
 `plugin_instance_violations` の入れ物に警告を出すことがあります。
 
-<!-- u 8352032c85cd | 86 18. Effect detection (v2.5 -- SHIPPED in 2.5.0-alpha.5  | heading -->
+<!-- u 8352032c85cd | 93 18. Effect detection (v2.5 -- SHIPPED in 2.5.0-alpha.5  | heading -->
 ## 18. 効果の検出 (v2.5 -- 2.5.0-alpha.5 で出荷 / RFC V25-04)
 
-<!-- u 229a636ff25c | 86 18. Effect detection (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
+<!-- u 229a636ff25c | 93 18. Effect detection (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
 「沈黙の被害」の隙間を埋めます。エージェントは、命令が出たことだけで
 なく、動作の効果を確かめます。二つの原語はどちらも `NAC.read()` と
 組み合わさるので、V25-01 のどの backend でも働きます (postmessage、
 sdk-call、dom-mirror、...)。
 
-<!-- u fbede61e05ec | 86 18. Effect detection (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
+<!-- u fbede61e05ec | 93 18. Effect detection (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
 - `NAC.expect(plugin, statePath, value, opts?) -> Promise<value>`
   比べ手が真を返すか期限が来るまで、`NAC.read(plugin, statePath)` を
   繰り返し問い合わせます。解決した値で解決し、期限では
   `NacError('timeout', ...)` で拒否します。
 
-<!-- u 2f8b051e6a19 | 86 18. Effect detection (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
+<!-- u 2f8b051e6a19 | 93 18. Effect detection (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
   問い合わせの途中の読み取りの失敗は、期限まで再試行されます
   (硬い誤りではなく「まだ見えない」として扱います)。
 
-<!-- u 31222acebd2a | 86 18. Effect detection (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
+<!-- u 31222acebd2a | 93 18. Effect detection (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
   選べる項目:
   - `timeout_ms` (既定は `5000`)
   - `poll_ms` (既定は `100`)
   - `comparator` (既定は `(cur, want) => cur === want`)
     `(current, expected)` を受け取り、真偽値を返します。
 
-<!-- u bfe42d1abbb0 | 86 18. Effect detection (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
+<!-- u bfe42d1abbb0 | 93 18. Effect detection (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
 - `NAC.diff(plugin, statePath, actionFn) -> Promise<{before, after, changed}>`
   状態を読み、`actionFn()` を待ち、もう一度状態を読みます。二つの写しと、
   JSON-stringify の比較で求めた真偽値 `changed` を返します (なので
   `undefined` と値の対比も、変わったと示されます)。読み取りの失敗は
   `undefined` に畳まれます。
 
-<!-- u 261f5079717f | 86 18. Effect detection (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
+<!-- u 261f5079717f | 93 18. Effect detection (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
 **組み合わせについての注意:** `diff` が捉えるのは始めと終わりの写し
 だけで、動作の内側の途中の状態は見**ません**。「状態がどこかの時点で
 ある特定の値を通る」ことが関心なら `expect` を使ってください。
 
-<!-- u 3c1090ef8c62 | 86 18. Effect detection (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
+<!-- u 3c1090ef8c62 | 93 18. Effect detection (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
 *この文書は NAC3 v2.5 の正規の仕様です。0-14 節は v2.4 安定版から
 変わっていません。15-18 節は v2.5 で出ます。このファイルへの編集は
 仕様の変更にあたり、RFC が必要です。`CONTRIBUTING.md` を見てください。*

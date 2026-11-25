@@ -1,6 +1,6 @@
 # NAC3 -- Native Agent Contract
 
-**Version:** 2.7.0 (stable -- the v2.5 surface, the v2.6 plugin extension hooks (discovery, self-description, emitter-listen), and the v2.7 authenticity surface: HMAC-verified manifests, dispatch provenance, and the probing validator)
+**Version:** 2.7.0 (stable -- the v2.5 surface, the v2.6 plugin extension hooks (discovery, self-description, emitter-listen), and the v2.7 authenticity surface: HMAC-verified manifests, dispatch provenance, the probing validator, and the surface doors of 15.12)
 **Status:** Stable release. The npm dist-tag `latest` points here; section 9.1 states what that guarantees and what a prerelease does not. This document states its version in exactly one place, the line above. The shipped RFCs and their Layer 2 + Layer 3 evidence are listed in `README.md` and `runtime/CHANGELOG.md`.
 **License:** Apache-2.0
 **Editor:** Yujin (yujin.app)
@@ -1515,7 +1515,7 @@ code, is the authority.
 
 ---
 
-## 15. Plugin extension contract -- canvas + API surfaces (v2.5, extended in v2.6)
+## 15. Plugin extension contract -- canvas + API surfaces (v2.5, extended in v2.6 and v2.7)
 
 Sections 1-14 assume the agent-relevant surface is **DOM**. Every
 addressable element has a `data-nac-id` attribute, every verb fires
@@ -1544,6 +1544,13 @@ take (15.11), one real event source that is not postMessage
 object outside `window`, and positional arguments), a fail-closed rule
 for an observer with nothing to observe, and a declared code space for
 a plugin's own errors (15.9). A manifest written against v2.5 needs no
+changes.
+
+v2.7 adds no primitive either, and no manifest field. What it adds is
+15.12: WHICH surface enters by which of the three doors, and why --
+so an adopter arriving with a virtualised grid, a map, a media player,
+an embedded PDF or a 3D scene finds their own case named instead of
+inferring it from silence. Nothing a v2.5 or v2.6 manifest does
 changes.
 
 ### 15.1 Why a new primitive set
@@ -2039,6 +2046,246 @@ Rules:
 5. Nothing here is translated by the runtime. A label is authored in
    the language of the app; a host that speaks another one localises
    at its own layer (section 4.3).
+
+---
+
+### 15.12 Which surface enters by which door (v2.7)
+
+Sections 15.1 to 15.11 say HOW a plugin reaches a surface. They never
+said WHICH surfaces an adopter is expected to bring, so an evaluator
+arriving with a virtualised grid, a map, a video player, an embedded
+PDF or a WebXR scene found their own case in neither list -- not in
+what the protocol covers, not in what it declares out of scope -- and
+had to guess. Guessing in favour of the protocol is the expensive
+direction: it is discovered after the migration, not before.
+
+This section is the answer, surface by surface. It adds no primitive,
+no backend and no manifest field: a manifest written against v2.5 or
+v2.6 needs no changes. What it adds is a door for each surface, and
+the reason.
+
+There are three doors and only three:
+
+- **DOM** (sections 1-14). The actionable thing is a node; the name
+  resolves by querying the document.
+- **This extension contract** (section 15). The actionable thing is
+  not a node, or the action is not a click. A plugin declares the
+  routing and the runtime stays agnostic of the app.
+- **Out of scope**, declared. The surface is named as a published
+  limit and the protocol refuses instead of degrading. A declared
+  limit is a feature of a protocol whose whole claim is that it does
+  not damage silently.
+
+| Surface | Door | Where |
+|---|---|---|
+| Virtualised collections (react-window, TanStack Virtual, ag-grid) | extension contract | 15.12.1 |
+| Map canvases (Leaflet, Mapbox GL, Google Maps) | extension contract | 15.12.3 |
+| Media players reachable by script (Video.js, Plyr, the YouTube iframe API, a bare `<video>` or `<audio>`) | extension contract | 15.12.4 |
+| The browser's own media control bar | out of scope | 15.12.4 |
+| Embedded PDF in a DOM-based viewer (pdf.js and relatives) | extension contract | 15.12.5 |
+| Embedded PDF in the browser's built-in viewer | out of scope | 15.12.5 |
+| XR and 3D scenes (WebXR, Three.js, Babylon, Unity WebGL) | out of scope | 15.12.6 |
+
+One surface is deliberately absent from that table: a voice-only
+interface with no nodes to mark at all. It is not a routing question
+-- it asks whether a manifest alone is enough to operate an
+application, which would make this a capability interface and not a
+markup layer -- and it is undecided. The table will keep saying so
+until it is decided, because an evaluator is better served by "we
+have not decided" than by silence.
+
+#### 15.12.1 Virtualised collections
+
+The most common surface in business software, and the one where this
+protocol most resembles its own enemy: the first twenty rows answer,
+row 4000 does not, because the virtualiser never mounted it. A name
+that works until the user scrolls is exactly the silent damage NAC3
+exists to remove.
+
+Routing is not the hard part -- a virtualiser has an API and
+`sdk-call` reaches it. The hard part is that in a virtualised
+collection IDENTITY OUTLIVES THE NODE, while section 7 resolves names
+by querying the document. The rules:
+
+1. A row's name is derived from its key in the DATA -- a primary key,
+   a stable ordinal -- and never from its position on screen. A name
+   that means "the third visible row" is not addressable: after a
+   scroll it points at a different row.
+2. The DOM primitives (section 5) keep their meaning exactly. With the
+   row unmounted `NAC.find` resolves nothing and `NAC.click` fails
+   closed. That is correct, and a runtime MUST NOT work around it by
+   scrolling on its own: moving a user's viewport to satisfy a lookup
+   is a side effect nobody asked for.
+3. Reaching a row that the DATA has and the DOM does not is a plugin
+   call, and the plugin MUST distinguish the two failures with two
+   codes of its own (15.9):
+   - `plugin.row_not_materialized` -- the row exists in the
+     collection and is not mounted. Retryable after materialisation.
+   - `plugin.row_not_found` -- there is no such row. Retrying will
+     never work.
+   One code for both is the defect this rule forbids: with a single
+   code an agent cannot tell "scroll and try again" from "stop".
+4. Materialisation is a DECLARED VERB of the plugin and the adopter
+   owns it, because only the adopter knows which scroll container and
+   which API bring a row in. The verb MUST be idempotent: asking for a
+   row already on screen succeeds without moving anything.
+5. A subscription scoped to a row that is not mounted is a declared
+   choice and never an accident. Declared WITHOUT `root`, it MUST be
+   refused with `backend_target_missing` (15.4): a handle that never
+   fires is a silent failure wearing the shape of a success. Declared
+   WITH `root` -- a container that outlives the row -- it is accepted
+   and fires when the row mounts, and that is the form a virtualised
+   collection should publish.
+6. A name taken while the row was on screen and used after it was
+   unmounted behaves as (2) and (3) say: the name stays valid, the
+   node does not, and the answer says which of the two happened.
+
+Reference plugin and receipt: `demos/v27-virtual-grid/`, 10,000 rows
+over a hand-written virtualiser, driven by
+`scripts/run-demo-v27-virtual-grid.mjs`.
+
+#### 15.12.2 Positions, instants and areas are arguments, not names
+
+Three surfaces in the table -- maps, media timelines and 3D scenes --
+share one problem that has nothing to do with how they are reached:
+what the user wants to act on is a POINT IN A CONTINUOUS SPACE.
+"Centre on Berlin." "Go to minute four." "Select everything within
+this radius." A name cannot say that, and there are infinitely many
+such points, so no registry of names can enumerate them.
+
+NAC3 does NOT add a continuous addressing scheme. That is a decision,
+not an omission. The vocabulary is the one 15.11 already publishes:
+
+- The ELEMENT is named: the map, the player, the scene. One id.
+- The POSITION is an ARGUMENT of a declared verb -- typed, with its
+  unit and its range in `params` (15.11). `view.set` takes degrees;
+  `media.seek` takes seconds; a radius takes metres.
+- An agent composes the call from that declaration and never has to
+  guess the unit, which is the whole reason `unit` exists.
+
+**Confirming an effect on a value that moves.** Sections 6 and 18
+confirm an action by observing a discrete change. A continuous value
+defeats that: by the time a read returns, the value has moved, so
+equality on a sampled value is not a confirmation -- it is a race the
+protocol would lose at sixty frames per second. The contract:
+
+1. If the surface emits its own settle event -- `moveend`, `seeked`,
+   `ratechange` -- the plugin MUST declare it (`emitter-listen`,
+   15.4) and THAT event is the confirmation. This is the preferred
+   form, because the surface itself says when it stopped moving.
+2. If it emits none, the plugin's verb MUST NOT resolve on an equality
+   test. It resolves once its backend observed the requested value
+   within a TOLERANCE the plugin owns and declares in its own
+   documentation -- a seek is confirmed within a frame, not to the
+   microsecond. The tolerance belongs to the plugin, never to the
+   runtime: the runtime cannot know what "close enough" means on a
+   surface it knows nothing about.
+3. An agent MUST NOT read a continuous state twice and infer an
+   effect from the difference. Something else may have moved it: the
+   user, an animation, the media clock.
+
+#### 15.12.3 Map canvases
+
+A real map is MIXED, and the published canvas limit reads as if it
+were not. The controls -- zoom buttons, layer switcher, search box --
+are ordinary DOM and are covered by sections 1-14. The tiles are
+always images. The markers are DOM in Leaflet and pixels in Mapbox GL
+or deck.gl. So "a map is canvas, therefore excluded" is wrong in both
+directions, and an adopter of Leaflet who read the limit and concluded
+their map was entirely covered also had the wrong answer.
+
+The door: the controls by DOM, everything else by this contract. The
+view is set with a verb whose `params` declare degrees and a zoom
+level (15.11), read back through a state path, and confirmed with the
+library's own `moveend` (15.12.2 rule 1). Pixels are never read, and a
+marker painted into a canvas is reachable only if the library can name
+it in its own API -- which is the plugin's declaration to make, not a
+promise this protocol makes for it.
+
+Reference plugin and receipt: `demos/v26-leaflet-plugin/` against
+Leaflet 1.9.4, driven by `scripts/run-demo-v26-leaflet-plugin.mjs` --
+a library this project does not control and cannot adjust if the
+contract does not fit.
+
+#### 15.12.4 Media players
+
+What is actionable in a player is half buttons and half an INSTANT.
+The buttons are DOM when the player draws its own; the instant is
+15.12.2. Two cases, and the line between them is not where an adopter
+expects it:
+
+- **A player reachable by script** -- Video.js, Plyr, the YouTube
+  iframe API, or a bare `<video>` / `<audio>` element -- enters by
+  this contract. A media element IS an API: `currentTime`,
+  `playbackRate` and `textTracks` are scriptable, so even a player
+  whose CONTROLS belong to the browser is drivable through its
+  element.
+- **The browser's own control bar** -- what `<video controls>` paints
+  -- is out of scope, for the same reason as a closed shadow root: it
+  is rendered by the user agent, not by the document. It exposes no
+  nodes, it cannot carry an attribute, and NAC3 does not read pixels.
+  An agent that asks for the pause button of the native bar does not
+  get it. It gets `media.pause` on the element, which is the same
+  effect through a door that exists.
+
+Verbs declare their units: a seek takes seconds, a rate takes a
+multiplier, a subtitle track takes a BCP 47 language tag.
+Confirmation uses the element's own events -- `seeked`, `ratechange`,
+`cuechange` -- per 15.12.2 rule 1; a player that emits none falls to
+rule 2.
+
+Reference plugin and receipt: `demos/v27-media-player/`, driven by
+`scripts/run-demo-v27-media-player.mjs`.
+
+#### 15.12.5 Embedded PDF
+
+The only surface in the table whose honest answer depends on the
+VIEWER and not on the protocol, so it gets both halves of the answer
+instead of one verdict.
+
+- **The browser's built-in viewer** -- what a bare `<embed>`, or an
+  `<iframe>` pointed at a `.pdf`, gets you -- is OUT OF SCOPE. It is
+  an internal user-agent surface: no nodes, no attributes, nothing a
+  document can mark, and reading it would mean reading pixels. An
+  agent that asks for "page 7" of that viewer gets a refusal, not a
+  guess.
+- **A DOM-based viewer** -- pdf.js and its relatives -- enters by this
+  contract. The page is an argument with a unit (`page`), not a name,
+  per 15.12.2; the text layer is real DOM; the fields of an AcroForm
+  live in the document and not in the page, so they are reachable
+  only through the viewer's API and the plugin declares them one by
+  one or not at all.
+
+Neither half promises OCR, layout inference or pixel reading. A PDF
+that is a scan of paper carries no text to reach, and no door in this
+protocol changes that.
+
+#### 15.12.6 XR and 3D scenes
+
+Out of scope, by its own name, and NOT as a special case of canvas --
+the reason is different and an adopter deserves the real one. A WebXR
+scene is painted through WebGL, so the canvas limit happens to contain
+it, but pixels are not what makes it unreachable:
+
+1. The addressable unit is an entity with a pose and an orientation in
+   three dimensions, occluded by other entities. A name does not
+   locate it, and 15.12.2 declares that this protocol does not address
+   a continuous space.
+2. There is no click. Selection is gaze, grab or controller, and it
+   has duration.
+3. The scene renders at 72 to 90 frames per second with no discrete
+   event saying an action happened, so section 18 effect detection has
+   nothing to anchor to.
+
+There is also no DOM-shaped standard to route to: Three.js, Babylon,
+A-Frame and Unity WebGL each expose a different scene tree, and none
+of them is the document.
+
+If an adopter brings a real case, the door would be this contract
+against the scene tree of one engine -- A-Frame, whose entities are
+elements, is the realistic target -- and that is a future decision,
+not a promise made here. Spending the protocol's budget on the rarest
+surface before the most common one (15.12.1) would be the wrong order.
 
 ---
 

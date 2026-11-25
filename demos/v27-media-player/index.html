@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>V27-02 Media player -- the instant is an argument, the event is the confirmation</title>
+<meta name="description" content="Live demo of NAC3 SPEC sections 15.12.2 and 15.12.4. A media player driven through the extension contract: the position is a declared argument with a unit, the seek is confirmed by the element's own seeked event within a tolerance, and the browser's native control bar is measured to expose no addressable node.">
+<style>
+:root{
+  --cp:#F8F7F4;--cs:#FFFFFF;--cm:#EAE8E2;--cb:#DEDAD2;
+  --ct:#2C2927;--ct2:#615E58;--ct3:#888480;
+  --ci:#2D3A8C;--ca:#9B6A05;--ctl:#0F6E66;--cred:#a14545;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:"DM Sans",system-ui,sans-serif;color:var(--ct);background:var(--cp);line-height:1.5;padding:24px;min-height:100vh;}
+header{max-width:1240px;margin:0 auto 18px;}
+.eyebrow{font-size:.72rem;font-weight:500;letter-spacing:.16em;text-transform:uppercase;color:var(--ci);margin-bottom:.4rem;}
+h1{font-size:1.4rem;font-weight:500;letter-spacing:-.01em;margin-bottom:.3rem;}
+.lede{font-size:.92rem;color:var(--ct2);max-width:86ch;}
+.lede code{font-family:ui-monospace,monospace;font-size:.86em;background:var(--cm);padding:1px 4px;border-radius:3px;}
+.layout{display:grid;grid-template-columns:320px 1fr 360px;gap:18px;max-width:1240px;margin:0 auto;align-items:start;}
+.panel{background:var(--cs);border:.5px solid var(--cb);border-radius:8px;padding:14px;}
+.panel h2{font-size:.78rem;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--ct2);margin-bottom:10px;border-bottom:.5px solid var(--cm);padding-bottom:6px;}
+.hook{margin-bottom:14px;padding-bottom:12px;border-bottom:.5px dashed var(--cm);}
+.hook:last-child{border-bottom:none;padding-bottom:0;margin-bottom:0;}
+.hook-name{font-family:ui-monospace,monospace;font-size:.72rem;color:var(--ca);margin-bottom:6px;font-weight:500;}
+.btn-row{display:flex;gap:4px;flex-wrap:wrap;}
+button{font-family:inherit;font-size:.78rem;padding:6px 10px;border:.5px solid var(--cb);background:var(--cs);color:var(--ct);border-radius:4px;cursor:pointer;transition:all 120ms;}
+button:hover{border-color:var(--ci);color:var(--ci);}
+button.primary{background:var(--ci);color:white;border-color:var(--ci);}
+.player{border:.5px solid var(--cb);border-radius:6px;padding:12px;background:var(--cp);}
+.timeline{height:10px;background:var(--cm);border-radius:5px;position:relative;margin:10px 0;}
+.timeline .head{position:absolute;top:-3px;width:4px;height:16px;background:var(--ci);border-radius:2px;left:0;}
+.caption{font-family:ui-monospace,monospace;font-size:.8rem;min-height:1.4em;color:var(--ctl);}
+.state-grid{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:.78rem;margin-top:10px;}
+.state-grid dt{color:var(--ct3);font-size:.74rem;}
+.state-grid dd{font-family:ui-monospace,monospace;}
+.log{background:#0e0e0e;color:#d6d3c9;font-family:ui-monospace,monospace;font-size:.7rem;padding:10px;border-radius:6px;height:470px;overflow-y:auto;line-height:1.45;}
+.log .entry{padding:3px 0;border-bottom:.5px dashed #2a2a2a;}
+.log .entry.ok{color:#a3c794;}
+.log .entry.err{color:#d68a8a;}
+.log .entry .ts{color:#666;margin-right:6px;}
+.log .entry .kind{color:#7ea3d6;margin-right:6px;}
+.note{font-size:.74rem;color:var(--ct3);margin-top:8px;line-height:1.45;}
+.mirror{font-size:0;}
+footer{max-width:1240px;margin:18px auto 0;font-size:.74rem;color:var(--ct3);line-height:1.6;}
+footer a{color:var(--ci);}
+video.native{width:100%;max-height:120px;background:#111;border-radius:6px;}
+</style>
+</head>
+<body data-nac-plugin="media-player-demo">
+
+<header>
+  <div class="eyebrow">NAC3 2.7 -- SPEC 15.12.2 + 15.12.4 demo</div>
+  <h1>The instant is an argument, the event is the confirmation</h1>
+  <p class="lede">
+    "Go to minute four and turn on the German subtitles" is the request a protocol
+    that only names elements cannot express. Here the player is <strong>named once</strong>
+    and the instant travels as a <strong>declared argument with a unit</strong>, so an
+    agent never has to guess seconds from milliseconds. The seek is confirmed by the
+    media element's own <code>seeked</code> event inside a tolerance the plugin owns --
+    never by comparing a value that moves while you read it. And the browser's own
+    control bar, at the bottom, is <strong>measured</strong> to expose no addressable
+    node: that is why 15.12.4 declares it out of scope instead of pretending.
+  </p>
+</header>
+
+<div class="layout">
+
+  <div class="panel" data-nac-id="mp.panel.controls" data-nac-role="region">
+    <h2>The two doors</h2>
+
+    <div class="hook">
+      <div class="hook-name">DOM door -- the buttons this page drew</div>
+      <div class="btn-row">
+        <button data-nac-id="mp.action.play" data-nac-role="action"
+                data-nac-action="play" data-nac-label="Play">Play</button>
+        <button data-nac-id="mp.action.pause" data-nac-role="action"
+                data-nac-action="pause" data-nac-label="Pause">Pause</button>
+      </div>
+      <p class="note">
+        A player that draws its own controls is covered by sections 1-14 like any
+        button. Nothing special happens here, and that is the point.
+      </p>
+    </div>
+
+    <div class="hook">
+      <div class="hook-name">Plugin door -- an instant, a speed, a track</div>
+      <div class="btn-row">
+        <button data-nac-id="mp.action.seek_4" data-nac-role="action"
+                data-nac-action="open" data-nac-label="Seek to second four"
+                class="primary">media.seek 4.0s</button>
+        <button data-nac-id="mp.action.seek_out" data-nac-role="action"
+                data-nac-action="open" data-nac-label="Seek past the end">media.seek 900s</button>
+        <button data-nac-id="mp.action.rate" data-nac-role="action"
+                data-nac-action="open" data-nac-label="Set the speed to 1.5">media.rate 1.5x</button>
+        <button data-nac-id="mp.action.track_de" data-nac-role="action"
+                data-nac-action="open" data-nac-label="German subtitles">media.text_track de</button>
+        <button data-nac-id="mp.action.track_xx" data-nac-role="action"
+                data-nac-action="open" data-nac-label="A track that does not exist">media.text_track fr</button>
+      </div>
+      <p class="note">
+        The out-of-range seek and the missing track answer with codes of the plugin's
+        own space (<code>plugin.position_out_of_range</code>,
+        <code>plugin.track_not_available</code>), which is how an agent tells an
+        application's "no" from a routing failure.
+      </p>
+    </div>
+
+    <div class="hook">
+      <div class="hook-name">Why equality is not a confirmation</div>
+      <div class="btn-row">
+        <button data-nac-id="mp.action.read_twice" data-nac-role="action"
+                data-nac-action="open" data-nac-label="Read the position twice">read position twice</button>
+      </div>
+      <p class="note">
+        While the media plays, two reads of the same state give two different answers.
+        That is the measurement behind rule 3 of 15.12.2: an agent must not infer an
+        effect from a difference.
+      </p>
+    </div>
+  </div>
+
+  <div class="panel" data-nac-id="mp.panel.player" data-nac-role="region">
+    <h2>The player</h2>
+    <div class="player" data-nac-id="mp.region.player" data-nac-role="region">
+      <audio id="media" muted></audio>
+      <div class="timeline"><div class="head" id="head"></div></div>
+      <div class="caption" id="caption">--</div>
+      <dl class="state-grid">
+        <dt>media.position</dt><dd id="st-pos">--</dd>
+        <dt>media.duration</dt><dd id="st-dur">--</dd>
+        <dt>media.paused</dt><dd id="st-paused">--</dd>
+        <dt>media.rate</dt><dd id="st-rate">--</dd>
+        <dt>media.track</dt><dd id="st-track">--</dd>
+      </dl>
+    </div>
+    <div class="mirror">
+      <span data-mirror="position" data-value="0"></span>
+      <span data-mirror="paused" data-value="true"></span>
+      <span data-mirror="track" data-value=""></span>
+      <span data-mirror="rate" data-value="1"></span>
+    </div>
+
+    <h2 style="margin-top:16px">The browser's own control bar</h2>
+    <video class="native" id="native" controls></video>
+    <p class="note">
+      This element is the limit, not an oversight. Its control bar is painted by the
+      user agent in a shadow root the document cannot enter, so it carries no
+      attribute and exposes no node --
+      <code>media.native_bar_nodes</code> reads <span id="st-native">--</span>.
+      The same effects are available on the element itself, which is the door that
+      exists.
+    </p>
+  </div>
+
+  <div class="panel" data-nac-id="mp.panel.log" data-nac-role="region">
+    <h2>What the protocol answered</h2>
+    <div class="log" id="log" data-nac-id="mp.region.log" data-nac-role="region"></div>
+  </div>
+
+</div>
+
+<footer>
+  SPEC sections 15.12.2 and 15.12.4 -- the receipt for this page is
+  <code>scripts/run-demo-v27-media-player.mjs</code>. No media file and no library
+  is fetched: the audio is a WAV synthesised in memory and the subtitles are a Blob.
+  &middot; <a href="../../SPEC.html#1512-which-surface-enters-by-which-door-v27">Read 15.12</a>
+</footer>
+
+<script src="../../runtime/dist/nac.browser.js"></script>
+<script src="media-nac-plugin.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  var logEl = document.getElementById('log');
+  function log(kind, text, cls) {
+    var e = document.createElement('div');
+    e.className = 'entry' + (cls ? ' ' + cls : '');
+    e.innerHTML = '<span class="ts"></span><span class="kind"></span><span class="msg"></span>';
+    e.querySelector('.ts').textContent = new Date().toISOString().slice(11, 19);
+    e.querySelector('.kind').textContent = kind;
+    e.querySelector('.msg').textContent = text;
+    logEl.insertBefore(e, logEl.firstChild);
+  }
+  window.__demo_log = log;
+
+  var media = document.getElementById('media');
+  var native = document.getElementById('native');
+  var P = window.MediaNacPlugin;
+
+  /* The media: a WAV built here, with no file and no network. */
+  var wav = P.makeWavDataUri(12);
+  media.src = wav;
+  native.src = wav;
+
+  /* Two subtitle tracks, as Blobs. */
+  ['en', 'de'].forEach(function (lang) {
+    var t = document.createElement('track');
+    t.kind = 'subtitles';
+    t.srclang = lang;
+    t.label = lang === 'en' ? 'English' : 'Deutsch';
+    t.src = P.makeVttUrl(P.SUBTITLES[lang]);
+    media.appendChild(t);
+  });
+
+  function refresh() {
+    document.getElementById('st-pos').textContent = media.currentTime.toFixed(2) + ' s';
+    document.getElementById('st-dur').textContent = isFinite(media.duration) ? media.duration.toFixed(2) + ' s' : '--';
+    document.getElementById('st-paused').textContent = String(media.paused);
+    document.getElementById('st-rate').textContent = media.playbackRate + 'x';
+    var active = null;
+    for (var i = 0; i < media.textTracks.length; i++) {
+      if (media.textTracks[i].mode === 'showing') active = media.textTracks[i].language;
+    }
+    document.getElementById('st-track').textContent = active || 'off';
+    if (isFinite(media.duration) && media.duration > 0) {
+      document.getElementById('head').style.left =
+        (100 * media.currentTime / media.duration).toFixed(2) + '%';
+    }
+    var cues = [];
+    for (var j = 0; j < media.textTracks.length; j++) {
+      var tt = media.textTracks[j];
+      if (tt.mode !== 'showing' || !tt.activeCues) continue;
+      for (var k = 0; k < tt.activeCues.length; k++) cues.push(tt.activeCues[k].text);
+    }
+    document.getElementById('caption').textContent = cues.join(' / ') || '--';
+  }
+  media.addEventListener('timeupdate', refresh);
+  media.addEventListener('seeked', refresh);
+  media.addEventListener('ratechange', refresh);
+  media.addEventListener('play', refresh);
+  media.addEventListener('pause', refresh);
+
+  function boot() {
+    var glue = P.install({
+      media: media,
+      nativeMedia: native,
+      mirrors: {
+        position: document.querySelector('[data-mirror="position"]'),
+        paused: document.querySelector('[data-mirror="paused"]'),
+        track: document.querySelector('[data-mirror="track"]'),
+        rate: document.querySelector('[data-mirror="rate"]')
+      }
+    });
+    window.__media = glue;
+
+    /* The page's own chrome, declared the ordinary way. */
+    var chrome = [].slice.call(document.querySelectorAll('[data-nac-id^="mp."]')).map(function (el) {
+      return {
+        id: el.getAttribute('data-nac-id'),
+        role: el.getAttribute('data-nac-role'),
+        label: el.getAttribute('data-nac-label') || undefined,
+        actions: el.getAttribute('data-nac-action')
+          ? [{ verb: el.getAttribute('data-nac-action') }] : undefined
+      };
+    });
+    if (window.NAC && typeof window.NAC.register === 'function') {
+      window.NAC.register('media-player-demo', { version: '1.0.0', elements: chrome });
+    }
+
+    window.__pluginVersion = function () {
+      var d = window.NAC.describe();
+      var p = (d.plugins || []).filter(function (x) { return x.plugin === 'media-player-demo'; })[0];
+      return p && p.plugin_version;
+    };
+
+    document.getElementById('st-native').textContent =
+      glue.nativeBarAddressableNodes() + ' nodes';
+
+    function call(verb, args) {
+      return window.NAC.call('media.player', verb, args).then(function (r) {
+        log('call', verb + ' -> ' + JSON.stringify(r), 'ok');
+        refresh();
+        return r;
+      }).catch(function (err) {
+        log('call', verb + ' REJECTED ' + (err && err.code) + ' -- ' + (err && err.message), 'err');
+        refresh();
+        throw err;
+      });
+    }
+    function on(id, fn) {
+      var el = document.querySelector('[data-nac-id="' + id + '"]');
+      if (el) el.addEventListener('click', fn);
+    }
+    /* SPEC 6.2: a host handler emits the success event after its own
+       side effect. Forgetting it is what makes NAC.click wait five
+       seconds for a lifecycle event nobody sends. */
+    function succeeded(id) {
+      document.dispatchEvent(new CustomEvent('nac:action:succeeded', {
+        detail: { plugin: 'media-player-demo', action_id: id }
+      }));
+    }
+    on('mp.action.play', function () {
+      media.play().then(function () { refresh(); succeeded('mp.action.play'); });
+    });
+    on('mp.action.pause', function () {
+      media.pause(); refresh(); succeeded('mp.action.pause');
+    });
+    on('mp.action.seek_4', function () { call('media.seek', { position: 4 }).catch(function () {}); });
+    on('mp.action.seek_out', function () { call('media.seek', { position: 900 }).catch(function () {}); });
+    on('mp.action.rate', function () { call('media.rate', { rate: 1.5 }).catch(function () {}); });
+    on('mp.action.track_de', function () { call('media.text_track', { lang: 'de' }).catch(function () {}); });
+    on('mp.action.track_xx', function () { call('media.text_track', { lang: 'fr' }).catch(function () {}); });
+    on('mp.action.read_twice', function () {
+      window.NAC.read('media.player', 'media.position').then(function (a) {
+        return new Promise(function (r) { setTimeout(r, 300); }).then(function () {
+          return window.NAC.read('media.player', 'media.position');
+        }).then(function (b) {
+          log('read', 'position read twice: ' + a.toFixed(3) + ' then ' + b.toFixed(3) +
+            (a === b ? ' -- identical, the media is not moving' : ' -- different, as rule 3 says'),
+            a === b ? 'err' : 'ok');
+        });
+      });
+    });
+
+    refresh();
+    log('boot', 'NAC ' + window.NAC.version + ' -- media.player registered with ' +
+      window.NAC.describePlugin('media.player').verbs.length + ' verbs, duration ' +
+      media.duration.toFixed(2) + ' s', 'ok');
+    window.__demo_ready = true;
+  }
+
+  if (media.readyState >= 1) boot();
+  else media.addEventListener('loadedmetadata', boot, { once: true });
+})();
+</script>
+</body>
+</html>

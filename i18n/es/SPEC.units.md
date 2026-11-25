@@ -9,8 +9,8 @@ engine: anthropic/claude-opus-5 (Yujin Forge)
 <!-- u 5e3e86e7f989 | 1 NAC3 -- Native Agent Contract | heading -->
 # NAC3 -- Native Agent Contract
 
-<!-- u 78e61a372f35 | 1 NAC3 -- Native Agent Contract | prose -->
-**Versión:** 2.7.0 (estable -- la superficie v2.5, los enganches de extensión de plugin de la v2.6 (descubrimiento, autodescripción, emitter-listen) y la superficie de autenticidad de la v2.7: manifiestos verificados con HMAC, procedencia del despacho y el validador que sondea)
+<!-- u 68cad27de882 | 1 NAC3 -- Native Agent Contract | prose -->
+**Versión:** 2.7.0 (estable -- la superficie v2.5, los enganches de extensión de plugin de la v2.6 (descubrimiento, autodescripción, emitter-listen) y la superficie de autenticidad de la v2.7: manifiestos verificados con HMAC, procedencia del despacho, el validador que sondea y las puertas de superficie de 15.12)
 **Estado:** Versión estable. La etiqueta de distribución `latest` de npm apunta aquí; la sección 9.1 dice qué garantiza eso y qué no garantiza una preversión. Este documento declara su versión en exactamente un lugar, la línea de arriba. Los RFC publicados y su evidencia de Capa 2 + Capa 3 están listados en `README.md` y `runtime/CHANGELOG.md`.
 **Licencia:** Apache-2.0
 **Editor:** Yujin (yujin.app)
@@ -1457,8 +1457,8 @@ Otras implementaciones son bienvenidas (Python para ejecutores de
 automatización nativos, Rust para agentes embebidos, etc). La autoridad
 es la especificación, no el código JS.
 
-<!-- u dd63cad87d7d | 72 15. Plugin extension contract -- canvas + API surfaces  | heading -->
-## 15. Contrato de extensión de plugin -- superficies de canvas + API (v2.5, extendido en v2.6)
+<!-- u 7f5696ea67d1 | 72 15. Plugin extension contract -- canvas + API surfaces  | heading -->
+## 15. Contrato de extensión de plugin -- superficies de canvas + API (v2.5, extendido en v2.6 y v2.7)
 
 <!-- u 7d116da9b14a | 72 15. Plugin extension contract -- canvas + API surfaces  | prose -->
 Las secciones 1-14 suponen que la superficie relevante para el agente
@@ -1495,6 +1495,14 @@ posicionales), una regla de falla cerrada para un observador que no
 tiene nada que observar, y un espacio de códigos declarado para los
 errores propios de un plugin (15.9). Un manifiesto escrito contra la
 v2.5 no necesita cambios.
+
+<!-- u eb9b5da3f8a1 | 72 15. Plugin extension contract -- canvas + API surfaces  | prose -->
+La v2.7 tampoco agrega ningún primitivo, ni ningún campo de
+manifiesto. Lo que agrega es 15.12: QUÉ superficie entra por cuál de
+las tres puertas, y por qué -- para que un adoptante que llega con una
+grilla virtualizada, un mapa, un reproductor, un PDF embebido o una
+escena 3D encuentre su propio caso nombrado en vez de inferirlo del
+silencio. Nada de lo que hace un manifiesto v2.5 o v2.6 cambia.
 
 <!-- u 6d9a90384f28 | 73 15.1 Why a new primitive set | heading -->
 ### 15.1 Por qué un conjunto nuevo de primitivas
@@ -1841,25 +1849,309 @@ eventos) cierran eso. Todos opcionales; todos se leen de vuelta por
    idioma de la aplicación; un host que habla otro localiza en su
    propia capa (sección 4.3).
 
-<!-- u f92a4c02f492 | 84 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5 / | heading -->
+<!-- u a52fa1c39c18 | 84 15.12 Which surface enters by which door (v2.7) | heading -->
+### 15.12 Qué superficie entra por qué puerta (v2.7)
+
+<!-- u 58d2df275836 | 84 15.12 Which surface enters by which door (v2.7) | prose -->
+Las secciones 15.1 a 15.11 dicen CÓMO un plugin alcanza una
+superficie. Nunca dijeron QUÉ superficies se espera que traiga un
+adoptante, así que un evaluador que llegaba con una grilla
+virtualizada, un mapa, un reproductor de video, un PDF embebido o una
+escena WebXR no encontraba su caso en ninguna de las dos listas -- ni
+en lo que el protocolo cubre, ni en lo que declara fuera de alcance --
+y tenía que adivinar. Adivinar a favor del protocolo es la dirección
+cara: se descubre después de la migración, no antes.
+
+<!-- u 89fb80dcb7f5 | 84 15.12 Which surface enters by which door (v2.7) | prose -->
+Esta sección es la respuesta, superficie por superficie. No agrega
+ningún primitivo, ningún backend ni ningún campo de manifiesto: un
+manifiesto escrito contra la v2.5 o la v2.6 no necesita cambios. Lo
+que agrega es una puerta para cada superficie, y la razón.
+
+<!-- u bc236975a142 | 84 15.12 Which surface enters by which door (v2.7) | prose -->
+Hay tres puertas y solo tres:
+
+<!-- u aa7f88b00c42 | 84 15.12 Which surface enters by which door (v2.7) | prose -->
+- **DOM** (secciones 1-14). Lo accionable es un nodo; el nombre se
+  resuelve consultando el documento.
+- **Este contrato de extensión** (sección 15). Lo accionable no es un
+  nodo, o la acción no es un clic. Un plugin declara el ruteo y el
+  runtime se mantiene agnóstico de la aplicación.
+- **Fuera de alcance**, declarado. La superficie queda nombrada como
+  un límite publicado y el protocolo se niega en vez de degradarse. Un
+  límite declarado es una virtud de un protocolo cuya afirmación
+  entera es que no hace daño en silencio.
+
+<!-- u 5cc7212244fe | 84 15.12 Which surface enters by which door (v2.7) | prose -->
+| Superficie | Puerta | Dónde |
+|---|---|---|
+| Colecciones virtualizadas (react-window, TanStack Virtual, ag-grid) | contrato de extensión | 15.12.1 |
+| Lienzos de mapa (Leaflet, Mapbox GL, Google Maps) | contrato de extensión | 15.12.3 |
+| Reproductores alcanzables por script (Video.js, Plyr, la API del iframe de YouTube, un `<video>` o `<audio>` desnudo) | contrato de extensión | 15.12.4 |
+| La barra de controles propia del navegador | fuera de alcance | 15.12.4 |
+| PDF embebido en un visor basado en DOM (pdf.js y parientes) | contrato de extensión | 15.12.5 |
+| PDF embebido en el visor interno del navegador | fuera de alcance | 15.12.5 |
+| Escenas XR y 3D (WebXR, Three.js, Babylon, Unity WebGL) | fuera de alcance | 15.12.6 |
+
+<!-- u f27aed87ec83 | 84 15.12 Which surface enters by which door (v2.7) | prose -->
+Una superficie está deliberadamente ausente de esa tabla: una interfaz
+de sólo voz, sin un solo nodo que marcar. No es una pregunta de ruteo
+-- pregunta si el manifiesto alcanza por sí solo para operar una
+aplicación, lo que convertiría a esto en una interfaz de capacidades y
+no en una capa de marcado -- y está sin decidir. La tabla va a seguir
+diciéndolo hasta que se decida, porque a un evaluador le sirve más un
+"no lo decidimos" que el silencio.
+
+<!-- u 1b08735f2960 | 85 15.12.1 Virtualised collections | heading -->
+#### 15.12.1 Colecciones virtualizadas
+
+<!-- u 89a7be5cbf1b | 85 15.12.1 Virtualised collections | prose -->
+La superficie más común del software de negocio, y la que hace que
+este protocolo más se parezca a su propio enemigo: las primeras veinte
+filas contestan, la fila 4000 no, porque el virtualizador nunca la
+montó. Un nombre que funciona hasta que el usuario se desplaza es
+exactamente el daño silencioso que NAC3 existe para eliminar.
+
+<!-- u 381211d999de | 85 15.12.1 Virtualised collections | prose -->
+El ruteo no es la parte difícil -- un virtualizador tiene una API y
+`sdk-call` la alcanza. La parte difícil es que en una colección
+virtualizada LA IDENTIDAD SOBREVIVE AL NODO, mientras la sección 7
+resuelve los nombres consultando el documento. Las reglas:
+
+<!-- u a108628cc0c1 | 85 15.12.1 Virtualised collections | prose -->
+1. El nombre de una fila se deriva de su clave en los DATOS -- una
+   clave primaria, un ordinal estable -- y nunca de su posición en
+   pantalla. Un nombre que significa "la tercera fila visible" no es
+   direccionable: después de un desplazamiento apunta a otra fila.
+2. Los primitivos del DOM (sección 5) conservan su significado exacto.
+   Con la fila desmontada, `NAC.find` no resuelve nada y `NAC.click`
+   falla cerrado. Eso es correcto, y un runtime NO DEBE eludirlo
+   desplazándose por su cuenta: mover la ventana del usuario para
+   satisfacer una búsqueda es un efecto secundario que nadie pidió.
+3. Alcanzar una fila que los DATOS tienen y el DOM no es una llamada
+   de plugin, y el plugin DEBE distinguir las dos fallas con dos
+   códigos propios (15.9):
+   - `plugin.row_not_materialized` -- la fila existe en la colección y
+     no está montada. Se puede reintentar después de materializarla.
+   - `plugin.row_not_found` -- no hay tal fila. Reintentar no va a
+     funcionar nunca.
+   Un solo código para las dos es el defecto que esta regla prohíbe:
+   con un código único un agente no puede distinguir "desplazate y
+   probá de nuevo" de "detenete".
+4. La materialización es un VERBO DECLARADO del plugin y el adoptante
+   es su dueño, porque sólo el adoptante sabe qué contenedor se
+   desplaza y qué API trae una fila. El verbo DEBE ser idempotente:
+   pedir una fila que ya está en pantalla tiene éxito sin mover nada.
+5. Una suscripción con alcance a una fila que no está montada es una
+   elección declarada y nunca un accidente. Declarada SIN `root`, DEBE
+   rechazarse con `backend_target_missing` (15.4): un handle que nunca
+   dispara es una falla silenciosa con la forma de un éxito. Declarada
+   CON `root` -- un contenedor que sobrevive a la fila -- se acepta y
+   dispara cuando la fila se monta, y ésa es la forma que una colección
+   virtualizada debería publicar.
+6. Un nombre tomado mientras la fila estaba en pantalla y usado después
+   de que se desmontó se comporta como dicen (2) y (3): el nombre sigue
+   siendo válido, el nodo no, y la respuesta dice cuál de las dos cosas
+   pasó.
+
+<!-- u e76018f0da87 | 85 15.12.1 Virtualised collections | prose -->
+Plugin de referencia y recibo: `demos/v27-virtual-grid/`, 10,000 filas
+sobre un virtualizador escrito a mano, manejado por
+`scripts/run-demo-v27-virtual-grid.mjs`.
+
+<!-- u df82cffa9cd1 | 86 15.12.2 Positions, instants and areas are arguments, no | heading -->
+#### 15.12.2 Las posiciones, los instantes y las áreas son argumentos, no nombres
+
+<!-- u e7815238fc61 | 86 15.12.2 Positions, instants and areas are arguments, no | prose -->
+Tres superficies de la tabla -- los mapas, las líneas de tiempo de los
+reproductores y las escenas 3D -- comparten un problema que no tiene
+nada que ver con cómo se las alcanza: lo que el usuario quiere accionar
+es UN PUNTO EN UN ESPACIO CONTINUO. "Centrá en Berlín." "Andá al minuto
+cuatro." "Seleccioná todo lo que esté dentro de este radio." Un nombre
+no puede decir eso, y esos puntos son infinitos, así que ningún
+registro de nombres puede enumerarlos.
+
+<!-- u 5d0b538d5da4 | 86 15.12.2 Positions, instants and areas are arguments, no | prose -->
+NAC3 NO agrega un esquema de direccionamiento continuo. Eso es una
+decisión, no una omisión. El vocabulario es el que 15.11 ya publica:
+
+<!-- u 6728245d35db | 86 15.12.2 Positions, instants and areas are arguments, no | prose -->
+- El ELEMENTO se nombra: el mapa, el reproductor, la escena. Un id.
+- La POSICIÓN es un ARGUMENTO de un verbo declarado -- tipado, con su
+  unidad y su rango en `params` (15.11). `view.set` toma grados;
+  `media.seek` toma segundos; un radio toma metros.
+- Un agente compone la llamada a partir de esa declaración y nunca
+  tiene que adivinar la unidad, que es toda la razón por la que existe
+  `unit`.
+
+<!-- u e5aba4edecf5 | 86 15.12.2 Positions, instants and areas are arguments, no | prose -->
+**Confirmar un efecto sobre un valor que se mueve.** Las secciones 6 y
+18 confirman una acción observando un cambio discreto. Un valor
+continuo derrota eso: para cuando una lectura vuelve, el valor ya se
+movió, así que la igualdad sobre un valor muestreado no es una
+confirmación -- es una carrera que el protocolo perdería a sesenta
+cuadros por segundo. El contrato:
+
+<!-- u 717a747f285a | 86 15.12.2 Positions, instants and areas are arguments, no | prose -->
+1. Si la superficie emite su propio evento de asentamiento --
+   `moveend`, `seeked`, `ratechange` -- el plugin DEBE declararlo
+   (`emitter-listen`, 15.4) y ESE evento es la confirmación. Es la
+   forma preferida, porque la superficie misma dice cuándo dejó de
+   moverse.
+2. Si no emite ninguno, el verbo del plugin NO DEBE resolverse con una
+   prueba de igualdad. Se resuelve una vez que su backend observó el
+   valor pedido dentro de una TOLERANCIA que el plugin posee y declara
+   en su propia documentación -- un salto se confirma dentro de un
+   cuadro, no al microsegundo. La tolerancia le pertenece al plugin,
+   nunca al runtime: el runtime no puede saber qué significa
+   "suficientemente cerca" en una superficie de la que no sabe nada.
+3. Un agente NO DEBE leer dos veces un estado continuo e inferir un
+   efecto de la diferencia. Algo más pudo haberlo movido: el usuario,
+   una animación, el reloj del medio.
+
+<!-- u 3317dea36491 | 87 15.12.3 Map canvases | heading -->
+#### 15.12.3 Lienzos de mapa
+
+<!-- u f38573b32e79 | 87 15.12.3 Map canvases | prose -->
+Un mapa real es MIXTO, y el límite publicado de canvas se lee como si
+no lo fuera. Los controles -- los botones de zoom, el selector de
+capas, el buscador -- son DOM común y están cubiertos por las secciones
+1-14. Las teselas son siempre imágenes. Los marcadores son DOM en
+Leaflet y píxeles en Mapbox GL o deck.gl. Así que "un mapa es canvas,
+por lo tanto está excluido" es falso en las dos direcciones, y un
+adoptante de Leaflet que leyó el límite y concluyó que su mapa estaba
+cubierto por completo también tenía la respuesta equivocada.
+
+<!-- u 7aefc4f180fe | 87 15.12.3 Map canvases | prose -->
+La puerta: los controles por DOM, todo lo demás por este contrato. La
+vista se fija con un verbo cuyos `params` declaran grados y un nivel de
+zoom (15.11), se lee de vuelta por una ruta de estado, y se confirma
+con el `moveend` propio de la librería (15.12.2 regla 1). Los píxeles
+no se leen nunca, y un marcador pintado dentro de un lienzo es
+alcanzable sólo si la librería puede nombrarlo en su propia API -- que
+es una declaración que le toca al plugin, no una promesa que este
+protocolo haga por él.
+
+<!-- u 251be4a9c6e3 | 87 15.12.3 Map canvases | prose -->
+Plugin de referencia y recibo: `demos/v26-leaflet-plugin/` contra
+Leaflet 1.9.4, manejado por `scripts/run-demo-v26-leaflet-plugin.mjs`
+-- una librería que este proyecto no controla y no puede ajustar si el
+contrato no le calza.
+
+<!-- u 40540a64315a | 88 15.12.4 Media players | heading -->
+#### 15.12.4 Reproductores de medios
+
+<!-- u f717ea5d46ff | 88 15.12.4 Media players | prose -->
+Lo accionable en un reproductor es mitad botones y mitad un INSTANTE.
+Los botones son DOM cuando el reproductor dibuja los propios; el
+instante es 15.12.2. Dos casos, y la línea entre ellos no está donde un
+adoptante la espera:
+
+<!-- u 170d72d15e50 | 88 15.12.4 Media players | prose -->
+- **Un reproductor alcanzable por script** -- Video.js, Plyr, la API
+  del iframe de YouTube, o un elemento `<video>` / `<audio>` desnudo --
+  entra por este contrato. Un elemento de medios ES una API:
+  `currentTime`, `playbackRate` y `textTracks` son programables, así
+  que incluso un reproductor cuyos CONTROLES le pertenecen al navegador
+  se puede manejar a través de su elemento.
+- **La barra de controles propia del navegador** -- lo que pinta
+  `<video controls>` -- queda fuera de alcance, por la misma razón que
+  una raíz de sombra cerrada: la pinta el agente de usuario, no el
+  documento. No expone ningún nodo, no puede llevar un atributo, y NAC3
+  no lee píxeles. Un agente que pide el botón de pausa de la barra
+  nativa no lo consigue. Consigue `media.pause` sobre el elemento, que
+  es el mismo efecto por una puerta que existe.
+
+<!-- u 7116480ea294 | 88 15.12.4 Media players | prose -->
+Los verbos declaran sus unidades: un salto toma segundos, una velocidad
+toma un multiplicador, una pista de subtítulos toma una etiqueta de
+idioma BCP 47. La confirmación usa los eventos propios del elemento --
+`seeked`, `ratechange`, `cuechange` -- según 15.12.2 regla 1; un
+reproductor que no emite ninguno cae en la regla 2.
+
+<!-- u 2965b9078c8a | 88 15.12.4 Media players | prose -->
+Plugin de referencia y recibo: `demos/v27-media-player/`, manejado por
+`scripts/run-demo-v27-media-player.mjs`.
+
+<!-- u 34d6c2201305 | 89 15.12.5 Embedded PDF | heading -->
+#### 15.12.5 PDF embebido
+
+<!-- u e5a271c2c169 | 89 15.12.5 Embedded PDF | prose -->
+La única superficie de la tabla cuya respuesta honesta depende del
+VISOR y no del protocolo, así que recibe las dos mitades de la
+respuesta en vez de un veredicto.
+
+<!-- u 245dd2830a58 | 89 15.12.5 Embedded PDF | prose -->
+- **El visor interno del navegador** -- lo que da un `<embed>` desnudo,
+  o un `<iframe>` apuntado a un `.pdf` -- queda FUERA DE ALCANCE. Es
+  una superficie interna del agente de usuario: sin nodos, sin
+  atributos, sin nada que un documento pueda marcar, y leerla
+  significaría leer píxeles. Un agente que pide la "página 7" de ese
+  visor recibe una negativa, no una adivinanza.
+- **Un visor basado en DOM** -- pdf.js y sus parientes -- entra por
+  este contrato. La página es un argumento con una unidad (`page`), no
+  un nombre, según 15.12.2; la capa de texto es DOM de verdad; los
+  campos de un AcroForm viven en el documento y no en la página, así
+  que son alcanzables sólo a través de la API del visor y el plugin los
+  declara uno por uno o no los declara.
+
+<!-- u 442b8bbef951 | 89 15.12.5 Embedded PDF | prose -->
+Ninguna de las dos mitades promete OCR, inferencia de maquetación ni
+lectura de píxeles. Un PDF que es el escaneo de un papel no lleva texto
+que alcanzar, y ninguna puerta de este protocolo cambia eso.
+
+<!-- u c74611798cf7 | 90 15.12.6 XR and 3D scenes | heading -->
+#### 15.12.6 Escenas XR y 3D
+
+<!-- u f088bbd44442 | 90 15.12.6 XR and 3D scenes | prose -->
+Fuera de alcance, por su propio nombre, y NO como un caso especial de
+canvas -- la razón es distinta y un adoptante merece la verdadera. Una
+escena WebXR se pinta a través de WebGL, así que el límite de canvas
+resulta contenerla, pero no son los píxeles lo que la hace
+inalcanzable:
+
+<!-- u c83f58d03992 | 90 15.12.6 XR and 3D scenes | prose -->
+1. La unidad direccionable es una entidad con una pose y una
+   orientación en tres dimensiones, ocluida por otras entidades. Un
+   nombre no la ubica, y 15.12.2 declara que este protocolo no
+   direcciona un espacio continuo.
+2. No hay clic. La selección es mirada, agarre o mando, y tiene
+   duración.
+3. La escena se dibuja a 72 o 90 cuadros por segundo sin un evento
+   discreto que diga que una acción ocurrió, así que la detección de
+   efectos de la sección 18 no tiene dónde anclarse.
+
+<!-- u 85ed56cedc5a | 90 15.12.6 XR and 3D scenes | prose -->
+Tampoco hay un estándar con forma de DOM al que rutear: Three.js,
+Babylon, A-Frame y Unity WebGL exponen cada uno un árbol de escena
+distinto, y ninguno de ellos es el documento.
+
+<!-- u e908f4c118df | 90 15.12.6 XR and 3D scenes | prose -->
+Si un adoptante trae un caso real, la puerta sería este contrato contra
+el árbol de escena de un motor -- A-Frame, cuyas entidades son
+elementos, es el blanco realista -- y ésa es una decisión futura, no una
+promesa hecha acá. Gastar el presupuesto del protocolo en la superficie
+más rara antes que en la más común (15.12.1) sería el orden equivocado.
+
+<!-- u f92a4c02f492 | 91 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5 / | heading -->
 ## 16. Navegación en árbol (v2.5 -- PUBLICADO en 2.5.0-alpha.5 / RFC V25-02)
 
-<!-- u 7a50acadcc20 | 84 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5 / | prose -->
+<!-- u 7a50acadcc20 | 91 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5 / | prose -->
 Primitivas de navegación jerárquica de comandos, para los flujos de
 asistencia y los ejecutores de voz que necesitan describir qué pueden
 hacer desde el foco actual.
 
-<!-- u 726350183f41 | 84 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5 / | prose -->
+<!-- u 726350183f41 | 91 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5 / | prose -->
 **Superficie de API:**
 
-<!-- u c57b2345c081 | 84 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5 / | prose -->
+<!-- u c57b2345c081 | 91 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5 / | prose -->
 - `NAC.context(plugin) -> { breadcrumb: [{nac_id, label}, ...] }`
   Sube desde `document.activeElement` por los elementos ancestros que
   llevan `data-nac-id`, y se detiene en la raíz del plugin. Devuelve
   una ruta de migas vacía si no hay nada con el foco dentro del
   plugin. El `label` de cada miga sale de `narrate` (sección 17).
 
-<!-- u 9345bb2ecfe1 | 84 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5 / | prose -->
+<!-- u 9345bb2ecfe1 | 91 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5 / | prose -->
 - `NAC.tree(plugin, rootId?) -> [{nac_id, label, opens?, leaf?}, ...]`
   Enumera los hijos direccionables INMEDIATOS de `rootId` (o de la
   raíz del plugin si se omite). "Inmediato" quiere decir que no hay
@@ -1869,10 +2161,10 @@ hacer desde el foco actual.
   - `opens` espeja el atributo `data-nac-opens` cuando está presente
   - `leaf` vale `true` cuando `data-nac-leaf` está presente
 
-<!-- u b19ace6221f6 | 84 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5 / | prose -->
+<!-- u b19ace6221f6 | 91 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5 / | prose -->
 **Atributos para quien escribe:**
 
-<!-- u 8c4475faabe9 | 84 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5 / | prose -->
+<!-- u 8c4475faabe9 | 91 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5 / | prose -->
 - `data-nac-opens="<target-nac-id>"`: declara que este nodo abre o
   profundiza hacia el elemento identificado por el id destino. Les
   permite a los agentes seguir la cadena de navegación sin adivinar
@@ -1880,26 +2172,26 @@ hacer desde el foco actual.
 - `data-nac-leaf`: marca terminal explícita; los agentes posteriores
   saben que no se puede profundizar más.
 
-<!-- u 6a2e330ae9a8 | 84 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5 / | prose -->
+<!-- u 6a2e330ae9a8 | 91 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5 / | prose -->
 **Errores:** `tree` devuelve `[]` para un rootId desconocido (vacío
 silencioso, no un error). `context` siempre devuelve
 `{ breadcrumb: [] }` para los plugins desconocidos.
 
-<!-- u 7a9670811789 | 85 17. Assistive labels (v2.5 -- SHIPPED in 2.5.0-alpha.5  | heading -->
+<!-- u 7a9670811789 | 92 17. Assistive labels (v2.5 -- SHIPPED in 2.5.0-alpha.5  | heading -->
 ## 17. Etiquetas de asistencia (v2.5 -- PUBLICADO en 2.5.0-alpha.5 / RFC V25-03)
 
-<!-- u e6e2f1eecf4e | 85 17. Assistive labels (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
+<!-- u e6e2f1eecf4e | 92 17. Assistive labels (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
 Resolución canónica de etiquetas legibles por una persona. Una sola
 función para los lectores de pantalla, el habla sintetizada, los
 flujos de voz, los registros de auditoría y las superficies de
 asistencia móviles.
 
-<!-- u 2ee6d3c1ba46 | 85 17. Assistive labels (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
+<!-- u 2ee6d3c1ba46 | 92 17. Assistive labels (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
 - `NAC.narrate(plugin, nac_id) -> string | null`
   Devuelve `null` si no se puede encontrar el plugin o el nac_id. Si
   no, la etiqueta que sigue este orden estricto de prioridad:
 
-<!-- u d1332c239eaf | 85 17. Assistive labels (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
+<!-- u d1332c239eaf | 92 17. Assistive labels (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
   1. **`aria-label`** -- la accesibilidad primero; se respeta salvo
      que sea sólo espacios.
   2. **el texto visible** -- el `textContent` del elemento, excluyendo
@@ -1912,45 +2204,45 @@ asistencia móviles.
   4. **el `nac_id` como último recurso** -- el peor caso; señala que
      "no se escribió ninguna etiqueta".
 
-<!-- u ca12e3704975 | 85 17. Assistive labels (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
+<!-- u ca12e3704975 | 92 17. Assistive labels (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
   Los valores que son sólo espacios, en cualquier nivel, caen al nivel
   siguiente.
 
-<!-- u 05527df57e48 | 85 17. Assistive labels (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
+<!-- u 05527df57e48 | 92 17. Assistive labels (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
 **Validación:** `validate_global()` puede emitir advertencias en el
 canasto `plugin_instance_violations` para los nac_id con forma ordinal
 (`btn-1`, `btn-2`, ...) a los que les falta cualquiera de las
 etiquetas de los niveles superiores.
 
-<!-- u 8352032c85cd | 86 18. Effect detection (v2.5 -- SHIPPED in 2.5.0-alpha.5  | heading -->
+<!-- u 8352032c85cd | 93 18. Effect detection (v2.5 -- SHIPPED in 2.5.0-alpha.5  | heading -->
 ## 18. Detección del efecto (v2.5 -- PUBLICADO en 2.5.0-alpha.5 / RFC V25-04)
 
-<!-- u 229a636ff25c | 86 18. Effect detection (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
+<!-- u 229a636ff25c | 93 18. Effect detection (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
 Cierra la brecha del "daño silencioso": un agente confirma el EFECTO
 de una acción, no apenas que el comando se emitió. Las dos primitivas
 se componen con `NAC.read()`, así que funciona cualquier backend de
 V25-01 (postmessage, sdk-call, dom-mirror, ...).
 
-<!-- u fbede61e05ec | 86 18. Effect detection (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
+<!-- u fbede61e05ec | 93 18. Effect detection (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
 - `NAC.expect(plugin, statePath, value, opts?) -> Promise<value>`
   Consulta `NAC.read(plugin, statePath)` de manera periódica hasta que
   el comparador devuelve algo verdadero o hasta que vence el plazo.
   Resuelve con el valor resuelto; rechaza con
   `NacError('timeout', ...)` cuando vence.
 
-<!-- u 2f8b051e6a19 | 86 18. Effect detection (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
+<!-- u 2f8b051e6a19 | 93 18. Effect detection (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
   Las fallas de lectura durante la consulta periódica se reintentan
   hasta que vence el plazo (se tratan como "todavía no observable", no
   como un error duro).
 
-<!-- u 31222acebd2a | 86 18. Effect detection (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
+<!-- u 31222acebd2a | 93 18. Effect detection (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
   Opciones:
   - `timeout_ms` (por omisión `5000`)
   - `poll_ms` (por omisión `100`)
   - `comparator` (por omisión `(cur, want) => cur === want`)
     Recibe `(current, expected)` y devuelve un booleano.
 
-<!-- u bfe42d1abbb0 | 86 18. Effect detection (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
+<!-- u bfe42d1abbb0 | 93 18. Effect detection (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
 - `NAC.diff(plugin, statePath, actionFn) -> Promise<{before, after, changed}>`
   Lee el estado, espera a `actionFn()`, vuelve a leer el estado.
   Devuelve las dos fotos y un booleano `changed` calculado comparando
@@ -1958,13 +2250,13 @@ V25-01 (postmessage, sdk-call, dom-mirror, ...).
   marca como cambiado). Las fallas de lectura se colapsan a
   `undefined`.
 
-<!-- u 261f5079717f | 86 18. Effect detection (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
+<!-- u 261f5079717f | 93 18. Effect detection (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
 **Notas de composición:** `diff` captura únicamente la foto del
 PRINCIPIO y la del FINAL; NO observa los estados intermedios de
 adentro de la acción. Usá `expect` si lo que te importa es "el estado
 pasa por algún valor específico en algún momento".
 
-<!-- u 3c1090ef8c62 | 86 18. Effect detection (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
+<!-- u 3c1090ef8c62 | 93 18. Effect detection (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
 *Este documento es la especificación canónica de NAC3 v2.5. Las
 secciones 0-14 están sin cambios respecto de la v2.4 estable. Las
 secciones 15-18 se publican en v2.5. Las ediciones de este archivo

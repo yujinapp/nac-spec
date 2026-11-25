@@ -1,0 +1,159 @@
+{
+  "bench": "screenshot-vs-protocol",
+  "schema_version": 1,
+  "run_at": "2026-11-25T16:44:22.865Z",
+  "environment": {
+    "node": "v22.16.0",
+    "chromium": "148.0.7778.96",
+    "viewport": {
+      "width": 1280,
+      "height": 900
+    },
+    "pages": "served from this repository over localhost, so the subject is this tree and not the deployed site"
+  },
+  "method": {
+    "why": "PND-098: an evaluator arriving with a computer-use agent found nothing in this project vidriera to compare against. This is the measured half of that comparison.",
+    "protocol_path": "The agent reads one manifest or plugin descriptor, then calls the verb. The confirmation is in band: a lifecycle event or the surface own settle event.",
+    "screenshot_path": "The agent looks at a frame, moves, looks again. The loop below is run for real in the same browser, with the DECIDING step replaced by ground truth -- which understates the screenshot cost, because a model needs retries and this loop is granted a perfect one.",
+    "honest_limits": "Capture cost is measured; model inference is not. Success rates are not measured on either path in this bench."
+  },
+  "derived_column_arithmetic": {
+    "text_tokens_per_char": 0.25,
+    "text_note": "Characters divided by four: the common English-text approximation. Not a tokenizer measurement.",
+    "image_pixels_per_token": 750,
+    "image_note": "Pixels divided by 750, the approximation widely published for image tokens. Substitute your own provider number: the measured columns are pixels and bytes, and this one is arithmetic over them."
+  },
+  "tasks": [
+    {
+      "id": "landing.open_governance",
+      "what": "Operate one named action on the published landing page (the in-page link to Governance).",
+      "page": "/index.html",
+      "page_scroll_height_px": 12934,
+      "protocol": {
+        "ms": 22.30000001192093,
+        "chars_read": 22249,
+        "bytes_read": 24812,
+        "elements": 56,
+        "steps": 2,
+        "ok": true,
+        "code": null,
+        "outcome": "confirmed by the action lifecycle event"
+      },
+      "screenshot": {
+        "frames": 21,
+        "png_bytes": 3652187,
+        "pixels": 24192000,
+        "capture_ms": 3465,
+        "steps": 21,
+        "outcome": "not measured: whether a vision model would find and hit the target",
+        "loop": "one frame per viewport of scroll until the target is inside the viewport, plus one frame to verify the click"
+      },
+      "derived": {
+        "protocol_text_tokens_estimate": 5563,
+        "screenshot_image_tokens_estimate": 32256
+      }
+    },
+    {
+      "id": "grid.open_row_4000",
+      "what": "Open row 4000 of a 10,000 row virtualised grid, where only about twenty rows exist as nodes.",
+      "page": "/demos/v27-virtual-grid/index.html",
+      "geometry": {
+        "scroll_height_px": 280000,
+        "viewport_px": 478,
+        "rows": 10000
+      },
+      "protocol": {
+        "ms": 4.599999964237213,
+        "chars_read": 2701,
+        "bytes_read": 2701,
+        "steps": 3,
+        "ok": true,
+        "code": null,
+        "app_selected": "INV-04000",
+        "outcome": "confirmed by reading the application own selected row"
+      },
+      "screenshot": {
+        "frames": 261,
+        "png_bytes": 32778887,
+        "pixels": 300672000,
+        "capture_ms": 19516,
+        "steps": 261,
+        "outcome": "not measured: whether a vision model would track its position across the scroll",
+        "loop": "one frame per viewport of scrolling inside the grid container until row 4000 is painted, plus one frame to verify"
+      },
+      "derived": {
+        "protocol_text_tokens_estimate": 676,
+        "screenshot_image_tokens_estimate": 400896
+      }
+    },
+    {
+      "id": "media.seek_to_second_four",
+      "what": "Move a media player to second four and have the move confirmed.",
+      "page": "/demos/v27-media-player/index.html",
+      "pointer_geometry": {
+        "bar_width_px": 460,
+        "media_duration_s": 12,
+        "seconds_per_pixel": 0.02608695652173913,
+        "note": "The protocol passes 4 with a declared unit of seconds. A pointer has to land on a pixel of this bar: one pixel is 0.026 s of this 12 s clip, and the SAME bar holding a two hour recording would make one pixel 15.7 s. That is geometry, not an opinion about vision models."
+      },
+      "protocol": {
+        "ms": 115.60000002384186,
+        "chars_read": 2509,
+        "bytes_read": 2509,
+        "steps": 2,
+        "ok": true,
+        "code": null,
+        "app_position": 4,
+        "outcome": "confirmed by the element own seeked event, inside the declared tolerance"
+      },
+      "screenshot": {
+        "frames": 2,
+        "png_bytes": 209924,
+        "pixels": 2304000,
+        "capture_ms": 100,
+        "steps": 2,
+        "outcome": "not measured: whether a vision model would hit the right pixel of the bar",
+        "loop": "one frame per viewport of scroll until the timeline is visible, plus one frame to verify"
+      },
+      "derived": {
+        "protocol_text_tokens_estimate": 628,
+        "screenshot_image_tokens_estimate": 3072
+      }
+    }
+  ],
+  "frame_instability": {
+    "captures": 20,
+    "distinct_frames": 1,
+    "what": "Twenty captures of the SAME idle page, with nothing touched between them. Every distinct frame is a different input a vision model would be reading for an unchanged page."
+  },
+  "coverage_where_screenshots_win": {
+    "interactive_elements": 73,
+    "carrying_a_nac3_name": 36,
+    "what": "Measured on this project own landing page, which is as marked up as a page gets. The protocol reaches what an author named; a camera sees every one of them with no cooperation at all. That is the axis where the screenshot path wins, and it is why it exists."
+  },
+  "protocol_determinism": {
+    "runs": 20,
+    "distinct_outcomes": [
+      "ok"
+    ],
+    "all_identical": true
+  },
+  "not_measured": [
+    {
+      "what": "Whether a vision model completes these tasks, and how often it damages something silently.",
+      "why": "It needs provider keys and real spend, and a bench run on somebody else model is not a measurement of this protocol.",
+      "tracked_as": "PND-127"
+    },
+    {
+      "what": "Inference latency and dollar cost per action on the screenshot path.",
+      "why": "Same reason: no model was called in this bench.",
+      "tracked_as": "PND-127"
+    },
+    {
+      "what": "Token counts, as opposed to the arithmetic over bytes and pixels published above.",
+      "why": "Tokens are provider specific. The measured columns are bytes, pixels and frames; the derived column states its arithmetic so a reader can substitute their own.",
+      "tracked_as": null
+    }
+  ],
+  "notes": []
+}

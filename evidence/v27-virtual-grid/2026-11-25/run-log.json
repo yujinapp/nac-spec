@@ -1,0 +1,253 @@
+{
+  "demo": "V27-01 virtual grid (SPEC 15.12.1)",
+  "run_at": "2026-11-25T16:39:27.769Z",
+  "runtime": {
+    "v": "2.7.0",
+    "s": "2.7"
+  },
+  "url": "http://127.0.0.1:8871/demos/v27-virtual-grid/index.html",
+  "passed": 29,
+  "failed": 0,
+  "total": 29,
+  "results": [
+    {
+      "name": "the page runs a runtime with the plugin contract (>= 2.6)",
+      "ok": true,
+      "detail": {
+        "v": "2.7.0",
+        "s": "2.7"
+      }
+    },
+    {
+      "name": "plugins() finds grid.invoices without the agent registering anything",
+      "ok": true,
+      "detail": [
+        "grid.invoices"
+      ]
+    },
+    {
+      "name": "the descriptor carries the surface label",
+      "ok": true,
+      "detail": "Virtualised invoice grid"
+    },
+    {
+      "name": "every verb is listed, sorted",
+      "ok": true,
+      "detail": [
+        "rows.clear_selection",
+        "rows.materialize",
+        "rows.open",
+        "rows.scroll_top"
+      ]
+    },
+    {
+      "name": "materialisation declares its argument, so an agent can compose the call",
+      "ok": true,
+      "detail": [
+        {
+          "name": "row_id",
+          "type": "string",
+          "required": true,
+          "label": "Row key",
+          "hint": "The invoice number, e.g. INV-04000"
+        }
+      ]
+    },
+    {
+      "name": "the collection has 10,000 rows, read through the protocol",
+      "ok": true,
+      "detail": 10000
+    },
+    {
+      "name": "only a handful of them exist as nodes",
+      "ok": true,
+      "detail": {
+        "mounted": 23,
+        "painted": 23
+      }
+    },
+    {
+      "name": "no painted id names two rows",
+      "ok": true,
+      "detail": 23
+    },
+    {
+      "name": "the first row is named after the invoice, not after the position",
+      "ok": true,
+      "detail": [
+        "grid.row.INV-00001",
+        "grid.row.INV-00002",
+        "grid.row.INV-00003"
+      ]
+    },
+    {
+      "name": "NAC.click works on a mounted row and the APP selected it",
+      "ok": true,
+      "detail": {
+        "err": null,
+        "appSelected": "INV-00001"
+      }
+    },
+    {
+      "name": "NAC.click on an unmounted row fails closed instead of guessing",
+      "ok": true,
+      "detail": {
+        "code": "not_found",
+        "message": "No element with nac_id=grid.row.INV-04000"
+      }
+    },
+    {
+      "name": "the failed lookup did NOT scroll the page on the user behalf",
+      "ok": true,
+      "detail": {
+        "before": 0,
+        "after": 0
+      }
+    },
+    {
+      "name": "and it did not change what the app had selected",
+      "ok": true,
+      "detail": "INV-00001"
+    },
+    {
+      "name": "a row that exists and is not painted answers plugin.row_not_materialized",
+      "ok": true,
+      "detail": "plugin.row_not_materialized"
+    },
+    {
+      "name": "a row that does not exist answers plugin.row_not_found",
+      "ok": true,
+      "detail": "plugin.row_not_found"
+    },
+    {
+      "name": "the two answers are DIFFERENT -- the rule 15.12.1(3) exists for this",
+      "ok": true,
+      "detail": {
+        "unmounted": "plugin.row_not_materialized",
+        "unmounted_msg": "row \"INV-04000\" exists and is not mounted; materialise it first",
+        "missing": "plugin.row_not_found",
+        "missing_msg": "no row with key \"INV-99999\" in this collection"
+      }
+    },
+    {
+      "name": "rows.materialize brings the row into the DOM",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "row_id": "INV-04000",
+        "index": 3999,
+        "scrolled": true
+      }
+    },
+    {
+      "name": "and then the same call that failed succeeds, with the effect in the APP",
+      "ok": true,
+      "detail": {
+        "opened": {
+          "ok": true,
+          "row_id": "INV-04000"
+        },
+        "appSelected": "INV-04000"
+      }
+    },
+    {
+      "name": "materialising a row already on screen moves nothing (idempotent)",
+      "ok": true,
+      "detail": {
+        "r": {
+          "ok": true,
+          "row_id": "INV-04000",
+          "index": 3999,
+          "scrolled": false
+        },
+        "before": 111747,
+        "after": 111747
+      }
+    },
+    {
+      "name": "while the row is away the name is unreachable by DOM and named by the plugin",
+      "ok": true,
+      "detail": {
+        "paintedNow": false,
+        "awayCode": "not_found",
+        "awayPlugin": "plugin.row_not_materialized",
+        "backErr": null,
+        "appSelected": "INV-00001",
+        "sameNamePainted": true
+      }
+    },
+    {
+      "name": "the SAME name works again once the row is back, and the app acted on it",
+      "ok": true,
+      "detail": {
+        "paintedNow": false,
+        "awayCode": "not_found",
+        "awayPlugin": "plugin.row_not_materialized",
+        "backErr": null,
+        "appSelected": "INV-00001",
+        "sameNamePainted": true
+      }
+    },
+    {
+      "name": "an observer with nothing to observe is REFUSED, not handed back",
+      "ok": true,
+      "detail": {
+        "code": "backend_target_missing",
+        "message": "synthetic-mutation: no element for observed state rows.row.INV-04000 ([data-row-key=\"INV-04000\"]) -- a subscription with nothing to observe would never fire; declare `root` to observe a container that outlives the node and re-resolve on mutation"
+      }
+    },
+    {
+      "name": "and the refusal names the selector that did not resolve",
+      "ok": true,
+      "detail": "synthetic-mutation: no element for observed state rows.row.INV-04000 ([data-row-key=\"INV-04000\"]) -- a subscription with nothing to observe would never fire; declare `root` to observe a container that outlives the node and re-resolve on mutation"
+    },
+    {
+      "name": "the same observer WITH a root is accepted while the row is absent",
+      "ok": true,
+      "detail": {
+        "attached": true,
+        "fired": 1,
+        "sample": {
+          "rows.row.INV-04000": "90.00"
+        }
+      }
+    },
+    {
+      "name": "and it fires when the row mounts (unknown -> known is the change)",
+      "ok": true,
+      "detail": {
+        "fired": 1,
+        "sample": {
+          "rows.row.INV-04000": "90.00"
+        }
+      }
+    },
+    {
+      "name": "emitter-listen hears the real scroll event of the real container",
+      "ok": true,
+      "detail": 1
+    },
+    {
+      "name": "and the payload carries the observed state, not the raw event",
+      "ok": true,
+      "detail": {
+        "rows.visible_range": "38-64"
+      }
+    },
+    {
+      "name": "state reads answer through the SDK and the DOM mirror alike",
+      "ok": true,
+      "detail": {
+        "mounted": 27,
+        "range": "38-64",
+        "selected": "INV-00001"
+      }
+    },
+    {
+      "name": "zero console errors across the whole run",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "console_errors": []
+}

@@ -490,6 +490,21 @@ jobs:
       - name: The integrity hash the page advertises really loads
         run: node scripts/test-integrity-load.mjs
 
+      - name: The surface doors still agree with each other
+        # Owner decision D-25 (2026-11-25, docs/DECISIONS.md), verbatim:
+        # "aplica toda tu recomendacion a cada superficie. Adelante".
+        # Which surface enters by which door now lives in five places at
+        # once -- SPEC 15.12, the landing page, ten catalogues, the
+        # decision log, and three reference plugins with their receipts --
+        # plus the figures the comparison paragraph QUOTES from
+        # bench/screenshot-vs-protocol.json. The gate is the only
+        # machine-readable producer of the reparto and refuses a tree
+        # where any of those consumers has drifted. Its red is
+        # scripts/test-surface-doors.mjs, 20 cases.
+        run: |
+          node scripts/check-surface-doors.mjs
+          node scripts/test-surface-doors.mjs
+
       - name: What docs/ publishes is what the site declares
         # Owner decision D-24 (2026-11-25, docs/DECISIONS.md), verbatim:
         # "Por ahora seran publicos solo los 9 que enlaza el sitio".

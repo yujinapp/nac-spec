@@ -60,6 +60,20 @@ publicado, ya tiene adoptantes, y cada cambio sale a producción.
   renombrar el paquete o los identificadores contradice una decisión del dueño y se le trae
   antes de ejecutarlo. Dato que conviene no perder: los atributos se llaman `nac`, **no**
   `nac3`, así que la colisión del nombre NAC3 con el compilador de ARTIQ/M-Labs no los toca.
+* **Qué superficie entra por qué puerta --- decisión del dueño, 2026-11-25** (D-25,
+  textual: *"aplica toda tu recomendación a cada superficie. Adelante"*). El reparto vive
+  en **`SPEC.md` 15.12** y es normativo: grillas virtualizadas, lienzos de mapa y
+  reproductores alcanzables por script entran por el **contrato de extensión** (los tres
+  con plugin de referencia y recibo corrido); los controles nativos del navegador, el
+  visor de PDF del navegador y **XR/3D** quedan **fuera de alcance, declarados** en la
+  portada; y los agentes por captura de pantalla no son una superficie sino el camino que
+  compite, así que se los enfrenta con una **comparación medida**
+  (`npm run bench:screenshot`, datos crudos en `bench/screenshot-vs-protocol.json`).
+  **No agrega ningún primitivo ni campo de manifiesto.** Lo único que quedó sin decidir
+  son las interfaces de **sólo voz** (PND-103). Un pedido de cubrir XR, el visor nativo o
+  los controles nativos contradice esta decisión y se le trae al dueño antes de
+  ejecutarlo; el candado es `scripts/check-surface-doors.mjs` con su rojo
+  `scripts/test-surface-doors.mjs`.
 * **Lo que NO es parte del sistema** (decisión del dueño, 2026-10-24): el CRM y el
   intermediario de chat son **ejemplos de consumidor**, no el producto. No se los toma, no
   se los audita como parte de esto.
@@ -113,13 +127,14 @@ entera **antes** del paso que despliega.
   y corre los siete pasos de navegador antes del upload --- eso cerró **PND-049**, y esta
   línea afirmaba lo contrario porque estaba copiada del texto del pendiente en vez de
   medida. (b) Los cinco scripts de etapa que nadie ejecutaba entraron a la batería
-  (TF-C02 / C05 / C06). Hoy `check:release` tiene **40 pasos** y
+  (TF-C02 / C05 / C06). Hoy `check:release` tiene **42 pasos** y
   `check-chain-coherence.mjs` **refuse** un árbol donde las dos listas de la batería
   ---la de `package.json` y la del workflow--- discrepen, así que agregar un candado a una
   sola de las dos ya no es posible. Re-medido el 2026-11-25 (después de D-24, que agregó
-  dos pasos): **39 en verde y uno rojo**, la firma del índice del contrato, que es del
-  dueño (**PND-119**). Dato operativo: la cadena está unida por `&&`, así que ese rojo
-  **tapa** a los pasos que vienen detrás --- para medir los 40 hay que correrlos de a uno.
+  dos pasos, y de D-25, que agregó los dos del reparto de superficies): **41 en verde y uno
+  rojo**, la firma del índice del contrato, que es del dueño (**PND-119**). Dato operativo:
+  la cadena está unida por `&&`, así que ese rojo **tapa** a los pasos que vienen detrás
+  --- para medir los 42 hay que correrlos de a uno.
 * Y lo que sigue siendo cierto, que es la razón por la que esta viñeta existe: **"la cadena
   está verde" no significa "todo lo que hay está probado"**, y no se dice como si lo fuera.
   Ejemplo medido el mismo 2026-11-25: el demo que es el único recibo de la sección 15 contra

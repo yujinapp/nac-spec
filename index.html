@@ -410,6 +410,28 @@ node -e "const c=require('crypto'),f=require('fs');console.log('sha384-'+c.creat
     <div class="card" data-nac-id="nac_landing.limit.schema" data-nac-role="region"><h4 data-i18n="limits.l6.h">A declared schema is not a validated one</h4><p data-i18n="limits.l6.p">A manifest may carry a payload schema and the reference runtime never reads it. An agent must not assume a payload was checked.</p></div>
     <div class="card" data-nac-id="nac_landing.limit.stability" data-nac-role="region"><h4 data-i18n="limits.l7.h">Stability is yours to keep</h4><p data-i18n="limits.l7.p">Stable names are a promise you keep, not one we enforce. Rename an id and every caller that used it breaks, the same way a changed URL breaks a bookmark.</p></div>
     <div class="card" data-nac-id="nac_landing.limit.correctness" data-nac-role="region"><h4 data-i18n="limits.l8.h">It does not make an agent correct</h4><p data-i18n-html="limits.l8.p">In our own 600-run benchmark NAC3 reached 95.5%, not 100%. What it removes is <em>silent</em> damage — 0 of 200 runs against 30 of 200 on raw DOM — not the need to check what an agent did.</p></div>
+    <div class="card" data-nac-id="nac_landing.limit.pdf" data-nac-role="region"><h4 data-i18n="limits.l9.h">Embedded PDF, viewer by viewer</h4><p data-i18n="limits.l9.p">The browser's own viewer exposes no node a document can mark, and we do not read pixels: an agent that asks for page 7 of it gets a refusal, not a guess. A DOM-based viewer like pdf.js enters through the extension contract, where the page is an argument and the text layer is real DOM. Neither half promises OCR.</p></div>
+    <div class="card" data-nac-id="nac_landing.limit.xr" data-nac-role="region"><h4 data-i18n="limits.l10.h">XR and 3D scenes</h4><p data-i18n="limits.l10.p">Out of scope by their own name, not as a footnote to canvas. What is actionable is an entity with a pose in three dimensions, there is no click — selection is gaze, grab or controller — and the scene renders at ninety frames per second with no discrete event to anchor a confirmation to. If an adopter brings a real case, the door would be a plugin against one engine's scene tree.</p></div>
+  </div>
+
+  <div class="sec-h" style="margin-top:2.4rem">
+    <p class="eyebrow"><span class="dot"></span><span data-i18n="surf.eyebrow">Reachable, but not by markup alone</span></p>
+    <h2 data-i18n="surf.h2">Three surfaces people actually bring, and the door each one enters by.</h2>
+    <p class="lede" data-i18n="surf.lede">Markup names what lives in the document. These three do not, and the extension contract says exactly how each one is reached — each with a reference plugin and a run receipt, not a promise.</p>
+  </div>
+  <div class="grid g3">
+    <div class="card" data-nac-id="nac_landing.surface.grid" data-nac-role="region"><h4 data-i18n="surf.s1.h">Virtualised grids</h4><p data-i18n="surf.s1.p">Row 4000 of a ten thousand row list is not in the DOM, so no name can resolve to it. The protocol answers “it exists and is not painted” with a different code from “there is no such row”, because an agent has to tell scroll-and-retry from stop. Receipt: 29 of 29 assertions.</p></div>
+    <div class="card" data-nac-id="nac_landing.surface.map" data-nac-role="region"><h4 data-i18n="surf.s2.h">Map canvases</h4><p data-i18n="surf.s2.p">The controls are ordinary DOM, the tiles are always images, and the markers are DOM in Leaflet and pixels in Mapbox. A view is set with a coordinate and a zoom declared in degrees, and the move is confirmed by the library's own event. Receipt: 37 of 37 against Leaflet 1.9.4, which we do not control.</p></div>
+    <div class="card" data-nac-id="nac_landing.surface.player" data-nac-role="region"><h4 data-i18n="surf.s3.h">Video and audio</h4><p data-i18n="surf.s3.p">A player reachable by script is in, because a media element is an API. The browser's own control bar is out, and we measured that it exposes zero nodes rather than asserting it. An instant travels as an argument in seconds, confirmed by the player's own seeked event. Receipt: 25 of 25.</p></div>
+  </div>
+  <p style="margin-top:.9rem"><a href="SPEC.html#1512-which-surface-enters-by-which-door-v27" data-nac-id="nac_landing.surface.spec" data-nac-role="action" data-nac-action="open" data-i18n="surf.link">Read section 15.12: which surface enters by which door →</a></p>
+
+  <div class="receipt" data-nac-id="nac_landing.compare.screenshot" data-nac-role="region">
+    <strong class="lbl" data-i18n="cmp.label">The other way in: agents that look at pixels</strong>
+    <p data-i18n="cmp.p1">An agent that reads the screen and moves a pointer needs no cooperation from the author, and that is the axis where it wins: on this page 36 of 73 interactive elements carry a name, and a camera sees all 73. What that way in costs is the other axis, so we measured it on our own pages instead of arguing about it.</p>
+    <p data-i18n="cmp.p2">Opening row 4000 of the ten thousand row grid takes the protocol 3 steps and 2.7 kB of declaration, 5 ms, confirmed by reading the application's own state. The same task through pixels needs 261 frames and 301 megapixels — 19.5 seconds of capture before a model has even looked — because the camera has to scroll there one viewport at a time. In the arithmetic published beside the data, that is about 590 times the input.</p>
+    <p data-i18n="cmp.p3">What we did not measure: whether a vision model succeeds, how often it damages something silently, and what the inference costs. That needs a provider key and real spend, and borrowing somebody else's number would not be a measurement of this protocol. The raw data says so in its own words.</p>
+    <p><a href="bench/screenshot-vs-protocol.json" data-nac-id="nac_landing.compare.data" data-nac-role="action" data-nac-action="open" data-i18n="cmp.data">The raw data and the method, as JSON →</a></p>
   </div>
   <div class="receipt">
     <strong class="lbl" data-i18n="limits.three.label">Three different things, three different licences</strong>
@@ -700,11 +722,15 @@ node -e "const c=require('crypto'),f=require('fs');console.log('sha384-'+c.creat
         section('uses', li('Casos de uso','Use cases','Casos de uso','Cas d usage','Casi d uso','Anwendungsfaelle','ユースケース','用例','upyog ke maamle','حالات الاستخدام')),
         section('stack', li('Donde encaja','Where it fits','Onde encaixa','Ou cela s insere','Dove si colloca','Wo es passt','位置づけ','定位','kahan fit hota hai','أين يناسب')),
         section('limits', li('Lo que no cubre','What it does not cover','O que nao cobre','Ce qu il ne couvre pas','Cosa non copre','Was es nicht abdeckt','対象外','不覆盖的范围','kya cover nahin karta','ما لا يغطيه')),
-        /* The eight published limits, one addressable element each (D-04 /
-           N-09, owner-approved 2026-10-26), and the three natures with their
-           three licences. e2e/landing-limits-check.mjs refuses a tree where
-           any of these is painted and not declared, or declared and not
-           painted. */
+        /* The TEN published limits, one addressable element each (D-04 /
+           N-09, owner-approved 2026-10-26; the PDF and XR cards arrived with
+           D-25 on 2026-11-25), the three surfaces that enter through the
+           extension contract, the measured comparison against pixel agents,
+           and the three natures with their three licences.
+           e2e/landing-limits-check.mjs refuses a tree where any of these is
+           painted and not declared, or declared and not painted, and
+           scripts/check-surface-doors.mjs refuses one where this list and
+           SPEC 15.12 stop agreeing. */
         { id: 'nac_landing.limit.canvas', role: 'region',
           label_i18n: li('Canvas y WebGL','Canvas and WebGL','Canvas e WebGL','Canvas et WebGL','Canvas e WebGL','Canvas und WebGL','キャンバスとWebGL','Canvas 与 WebGL','canvas aur WebGL','كانفاس وWebGL') },
         { id: 'nac_landing.limit.shadow', role: 'region',
@@ -721,6 +747,22 @@ node -e "const c=require('crypto'),f=require('fs');console.log('sha384-'+c.creat
           label_i18n: li('La estabilidad la cumple el adoptante','Stability is yours to keep','A estabilidade e do adotante','La stabilite est a vous','La stabilita e tua','Stabilitaet liegt bei dir','安定性は実装者の責任','稳定性归你','stability aapki','الاستقرار مسؤوليتك') },
         { id: 'nac_landing.limit.correctness', role: 'region',
           label_i18n: li('No garantiza que el agente acierte','No guarantee of correctness','Nao garante acerto','Pas de garantie de justesse','Nessuna garanzia di correttezza','Keine Korrektheitsgarantie','正しさは保証しない','不保证正确','correctness ki guarantee nahin','لا يضمن الصحة') },
+        { id: 'nac_landing.limit.pdf', role: 'region',
+          label_i18n: li('PDF embebido, visor por visor','Embedded PDF, viewer by viewer','PDF embutido, visor por visor','PDF embarque, lecteur par lecteur','PDF incorporato, visore per visore','Eingebettetes PDF, Viewer fuer Viewer','埋め込み PDF（ビューア毎）','嵌入的 PDF，逐个阅读器','embedded PDF, viewer dar viewer','ملف PDF مُضمَّن، عارضًا بعارض') },
+        { id: 'nac_landing.limit.xr', role: 'region',
+          label_i18n: li('XR y escenas 3D','XR and 3D scenes','XR e cenas 3D','XR et scenes 3D','XR e scene 3D','XR und 3D-Szenen','XR と 3D シーン','XR 与 3D 场景','XR aur 3D scenes','XR والمشاهد الثلاثية') },
+        { id: 'nac_landing.surface.grid', role: 'region',
+          label_i18n: li('Grillas virtualizadas','Virtualised grids','Grades virtualizadas','Grilles virtualisees','Griglie virtualizzate','Virtualisierte Tabellen','仮想スクロール表','虚拟滚动表格','virtualised grids','جداول مُحاكاة') },
+        { id: 'nac_landing.surface.map', role: 'region',
+          label_i18n: li('Lienzos de mapa','Map canvases','Telas de mapa','Canvas de carte','Canvas di mappa','Karten-Canvas','地図キャンバス','地图画布','map canvases','لوحات الخرائط') },
+        { id: 'nac_landing.surface.player', role: 'region',
+          label_i18n: li('Video y audio','Video and audio','Video e audio','Video et audio','Video e audio','Video und Audio','動画と音声','视频与音频','video aur audio','الفيديو والصوت') },
+        { id: 'nac_landing.surface.spec', role: 'action', actions: [{ verb: 'open' }],
+          label_i18n: li('Leer la seccion 15.12','Read section 15.12','Ler a secao 15.12','Lire la section 15.12','Leggi la sezione 15.12','Abschnitt 15.12 lesen','15.12 を読む','阅读 15.12 节','section 15.12 padhen','اقرأ القسم 15.12') },
+        { id: 'nac_landing.compare.screenshot', role: 'region',
+          label_i18n: li('Comparacion con agentes por captura de pantalla','Comparison against screenshot agents','Comparacao com agentes por captura de tela','Comparaison avec les agents par capture d ecran','Confronto con gli agenti a screenshot','Vergleich mit Screenshot-Agenten','スクリーンショット型エージェントとの比較','与截屏智能体的对比','screenshot agents se tulna','مقارنة مع وكلاء لقطة الشاشة') },
+        { id: 'nac_landing.compare.data', role: 'action', actions: [{ verb: 'open' }],
+          label_i18n: li('Datos crudos del banco','The bench raw data','Dados crus do banco','Donnees brutes du banc','Dati grezzi del banco','Rohdaten der Messung','ベンチの生データ','基准测试原始数据','bench ka raw data','البيانات الخام للقياس') },
         { id: 'nac_landing.limits.license_nac3', role: 'action', actions: [{ verb: 'open' }],
           label_i18n: li('Licencia Apache-2.0','Apache-2.0 license','Licenca Apache-2.0','Licence Apache-2.0','Licenza Apache-2.0','Apache-2.0-Lizenz','Apache-2.0 ライセンス','Apache-2.0 许可证','Apache-2.0 license','ترخيص Apache-2.0') },
         { id: 'nac_landing.limits.urazuke', role: 'action', actions: [{ verb: 'open' }],

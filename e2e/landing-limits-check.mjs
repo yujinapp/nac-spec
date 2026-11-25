@@ -87,6 +87,20 @@ const EXPECTED_IDS = [
   'nac_landing.limit.schema',
   'nac_landing.limit.stability',
   'nac_landing.limit.correctness',
+  /* D-25, 2026-11-25: the two surfaces the owner sent out of scope by
+     their own name, the three that enter through the extension contract,
+     and the measured comparison against pixel agents. The reparto itself
+     is checked statically by scripts/check-surface-doors.mjs; what this
+     gate adds is that a BROWSER really paints them and the manifest
+     really declares them, in two locales. */
+  'nac_landing.limit.pdf',
+  'nac_landing.limit.xr',
+  'nac_landing.surface.grid',
+  'nac_landing.surface.map',
+  'nac_landing.surface.player',
+  'nac_landing.surface.spec',
+  'nac_landing.compare.screenshot',
+  'nac_landing.compare.data',
   'nac_landing.limits.license_nac3',
   'nac_landing.limits.urazuke',
   'nac_landing.limits.forge',
@@ -142,10 +156,12 @@ check('block item 4: "urazuke" is VISIBLE text in the section',
 check('block item 3+4 also hold on the raw html (owner command mirror)',
   /does not cover/i.test(html) && /urazuke/i.test(html));
 
-const sectionPainted = await page.$$eval('[data-nac-id^="nac_landing.limit"]', (els) =>
+const SECTION_SELECTOR =
+  '[data-nac-id^="nac_landing.limit"], [data-nac-id^="nac_landing.surface"], [data-nac-id^="nac_landing.compare"]';
+const sectionPainted = await page.$$eval(SECTION_SELECTOR, (els) =>
   els.map((e) => e.getAttribute('data-nac-id')));
-check('limits section painted in the DOM', sectionPainted.length >= 12,
-  sectionPainted.length + ' elements with a nac_landing.limit* id');
+check('limits section painted in the DOM', sectionPainted.length >= 20,
+  sectionPainted.length + ' elements with a limit / surface / compare id');
 
 const declared = await page.evaluate(() => {
   const m = window.NAC.manifest('nac_landing');
@@ -162,6 +178,26 @@ const paintedMissing = EXPECTED_IDS
   .filter((id) => !sectionPainted.includes(id));
 check('every declared limits id is painted', paintedMissing.length === 0,
   paintedMissing.length ? 'not in the DOM: ' + paintedMissing.join(', ') : 'all painted');
+
+/* D-25: the point of the reparto is that an evaluator arriving with
+   their own surface FINDS AN ANSWER -- in the covered list or in the
+   limits -- by searching the word they would actually use. So the words
+   are asserted on the rendered text, in English here and in Spanish in
+   the second locale pass below. A card that stopped saying "PDF" would
+   still paint its id and would still be useless to the person looking
+   for it. */
+const READER_WORDS_EN = [
+  ['virtualised grid', /virtualised grid/i],
+  ['row 4000', /row 4000/i],
+  ['map', /map canvas/i],
+  ['video and audio', /video and audio/i],
+  ['PDF', /PDF/],
+  ['XR and 3D', /XR and 3D/i],
+  ['pixels / screenshot agents', /look at pixels|screenshot/i],
+];
+for (const [word, re] of READER_WORDS_EN) {
+  check('a reader searching "' + word + '" finds an answer in the section', re.test(rendered));
+}
 
 check('both licenses are named together',
   /Apache-2\.0/.test(html) && /Creative Commons BY-SA 4\.0/.test(html));
@@ -210,7 +246,8 @@ check('zero console errors on load', consoleErrors.length === 0,
     return {
       lang: document.documentElement.lang,
       text: sec ? sec.innerText.trim().length : 0,
-      painted: [...document.querySelectorAll('[data-nac-id^="nac_landing.limit"]')]
+      painted: [...document.querySelectorAll(
+        '[data-nac-id^="nac_landing.limit"], [data-nac-id^="nac_landing.surface"], [data-nac-id^="nac_landing.compare"]')]
         .map((e) => e.getAttribute('data-nac-id')),
       urazuke: sec ? /urazuke/i.test(sec.innerText) : false,
     };
@@ -222,6 +259,22 @@ check('zero console errors on load', consoleErrors.length === 0,
     .filter((id) => !other.painted.includes(id));
   check('every limits id survives a change of locale', lost.length === 0,
     lost.length ? 'missing in es: ' + lost.join(', ') : other.painted.length + ' ids painted in es');
+  const renderedEs = await es.evaluate(() => {
+    const sec = document.querySelector('[data-nac-id="nac_landing.section.limits"]');
+    return sec ? sec.innerText : '';
+  });
+  const READER_WORDS_ES = [
+    ['grilla', /grilla/i],
+    ['mapa', /mapa/i],
+    ['video', /video/i],
+    ['PDF', /PDF/],
+    ['XR', /XR/],
+    ['pixeles', /p.xel/i],
+  ];
+  for (const [word, re] of READER_WORDS_ES) {
+    check('a Spanish reader searching "' + word + '" finds an answer', re.test(renderedEs));
+  }
+
   check('block item 4 holds in the other locale too', other.urazuke);
   check('zero console errors in the other locale', errs.length === 0, errs.slice(0, 3).join(' | '));
   await es.close();

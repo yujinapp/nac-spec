@@ -76,8 +76,14 @@ ok('every line of SPEC.md lands in exactly one block (round trip)',
      85  2026-11-11  2.6.0 added 15.10 Discovery and 15.11 Self-description
      86  2026-11-25  2.7.0 added 4.2's undrivable_until subsection, and the
                      nine stores followed in the same commit: 7 new units
-                     each, translated, with the one orphan dropped */
-const CANONICAL_SECTIONS = 86;
+                     each, translated, with the one orphan dropped
+     93  2026-11-25  owner decision D-25: 15.12 and its six subsections
+                     (which surface enters by which door). The nine stores
+                     followed in the same commit as well: 39 new units
+                     each -- the seven new sections plus the two header
+                     units the decision reworded -- translated, with the
+                     two orphans dropped. 344 units per locale. */
+const CANONICAL_SECTIONS = 93;
 ok('the canonical spec splits into the ' + CANONICAL_SECTIONS + ' sections every other gate counts',
   U.coverage(BLOCKS, new Map()).sectionsTotal === CANONICAL_SECTIONS,
   'got ' + U.coverage(BLOCKS, new Map()).sectionsTotal);

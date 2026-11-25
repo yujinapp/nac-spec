@@ -1,5 +1,5 @@
 ---
-translation_source_hash: 792bdfbedf895930f440c9a8f87d981a2b6cb09d1e3b070b4975e8465653c353
+translation_source_hash: d67ede1174470a32f2f3973629c3e4cae87fbfad179498af4cb365af2282a934
 translation_quality: machine_v1
 translation_date: 2026-10-27
 translation_engine: anthropic/claude-opus-5 (Yujin Forge)
@@ -9,16 +9,16 @@ translation_lang: fr
 translation_source: SPEC.md
 translation_source_version: 2.7.0
 translation_source_date: 2026-10-27
-translation_sections: 86
-translation_sections_canonical: 86
-translation_units: 307
-translation_units_canonical: 307
+translation_sections: 93
+translation_sections_canonical: 93
+translation_units: 344
+translation_units_canonical: 344
 translation_canonical_url: /nac-spec/SPEC.html
 ---
 
 <!-- translation-banner: produced by scripts/build-translation-banners.mjs -->
 
-> **Traduction automatique, non normative.** Elle traduit la version anglaise telle qu'elle était le 2026-10-27 (NAC3 v2.7.0) et couvre 86 des 86 sections de l'original actuel. Le texte normatif est l'anglais : en cas de divergence entre cette traduction et l'anglais, l'anglais prévaut.
+> **Traduction automatique, non normative.** Elle traduit la version anglaise telle qu'elle était le 2026-10-27 (NAC3 v2.7.0) et couvre 93 des 93 sections de l'original actuel. Le texte normatif est l'anglais : en cas de divergence entre cette traduction et l'anglais, l'anglais prévaut.
 >
 > *Non-normative machine translation. The normative text of NAC3 is the English one.*
 >
@@ -28,7 +28,7 @@ translation_canonical_url: /nac-spec/SPEC.html
 
 # NAC3 -- Native Agent Contract
 
-**Version :** 2.7.0 (stable -- la surface v2.5, les points d'accroche d'extension de plugin de la v2.6 (découverte, auto-description, emitter-listen) et la surface d'authenticité de la v2.7 : manifestes vérifiés par HMAC, provenance de la dépêche et le validateur qui sonde)
+**Version :** 2.7.0 (stable -- la surface v2.5, les points d'accroche d'extension de plugin de la v2.6 (découverte, auto-description, emitter-listen) et la surface d'authenticité de la v2.7 : manifestes vérifiés par HMAC, provenance de la dépêche, le validateur qui sonde et les portes de surface de 15.12)
 **Statut :** Version stable. Le dist-tag npm `latest` pointe ici ; la section 9.1 énonce ce que cela garantit et ce qu'une préversion ne garantit pas. Ce document énonce sa version en exactement un endroit, la ligne ci-dessus. Les RFC publiés et leurs preuves de Couche 2 + Couche 3 sont listés dans `README.md` et `runtime/CHANGELOG.md`.
 **Licence :** Apache-2.0
 **Éditeur :** Yujin (yujin.app)
@@ -1601,7 +1601,7 @@ L'autorité, c'est la spécification, pas le code JS.
 
 ---
 
-## 15. Contrat d'extension de plugin -- surfaces canvas + API (v2.5, étendu en v2.6)
+## 15. Contrat d'extension de plugin -- surfaces canvas + API (v2.5, étendu en v2.6 et en v2.7)
 
 Les sections 1-14 supposent que la surface pertinente pour l'agent est
 le **DOM**. Tout élément adressable a un attribut `data-nac-id`, tout
@@ -1634,6 +1634,13 @@ source d'événements réelle qui n'est pas postMessage
 règle d'échec fermé pour un observateur qui n'a rien à observer, et un
 espace de codes déclaré pour les erreurs propres à un plugin (15.9). Un
 manifeste écrit contre la v2.5 n'a besoin d'aucune modification.
+
+La v2.7 n'ajoute pas non plus de primitive, ni de champ de manifeste.
+Ce qu'elle ajoute, c'est 15.12 : QUELLE surface entre par laquelle des
+trois portes, et pourquoi -- pour qu'un adoptant qui arrive avec une
+grille virtualisée, une carte, un lecteur, un PDF embarqué ou une scène
+3D trouve son propre cas nommé au lieu de le déduire du silence. Rien
+de ce que fait un manifeste v2.5 ou v2.6 ne change.
 
 ### 15.1 Pourquoi un nouvel ensemble de primitives
 
@@ -2151,6 +2158,264 @@ Règles :
 5. Rien de tout cela n'est traduit par le runtime. Une étiquette est
    écrite dans la langue de l'application ; un hôte qui en parle une
    autre localise à sa propre couche (section 4.3).
+
+---
+
+### 15.12 Quelle surface entre par quelle porte (v2.7)
+
+Les sections 15.1 à 15.11 disent COMMENT un plugin atteint une surface.
+Elles n'ont jamais dit QUELLES surfaces un adoptant est censé apporter,
+si bien qu'un évaluateur arrivant avec une grille virtualisée, une
+carte, un lecteur vidéo, un PDF embarqué ou une scène WebXR ne trouvait
+son cas dans aucune des deux listes -- ni dans ce que le protocole
+couvre, ni dans ce qu'il déclare hors de portée -- et devait deviner.
+Deviner en faveur du protocole est la direction coûteuse : cela se
+découvre après la migration, pas avant.
+
+Cette section est la réponse, surface par surface. Elle n'ajoute
+aucune primitive, aucun backend et aucun champ de manifeste : un
+manifeste écrit contre la v2.5 ou la v2.6 n'a besoin d'aucun
+changement. Ce qu'elle ajoute, c'est une porte pour chaque surface, et
+la raison.
+
+Il y a trois portes et seulement trois :
+
+- **DOM** (sections 1-14). Ce qui est actionnable est un nœud ; le nom
+  se résout en interrogeant le document.
+- **Ce contrat d'extension** (section 15). Ce qui est actionnable n'est
+  pas un nœud, ou l'action n'est pas un clic. Un plugin déclare le
+  routage et le runtime reste agnostique de l'application.
+- **Hors de portée**, déclaré. La surface est nommée comme une limite
+  publiée et le protocole refuse au lieu de se dégrader. Une limite
+  déclarée est une qualité d'un protocole dont toute l'affirmation est
+  qu'il ne fait pas de dégât en silence.
+
+| Surface | Porte | Où |
+|---|---|---|
+| Collections virtualisées (react-window, TanStack Virtual, ag-grid) | contrat d'extension | 15.12.1 |
+| Canvas de carte (Leaflet, Mapbox GL, Google Maps) | contrat d'extension | 15.12.3 |
+| Lecteurs joignables par script (Video.js, Plyr, l'API iframe de YouTube, un `<video>` ou `<audio>` nu) | contrat d'extension | 15.12.4 |
+| La barre de contrôles propre du navigateur | hors de portée | 15.12.4 |
+| PDF embarqué dans un lecteur fondé sur le DOM (pdf.js et apparentés) | contrat d'extension | 15.12.5 |
+| PDF embarqué dans le lecteur intégré du navigateur | hors de portée | 15.12.5 |
+| Scènes XR et 3D (WebXR, Three.js, Babylon, Unity WebGL) | hors de portée | 15.12.6 |
+
+Une surface est délibérément absente de ce tableau : une interface
+uniquement vocale, sans un seul nœud à marquer. Ce n'est pas une
+question de routage -- elle demande si le manifeste suffit à lui seul
+pour opérer une application, ce qui ferait de ceci une interface de
+capacités et non une couche de balisage -- et elle n'est pas tranchée.
+Le tableau continuera de le dire jusqu'à ce qu'elle le soit, parce
+qu'un « nous n'avons pas tranché » sert mieux un évaluateur que le
+silence.
+
+#### 15.12.1 Collections virtualisées
+
+La surface la plus courante du logiciel de gestion, et celle où ce
+protocole ressemble le plus à son propre ennemi : les vingt premières
+lignes répondent, la ligne 4000 non, parce que le virtualiseur ne l'a
+jamais montée. Un nom qui fonctionne jusqu'à ce que l'utilisateur fasse
+défiler est exactement le dégât silencieux que NAC3 existe pour
+supprimer.
+
+Le routage n'est pas le plus dur -- un virtualiseur a une API et
+`sdk-call` l'atteint. Le plus dur, c'est que dans une collection
+virtualisée L'IDENTITÉ SURVIT AU NŒUD, alors que la section 7 résout
+les noms en interrogeant le document. Les règles :
+
+1. Le nom d'une ligne dérive de sa clé dans les DONNÉES -- une clé
+   primaire, un ordinal stable -- et jamais de sa position à l'écran. Un
+   nom qui signifie « la troisième ligne visible » n'est pas
+   adressable : après un défilement, il désigne une autre ligne.
+2. Les primitives du DOM (section 5) gardent exactement leur sens. La
+   ligne démontée, `NAC.find` ne résout rien et `NAC.click` échoue en
+   se fermant. C'est correct, et un runtime NE DOIT PAS le contourner
+   en faisant défiler de lui-même : déplacer la fenêtre de
+   l'utilisateur pour satisfaire une recherche est un effet de bord que
+   personne n'a demandé.
+3. Atteindre une ligne que les DONNÉES ont et que le DOM n'a pas est un
+   appel de plugin, et le plugin DOIT distinguer les deux échecs avec
+   deux codes qui lui sont propres (15.9) :
+   - `plugin.row_not_materialized` -- la ligne existe dans la
+     collection et n'est pas montée. On peut réessayer après l'avoir
+     matérialisée.
+   - `plugin.row_not_found` -- il n'y a pas de telle ligne. Réessayer
+     ne marchera jamais.
+   Un seul code pour les deux est le défaut que cette règle interdit :
+   avec un code unique, un agent ne peut pas distinguer « fais défiler
+   et réessaie » de « arrête-toi ».
+4. La matérialisation est un VERBE DÉCLARÉ du plugin et l'adoptant en
+   est le propriétaire, parce que seul l'adoptant sait quel conteneur
+   défile et quelle API fait venir une ligne. Le verbe DOIT être
+   idempotent : demander une ligne déjà à l'écran réussit sans rien
+   déplacer.
+5. Un abonnement portant sur une ligne qui n'est pas montée est un
+   choix déclaré et jamais un accident. Déclaré SANS `root`, il DOIT
+   être refusé avec `backend_target_missing` (15.4) : un handle qui ne
+   se déclenche jamais est un échec silencieux ayant la forme d'un
+   succès. Déclaré AVEC `root` -- un conteneur qui survit à la ligne --
+   il est accepté et se déclenche quand la ligne monte, et c'est la
+   forme qu'une collection virtualisée devrait publier.
+6. Un nom pris pendant que la ligne était à l'écran et utilisé après
+   son démontage se comporte comme le disent (2) et (3) : le nom reste
+   valide, le nœud non, et la réponse dit laquelle des deux choses est
+   arrivée.
+
+Plugin de référence et reçu : `demos/v27-virtual-grid/`, 10,000 lignes
+sur un virtualiseur écrit à la main, piloté par
+`scripts/run-demo-v27-virtual-grid.mjs`.
+
+#### 15.12.2 Les positions, les instants et les aires sont des arguments, pas des noms
+
+Trois surfaces du tableau -- les cartes, les frises temporelles des
+lecteurs et les scènes 3D -- partagent un problème qui n'a rien à voir
+avec la façon de les atteindre : ce sur quoi l'utilisateur veut agir est
+UN POINT DANS UN ESPACE CONTINU. « Centre sur Berlin. » « Va à la
+minute quatre. » « Sélectionne tout ce qui est dans ce rayon. » Un nom
+ne peut pas dire cela, et ces points sont en nombre infini, donc aucun
+registre de noms ne peut les énumérer.
+
+NAC3 N'AJOUTE PAS de schéma d'adressage continu. C'est une décision, et
+non un oubli. Le vocabulaire est celui que 15.11 publie déjà :
+
+- L'ÉLÉMENT est nommé : la carte, le lecteur, la scène. Un id.
+- La POSITION est un ARGUMENT d'un verbe déclaré -- typé, avec son
+  unité et son intervalle dans `params` (15.11). `view.set` prend des
+  degrés ; `media.seek` prend des secondes ; un rayon prend des mètres.
+- Un agent compose l'appel à partir de cette déclaration et n'a jamais
+  à deviner l'unité, ce qui est toute la raison d'être de `unit`.
+
+**Confirmer un effet sur une valeur qui bouge.** Les sections 6 et 18
+confirment une action en observant un changement discret. Une valeur
+continue met cela en échec : le temps qu'une lecture revienne, la
+valeur a bougé, donc l'égalité sur une valeur échantillonnée n'est pas
+une confirmation -- c'est une course que le protocole perdrait à
+soixante images par seconde. Le contrat :
+
+1. Si la surface émet son propre événement de stabilisation --
+   `moveend`, `seeked`, `ratechange` -- le plugin DOIT le déclarer
+   (`emitter-listen`, 15.4) et CET événement est la confirmation. C'est
+   la forme préférée, parce que la surface elle-même dit quand elle a
+   cessé de bouger.
+2. Si elle n'en émet aucun, le verbe du plugin NE DOIT PAS se résoudre
+   sur un test d'égalité. Il se résout une fois que son backend a
+   observé la valeur demandée dans une TOLÉRANCE que le plugin possède
+   et déclare dans sa propre documentation -- un saut se confirme à une
+   image près, pas à la microseconde. La tolérance appartient au
+   plugin, jamais au runtime : le runtime ne peut pas savoir ce que
+   « assez proche » veut dire sur une surface dont il ne sait rien.
+3. Un agent NE DOIT PAS lire deux fois un état continu et déduire un
+   effet de la différence. Autre chose a pu le déplacer : l'utilisateur,
+   une animation, l'horloge du média.
+
+#### 15.12.3 Canvas de carte
+
+Une vraie carte est MIXTE, et la limite publiée sur le canvas se lit
+comme si elle ne l'était pas. Les contrôles -- les boutons de zoom, le
+sélecteur de couches, la boîte de recherche -- sont du DOM ordinaire et
+sont couverts par les sections 1-14. Les tuiles sont toujours des
+images. Les marqueurs sont du DOM dans Leaflet et des pixels dans
+Mapbox GL ou deck.gl. Donc « une carte, c'est du canvas, donc c'est
+exclu » est faux dans les deux sens, et un adoptant de Leaflet qui a lu
+la limite et en a conclu que sa carte était entièrement couverte avait
+aussi la mauvaise réponse.
+
+La porte : les contrôles par le DOM, tout le reste par ce contrat. La
+vue se règle avec un verbe dont les `params` déclarent des degrés et un
+niveau de zoom (15.11), se relit par un chemin d'état, et se confirme
+avec le `moveend` propre de la bibliothèque (15.12.2 règle 1). Les
+pixels ne sont jamais lus, et un marqueur peint dans un canvas n'est
+joignable que si la bibliothèque peut le nommer dans sa propre API --
+ce qui est une déclaration qui revient au plugin, pas une promesse que
+ce protocole fait pour lui.
+
+Plugin de référence et reçu : `demos/v26-leaflet-plugin/` contre
+Leaflet 1.9.4, piloté par `scripts/run-demo-v26-leaflet-plugin.mjs` --
+une bibliothèque que ce projet ne contrôle pas et ne peut pas ajuster
+si le contrat ne lui convient pas.
+
+#### 15.12.4 Lecteurs multimédias
+
+Ce qui est actionnable dans un lecteur est moitié des boutons et moitié
+un INSTANT. Les boutons sont du DOM quand le lecteur dessine les siens ;
+l'instant, c'est 15.12.2. Deux cas, et la frontière entre eux n'est pas
+là où un adoptant l'attend :
+
+- **Un lecteur joignable par script** -- Video.js, Plyr, l'API iframe
+  de YouTube, ou un élément `<video>` / `<audio>` nu -- entre par ce
+  contrat. Un élément média EST une API : `currentTime`,
+  `playbackRate` et `textTracks` sont scriptables, de sorte que même un
+  lecteur dont les CONTRÔLES appartiennent au navigateur est pilotable
+  par son élément.
+- **La barre de contrôles propre du navigateur** -- ce que peint
+  `<video controls>` -- est hors de portée, pour la même raison qu'une
+  racine d'ombre fermée : elle est peinte par l'agent utilisateur, pas
+  par le document. Elle n'expose aucun nœud, elle ne peut pas porter
+  d'attribut, et NAC3 ne lit pas les pixels. Un agent qui demande le
+  bouton pause de la barre native ne l'obtient pas. Il obtient
+  `media.pause` sur l'élément, qui est le même effet par une porte qui
+  existe.
+
+Les verbes déclarent leurs unités : un saut prend des secondes, une
+vitesse prend un multiplicateur, une piste de sous-titres prend une
+étiquette de langue BCP 47. La confirmation utilise les événements
+propres de l'élément -- `seeked`, `ratechange`, `cuechange` -- selon
+15.12.2 règle 1 ; un lecteur qui n'en émet aucun tombe sous la règle 2.
+
+Plugin de référence et reçu : `demos/v27-media-player/`, piloté par
+`scripts/run-demo-v27-media-player.mjs`.
+
+#### 15.12.5 PDF embarqué
+
+La seule surface du tableau dont la réponse honnête dépend du LECTEUR
+et non du protocole, aussi reçoit-elle les deux moitiés de la réponse
+plutôt qu'un verdict.
+
+- **Le lecteur intégré du navigateur** -- ce que donne un `<embed>` nu,
+  ou un `<iframe>` pointé sur un `.pdf` -- est HORS DE PORTÉE. C'est une
+  surface interne de l'agent utilisateur : pas de nœuds, pas
+  d'attributs, rien qu'un document puisse marquer, et la lire
+  signifierait lire des pixels. Un agent qui demande la « page 7 » de
+  ce lecteur reçoit un refus, pas une supposition.
+- **Un lecteur fondé sur le DOM** -- pdf.js et ses apparentés -- entre
+  par ce contrat. La page est un argument avec une unité (`page`), pas
+  un nom, selon 15.12.2 ; la couche de texte est du vrai DOM ; les
+  champs d'un AcroForm vivent dans le document et non dans la page,
+  donc ils ne sont joignables qu'à travers l'API du lecteur et le
+  plugin les déclare un par un ou pas du tout.
+
+Aucune des deux moitiés ne promet d'OCR, d'inférence de mise en page ni
+de lecture de pixels. Un PDF qui est le scan d'une feuille ne porte
+aucun texte à atteindre, et aucune porte de ce protocole n'y change
+rien.
+
+#### 15.12.6 Scènes XR et 3D
+
+Hors de portée, sous son propre nom, et NON comme un cas particulier du
+canvas -- la raison est différente et un adoptant mérite la vraie. Une
+scène WebXR est peinte à travers WebGL, de sorte que la limite du
+canvas se trouve la contenir, mais ce ne sont pas les pixels qui la
+rendent hors d'atteinte :
+
+1. L'unité adressable est une entité avec une pose et une orientation
+   en trois dimensions, occultée par d'autres entités. Un nom ne la
+   localise pas, et 15.12.2 déclare que ce protocole n'adresse pas un
+   espace continu.
+2. Il n'y a pas de clic. La sélection se fait par le regard, la saisie
+   ou la manette, et elle a une durée.
+3. La scène est dessinée à 72 ou 90 images par seconde sans événement
+   discret disant qu'une action a eu lieu, de sorte que la détection
+   d'effet de la section 18 n'a rien où s'ancrer.
+
+Il n'y a pas non plus de standard en forme de DOM vers lequel router :
+Three.js, Babylon, A-Frame et Unity WebGL exposent chacun un arbre de
+scène différent, et aucun d'eux n'est le document.
+
+Si un adoptant apporte un cas réel, la porte serait ce contrat contre
+l'arbre de scène d'un moteur -- A-Frame, dont les entités sont des
+éléments, est la cible réaliste -- et c'est une décision future, pas une
+promesse faite ici. Dépenser le budget du protocole sur la surface la
+plus rare avant la plus courante (15.12.1) serait le mauvais ordre.
 
 ---
 

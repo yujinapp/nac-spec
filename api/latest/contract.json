@@ -835,7 +835,7 @@
     "runtime_path": "js/nac.js",
     "runtime_sha384": "sha384-sDQUt0foTYqgPJunxehWLXa/VcImzNkn9fH4ws4YICO7izh9rgB69r9CU1uGH1lr",
     "spec_path": "SPEC.md",
-    "spec_sha384": "sha384-MWFfyr6vriffZTdi9P2pkdiG4VlixBzJQEmfFpJ3ei8/29WNvpI2X/4BEhoNggVn"
+    "spec_sha384": "sha384-WPGJVtDohswTxljJV5JuXjvxqchkxC0nYkdmgO9GaFlDiIBqAqqudUIDcyCYsyKE"
   },
   "locales": {
     "note": "Every label_i18n MUST cover all 10 locales (SPEC.md section 4.3). This is a requirement on the adopter manifest, not on the language of the specification.",

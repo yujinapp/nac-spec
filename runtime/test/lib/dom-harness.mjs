@@ -117,15 +117,49 @@ class HEvent {
   stopPropagation() { this._stopped = true; }
 }
 
+/* A TEXT node. narrate()'s second precedence tier walks
+   el.firstChild / n.nextSibling looking for nodeType === 3, so a
+   harness whose nodes are all elements cannot exercise it -- the tier
+   silently never matches and the verb looks like it skips to the
+   third. Another instance of the structural gap TF-D11 describes: the
+   test was impossible, not missing. */
+class HText {
+  constructor(doc, text) {
+    Object.defineProperty(this, '_doc', { value: doc, enumerable: false, writable: true });
+    this.nodeType = 3;
+    this.nodeValue = String(text);
+    this.parentNode = null;
+    this.children = [];
+  }
+  get textContent() { return this.nodeValue; }
+  set textContent(v) { this.nodeValue = String(v); }
+  get nextSibling() {
+    if (!this.parentNode) return null;
+    const sibs = this.parentNode.children;
+    const i = sibs.indexOf(this);
+    return i >= 0 && i + 1 < sibs.length ? sibs[i + 1] : null;
+  }
+  getAttribute() { return null; }
+  contains(c) { return c === this; }
+}
+
 class HNode {
   constructor(doc, tag) {
-    this._doc = doc;
+    /* NON-ENUMERABLE on purpose. A real DOM element has no own
+       enumerable properties, so JSON.stringify(element) is '{}'. With
+       _doc enumerable, a harness node is a CYCLE -- and code that
+       stringifies a state value threw here while it would not have in
+       a browser. A harness must not be harder to serialise than the
+       thing it stands in for. (It did find a real defect on the way:
+       expect() stringified the value in its timeout path with no
+       guard. That is fixed in js/nac.js, and this is still the right
+       shape for the harness.) */
+    Object.defineProperty(this, '_doc', { value: doc, enumerable: false, writable: true });
     this.tagName = String(tag || 'DIV').toUpperCase();
     this._attrs = Object.create(null);
     this._listeners = Object.create(null);
     this.children = [];
     this.parentNode = null;
-    this.textContent = '';
     this.value = '';
     this.checked = false;
     this.disabled = false;
@@ -164,6 +198,22 @@ class HNode {
   getBoundingClientRect() {
     const size = this._hidden ? 0 : 10;
     return { x: 0, y: 0, top: 0, left: 0, right: size, bottom: size, width: size, height: size };
+  }
+
+  /* textContent reads THROUGH the children, and writing it replaces
+     them with a single text node -- which is what a browser does, and
+     what makes el.firstChild.nodeType === 3 true for a node built with
+     { text: 'x' }. Holding it as a plain string instead would make the
+     two views of the same content disagree, which is the class of
+     harness bug this file has already produced twice. */
+  get textContent() {
+    let out = '';
+    for (const c of this.children) out += (c.nodeType === 3 ? c.nodeValue : c.textContent);
+    return out;
+  }
+  set textContent(v) {
+    this.children = [];
+    if (String(v).length) this.appendChild(new HText(this._doc, v));
   }
 
   get ownerDocument() { return this._doc; }
@@ -263,7 +313,13 @@ class HNode {
   querySelectorAll(sel) {
     const test = parseSelector(sel);
     const out = [];
-    const walk = (n) => { for (const c of n.children) { if (test(c)) out.push(c); walk(c); } };
+    const walk = (n) => {
+      for (const c of n.children) {
+        if (c.nodeType === 3) continue;          /* text is not an element */
+        if (test(c)) out.push(c);
+        walk(c);
+      }
+    };
     walk(this);
     return out;
   }
@@ -316,7 +372,7 @@ class HDocument {
     this.activeElement = this.body;
   }
   createElement(tag) { return new HNode(this, tag); }
-  createTextNode(text) { const n = new HNode(this, 'span'); n.textContent = text; return n; }
+  createTextNode(text) { return new HText(this, text); }
   querySelectorAll(sel) { return this.documentElement.querySelectorAll(sel); }
   querySelector(sel) { return this.documentElement.querySelector(sel); }
   getElementById(id) { return this.querySelector('[id="' + id + '"]'); }
@@ -396,6 +452,12 @@ export function loadRuntime(opts) {
     Promise, Map, Set, WeakMap, JSON, Math, Date, Array, Object, String, Number, Boolean,
     RegExp, Error, TypeError, Symbol, Proxy, Reflect, isNaN, parseInt, parseFloat,
     performance: { now: () => Date.now() },
+    /* WebCrypto, because sign_provenance / verify_provenance go
+       through SubtleCrypto. Node has it; a harness without it makes
+       those two verbs untestable rather than failing loudly, which is
+       the shape of gap TF-D11 is about. */
+    crypto: globalThis.crypto,
+    TextEncoder, TextDecoder, Uint8Array, ArrayBuffer, atob, btoa,
     navigator: { language: o.language || 'en-US', userAgent: 'nac3-dom-harness' },
     location: { href: o.href || 'http://localhost/nac3-harness', origin: 'http://localhost' },
     /* getComputedStyle, present on purpose: two definitions of
@@ -484,4 +546,4 @@ export function loadRuntime(opts) {
   };
 }
 
-export { HNode, HDocument, HEvent };
+export { HNode, HText, HDocument, HEvent };

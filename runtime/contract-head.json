@@ -1,6 +1,6 @@
 {
   "api_schema": 1,
-  "chain_head": "sha384-8REbRvDZ4Azf/43Uij7IJlrbD1YLy7myxzTnVmOR2LgVKhME+BlnHPp+4pjZl1PO",
+  "chain_head": "sha384-xvQ3r0Mo7zUjKqIm9CZksa6hsKiQSWXIvjyRWz/YjByZUJ7pC3xK4N7dvQL53/HZ",
   "entry_count": 6,
   "generated_by": "scripts/build-contract-api.mjs",
   "note": "The third of three independent witnesses of the contract chain head (audit N-24). This copy is immutable once published: npm does not allow a version to be republished, so a host that rewrites the chain cannot reach back and change it. If this head disagrees with the one the host serves for this version, do not trust the host. Present from 2.5.0 onward; earlier releases were published before this API existed.",

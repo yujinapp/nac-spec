@@ -8581,7 +8581,27 @@ const _g = typeof globalThis !== 'undefined' ? globalThis : (typeof window !== '
     /* Use attribute selector with CSS-safe escape via JSON.stringify
        to avoid injection when nac_id contains weird chars. */
     const safeId = '"' + String(nac_id).replace(/["\\]/g, '\\$&') + '"';
-    const el = root.querySelector('[data-nac-id=' + safeId + ']');
+    /* The ROOT ITSELF counts (fixed 2.6.1, found by the first test
+       this verb ever had).
+
+       querySelector searches DESCENDANTS, so when `plugin` was given
+       and the asked-for id belonged to the plugin root -- the usual
+       case, since a root normally carries both data-nac-plugin and
+       data-nac-id -- narrate returned null. A plugin could not narrate
+       itself.
+
+       It showed up through context(), whose breadcrumb walks up to and
+       including the root and labels each entry with narrate(): the
+       FIRST entry of every breadcrumb came back with label: null. An
+       assistive consumer reading that breadcrumb aloud started with
+       nothing. */
+    let el = null;
+    if (root !== document && root.getAttribute
+        && root.getAttribute('data-nac-id') === String(nac_id)) {
+      el = root;
+    } else {
+      el = root.querySelector('[data-nac-id=' + safeId + ']');
+    }
     if (!el) return null;
     /* 1. aria-label */
     const aria = el.getAttribute('aria-label');
@@ -8678,6 +8698,28 @@ const _g = typeof globalThis !== 'undefined' ? globalThis : (typeof window !== '
      Both delegate to NAC.read() so they inherit V25-01's full
      fallback-chain semantics for free. */
 
+  /* A value rendered for a human, that cannot throw. JSON.stringify
+     fails on a cycle and on a DOM node it returns '{}', neither of
+     which helps a reader; a DOM node is named by what it is. */
+  function _v25_renderValue(v) {
+    if (v === undefined) return 'undefined';
+    if (v === null) return 'null';
+    if (typeof v === 'string') return JSON.stringify(v);
+    if (typeof v === 'number' || typeof v === 'boolean') return String(v);
+    if (v && v.nodeType === 1 && typeof v.getAttribute === 'function') {
+      const id = v.getAttribute('data-nac-id');
+      return '<' + String(v.tagName || 'element').toLowerCase()
+        + (id ? ' data-nac-id="' + id + '"' : '') + '>'
+        + ' -- a DOM element: the binding has no `extract`, so it resolved the node itself';
+    }
+    try {
+      const out = JSON.stringify(v);
+      return out === undefined ? String(v) : out;
+    } catch (e) {
+      return '[unserialisable ' + (typeof v) + ': ' + (e && e.message ? e.message : 'cycle') + ']';
+    }
+  }
+
   function expect(plugin, statePath, value, opts) {
     opts = opts || {};
     const timeout = (typeof opts.timeout_ms === 'number') ? opts.timeout_ms : 5000;
@@ -8694,9 +8736,23 @@ const _g = typeof globalThis !== 'undefined' ? globalThis : (typeof window !== '
           catch (_) { matches = false; }
           if (matches) { resolve(cur); return; }
           if (Date.now() >= deadline) {
+            /* The last value is rendered DEFENSIVELY (fixed 2.6.1,
+               found by the first test this verb ever had).
+
+               It used to be a bare JSON.stringify(cur), and `cur` is
+               whatever the host's state binding returned -- a
+               dom-mirror binding with no extractor returns the ELEMENT
+               itself, and app state can hold a reference cycle. On
+               either of those, expect() threw a TypeError out of its
+               own timeout path instead of rejecting with the timeout
+               it promises, so the caller got "Converting circular
+               structure to JSON" from inside a verb that was supposed
+               to tell them their state never matched.
+               An error path that can itself throw is worse than a
+               vague message. */
             reject(_v25_buildNacError('timeout',
               'NAC.expect: state "' + statePath + '" did not match within ' +
-              timeout + 'ms (last value: ' + JSON.stringify(cur) + ')'));
+              timeout + 'ms (last value: ' + _v25_renderValue(cur) + ')'));
             return;
           }
           setTimeout(tick, pollMs);

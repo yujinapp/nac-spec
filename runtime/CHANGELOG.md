@@ -41,6 +41,28 @@ switch on a non-protocol helper, which is named below.
   `console.error` are untouched: an adopter has to be able to see that
   something broke.
 
+- **`narrate()` can resolve the plugin root itself.** The scoped
+  lookup used `querySelector`, which searches DESCENDANTS, so a root
+  carrying both `data-nac-plugin` and `data-nac-id` -- the usual shape
+  -- could not narrate itself. It surfaced through `context()`, whose
+  breadcrumb walks up to and including the root and labels each entry
+  with `narrate()`: the FIRST entry of every breadcrumb came back as
+  `label: null`, so an assistive consumer reading the breadcrumb aloud
+  started with nothing. Found by the first test either verb has ever
+  had.
+
+- **`expect()` no longer throws out of its own timeout path.** The
+  rejection message rendered the last observed value with a bare
+  `JSON.stringify`, and that value is whatever the host's state
+  binding returned -- a `dom-mirror` binding with no `extract`
+  resolves the ELEMENT itself, and application state can hold a
+  reference cycle. On either, `expect()` threw
+  `TypeError: Converting circular structure to JSON` instead of
+  rejecting with the timeout it promises. An error path that can
+  itself throw is worse than a vague message. The value is now
+  rendered defensively, and a DOM element is named as one, with the
+  likely cause: the binding has no extractor.
+
 - **`conformance_tier` says, where the value is, that a tier is not a
   level.** The published catalogue has carried that distinction in
   machine-readable form since 2.5.0 (audit N-29), but the runtime
@@ -67,10 +89,24 @@ switch on a non-protocol helper, which is named below.
   compiled into it. None of that is in the tarball; it is listed here
   because it shipped in the same commit range.
 
-- The runtime battery went from 453 to 565 assertions without a single
-  new behaviour test being written: five suites (96 assertions) were on
-  disk and named by nothing. `runtime/test/battery-coverage.mjs` now
-  refuses a sixth orphan, and every suite has its own npm shortcut.
+- The runtime battery went from 453 to 918 assertions across 30 suites.
+  The first 112 of that came without a single new behaviour test being
+  written: five suites (96 assertions) were on disk and named by
+  nothing. `runtime/test/battery-coverage.mjs` now refuses a sixth
+  orphan, and every suite has its own npm shortcut.
+
+- Thirteen surfaces that had no witness anywhere now have one:
+  the twenty canonical roles driven one at a time, `drag_drop`,
+  `reorder`, `set_options_resolver`, `registerCatalog`/`t`/`setAutoRTL`,
+  the thirteen `dt_*` verbs and their transaction, `narrate`,
+  `context`, `expect`, `diff`, the provenance signing trio,
+  `describe_v2` and the level-3 attestation. Four of those were
+  previously untestable rather than untested: no test harness in the
+  repository had `activeElement`, `nextSibling` or real text nodes, so
+  `context()`, `reorder()` and `narrate()`'s second precedence tier
+  could not be driven at all. `runtime/test/lib/dom-harness.mjs` is
+  the one harness that has them; the eighteen existing ones are
+  untouched.
 
 ## 2.6.0 -- 2026-11-11
 

@@ -113,11 +113,13 @@ entera **antes** del paso que despliega.
   y corre los siete pasos de navegador antes del upload --- eso cerró **PND-049**, y esta
   línea afirmaba lo contrario porque estaba copiada del texto del pendiente en vez de
   medida. (b) Los cinco scripts de etapa que nadie ejecutaba entraron a la batería
-  (TF-C02 / C05 / C06). Hoy `check:release` tiene **38 pasos** y
+  (TF-C02 / C05 / C06). Hoy `check:release` tiene **40 pasos** y
   `check-chain-coherence.mjs` **refuse** un árbol donde las dos listas de la batería
   ---la de `package.json` y la del workflow--- discrepen, así que agregar un candado a una
-  sola de las dos ya no es posible. Re-medido el 2026-11-25: 37 pasos en verde y **uno
-  rojo**, la firma del índice del contrato, que es del dueño (**PND-119**).
+  sola de las dos ya no es posible. Re-medido el 2026-11-25 (después de D-24, que agregó
+  dos pasos): **39 en verde y uno rojo**, la firma del índice del contrato, que es del
+  dueño (**PND-119**). Dato operativo: la cadena está unida por `&&`, así que ese rojo
+  **tapa** a los pasos que vienen detrás --- para medir los 40 hay que correrlos de a uno.
 * Y lo que sigue siendo cierto, que es la razón por la que esta viñeta existe: **"la cadena
   está verde" no significa "todo lo que hay está probado"**, y no se dice como si lo fuera.
   Ejemplo medido el mismo 2026-11-25: el demo que es el único recibo de la sección 15 contra
@@ -182,7 +184,8 @@ dos casos, que es lo que prueba que la sonda sí ve `docs/`. Dato que salió de
 paso: `docs/internal/` **dejó de estar rastreado** en el commit `569a57d`, así
 que su regla de exclusión es hoy un segundo cinturón sobre algo que ya no puede
 llegar al runner. (La medición del 2026-11-07 decía 1313 y 1317 sobre el árbol
-de trabajo; la de hoy la reemplaza.)
+de trabajo; la de hoy la reemplaza. Y los **1182** quedaron viejos ese mismo
+día, unas horas después: con la lista blanca de D-24 suben **901** --- ver abajo.)
 
 **Y una trampa de la herramienta, que ya costó un archivo publicado.** Cuando
 Forge abre un documento en el pizarrón (`yujin.pizarron.create-tab`), lo
@@ -195,13 +198,31 @@ reporte de cierre del 2026-11-25 nació otra vez en `docs/` y se movió a mano.
 Cómo se verifica en un segundo: `git status --short` después de abrir el
 pizarrón.
 
-**Lo que esto NO arregla:** un documento interno escrito directo en `docs/` --
-no bajo `docs/internal/` -- **sigue publicándose por omisión**, y los seis
-nombres de la lista siguen a mano sin candado
-(`.github/workflows/deploy.yml`, paso *Stage files for upload*). No se
-construyó candado a propósito: lo que falta decidir es **qué** debe ser
-público (**PND-068**), y un candado hecho antes de esa decisión clavaría el
-criterio equivocado.
+**Y lo que esto no arreglaba, cerrado el 2026-11-25 por decisión del dueño
+(D-24, **PND-068**): bajo `docs/` el default es ahora NEGAR.** Era el último
+hueco de esta sección --- un documento interno escrito directo en `docs/`, no
+bajo `docs/internal/`, se publicaba por omisión, y las exclusiones por nombre se
+mantenían a mano sin candado. Ya no: el dueño decidió que son públicos **sólo
+los nueve documentos que el sitio mismo le señala a un lector** (los ocho que
+declara su `sitemap.xml` más el que nombra el texto normativo), la decisión vive
+en **un solo productor** (`scripts/check-docs-publication.mjs`, que emite el
+filtro que consume el `rsync` del despliegue) y las cinco exclusiones por nombre
+**se borraron** porque el default-deny ya las cubre. La lista es por **familia**
+de documento, para que la copia traducida de `i18n/<loc>/docs/` no quede
+publicada cuando el original se despublica. Medido antes y después con el ensayo
+en seco: de **1154** a **901** archivos --- dejan de subir **253** (60 de
+`docs/`, 70 traducciones, 123 capturas piloto de `evidence/`). Consecuencia que
+conviene saber: la **dirección personal del dueño** estaba en cuatro de esos
+documentos y hoy **no** la lleva ninguno de los 838 archivos que suben, con
+candado de regresión. Lo que se publicó no se borró: `.htaccess` redirige las
+URL despublicadas a la portada (301), verificado contra un Apache real ---
+`npm run probe:htaccess`, diez pedidos, incluido que un faltante **fuera** de la
+regla siga dando 404.
+
+**Lo que sigue sin candado de este lado:** los nombres a nivel raíz
+(`PROJECT.md`, `CLAUDE.md`, los runbooks) siguen excluidos a mano --- son pocos,
+están en la raíz y nunca crecieron. Y `scripts/` se publica entero, que es otra
+pregunta.
 
 ## 5. El orden del trabajo sale del registro, no de la impresión
 

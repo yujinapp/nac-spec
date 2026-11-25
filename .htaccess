@@ -13,6 +13,34 @@
     Require all granted
 </FilesMatch>
 
+# What stopped being published is redirected, not 404'd.
+#
+# Owner decision D-24 (2026-11-25): only the nine documents the site
+# itself points a reader at stay public under docs/. The other 62 --
+# the reading of the system, the session handoffs, the launch plans,
+# the tester instructions -- plus the 123 pilot screenshots under
+# evidence/ stopped being uploaded that day, and the deploy's
+# --delete-after removed them from the server. They HAD been served at
+# a guessable URL, and working agreement rule 17 says what is published
+# is not deleted, it is redirected: so a request for one of those paths
+# lands on the landing page instead of a 404.
+#
+# The condition is "the file is not there": a public document under
+# docs/ is served normally, and a de-published one is redirected
+# WITHOUT this file having to list it -- the list lives in
+# scripts/check-docs-publication.mjs, which is its only producer.
+#
+# 301 and not 302 on purpose: the intent is that a search engine drops
+# those URLs. The cost, declared rather than discovered: a browser that
+# caches the 301 keeps going to the landing even if a document is ever
+# made public again at the same path.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^(docs/|i18n/[a-z][a-z-]*/docs/|evidence/) /nac-spec/ [R=301,L]
+</IfModule>
+
 AddType "text/plain; charset=UTF-8" .md .markdown
 
 # Standard mime for other text files served raw.

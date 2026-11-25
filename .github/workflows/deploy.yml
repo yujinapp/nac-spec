@@ -490,27 +490,54 @@ jobs:
       - name: The integrity hash the page advertises really loads
         run: node scripts/test-integrity-load.mjs
 
+      - name: What docs/ publishes is what the site declares
+        # Owner decision D-24 (2026-11-25, docs/DECISIONS.md), verbatim:
+        # "Por ahora seran publicos solo los 9 que enlaza el sitio".
+        # Until that day docs/ was uploaded whole -- 76 files, 8 of them
+        # declared in the sitemap, 5 excluded by name here, and the rest
+        # served at an unlinked but guessable URL. The gate holds the list
+        # of the nine public document families and is the ONLY producer of
+        # that decision; the filter it emits is what the staging step
+        # below hands to rsync, so there is no second place to forget.
+        run: |
+          node scripts/test-docs-publication.mjs
+          node scripts/check-docs-publication.mjs
+          node scripts/check-docs-publication.mjs --emit-filter > _deploy_docs.filter
+          cat _deploy_docs.filter
+
       - name: Stage files for upload
         # Strip junk that should never land on the live server.
         #
-        # The six named documents below are internal process documents, not
-        # product: the session bootstrap (CLAUDE.md) and the working agreement
-        # it loads, which carries the owner's name, how he works and the
-        # decisions he has taken; the three artefacts of the reading of
-        # the system (N2) -- the recovered map, the living state and the
-        # discrepancy sheet; and the owner's decision log (DECISIONS.md),
-        # which quotes him verbatim. The discrepancy sheet names, with
-        # evidence, every place this system is currently soft; the state
-        # file names the open security findings by id. Publishing any of
-        # them at a guessable URL hands over a map of the weak points, or
-        # the owner's own words, for no benefit to any reader of the
-        # protocol. Everything else under docs/ IS served today at an
-        # unlinked but guessable URL (docs/ELIGIBILITY.md answers 200);
-        # whether that stays that way is the owner's call and is tracked
-        # as a pending item. These six are excluded because they were
-        # never published, so not publishing them is still a free and
-        # reversible choice -- working agreement rule 17: what is
-        # published is not deleted, it is redirected.
+        # docs/ IS NO LONGER EXCLUDED BY NAME HERE. Until 2026-11-25 this
+        # step carried five hand-written exclusions -- the working
+        # agreement, the recovered map, the living state, the discrepancy
+        # sheet and the owner's decision log -- and everything ELSE under
+        # docs/ was uploaded, served at an unlinked but guessable URL
+        # (docs/ELIGIBILITY.md answered 200). That asymmetry was not an
+        # oversight: the open question was WHAT must be public, and a rule
+        # written before the answer would have nailed down the wrong
+        # criterion. The owner answered it (D-24: "Por ahora seran publicos
+        # solo los 9 que enlaza el sitio"), so the five names are gone and
+        # the decision now arrives as a FILTER emitted by
+        # scripts/check-docs-publication.mjs in the step above: default-deny
+        # under docs/ and under the translated mirror i18n/<loc>/docs/, with
+        # nine public document families named in one place. The five
+        # documents that used to be listed here are covered by that
+        # default-deny, and check 5 of that gate asserts they still are.
+        # CLAUDE.md stays by name: it sits at the repository root, which the
+        # filter does not govern.
+        #
+        # /evidence/ joins the directory rules the same day and for the same
+        # reason as the others: 123 files of pilot screenshots and traces,
+        # receipts of this project's own runs, product to nobody. Measured
+        # before excluding -- no published page links a single one of them
+        # (demos/index.html and the demo READMEs name the directory in prose
+        # with a placeholder, not as a link).
+        #
+        # Working agreement rule 17 -- what is published is not deleted, it
+        # is redirected -- is honoured in .htaccess: a request for one of
+        # the 62 de-published docs URLs now 301s to the landing instead of
+        # 404ing.
         #
         # The seventh exclusion is a DIRECTORY, not a name: everything
         # under docs/internal/ never reaches the server. Added 2026-11-07
@@ -556,15 +583,21 @@ jobs:
         # deleted from the tree rather than excluded, because it was never
         # meant to be committed at all.
         #
-        # The six names above are still maintained BY HAND and nothing
-        # verifies them (measured 2026-10-30, when DECISIONS.md needed the
-        # sixth manual entry). The directory rules narrow that gap but do
-        # NOT close it: a new internal document written straight into docs/
-        # -- not under docs/internal/ -- is still published by default. No
-        # gate was built here on purpose: the open question is WHAT must be
-        # public (tracked in the pending registry as the docs/ publication
-        # call), and a gate built before that decision would nail down the
-        # wrong criterion.
+        # THE HAND-MAINTAINED HOLE IS CLOSED, and what closed it is worth
+        # naming: until 2026-11-25 a new internal document written straight
+        # into docs/ -- not under docs/internal/ -- was published by
+        # default, and nothing verified the exclusion list. Now the default
+        # under docs/ is DENY, so the next document is unpublished by
+        # omission, and scripts/check-docs-publication.mjs refuses a tree
+        # where the list stopped describing it, where this step stopped
+        # consuming the filter, where a published page links something that
+        # is not published, or where an uploaded file carries a personal
+        # address. Its red is scripts/test-docs-publication.mjs.
+        #
+        # What is still by hand: the root-level names above (PROJECT.md,
+        # CLAUDE.md, the runbooks). They are few, they are at the root, and
+        # they have never grown; the filter deliberately governs docs/ and
+        # the translated mirror only, which is where documents are born.
         run: |
           rm -rf _deploy_stage
           mkdir -p _deploy_stage
@@ -583,15 +616,13 @@ jobs:
             --exclude='PROMO_WEEK_*.md' \
             --exclude='PENDING_*.md' \
             --exclude='CLAUDE.md' \
-            --exclude='WORKING_AGREEMENT.md' \
-            --exclude='SEMANTIC_TREE.md' \
-            --exclude='STATUS.md' \
-            --exclude='DISCREPANCIES.md' \
-            --exclude='DECISIONS.md' \
             --exclude='/docs/internal/' \
             --exclude='/e2e/' \
             --exclude='/packages/' \
             --exclude='/.forge/' \
+            --exclude='/evidence/' \
+            --exclude='_deploy_docs.filter' \
+            --filter='. _deploy_docs.filter' \
             ./ _deploy_stage/
           echo "Staged $(find _deploy_stage -type f | wc -l) files / $(du -sh _deploy_stage | cut -f1)"
 

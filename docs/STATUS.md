@@ -38,7 +38,7 @@ Measured 2026-11-25 on the staged 2.7.0 tree, every command run.
 
 | Gate | Command | Last result |
 |---|---|---|
-| Full pre-push gate | `npm run check:release` | **34 of 35 steps green, 1 red** -- the red is the contract signature (PND-119) and nothing else. The chain stops there, so the 20 steps after it were run one by one by hand: all green (list below) |
+| Full pre-push gate | `npm run check:release` | **39 of 40 steps green, 1 red** 2026-11-25 -- the red is the contract signature (PND-119) and nothing else. Two steps joined the chain that day with owner decision D-24 (the docs publication gate and its red). The chain is joined by `&&`, so the red HIDES everything after it: the 40 were run one by one to get this number |
 | Runtime suites | `npm --prefix runtime test` | **green** 2026-11-25 -- **34 suites, 1072 assertion lines, 0 failing** (1039 PASS + 33 RED proofs), plus four suites that print only their own total (150 more). The count is the PASS/RED lines the battery prints; the badge said 565 until today, which was a stale number from a smaller surface. The 34th suite is `undrivable-gate`, added with the field it locks |
 | New suites of 2.7.0 | `test:hmac`, `test:source`, `test:frozen` | **green** -- 60 + 27 + 39 verifications, **27 mutants confirmed red** between them |
 | Global validator gate | `npm run test:validate-global` | **green** -- 56 verifications, 11 of them red cases, 7 buckets provoked by one fixture |
@@ -53,7 +53,9 @@ Measured 2026-11-25 on the staged 2.7.0 tree, every command run.
 | The five browser gates | `test:limits`, `test:landing-contract`, `test:snippet`, `test:fill-setter`, `test:translations` | **green** 2026-11-25, run by hand on Windows -- **and they run in CI too**, since 2026-11-24 (TF-C07): `.github/workflows/deploy.yml` installs Chromium and runs all five plus the runtime battery and the CLI level gate, before the upload. That closes **PND-049**, which this file claimed was still open until it was measured today |
 
 | Section 15 against a real app | `npm run demo:v26-leaflet-plugin` | **green 37/37** 2026-11-25, runtime 2.7.0, Leaflet 1.9.4 -- and it was **33/37 until today**. This is the only receipt that the plugin contract closes against a real application, and the one that proves E-5 (subscribing to an unpainted virtualised row is REFUSED, not answered with a dead handle). Two defects of the demo itself: an assertion pinned to the literal `2.6.0`, which goes red on every minor bump, and an E-5 step that SLEPT 600 ms waiting for an event -- Leaflet fires `moveend` from a requestAnimationFrame callback, a headless browser throttles rAF, and the assertion read a stale DOM. Measured on the previous commit too, so pre-existing rather than a 2.7.0 regression (PND-124) |
-| Deploy staging list | the `rsync` of `.github/workflows/deploy.yml`, dry, against a clean checkout of HEAD | **green** 2026-11-25, and measured here for the first time: `rsync` turned out to be reachable through WSL, which is what closed a blind spot this file had been carrying. **1182 files** stage; **zero** from `docs/internal/`, `/e2e/`, `/packages/`; none of the six named documents. With its positive control (`docs/ELIGIBILITY.md` DOES stage, which is what proves the probe sees `docs/`) and its red (without the rules, 52 more files). Two findings came out of it and both were fixed: `lista-tmp.txt` -- 46 KB of an internal working document, tracked at the root and published at a guessable URL -- was deleted, and `/.forge/` was excluded (D-23) |
+| Deploy staging list | the `rsync` of `.github/workflows/deploy.yml`, dry, against a clean checkout of HEAD | **green** 2026-11-25, re-measured the same day AFTER owner decision D-24 (the whitelist): **901 files** stage, down from **1154** under the old rules -- **253** stop being uploaded, and the diff is exactly 60 files of `docs/`, 70 translated copies under `i18n/<loc>/docs/` and the 123 pilot captures of `evidence/`. Nothing else changed and nothing was added (`comm` both ways over the two staged trees). `rsync` is reachable through WSL, which is what closed a blind spot this file had been carrying. The earlier number on this row was 1182, measured hours before the decision; it is history now. Two findings came out of the first run and both were fixed: `lista-tmp.txt` -- 46 KB of an internal working document, tracked at the root and published at a guessable URL -- was deleted, and `/.forge/` was excluded (D-23) |
+| What `docs/` publishes | `npm run check:docs-pub` | **green** 2026-11-25 -- **9 public document families**, 121 files uploaded, 137 withheld, 9 of them still linked from a published page and therefore redirected rather than 404'd. **838** uploaded files read for a personal address: zero. Its red is `npm run test:docs-pub-gate`, **16 of 16** (the first run of it failed for the right reason: the suite's own fixture address would have been published) |
+| The `.htaccess` redirect | `npm run probe:htaccess` | **green** 2026-11-25 -- the tree's own `.htaccess` served by `httpd:2.4` in a container, **10 of 10** requests as declared: the landing and the public documents 200, the de-published documents and the pilot captures 301 to the landing, and a missing file OUTSIDE the rule still 404 -- which is the one that would have been easy to get wrong. First time anything in this repository has ever read that file. Not in the chain: it needs a container runtime |
 
 **The blind spot the previous turn declared, closed with a measurement.**
 Thirteen entries of `docs/internal/CANVAS_HOOKS_AUDIT_2026-11-11.md` were
@@ -139,9 +141,13 @@ their red proofs, and the Urazuke documents.
 4. **The signing key of the contract API lives without a passphrase** on a
    machine where several agent sessions run, so the signature is not technically
    attributable to the owner (PND-056, owner).
-5. **The whole of `docs/` is served publicly** at unlinked but guessable URLs
-   (PND-068, owner). `CLAUDE.md`, the working agreement and the three new N2
-   documents are excluded from the upload; everything else is live.
+5. ~~**The whole of `docs/` is served publicly**~~ -- **closed 2026-11-25** by
+   owner decision D-24 (PND-068). Only the nine documents the site itself points
+   a reader at are uploaded; the other 60, their 70 translations and the 123
+   pilot captures stopped going up, the de-published URLs 301 to the landing, and
+   the default under `docs/` is now DENY with a gate and its red. What remains of
+   this shape: the root-level names are still excluded by hand, and `scripts/` is
+   published whole.
 6. **The benchmark numbers have not been re-run** on the current release, and the
    landing says so out loud (PND-040).
 7. **Nothing, where this list used to name the browser gates.** They DO run in

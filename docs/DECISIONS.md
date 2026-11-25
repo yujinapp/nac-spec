@@ -1249,7 +1249,79 @@ y con su rojo (sin las reglas suben 52 archivos más). Dato nuevo: `docs/interna
 **dejó de estar rastreado** en el commit `569a57d`, así que su regla de exclusión
 pasó a ser un segundo cinturón sobre algo que ya no puede llegar al runner.
 
----
+## D-24 -- Qué del archivo de proceso es público
+
+**Traída al dueño:** 2026-11-25, con la medición de las tres puntas (los 9
+documentos que el sitio declara, los 6 excluidos a mano, los 62 que se servían
+igual) y con la recomendación de lista blanca. Es **PND-068**, abierto desde el
+2026-10-30, y era la decisión que bloqueaba el candado de PND-120.
+
+**Decisión del dueño, 2026-11-25, textual:**
+
+> Por ahora serán públicos sólo los 9 que enlaza el sitio. Tu recomendacion
+> completa
+
+**Qué eligió:** la lista blanca, con la recomendación entera --- las capturas
+piloto incluidas, las URL ya servidas redirigidas, y el candado recién ahora,
+que es lo que faltaba para que tuviera un criterio que clavar.
+
+**Cuáles son los nueve.** No son una interpretación: son los que **el sitio
+mismo** le señala a un lector. Ocho los declara su propio `sitemap.xml`
+(`scripts/build-sitemap.mjs`, las filas `doc`): el contrato de accesibilidad, la
+interoperabilidad con MCP, los casos de estudio, el manual de pruebas, la matriz
+de cobertura, el RFC que nombra la API de contrato, el reporte de cobertura y la
+hoja de ruta. El noveno lo nombra el **texto normativo**: `SPEC.md` dice que *el
+procedimiento es `docs/TRANSLATION_PASS.md`*.
+
+**Consecuencia --- qué deja de subir, medido y no estimado.** Corriendo el
+`rsync` del propio workflow en seco, antes y después: de **1154** archivos a
+**901**. Dejan de subir **253**: **60** de `docs/`, **70** copias traducidas en
+`i18n/<loc>/docs/` y las **123** capturas de corridas piloto de `evidence/`.
+Nada más cambia y nada se agrega. La lista es por **familia de documento**, no
+por nombre de archivo, justamente por esas 70: una lista por archivo habría
+despublicado un documento y dejado sus siete traducciones arriba, que es la
+misma fuga con acento.
+
+**Consecuencia --- la dirección personal del dueño ya no se publica.** Estaba en
+cuatro documentos (ocho archivos con sus renders): el plan de lanzamiento de
+mayo y los tres guiones de grabación. Los cuatro dejan de subir. Medido después:
+**cero** de los 838 archivos que suben lleva una dirección de correo personal, y
+eso ahora es una **regresión con candado** (chequeo 7). La cita histórica del
+dueño del 10 de mayo queda **intacta** en el documento interno donde está: no se
+reescribe una frase suya para resolver un problema de publicación.
+
+**Consecuencia --- regla 17 cumplida, y verificada contra un Apache de verdad.**
+Lo que se publicó no se borra, se redirige: `.htaccess` manda las URL
+despublicadas a la portada con un 301 en vez de un 404, con la condición *el
+archivo no está*, así que la lista de qué se redirige no se escribe dos veces ---
+la decide el mismo script. Verificado, no supuesto: `httpd:2.4` en contenedor,
+el `.htaccess` del árbol, **diez** pedidos, incluido el que importa más --- un
+archivo faltante **fuera** de la regla sigue dando 404 y no se lo come el
+redirect (`npm run probe:htaccess`). Costo declarado: un 301 queda cacheado para
+siempre en el navegador que lo vio; si un documento volviera a ser público en la
+misma URL, ese cliente seguiría yendo a la portada.
+
+**Consecuencia --- el hueco que se mantenía a mano se cerró.** Las cinco
+exclusiones por nombre (el contrato, el mapa, el estado, las discrepancias, el
+registro de decisiones) **ya no están** en el workflow: el default bajo `docs/`
+es **negar**, así que el próximo documento interno queda despublicado por
+omisión. `scripts/check-docs-publication.mjs` es el único productor de la
+decisión y **rechaza** un árbol donde la lista dejó de describir al árbol, donde
+el workflow dejó de consumir el filtro, donde una página publicada enlaza algo
+que no se publica, o donde un archivo que sube lleva una dirección personal. Su
+rojo es `scripts/test-docs-publication.mjs`, **16 casos**. La cadena pasó de 38 a
+**40 pasos**.
+
+**Abierto --- lo que esta decisión no resolvió.** Nueve enlaces de páginas
+**públicas** apuntan a documentos que dejaron de publicarse: el checklist de
+verificación humana (desde el contrato de accesibilidad y la matriz de
+cobertura, en ocho idiomas) y el plan de lanzamiento de mayo (desde el manual de
+pruebas). Hoy caen redirigidos a la portada, que es mejor que un 404 y peor que
+un texto honesto. No se tocaron las páginas: son 40 archivos traducidos escritos
+a mano y la regla 7 dice que no se reescribe lo que no se pidió. Quedan
+**congelados** en el candado ---uno nuevo rechaza el push--- y registrados para
+arreglar. Tampoco se resolvió que `scripts/` se publique entero, que es otra
+pregunta y de otra forma.
 
 ---
 

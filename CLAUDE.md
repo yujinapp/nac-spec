@@ -107,9 +107,22 @@ entera **antes** del paso que despliega.
 * Antes de empujar: **`npm run check:release`**.
 * **Cada candado viene con su prueba en rojo al lado** (`test-*-gate.mjs`, `test-*.mjs`): un
   candado que nunca se vio fallar no es un candado. Si agregás uno, agregá su rojo.
-* Hueco declarado: los gates que necesitan navegador (`test:limits`, `test:cli-levels`) no
-  corren en CI (**PND-049**), y cinco scripts de etapa quedan fuera del candado. "La cadena
-  está verde" **no** significa "todo lo que hay está probado", y no se dice como si lo fuera.
+* **Los dos huecos que este archivo declaraba ya no existen, y decirlo importa tanto como
+  haberlos tenido.** (a) Los gates que necesitan navegador **sí corren en CI** desde el
+  2026-11-24: el workflow instala Chromium (`npx playwright install --with-deps chromium`)
+  y corre los siete pasos de navegador antes del upload --- eso cerró **PND-049**, y esta
+  línea afirmaba lo contrario porque estaba copiada del texto del pendiente en vez de
+  medida. (b) Los cinco scripts de etapa que nadie ejecutaba entraron a la batería
+  (TF-C02 / C05 / C06). Hoy `check:release` tiene **38 pasos** y
+  `check-chain-coherence.mjs` **refuse** un árbol donde las dos listas de la batería
+  ---la de `package.json` y la del workflow--- discrepen, así que agregar un candado a una
+  sola de las dos ya no es posible. Re-medido el 2026-11-25: 37 pasos en verde y **uno
+  rojo**, la firma del índice del contrato, que es del dueño (**PND-119**).
+* Y lo que sigue siendo cierto, que es la razón por la que esta viñeta existe: **"la cadena
+  está verde" no significa "todo lo que hay está probado"**, y no se dice como si lo fuera.
+  Ejemplo medido el mismo 2026-11-25: el demo que es el único recibo de la sección 15 contra
+  una aplicación real daba **33 de 37** y nadie se había enterado, porque un demo no está en
+  la cadena (**PND-124**, arreglado).
 
 ## 4. Dónde está cada cosa
 

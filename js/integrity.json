@@ -6,13 +6,13 @@
   "files": [
     {
       "path": "js/nac.js",
-      "bytes": 374082,
-      "sha384": "sha384-+n/z1P0hboIUFDTLxYZ4zIVzhLuPqCmO7XNNCUvk5oZe9sxgFzFn5xQ1lvZP/J2z"
+      "bytes": 392321,
+      "sha384": "sha384-2qbV/+rvNikm4xTHae+bNME2zhMNwKH+AQcgNdujZ/Ylg4IToysA+dG5hmK7nvF8"
     },
     {
       "path": "js/nac-v2-extensions.js",
-      "bytes": 82861,
-      "sha384": "sha384-Hjb/hqiIlC2AGwxRnZTaqAzoaaw9icM2TuJJgB+ozEQIcirMxk+d1QPmIAhdyfUK"
+      "bytes": 87121,
+      "sha384": "sha384-xA/mf3T7znzbDaokAp0nA9tIAR7FnpOZpggxdQV4D682OWMcw9mcmRdiOeT/PYds"
     },
     {
       "path": "js/nac-chat-client.js",

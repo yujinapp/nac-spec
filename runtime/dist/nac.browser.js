@@ -724,13 +724,58 @@
      over the canonical bytes, truncated to the leading 128 bits
      (16 bytes), encoded as 32 lowercase hex chars. */
 
-  function _hashIsEffectivelyVisible(el) {
-    /* Cheap visibility check: offsetParent + style.display +
-       style.visibility + aria-hidden. */
+  /* ONE definition of "visible" (TF-A12).
+
+     Until 2.6.1 there were two, both published, and they disagreed:
+
+       _hashIsEffectivelyVisible  fed the `visible` key of the
+                                  concurrency hash. Looked at
+                                  aria-hidden and offsetParent. Did
+                                  NOT look at opacity.
+       _isVisible                 fed the `visible` key the AGENT
+                                  reads from a state snapshot. Looked
+                                  at opacity. Did NOT look at
+                                  aria-hidden.
+
+     So an element with `opacity: 0` was visible to one and invisible
+     to the other, and one with `aria-hidden="true"` was the reverse.
+     Two answers to one word, in one runtime, both shipped -- and the
+     word is load-bearing twice over: an agent decides whether to act
+     on an element by it, and the optimistic-concurrency gate decides
+     whether the page moved under the agent by it.
+
+     There was a third difference, and it was a crash rather than a
+     disagreement: _isVisible reached el.ownerDocument.defaultView
+     .getComputedStyle with NO GUARD, while this one checked for
+     window.getComputedStyle first. In an environment without a
+     defaultView -- a detached document, a server-side render, a test
+     harness -- one threw and the other did not.
+
+     THE DECISION, and the reasoning rather than just the outcome. The
+     union is the right answer, and specifically the agent's question
+     is the one that governs: "can this be perceived and acted on?"
+     Every one of the five conditions below answers no to it.
+     aria-hidden belongs in it because NAC3 sits next to the
+     accessibility tree and an element explicitly removed from that
+     tree is not something an agent may act on. opacity: 0 belongs in
+     it because a user cannot see it.
+
+     The hash gets the same predicate, which makes it slightly
+     stricter: a control fading to opacity 0 now changes the hash.
+     That is more correct for a concurrency check, not less -- it IS a
+     change in the observable state, which is exactly what the hash
+     exists to notice.
+
+     Cheap first, expensive last: the attribute and the layout box are
+     free, getComputedStyle is not. */
+  function _isPerceivable(el) {
     if (!el || el.nodeType !== 1) return false;
+    /* 1. explicitly removed from the accessibility tree */
     if (el.getAttribute && el.getAttribute('aria-hidden') === 'true') return false;
+    /* 2. not laid out. position:fixed legitimately has no
+       offsetParent, so a zero-sized rect is what decides, not the
+       null parent on its own. */
     if (typeof el.offsetParent === 'object' && el.offsetParent === null) {
-      /* position:fixed escapes offsetParent=null. Use rect fallback. */
       if (typeof el.getBoundingClientRect === 'function') {
         const r = el.getBoundingClientRect();
         if (r.width === 0 && r.height === 0) return false;
@@ -738,11 +783,33 @@
         return false;
       }
     }
-    if (typeof window !== 'undefined' && window.getComputedStyle) {
-      const cs = window.getComputedStyle(el);
-      if (cs && (cs.display === 'none' || cs.visibility === 'hidden')) return false;
+    /* 3. a zero-sized box, however it got that way */
+    if (typeof el.getBoundingClientRect === 'function') {
+      const r = el.getBoundingClientRect();
+      if (r.width === 0 && r.height === 0) return false;
+    }
+    /* 4..5. display / visibility / opacity, if anyone can tell us.
+       GUARDED on both paths: the document's own view first, the
+       global second, and neither is assumed to exist. Returning true
+       when nothing can be computed is deliberate -- an element we
+       cannot measure is reported as present rather than silently
+       vanishing from a snapshot. */
+    const view = (el.ownerDocument && el.ownerDocument.defaultView)
+      || (typeof window !== 'undefined' ? window : null);
+    if (view && typeof view.getComputedStyle === 'function') {
+      const cs = view.getComputedStyle(el);
+      if (cs && (cs.display === 'none' || cs.visibility === 'hidden' || cs.opacity === '0')) {
+        return false;
+      }
     }
     return true;
+  }
+
+  /* Kept as a name because the hash code reads better with it, and
+     because a reader looking for the old function should land on the
+     explanation above rather than on nothing. */
+  function _hashIsEffectivelyVisible(el) {
+    return _isPerceivable(el);
   }
 
   function _hashReadValue(el) {
@@ -2118,10 +2185,60 @@
       _emitAck('nac_editor.delete_selection');
     }
     async function aiCorrectSyntax() {
-      status.textContent = 'asking AI...';
       const original = textarea.value;
+
+      /* OFF UNTIL THE HOST SAYS WHERE (TF-A11).
+
+         What this did before 2.6.1: it POSTed the ENTIRE contents of
+         the edited textarea to
+
+           (window.NacChat && window.NacChat._endpoint)
+             || '/crm/api/v1/yujin/nac-demo'
+
+         -- a default nobody on the host side had declared. The matter
+         is narrower than it first looks and worth stating precisely:
+         the path is RELATIVE, so the request went to the host's own
+         origin, not to a third party. This was never a leak to
+         yujin.app from an adopter's page.
+
+         It was still wrong, for two reasons that survive that
+         correction:
+
+           1. a library does not get to send the user's text anywhere,
+              not even to the host's own server, without the host
+              asking. The host may have no handler on that path, may
+              log request bodies, may be under a data-handling
+              agreement that says what leaves the browser. That is the
+              host's call to make and it was made for them.
+           2. the only way to change it lived in ANOTHER FILE. An
+              adopter who loads js/nac.js alone -- the documented way
+              to get the runtime -- had no handle to redirect it and no
+              way to switch it off.
+
+         So the endpoint is now declared, and on THIS file's export so
+         loading the runtime alone is enough:
+
+           NAC.editor_ai_endpoint = '/my/own/handler';
+
+         With nothing declared and no chat client loaded, nothing is
+         sent and the control says so. The action stays declared in the
+         manifest and the button stays bound: an agent that invokes it
+         gets an honest "not configured" instead of the control
+         vanishing from the contract between one page and the next.
+         NacChat's endpoint is still honoured when the host loaded the
+         chat client, because that IS the host declaring one. */
+      const endpoint = (global.NAC && global.NAC.editor_ai_endpoint)
+        || (window.NacChat && window.NacChat._endpoint)
+        || null;
+      if (!endpoint) {
+        status.textContent = 'AI correction is not configured: set NAC.editor_ai_endpoint'
+          + ' to the handler that should receive the text. Nothing was sent.';
+        _emitAck('nac_editor.ai_correct_syntax');
+        return;
+      }
+
+      status.textContent = 'asking AI...';
       try {
-        const endpoint = (window.NacChat && window.NacChat._endpoint) || '/crm/api/v1/yujin/nac-demo';
         const resp = await fetch(endpoint, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -2907,12 +3024,12 @@
     return null;
   }
 
+  /* The agent-facing `visible`. One predicate with the hash since
+     2.6.1 -- see the long note on _isPerceivable for why the two used
+     to disagree and which way the disagreement was settled. This also
+     stops throwing in an environment with no defaultView. */
   function _isVisible(el) {
-    if (!el || !el.getBoundingClientRect) return false;
-    const r = el.getBoundingClientRect();
-    if (r.width === 0 && r.height === 0) return false;
-    const cs = el.ownerDocument.defaultView.getComputedStyle(el);
-    return cs.display !== 'none' && cs.visibility !== 'hidden' && cs.opacity !== '0';
+    return _isPerceivable(el);
   }
 
   /* ---------- Public read API ------------------------------------- */
@@ -3170,7 +3287,49 @@
        column_nac_id and filter_nac_id as nac_id matches. */
     'sort-control':     ['nac:table:sort_changed'],
     'filter-control':   ['nac:table:filter_changed'],
+    /* v2.6.1: `button` made EXPLICIT. SPEC.md section 1 says the
+       runtime treats this role as `action`, and it did -- but only by
+       falling through the `||` below, which is indistinguishable from
+       a role nobody thought about. The fallback was right for this one
+       role and wrong for the other eight, and nothing told them
+       apart. Declaring it costs one line and removes the ambiguity
+       that let the other eight hide. */
+    'button':           ['nac:action:succeeded', 'nac:action:failed'],
   };
+
+  /* The canonical roles that have NO completion event of their own,
+     declared rather than left to the fallback.
+
+     THE DEFECT THIS CLOSES (TF-A14). _CLICK_EVENT_FAMILY knew 11 of
+     the 20 canonical roles of SPEC.md section 1, and click() on
+     anything else took `|| _CLICK_EVENT_FAMILY['action']` -- so it
+     waited for nac:action:succeeded, heard nothing, timed out after
+     five seconds and reported that the WIDGET had not acked. An agent
+     doing exactly what the protocol tells it to do about one of these
+     roles paid five seconds and got a message blaming the page.
+
+     And it is not hypothetical. The comments above record the same
+     shape twice already: v1.6.4 for `field`, v1.6.6 for
+     `sort-control`. Both were found by someone watching a click hang.
+
+     These nine are STRUCTURAL -- a plugin, a section, a region, a
+     navigation landmark, a data-table host, a confirm dialog -- or
+     are driven by their own verb rather than by click: a draggable and
+     a drop target are what drag_drop() moves. None of them has a
+     completion event in the protocol, so there is nothing for click()
+     to wait for.
+
+     WHAT DOES NOT CHANGE, on purpose: click() still clicks them and
+     still listens for the action family, because a host is free to
+     make a region clickable and emit nac:action:succeeded, and that
+     works today. Refusing outright would break those hosts for the
+     sake of a tidier error. What changes is that the TIMEOUT now says
+     what actually happened instead of blaming the widget -- see the
+     rejection in click(). */
+  const _CLICK_NO_EVENT_ROLES = new Set([
+    'plugin', 'section', 'region', 'navigation', 'data-table',
+    'confirm-dialog', 'draggable', 'drop-target',
+  ]);
 
   /* v1.6.4: field types whose click() act on a value (toggle).
      For these, the runtime synthesises nac:field:changed after
@@ -3290,8 +3449,19 @@
     const successEvents = [family[0]];
     const failureEvents = family.length > 1 ? [family[1]] : [];
     if (role !== 'action') {
-      successEvents.push('nac:action:succeeded');
-      failureEvents.push('nac:action:failed');
+      /* Deduplicated since 2.6.1. A role with no family of its own
+         falls back to the action family above and then had it pushed
+         again, so the timeout message read "did not emit any of
+         [nac:action:succeeded, nac:action:succeeded,
+         nac:action:failed, nac:action:failed]" -- which makes a reader
+         hunt for two contracts where there is one. Harmless to the
+         listeners, confusing in the one place anybody reads. */
+      if (successEvents.indexOf('nac:action:succeeded') < 0) {
+        successEvents.push('nac:action:succeeded');
+      }
+      if (failureEvents.indexOf('nac:action:failed') < 0) {
+        failureEvents.push('nac:action:failed');
+      }
     }
     /* v1.6.5: cache plugin slug + option value/text BEFORE el.click()
        fires. The host's click handler may DETACH el from the DOM
@@ -3337,10 +3507,28 @@
         if (settled) return;
         settled = true;
         cleanup();
+        /* Say WHY nothing arrived (TF-A14). The old message named the
+           events and the elapsed time, which reads as "the widget did
+           not ack" -- and for a role with no completion event in the
+           protocol that is the wrong diagnosis in the one case where
+           the runtime already knows the answer. Five seconds and a
+           misattributed failure, per control. */
+        const knownFamily = Object.prototype.hasOwnProperty.call(_CLICK_EVENT_FAMILY, role);
+        let why = '';
+        if (_CLICK_NO_EVENT_ROLES.has(role)) {
+          why = ' -- role "' + role + '" has no completion event in NAC3: it is structural, or'
+              + ' it is driven by its own verb (a draggable and a drop-target are what drag_drop()'
+              + ' moves). If this control is meant to be clickable, have its handler emit'
+              + ' nac:action:succeeded (NAC.bindAction does it for you).';
+        } else if (!knownFamily) {
+          why = ' -- role "' + role + '" is not one of the canonical roles of SPEC.md section 1,'
+              + ' so this runtime waited for the action family by default. Declare a canonical'
+              + ' role, or emit nac:action:succeeded from the handler.';
+        }
         reject(NacError('timeout',
           'click(' + nac_id + ', role=' + role + ') did not emit any of [' +
           successEvents.concat(failureEvents).join(', ') + '] within ' +
-          timeout_ms + 'ms'));
+          timeout_ms + 'ms' + why));
       }, timeout_ms);
       successEvents.forEach(function (n) { document.addEventListener(n, onSucceeded); });
       failureEvents.forEach(function (n) { document.addEventListener(n, onFailed); });
@@ -4894,13 +5082,50 @@
      are wrapped automatically when no resolver is set. */
   const _optionResolvers = Object.create(null);
 
+  /* The resolver key, which has to be INJECTIVE (TF-A05).
+
+     It used to be:
+
+       String(plugin || '') + '::' + String(field_id || '')
+
+     and that collided in two independent ways:
+
+       1. `String(x || '')` maps undefined, null, '', 0 and false all
+          onto the empty string, so a resolver registered with no
+          plugin and one registered with plugin '' were the same entry
+          -- the second silently replaced the first.
+       2. '::' as a separator with nothing escaping it: ('a::b', 'c')
+          and ('a', 'b::c') both produce 'a::b::c'. SPEC.md does not
+          restrict the characters of a field_id, so a '::' inside one
+          is legal, and two different fields could share a resolver.
+
+     The length prefix makes the split unambiguous: knowing how long
+     the plugin part is, there is exactly one way to read the key back.
+     The separator stays for readability in a debugger, but nothing
+     depends on it being unique any more. */
   function _resolverKey(plugin, field_id) {
-    return String(plugin || '') + '::' + String(field_id || '');
+    const p = plugin == null ? '' : String(plugin);
+    const f = field_id == null ? '' : String(field_id);
+    return p.length + ':' + p + '::' + f;
   }
 
   function set_options_resolver(plugin, field_id, fn) {
     if (typeof fn !== 'function') {
       throw NacError('invalid', 'resolver fn required');
+    }
+    /* And refuse the empty case outright rather than keying on ''.
+       A resolver with no plugin or no field is a programming error,
+       and before this it was an error that looked like success until
+       something else overwrote the entry. The sibling guard above
+       already throws for a missing fn; this is the same shape. */
+    if (plugin == null || String(plugin) === '') {
+      throw NacError('invalid',
+        'set_options_resolver: plugin is required -- a resolver with no plugin'
+        + ' used to be stored under the empty key, where the next one replaced it');
+    }
+    if (field_id == null || String(field_id) === '') {
+      throw NacError('invalid',
+        'set_options_resolver: field_id is required -- see the note on plugin');
     }
     _optionResolvers[_resolverKey(plugin, field_id)] = fn;
   }
@@ -5684,6 +5909,10 @@
   function step_to(stepper_id, n) {
     const steps = _stepperSteps(stepper_id);
     if (!steps.length) throw NacError('stepper_not_found', stepper_id);
+    /* n slots for n steps, 0..n-1: this SELECTS one of the steps that
+       exist. Same limit as reorder(), which also moves within n.
+       drag_drop() bounds to n instead, because inserting into a list
+       of n has n + 1 slots (TF-A07). */
     n = Math.max(0, Math.min(steps.length - 1, Number(n)));
     const prior = step_state(stepper_id).current;
     steps.forEach(function (s, i) {
@@ -6228,6 +6457,15 @@
     var siblings = Array.prototype.slice.call(list.querySelectorAll(
       '[data-nac-role="draggable"]'));
     var from_index = siblings.indexOf(item);
+    /* Bounded to siblings.length - 1, NOT siblings.length, and the
+       difference from drag_drop() is deliberate (TF-A07): this MOVES
+       an item that is already one of the n, so there are n landing
+       slots, 0..n-1. drag_drop() INSERTS an item the list does not
+       hold yet, so it has n + 1. step_to() selects one of n existing
+       steps: n slots, like here.
+       Three bounds, two limits, one reason -- written at all three
+       sites because it was written at none, and a reader comparing
+       them could not tell a deliberate asymmetry from a slip. */
     var bounded = Math.max(0, Math.min(to_index, siblings.length - 1));
     if (from_index === -1) {
       return Promise.reject(new NacError('invalid',
@@ -6241,13 +6479,36 @@
         list.insertBefore(item, ref);
       }
     }
+    /* Say whether the index was ACOTADO (TF-A06).
+
+       The old pair was: emit to_index = bounded, resolve { ok: true }.
+       So a consumer asking for index 99 in a list of three got
+       ok: true and no index at all from the promise, and the event
+       reported 2 with nothing marking it as clamped. "I moved it where
+       you asked" and "I moved it as far as it would go" were
+       indistinguishable -- for an agent deciding whether its plan
+       worked, those are different answers.
+
+       requested_index and bounded are ADDITIVE: to_index still means
+       what it meant, so nothing reading it breaks. */
+    var wasBounded = bounded !== to_index;
     _emit('nac:list:reordered', {
-      list_id:    list_id,
-      item_id:    item_id,
-      from_index: from_index,
-      to_index:   bounded,
+      list_id:         list_id,
+      item_id:         item_id,
+      from_index:      from_index,
+      to_index:        bounded,
+      requested_index: to_index,
+      bounded:         wasBounded,
     });
-    return Promise.resolve({ ok: true });
+    return Promise.resolve({
+      ok:              true,
+      list_id:         list_id,
+      item_id:         item_id,
+      from_index:      from_index,
+      to_index:        bounded,
+      requested_index: to_index,
+      bounded:         wasBounded,
+    });
   }
 
   /* ---------- v1.6.2: drag_drop (implements spec sec 13.4) -------- */
@@ -6362,8 +6623,31 @@
       from_nac_id: source_nac_id, /* legacy, removed v2.0 */
     }));
 
-    /* Tiny delay so the focus pulse is observable before the DOM
-       move settles. Mirrors the demo's existing UX. */
+    /* The settle delay, now the HOST's choice (TF-A02).
+
+       Why it exists: a focus pulse on the source is only visible to a
+       human reviewer if the DOM move waits for it. The 80 ms was this
+       repository's demo UX, hard-coded into the library -- so every
+       adopter paid it, including the ones with no reviewer watching
+       and the ones driving a thousand moves in a test.
+
+       The DEFAULT STAYS 80. Dropping it to zero would change the
+       timing of every existing adopter's drop for the sake of
+       tidiness, and a host that liked the pulse would lose it without
+       asking. What changes is that it can now be set:
+
+         NAC.drag_drop(a, b, { settle_ms: 0 })   per call
+         NAC.drag_settle_ms = 0                  per host
+
+       opts wins over the global, and the global defaults to the
+       historical 80. Zero is honoured -- `|| 80` would have silently
+       turned the useful value back into the default, which is the
+       usual way an option like this ends up not working. */
+    var settleMs = (opts && typeof opts.settle_ms === 'number')
+      ? Math.max(0, opts.settle_ms)
+      : ((global.NAC && typeof global.NAC.drag_settle_ms === 'number')
+          ? Math.max(0, global.NAC.drag_settle_ms)
+          : 80);
     return new Promise(function (resolve, reject) {
       setTimeout(function () {
         try {
@@ -6374,14 +6658,63 @@
             from_nac_id: source_nac_id,           /* legacy, drop v2.0 */
             over_nac_id: target_nac_id,           /* legacy, drop v2.0 */
           }));
-          /* Remove any "drop here" placeholder the demo stages. */
-          var empty = target.querySelector('.ne-drag-empty');
-          if (empty) empty.parentNode.removeChild(empty);
+          /* Remove a "drop here" placeholder, IF THE HOST DECLARED ONE.
+
+             TF-A01. Until 2.6.1 this line was:
+
+               var empty = target.querySelector('.ne-drag-empty');
+               if (empty) empty.parentNode.removeChild(empty);
+
+             -- the runtime deleting a node out of the host's document
+             because of a CSS class name that belongs to THIS
+             repository's demo (css/example.css, js/example.js). The
+             class is real here; what was never real is the agreement.
+             Nothing obliges an adopter to avoid `ne-drag-empty`, and
+             an adopter who happens to use it for anything else lost
+             the element on the first drop, silently, with no way to
+             switch it off.
+
+             A library may not reach into a document it did not write
+             on a convention it invented. So the default is now to
+             remove NOTHING, and a host that wants placeholder removal
+             asks for it, in the idiom the rest of the protocol uses --
+             an attribute on the element that owns the contract:
+
+               <ul data-nac-role="drop-target"
+                   data-nac-drop-placeholder=".ne-drag-empty">
+
+             NAC.drop_placeholder_selector is the tree-wide default for
+             a host that wants it everywhere; it is null, and the
+             per-target attribute wins over it. The selector is only
+             ever queried INSIDE the target, so a host cannot be made
+             to delete something elsewhere in its page by accident. */
+          var placeholderSel = target.getAttribute('data-nac-drop-placeholder')
+            || (global.NAC && global.NAC.drop_placeholder_selector) || null;
+          if (placeholderSel) {
+            var stale = target.querySelectorAll(placeholderSel);
+            for (var pi = 0; pi < stale.length; pi++) {
+              if (stale[pi].parentNode) stale[pi].parentNode.removeChild(stale[pi]);
+            }
+          }
           /* Optional to_index for ordered drop-targets; otherwise
              append at end. */
           if (typeof opts.to_index === 'number') {
             var siblings = Array.prototype.slice.call(
               target.querySelectorAll('[data-nac-role="draggable"]'));
+            /* Bounded to siblings.length, NOT siblings.length - 1, and
+               the difference from reorder() is deliberate (TF-A07).
+
+               This is an INSERT into a list the item is not in yet, so
+               a list of n items has n + 1 landing slots: before each
+               of the n, plus after the last. reorder() MOVES an item
+               that is already among the n, so it has n slots, and
+               bounds to n - 1. step_to() selects one of n existing
+               steps: also n - 1.
+
+               Three bounds, two limits, one reason -- written down
+               here because it was not, and a reader comparing the
+               three had no way to tell a deliberate asymmetry from a
+               copy-paste slip. */
             var bounded = Math.max(0, Math.min(opts.to_index, siblings.length));
             var ref = siblings[bounded] || null;
             if (ref) target.insertBefore(source, ref);
@@ -6422,7 +6755,7 @@
           reject(err instanceof Error ? err :
             new NacError('invalid', String(err)));
         }
-      }, 80);
+      }, settleMs);
     });
   }
 
@@ -8509,6 +8842,25 @@
        in the versioning gate used to carry its own copy of this
        string literal, which is audit N-17's shape in miniature. */
     conformance_tier:    DEFAULT_CONFORMANCE_TIER,
+    /* v2.6.1 (TF-A01). The selector drag_drop() removes from INSIDE a
+       drop target before dropping. null = remove nothing, which is
+       the default because a library may not delete a node out of a
+       document it did not write. A target can override it with
+       data-nac-drop-placeholder, which wins over this. */
+    drop_placeholder_selector: null,
+    /* v2.6.1 (TF-A02). The settle delay of drag_drop(), in ms. 80 is
+       what this repository's demo UX needed and what every adopter
+       paid; it stays the default so no existing drop changes timing,
+       and opts.settle_ms overrides it per call. */
+    drag_settle_ms:      80,
+    /* v2.6.1 (TF-A11). Where the editor's "fix my grammar" control
+       POSTs the text being edited. null = the feature is off and
+       nothing is sent; the control reports that instead of guessing a
+       path. It lives on THIS export on purpose: the only way to
+       change it used to be a field of nac-chat-client.js, so an
+       adopter loading the runtime alone could neither redirect it nor
+       switch it off. */
+    editor_ai_endpoint:  null,
     markHydrationComplete: markHydrationComplete,
     versionHistory:      versionHistory,
     /* v2.3 preview (V23-02): introspection helper that returns the

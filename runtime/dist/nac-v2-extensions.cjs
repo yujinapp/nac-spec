@@ -22,6 +22,8 @@ const _g = typeof globalThis !== 'undefined' ? globalThis : (typeof window !== '
      - NAC.registerCatalog(catalog)         i18n catalog registration
      - NAC.locale(code?)                    locale getter/setter
      - NAC.setSupportedLocales(arr)         extend supported list
+     - NAC.registerCatalog(obj[, {replace}]) merge translations; the
+       option restores the pre-2.6.1 whole-entry replacement
      - NAC.setRTLLocales(arr)               extend RTL list
      - NAC.set_provenance_secret(secret)    HMAC secret registration
 
@@ -82,8 +84,39 @@ const _g = typeof globalThis !== 'undefined' ? globalThis : (typeof window !== '
 
   function locale(code) {
     if (code === undefined) return _currentLocale;
+    /* REFUSE an unsupported locale (TF-A08).
+
+       It used to console.warn and then assign on the next line, which
+       is the worst of both: the host is told something is wrong and
+       the wrong thing happens anyway. Two consequences followed.
+
+       First, the state was a lie: NAC.locale() reported a locale the
+       runtime does not support, and every t() lookup fell through the
+       chain to Spanish without the caller knowing why.
+
+       Second, and worse because it is silent: an invalid code is not
+       in the RTL list either, so `ar` misspelled as `ar-SA` or `arr`
+       stopped flipping dir=rtl and the page rendered Arabic
+       left-to-right. A typo in a locale code became a layout bug two
+       screens away.
+
+       And the file was already inconsistent with itself:
+       setSupportedLocales, setRTLLocales and set_provenance_secret all
+       THROW on bad input. This one warned. Nothing explained the
+       difference because there was none.
+
+       The escape hatch is not new and is not invented here:
+       setSupportedLocales(arr) has existed since 2.0 and is
+       documented at the top of this file as "extend supported list".
+       A host that wants an eleventh locale says so, once, instead of
+       discovering that a typo half-works. */
     if (_supported.indexOf(code) < 0) {
-      console.warn('[NAC v2] locale', code, 'not in supported list');
+      throw new Error('[NAC v2] locale: ' + JSON.stringify(code)
+        + ' is not a supported locale. Supported: ' + _supported.join(',')
+        + '. To add one, call NAC.setSupportedLocales([...]) first --'
+        + ' this used to warn and then set it anyway, which left the'
+        + ' runtime reporting a locale it cannot resolve and silently'
+        + ' stopped RTL from applying.');
     }
     _currentLocale = code;
     /* Auto-apply dir=rtl unless host opted out via setAutoRTL(false). */
@@ -100,11 +133,67 @@ const _g = typeof globalThis !== 'undefined' ? globalThis : (typeof window !== '
       detail: { locale: code, autoRTL: _autoRTL }, bubbles: true
     }));
   }
-  function registerCatalog(obj) {
+  /* MERGE per locale, do not replace per key (TF-A09).
+
+     The old body was one line:
+
+       Object.keys(obj).forEach(function (k) { _catalog[k] = obj[k]; });
+
+     -- assignment, so registering a key replaced its WHOLE entry. A
+     host that had a key in all ten locales and then called
+     registerCatalog({ 'save.label': { en: 'Save' } }) -- to correct
+     the English, say -- lost the other nine. Nothing was reported,
+     because overwriting is what assignment does.
+
+     What makes it expensive is where the symptom comes out: not here,
+     and not in English. t() falls through requested -> es -> en ->
+     first available, so the nine missing locales keep RETURNING
+     SOMETHING. A French user sees Spanish, three screens away, and
+     the cause is a line of boot code that looked like it added a
+     translation.
+
+     The runtime has already decided this question once, in the other
+     direction: syncPlugin exists precisely so a caller can REPLACE
+     instead of add, because add was the default and replacing needed
+     asking for. The catalogue had no equivalent, so it only had the
+     destructive half.
+
+     So: merge by locale, and say so when a value is really being
+     overwritten -- an overwrite is sometimes exactly what the host
+     means, and silence is what made this hard to find. A caller that
+     wants the old semantics asks for them:
+
+       NAC.registerCatalog(obj, { replace: true }) */
+  function registerCatalog(obj, opts) {
     if (!obj || typeof obj !== 'object') {
       throw new Error('[NAC v2] registerCatalog requires object');
     }
-    Object.keys(obj).forEach(function (k) { _catalog[k] = obj[k]; });
+    var replace = !!(opts && opts.replace);
+    Object.keys(obj).forEach(function (k) {
+      var incoming = obj[k];
+      /* A non-object entry has no locales to merge; assign it, which
+         is what the old code did and the only thing that makes sense. */
+      if (replace || !incoming || typeof incoming !== 'object'
+          || !_catalog[k] || typeof _catalog[k] !== 'object') {
+        _catalog[k] = incoming;
+        return;
+      }
+      var existing = _catalog[k];
+      var merged = {};
+      Object.keys(existing).forEach(function (loc) { merged[loc] = existing[loc]; });
+      Object.keys(incoming).forEach(function (loc) {
+        if (Object.prototype.hasOwnProperty.call(existing, loc)
+            && existing[loc] !== incoming[loc]) {
+          if (typeof console !== 'undefined' && console.warn) {
+            console.warn('[NAC v2] registerCatalog: overwriting ' + k + '.' + loc
+              + ' -- the other locales of this key are kept. Pass { replace: true }'
+              + ' to drop them on purpose.');
+          }
+        }
+        merged[loc] = incoming[loc];
+      });
+      _catalog[k] = merged;
+    });
   }
   function t(key, opts) {
     opts = opts || {};

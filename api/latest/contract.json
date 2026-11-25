@@ -581,8 +581,20 @@
         "type": "string"
       },
       {
+        "name": "drag_settle_ms",
+        "type": "number"
+      },
+      {
+        "name": "drop_placeholder_selector",
+        "type": "object"
+      },
+      {
         "name": "eager_hashing",
         "type": "boolean"
+      },
+      {
+        "name": "editor_ai_endpoint",
+        "type": "object"
       },
       {
         "name": "errors",
@@ -612,6 +624,7 @@
     "data-nac-default-value",
     "data-nac-drag-accept",
     "data-nac-drag-type",
+    "data-nac-drop-placeholder",
     "data-nac-end",
     "data-nac-error",
     "data-nac-field-type",
@@ -793,9 +806,9 @@
   ],
   "generated_by": "scripts/build-contract-api.mjs",
   "generated_from": {
-    "runtime_bytes": 374082,
+    "runtime_bytes": 392321,
     "runtime_path": "js/nac.js",
-    "runtime_sha384": "sha384-+n/z1P0hboIUFDTLxYZ4zIVzhLuPqCmO7XNNCUvk5oZe9sxgFzFn5xQ1lvZP/J2z",
+    "runtime_sha384": "sha384-2qbV/+rvNikm4xTHae+bNME2zhMNwKH+AQcgNdujZ/Ylg4IToysA+dG5hmK7nvF8",
     "spec_path": "SPEC.md",
     "spec_sha384": "sha384-c1+cHys/vdpxp9CMg0gf7HE/TxXbvnj+GetqvU6RpqYwD8pA9Jk6MqnF2lBJy/9M"
   },
@@ -937,7 +950,10 @@
       "role": "drop-target"
     },
     {
-      "completion_events": [],
+      "completion_events": [
+        "nac:action:succeeded",
+        "nac:action:failed"
+      ],
       "declared_in_spec_table": true,
       "role": "button"
     }

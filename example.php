@@ -336,7 +336,8 @@ $assetVersion = 'v69';
 
       <div class="ne-drag-board">
         <ul class="ne-drag-list" data-nac-id="drag.list.left"
-            data-nac-role="drop-target" data-nac-state="idle">
+            data-nac-role="drop-target" data-nac-state="idle"
+            data-nac-drop-placeholder=".ne-drag-empty">
           <li class="ne-drag-item" draggable="true"
               data-nac-id="drag.item.alpha"
               data-nac-role="draggable" data-nac-state="idle">Alpha</li>
@@ -349,7 +350,8 @@ $assetVersion = 'v69';
         </ul>
         <ul class="ne-drag-list ne-drag-list-right"
             data-nac-id="drag.list.right"
-            data-nac-role="drop-target" data-nac-state="idle">
+            data-nac-role="drop-target" data-nac-state="idle"
+            data-nac-drop-placeholder=".ne-drag-empty">
           <li class="ne-drag-empty" data-i18n-key="drag.drop_here">drop here</li>
         </ul>
       </div>

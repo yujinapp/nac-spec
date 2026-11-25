@@ -51,6 +51,10 @@
     ],
     "filter-control": [
       "nac:table:filter_changed"
+    ],
+    "button": [
+      "nac:action:succeeded",
+      "nac:action:failed"
     ]
   },
   "reporting": {

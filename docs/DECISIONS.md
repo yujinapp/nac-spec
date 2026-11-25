@@ -560,6 +560,121 @@ contra los 5000 del código) **no se tocaron** y siguen esperando al dueño.
 
 ---
 
+## D-14 -- Las ocho decisiones de la task force, delegadas en bloque
+
+**Traída al dueño:** no se trajo. **El dueño la delegó**, el 2026-11-24, al
+ordenar la task force sobre la lista integrada de bugs. Frase textual:
+
+> «OK. Registra como quieras, pero empieza a resolver todo. NO paramos hasta que
+> esté todo resuelto. Toma tú las decisiones que consideres más apropiadas en
+> cada caso, no me preguntes. Avanza decididamente. Tests completos en cada
+> tanda (con red mutations y navegando cada elemento nac) Go for it»
+
+**Qué habilita, y qué NO.** La regla 10 del contrato de convivencia reserva al
+dueño toda diferencia entre lo que el código hace y lo que el texto normativo
+dice. Esta frase delega **esas decisiones** al agente para el alcance de la
+task force, y queda escrita acá para que se vea que no se decidieron por cuenta
+propia. Lo que la frase **no** delega --- y no se tomó --- es el ejercicio de la
+autoridad del dueño fuera del trabajo: la firma del índice del contrato quedó
+**sin hacer** aunque la clave privada está en la máquina y sin frase de paso
+(**PND-119**), porque una firma es una atestación del dueño y no un paso del
+build. Tampoco se hizo `git push`.
+
+**Criterio que esta tanda se dio a sí misma, y aplicó en las ocho:** ante la
+duda gana el adoptante. Nada que rompa a quien ya consume el paquete; cuando el
+código y el texto discrepan se corrige el que no tenga adoptantes colgando; y
+cuando una decisión cambia comportamiento observable, el comportamiento anterior
+tiene que haber sido el defecto, no solo lo menos elegante.
+
+**Las decisiones tomadas, una por una.**
+
+* **D-14.1 -- El orden del respaldo de idiomas de `t()` (TF-A10).** Se deja
+  **como está**: pedido → `es` → `en` → primero disponible. Preferir el
+  castellano sobre el inglés contradice que el inglés sea el texto normativo,
+  pero cambiarlo le cambia el texto visible a cualquier adoptante cuyo catálogo
+  tenga castellano y no el idioma pedido, y eso es daño a cambio de coherencia
+  conceptual. Lo que **sí** se arregló es que el orden no estuviera escrito ni
+  probado en ninguna parte: ahora está fijado por prueba en
+  `runtime/test/i18n-catalog.mjs`, de modo que no pueda cambiar por accidente ---
+  que era el riesgo real.
+
+* **D-14.2 -- `locale()` con un idioma inexistente (TF-A08).** Pasa a
+  **rechazar**. Avisaba por consola y asignaba igual, que es lo peor de las dos
+  cosas: el runtime quedaba reportando un idioma que no puede resolver, y ---
+  silenciosamente --- un `ar` mal escrito dejaba de aplicar `dir=rtl` y la
+  página renderizaba árabe de izquierda a derecha. Se puede rechazar sin dejar a
+  nadie colgado porque la salida ya existía desde la 2.0:
+  `setSupportedLocales()`, documentada como «extend supported list». Y el
+  archivo ya era incoherente consigo mismo --- `setRTLLocales`,
+  `setSupportedLocales` y `set_provenance_secret` lanzan.
+
+* **D-14.3 -- `registerCatalog` pisando claves (TF-A09).** Pasa a **fusionar por
+  idioma**, con `{ replace: true }` para la semántica anterior. Reemplazaba la
+  entrada completa de una clave, así que corregir el inglés borraba los otros
+  nueve idiomas, y la cadena de respaldo lo tapaba devolviendo castellano: el
+  síntoma salía en otro idioma y otra pantalla. El runtime ya había decidido
+  esta misma pregunta al revés una vez --- `syncPlugin` existe para reemplazar en
+  vez de agregar, porque agregar era el default --- y el catálogo solo tenía la
+  mitad destructiva.
+
+* **D-14.4 -- Las dos definiciones de «visible» (TF-A12).** Se unifican en
+  **una**, y la pregunta del agente es la que gobierna: «¿se puede percibir y
+  operar esto?». `aria-hidden` entra porque NAC3 vive al lado del árbol de
+  accesibilidad y un elemento sacado de ese árbol no es algo sobre lo que un
+  agente pueda actuar; `opacity: 0` entra porque un usuario no lo ve. El hash de
+  concurrencia usa el mismo predicado y queda un poco más estricto: un control
+  que se desvanece ahora mueve el hash, lo cual es **más** correcto para un
+  chequeo de concurrencia, no menos. De paso se cerró un alcance sin guarda
+  (`ownerDocument.defaultView.getComputedStyle`) que hacía que una de las dos
+  lanzara y la otra no.
+
+* **D-14.5 -- El POST del editor con el texto del usuario (TF-A11).**
+  **Apagado por omisión**, y declarable en `js/nac.js`
+  (`NAC.editor_ai_endpoint`). El matiz que la lista ya había corregido se
+  mantiene: la dirección era **relativa**, así que iba al origen del propio
+  anfitrión y nunca fue una fuga a un tercero. Sigue estando mal por dos razones
+  que sobreviven a esa corrección: una biblioteca no manda el texto del usuario
+  a ningún lado sin que el anfitrión lo pida, ni siquiera a su propio servidor;
+  y la única vía de configuración vivía en **otro archivo**, así que quien
+  cargaba `js/nac.js` solo --- la forma documentada --- no podía ni redirigirlo
+  ni apagarlo.
+
+* **D-14.6 -- El borrado de DOM del anfitrión (TF-A01).** El runtime **no borra
+  nada** por omisión. Eliminaba un nodo del documento del anfitrión por el
+  nombre de una clase CSS del demo de este repositorio; la clase existe acá, lo
+  que nunca existió es el acuerdo. Un anfitrión que quiera el borrado lo declara
+  en el idioma del resto del protocolo: `data-nac-drop-placeholder` en el
+  destino. Los dos demos de este árbol lo declaran, que es la simetría
+  productor/consumidor de la regla 14 aplicada en el mismo commit.
+
+* **D-14.7 -- Los 80 ms del arrastre (TF-A02).** Se vuelven **configurables** y
+  el **default no se mueve**. Bajarlo a cero le cambiaría el tiempo de la caída
+  a cualquier adoptante que hoy la tiene, y el que disfrutaba del pulso de foco
+  lo perdería sin haberlo pedido. El defecto era que no se podía elegir, no el
+  número.
+
+* **D-14.8 -- El acotado silencioso de `reorder` y los tres límites (TF-A06,
+  TF-A07).** `reorder` ahora informa `requested_index` y `bounded` además de
+  `to_index`, de modo aditivo: «lo moví donde pediste» y «lo moví hasta donde
+  llegaba» dejan de ser la misma respuesta. Y los tres acotados **estaban
+  bien**: mover entre n tiene n posiciones, insertar en n tiene n+1. La decisión
+  fue **no tocarlos** y escribir el motivo en los tres sitios, porque el defecto
+  era que un lector no podía distinguir una asimetría deliberada de un error de
+  copiado.
+
+**Consecuencia.** Las ocho quedan con prueba y con mutante en rojo. **D-09** (el
+`NAC.set_source` que 15.7 cita y no existe) y **D-11** (el timeout de lectura
+declarado en 1000 ms contra los 5000 del código) se deciden aparte, en D-15,
+porque son del texto normativo y no del runtime.
+
+**Abierto.** `payload_schema` (TF-A15) y los dos interruptores de migración
+(TF-A13) **no se decidieron acá**: son cambios del texto normativo publicado,
+con RFC, catorce días de comentario público y nueve traducciones. Siguen
+esperando, y la delegación del 2026-11-24 no alcanza para abrir un período de
+comentario público en nombre del dueño.
+
+---
+
 ---
 
 *Producido en la estación N2 de la escalera Urazuke. Una entrada de este archivo

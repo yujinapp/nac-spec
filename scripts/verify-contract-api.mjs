@@ -49,6 +49,7 @@ import { createHash, createPublicKey, verify as edVerify } from 'node:crypto';
 import { readFileSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { PROBE_HEADERS } from './probe-identity.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -120,10 +121,21 @@ async function get(path) {
   const t = setTimeout(() => ctrl.abort(), TIMEOUT_MS);
   try {
     /* An Origin header on purpose: this is the request an agent
-       running in a page on another site actually makes. */
+       running in a page on another site actually makes.
+       And the browser identity of scripts/probe-identity.mjs, for the
+       reason measured there: this step reads the SAME host as the
+       live-landing smoke right after the upload, and that host
+       answered a `user-agent: node` prober with a bot challenge
+       instead of the page (PND-154). Fixing one prober and not the
+       other would just move the red one step down the chain. */
     const res = await fetch(url, {
       signal: ctrl.signal,
-      headers: { Origin: 'https://example.com', 'Cache-Control': 'no-cache' },
+      headers: {
+        ...PROBE_HEADERS,
+        accept: 'application/json,*/*;q=0.8',
+        Origin: 'https://example.com',
+        'Cache-Control': 'no-cache',
+      },
     });
     const buf = Buffer.from(await res.arrayBuffer());
     return { url, status: res.status, headers: res.headers, buf };

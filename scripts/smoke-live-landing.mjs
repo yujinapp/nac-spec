@@ -42,6 +42,7 @@ import { createServer } from 'node:http';
 import { execFileSync } from 'node:child_process';
 import { join, dirname, extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { PROBE_HEADERS, looksLikeBotChallenge } from './probe-identity.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 let ANNOTATE = !!process.env.GITHUB_ACTIONS;
@@ -140,6 +141,11 @@ function derive(indexHtmlOverride) {
   };
 }
 
+/* The identity these probes carry, and the shape of a challenge, live
+   in ONE producer because the other post-upload step reads the same
+   host: scripts/probe-identity.mjs explains what was measured and
+   why. Two copies of this decision would drift the first time a host
+   rule changes. */
 /* ---------- assert it against a base URL ---------- */
 async function verify(base, expect, log) {
   const failures = [];
@@ -158,7 +164,7 @@ async function verify(base, expect, log) {
   let body = '';
   let served = null;
   try {
-    const res = await fetch(root, { redirect: 'follow' });
+    const res = await fetch(root, { redirect: 'follow', headers: PROBE_HEADERS });
     if (!res.ok) throw new Error('HTTP ' + res.status);
     body = await res.text();
     served = {
@@ -191,8 +197,20 @@ async function verify(base, expect, log) {
     log('      WHAT WAS SERVED: HTTP ' + served.status + ', ' + served.type
       + ', content-encoding ' + served.encoding + ', last-modified ' + served.modified);
     log('      FIRST 200 CHARS: ' + sample);
-    failures.push('the host served ' + body.length + ' bytes that are not this page'
-      + ' (' + served.type + '): ' + sample.slice(0, 120));
+    /* A CHALLENGE IS NOT A STALE COPY, and the difference decides what
+       to do next: waiting fixes a cache and never fixes a challenge. */
+    const challenge = looksLikeBotChallenge(body, served.modified);
+    if (challenge) {
+      log('      THIS IS A BOT CHALLENGE, not a stale copy: a generated interstitial with a'
+        + ' per-request nonce and no last-modified. Waiting longer will never pass it.');
+      failures.push('COULD NOT VERIFY: the host answered the prober with a bot challenge ('
+        + body.length + ' bytes, nonced interstitial) instead of the page. This is not evidence'
+        + ' that the site is serving the wrong tree -- it is evidence that this prober was not'
+        + ' allowed to read it.');
+    } else {
+      failures.push('the host served ' + body.length + ' bytes that are not this page'
+        + ' (' + served.type + '): ' + sample.slice(0, 120));
+    }
   }
 
   pass('the served page is this page', body.includes(expect.title),
@@ -211,7 +229,7 @@ async function verify(base, expect, log) {
     body.includes(expect.immutable), expect.immutable);
 
   try {
-    const res = await fetch(root + expect.immutable, { redirect: 'follow' });
+    const res = await fetch(root + expect.immutable, { redirect: 'follow', headers: PROBE_HEADERS });
     pass('the immutable runtime path is being served', res.ok, 'HTTP ' + res.status);
     if (res.body) await res.arrayBuffer();
   } catch (err) {
@@ -346,6 +364,28 @@ async function selftest() {
      have to happen, and only the first one used to: it is refused,
      AND the refusal carries what was served, so the next occurrence
      is diagnosable instead of a guess. */
+  /* The shape the live deploy hit twice (runs 46045769304 and
+     46047264966): a nonced interstitial. It has to be refused AND
+     named as a challenge, because the two states call for opposite
+     reactions -- a stale copy means wait, a challenge means the
+     prober was never allowed to read the page. */
+  await run('a host answering with a bot challenge is refused, and named as a challenge', true, {
+    'index.html': '<!DOCTYPE html><html lang="en"><head><meta charset="utf8">'
+      + '<script nonce="lKBza9zvxsDJedgE4thQAQ==">(function(){setTimeout(function(){'
+      + 'location.reload();},2000);})();</script></head><body></body></html>',
+  });
+  {
+    const r = results[results.length - 1];
+    const named = r.failures.some((f) => /bot challenge/.test(f) && /COULD NOT VERIFY/.test(f));
+    results.push({
+      label: 'and it says it could not verify, not that the tree is wrong',
+      good: named, red: !named, failures: named ? [] : r.failures.slice(0, 1),
+    });
+    console.log((named ? 'RED-OK   ' : 'BROKEN   ')
+      + 'and it says it could not verify, not that the tree is wrong'
+      + (named ? '' : '  [the refusal did not tell a challenge from a stale copy]'));
+  }
+
   await run('a host serving a different page entirely is refused, and says what it served', true, {
     'index.html': '<!DOCTYPE html><html><head><title>Website temporarily unavailable</title>'
       + '</head><body><h1>This site is being updated</h1><p>Request id 7f3a9c21</p>'

@@ -566,7 +566,7 @@ jobs:
           node scripts/check-surface-doors.mjs
           node scripts/test-surface-doors.mjs
 
-      - name: The role vocabulary agrees in all five places it lives
+      - name: The role vocabulary agrees in all seven places it lives
         # v2.8.0 (C18). The protocol keeps the same role vocabulary in
         # five places and until this release nothing compared them. They
         # had already drifted: the normative table of SPEC.md section 1
@@ -581,8 +581,17 @@ jobs:
         # role table, because 41 of the 65 roles have no completion event.
         # A gate that reported 65-vs-24 as drift would have cried wolf on
         # the correct state and been switched off, so what it checks is
-        # the PARTITION. Its red is scripts/test-role-registries.mjs, 15
-        # cases, 14 of them planted divergences.
+        # the PARTITION. Its red is scripts/test-role-registries.mjs, 23
+        # cases, 22 of them planted divergences.
+        #
+        # The seventh registry (2026-11-27, PND-142) is the one the
+        # other six could not see: the roles a SCRIPT plants at run
+        # time. The six read registries and the static lint reads
+        # markup, while a setAttribute only exists once the browser
+        # has run the file -- which is how the Leaflet demo plugin
+        # carried data-nac-role="list_item", a word in no registry
+        # and with an underscore the grammar forbids, into the one
+        # example an adopter copies.
         run: |
           node scripts/check-role-registries.mjs
           node scripts/test-role-registries.mjs
@@ -606,6 +615,26 @@ jobs:
         run: |
           node scripts/check-event-vocabulary.mjs
           node scripts/test-event-vocabulary.mjs
+
+      - name: Every demo on disk is in the shop window
+        # 2026-11-27 (PND-143). Measured: demos/ held 15 directories
+        # and demos/index.html offered 10 cards, the newest from
+        # v2.6. The four missing were not minor -- three are the only
+        # receipts for the surfaces D-25 and D-26 settled, which is
+        # what an adopter needs to SEE before believing their own
+        # grid has an answer. It had happened three times in a row
+        # against a PROJECT.md rule that asks for both lists.
+        #
+        # The distinction that makes this gate non-trivial: one demo
+        # has no page at all. v27-headless-voice runs in a Node
+        # process with no document, which is the thing it proves
+        # (SPEC 19). So a directory with an index.html must be
+        # LINKED and one without it must be NAMED and NOT linked: a
+        # card whose arrow opens a 404 is worse than no card. Its
+        # red is scripts/test-demos-index.mjs, 11 cases.
+        run: |
+          node scripts/check-demos-index.mjs
+          node scripts/test-demos-index.mjs
 
       - name: What docs/ publishes is what the site declares
         # Owner decision D-24 (2026-11-25, docs/DECISIONS.md), verbatim:

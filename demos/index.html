@@ -36,6 +36,9 @@ h1{font-size:clamp(1.8rem,4vw,2.6rem);font-weight:500;line-height:1.2;letter-spa
 .demo .meta{font-size:.78rem;color:var(--ct3);letter-spacing:.05em;text-transform:uppercase;margin-bottom:.8rem;}
 .demo p{font-size:.92rem;color:var(--ct2);margin-bottom:.8rem;}
 .demo .arrow{font-size:.85rem;color:var(--ci);font-weight:500;}
+.demo.nobrowser{background:#fafaf7;}
+.demo.nobrowser:hover{border-color:var(--cb);box-shadow:none;transform:none;}
+.demo .cmd{display:block;font-size:.82rem;color:var(--ct2);background:var(--cm);border-radius:4px;padding:6px 8px;word-break:break-all;}
 .note{background:#fafaf7;border:.5px solid var(--cb);border-radius:8px;padding:14px 16px;font-size:.88rem;color:var(--ct2);line-height:1.65;}
 .note code{background:var(--cm);padding:1px 6px;border-radius:3px;font-size:.85em;}
 .back{display:inline-block;margin-top:2rem;color:var(--ci);font-size:.88rem;font-weight:500;}
@@ -73,6 +76,49 @@ a:hover{text-decoration:underline;}
     <p>Component decorators + structural directive bindings, standalone components, signals-ready.</p>
     <span class="arrow">Open demo &rarr;</span>
   </a>
+
+</div>
+
+<div class="divider"><span class="kanji">門</span></div>
+
+<p class="lede" style="margin-bottom:1.5rem;">
+  <strong>v2.7 / v2.8 -- one receipt per surface door.</strong> Owner
+  decisions D-25 and D-26 settled which hard surfaces NAC3 covers and
+  through which door. Each of these is the plugin or profile that proves
+  it on something real, not a placeholder: a virtualised grid, a media
+  player, a voice line with no document at all, and a page that declares
+  a role the protocol does not have.
+</p>
+
+<div class="demos">
+
+  <a class="demo" href="v28-register-role/">
+    <div class="meta">RFC V28-01 -- SPEC 1.4, layer 2</div>
+    <h2>A page declaring a word the protocol does not have</h2>
+    <p>A Gantt widget calls <code style="font-size:.82em">NAC.register_role('gantt-bar', ...)</code> at run time, naming its own completion event -- so <code style="font-size:.82em">click()</code> waits for that event instead of falling back to the action family and timing out. It declares the same fact in <code style="font-size:.82em">nac3.roles.json</code>, which is the half the static validator can read. 32 of 32.</p>
+    <span class="arrow">Open demo &rarr;</span>
+  </a>
+
+  <a class="demo" href="v27-virtual-grid/">
+    <div class="meta">RFC V27-01 -- SPEC 15.12.1, layer 2</div>
+    <h2>Ten thousand rows, where identity outlives the node</h2>
+    <p>A hand-written virtualiser over 10,000 rows driven through the extension contract: a row the data has and the DOM does not is a plugin call, and the plugin distinguishes <code style="font-size:.82em">row_not_materialized</code> (exists, not mounted, retryable) from <code style="font-size:.82em">row_not_found</code> (retrying will never work). 29 of 29.</p>
+    <span class="arrow">Open demo &rarr;</span>
+  </a>
+
+  <a class="demo" href="v27-media-player/">
+    <div class="meta">RFC V27-02 -- SPEC 15.12.2 + 15.12.4, layer 2</div>
+    <h2>The instant as a declared argument</h2>
+    <p>Seeking a player is not a click at a pixel: the instant travels as a typed parameter and the <code style="font-size:.82em">seeked</code> event is the confirmation. Includes the measurement that decided the other half of D-25 -- the browser's own control bar, counted at zero addressable nodes. 25 of 25.</p>
+    <span class="arrow">Open demo &rarr;</span>
+  </a>
+
+  <div class="demo nobrowser">
+    <div class="meta">RFC V27-03 -- SPEC 19 + 11.1, layer 2</div>
+    <h2>A voice line with no document at all</h2>
+    <p>The demo in <code style="font-size:.82em">v27-headless-voice/</code> has no page to open, and that is the point: it runs in a Node process with no <code style="font-size:.82em">document</code> and no <code style="font-size:.82em">window</code>, where the manifest itself is the surface. It is the only demo that must NOT run in a browser. 35 of 35.</p>
+    <code class="cmd">node scripts/run-demo-v27-headless-voice.mjs</code>
+  </div>
 
 </div>
 

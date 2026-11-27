@@ -757,8 +757,18 @@ function buildCliLint() {
      - role_registration_orphan  (nac3.roles.json declares a role nobody registers)
      - role_registry_empty       (nac3.roles.json present and declaring nothing)
      - role_registry_unreadable  (nac3.roles.json present and unparseable)
+     - no_lintable_files        (the walk read ZERO files: reported as a
+       refusal, because "zero findings" is what a conforming tree prints)
 
-     The last four were added 2026-11-24. Their SEVERITIES were chosen
+     no_lintable_files was added 2026-11-27 (PND-134), and it is the
+     only one of the fifteen that is a finding about the VALIDATOR
+     rather than about the tree. Measured the day before over an ERP
+     whose interface is 983 .cshtml views: the walk accepted three
+     extensions, found no file, and printed "Total findings: 0" -- the
+     same line a conforming tree prints. The extension list grew with
+     it, and the refusal is the half that survives the next framework.
+
+     The four before that were added 2026-11-24. Their SEVERITIES were chosen
      by measuring what each reports over demos/, because
      runtime/test/smoke.mjs asserts no [ERROR] there: opens_dangling is
      an error (0 occurrences, and a dangling pointer makes tree() lie

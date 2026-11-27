@@ -1,0 +1,25 @@
+@model IndexViewModel
+@{ ViewBag.Title = "Orders"; }
+
+<!-- An ASP.NET Razor view, which is where the markup of a Razor
+     adopter lives. Every defect below is one the lint already knows
+     how to name; until 2026-11-27 it named none of them, because the
+     walk only accepted .html/.htm/.php and this file was never read.
+     The point of the fixture is the EXTENSION, not the defects. -->
+
+<div class="page">
+  <ul data-nac-id="tab.orders" data-nac-role="list">
+    @foreach (var o in Model.Orders)
+    {
+      <li>@o.Code</li>
+    }
+  </ul>
+
+  <button data-nac-id="btn.export" data-nac-role="totalmente-inventado-no-existe">
+    @Localizer["Export"]
+  </button>
+
+  <a data-nac-id="lnk.detail" data-nac-role="action" data-nac-opens="panel.que-no-existe">
+    @Localizer["Detail"]
+  </a>
+</div>

@@ -1,0 +1,3 @@
+A directory with nothing this lint can read. Reporting zero findings
+over it is the false green of PND-134: indistinguishable from a
+conforming tree.

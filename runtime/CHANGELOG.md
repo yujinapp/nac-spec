@@ -121,6 +121,51 @@ current behaviour IS the specification, so the text is what moved.
   the whole group, including the three v2.8 additions, and says what
   `find` is for: checking a precondition without touching the page.
 
+### Fixed -- the validator was blind to two of the three ways markup is written today
+
+Measured 2026-11-26 while evaluating an ERP whose interface is 983
+ASP.NET Razor views, and fixed on 2026-11-27 (PND-134). Both halves of
+this entry are about the same sentence: `Total findings: 0`.
+
+- **`nac validate <dir>` read three extensions and said nothing about
+  the rest.** The walk accepted `.html`, `.htm` and `.php` -- in both
+  of its call sites, as the same typed literal. An adopter whose
+  markup lives in `.cshtml`, `.jsx`/`.tsx` (and this repository ships
+  a React demo) or `.vue` got no files walked, no findings, and
+  `Total findings: 0` -- which is the line a conforming tree prints.
+  A false green: the adopter stops looking. The walk now accepts 28
+  markup and template extensions, matched case-insensitively, as one
+  exported list (`LINT_EXTENSIONS`) that `validate` and `plugins`
+  share, so the two commands cannot come to disagree about what a tree
+  contains.
+
+- **And the list is only half of it, because a list of extensions is
+  always one framework behind.** The lint now reports **how many files
+  it read** (`Files read: N` in prose, `files_read` / `files` /
+  `extensions` in `--json`) and **refuses** when it read none, with a
+  new finding code `no_lintable_files` at `error`, so the exit code
+  fails with it. `nac plugins` makes the same refusal: its old wording
+  ("that is a fact about the tree, not an error") is false when it
+  opened nothing. The way out is named in the refusal itself:
+  `--ext=.foo,.bar`, which **adds** to the default list and never
+  replaces it.
+
+  Not `.js` or `.ts` by default, and that is a decision rather than an
+  omission: JSX in a plain `.js` file is real, but the same extension
+  holds every build script and bundle in a tree, and a validator that
+  reports findings about code nobody serves is one that gets switched
+  off. An adopter whose components live there says `--ext=.js`, and
+  the refusal is what tells them so.
+
+Receipt: `runtime/test/lint-rules.mjs` section 8 (27 assertions over
+three new fixtures -- a Razor view, a React view and a directory with
+nothing readable) plus seven process-level assertions in
+`runtime/test/smoke.mjs` that read the exit code, which is the only
+place the false green was visible. Six mutations, six caught: the
+three-extension walk, the removed refusal, the refusal demoted to
+`warn`, `--ext` replacing instead of adding, the dropped file count,
+and a case-sensitive match.
+
 ### Kept, deliberately
 
 - `feedback` is a role, not an alias of `status`. It looked like a

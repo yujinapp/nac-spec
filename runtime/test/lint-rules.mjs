@@ -32,6 +32,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import url from 'node:url';
 import { staticLint, manifestInventory } from '../dist/cli-lint.mjs';
+/* Section 8 reads the module as a NAMESPACE on purpose: a named
+   import of an export that does not exist yet is a link-time
+   SyntaxError, which takes the whole suite down and reports nothing.
+   Through the namespace a missing export is a readable FAIL, which is
+   what a red test has to be before the fix exists. */
+import * as lintMod from '../dist/cli-lint.mjs';
 
 const __dirname = path.dirname(url.fileURLToPath(import.meta.url));
 const PKG_DIR   = path.resolve(__dirname, '..');
@@ -126,7 +132,7 @@ if (fs.existsSync(specPath)) {
   const emitted = [...new Set(
     [...src.matchAll(/code:\s*'([a-z0-9_]+)'/g)].map((m) => m[1])
   )].sort();
-  /* FOURTEEN since 2.8.0. Four rules existed; four were added on
+  /* FIFTEEN since 2026-11-27. Four rules existed; four were added on
      2026-11-24 for findings the lint was silent about; six came with
      the v2.8 vocabulary -- two that split a spelling with a canonical
      form away from a word that does not exist (which the old
@@ -147,6 +153,12 @@ if (fs.existsSync(specPath)) {
     'manifest_dom_role_mismatch',
     'manifest_role_legacy_spelling',
     'manifest_role_unknown',
+    /* The fifteenth, 2026-11-27 (PND-134): not a rule about markup but
+       about the LINT -- zero files read is reported as a refusal
+       instead of as zero findings. It belongs on this list for the
+       same reason as the others: a code the package emits and nobody
+       documented is a code an adopter cannot act on. */
+    'no_lintable_files',
     'opens_dangling',
     'role_registration_orphan',
     'role_registration_undeclared',
@@ -155,7 +167,7 @@ if (fs.existsSync(specPath)) {
     'tab_id_manifest_role_drift',
     'tab_role_drift',
   ];
-  check('the lint emits exactly the fourteen documented finding codes',
+  check('the lint emits exactly the fifteen documented finding codes',
     JSON.stringify(emitted) === JSON.stringify(expected),
     'emitted ' + JSON.stringify(emitted));
   check('duplicate_nac_id is not claimed anywhere in the shipped lint',
@@ -347,6 +359,183 @@ if (fs.existsSync(specPath)) {
   check('every id the manifest rules blame is an id the inventory reports',
     blamed.every((id) => invIds.has(id)),
     'blamed ' + JSON.stringify(blamed) + ' vs inventory ' + JSON.stringify([...invIds]));
+}
+
+/* ------------------------------------------------------------------
+   8. THE WALK, AND THE REFUSAL (PND-134, measured 2026-11-26 while
+      evaluating an ERP with 983 Razor views).
+
+      THE DEFECT. The walk accepted three extensions -- .html, .htm,
+      .php -- in both of its call sites. An adopter whose markup lives
+      in .cshtml (ASP.NET Razor), .jsx/.tsx (React, and this tree
+      SHIPS a React demo) or .vue ran `nac validate <dir>`, the walk
+      found nothing, and the lint printed "Total findings: 0". Not
+      "no files I can read": zero findings, which is exactly what a
+      conforming tree prints. A false green, and the most expensive
+      class of defect this project has, because the adopter believes
+      they are covered.
+
+      WHY THE EXTENSION LIST IS NOT THE FIX, only half of it: the
+      list will always be one framework behind. The other half is
+      that the lint now SAYS how many files it read and REFUSES when
+      it read none -- so the next framework produces a refusal naming
+      what the walk knows, not a silent pass.
+   ------------------------------------------------------------------ */
+{
+  const { LINT_EXTENSIONS, lintableFiles, lintTree } = lintMod;
+
+  check('the lint exports the extension list it walks with',
+    Array.isArray(LINT_EXTENSIONS) && LINT_EXTENSIONS.length > 0,
+    JSON.stringify(LINT_EXTENSIONS));
+  check('the lint exports the walk, so a caller can ask what it would read',
+    typeof lintableFiles === 'function', typeof lintableFiles);
+  check('the lint exports lintTree, which reports the files it read',
+    typeof lintTree === 'function', typeof lintTree);
+
+  /* The four extensions the measurement named, plus the two shapes of
+     ASP.NET that ship markup. Asserted one by one rather than as a
+     length, so a list that loses one of them fails by name. */
+  for (const ext of ['.html', '.htm', '.php', '.cshtml', '.jsx', '.tsx', '.vue']) {
+    check('the walk accepts ' + ext,
+      Array.isArray(LINT_EXTENSIONS) && LINT_EXTENSIONS.indexOf(ext) >= 0,
+      JSON.stringify(LINT_EXTENSIONS));
+  }
+
+  /* 8a. A Razor view is READ, and its findings carry its filename.
+     The assertion is about the extension, not about which rules fire:
+     every defect in the fixture is one the lint already knew how to
+     name over an .html file. */
+  const razor = staticLint(path.join(FIXTURES, 'razor'));
+  check('a .cshtml view is linted at all',
+    razor.length > 0, JSON.stringify(razor.map((f) => f.code)));
+  check('a .cshtml view gets its dangling data-nac-opens reported',
+    razor.some((f) => f.code === 'opens_dangling'),
+    JSON.stringify(razor.map((f) => f.code)));
+  check('a .cshtml view gets its invented role reported',
+    razor.some((f) => f.code === 'dom_role_unknown'
+      && /totalmente-inventado-no-existe/.test(f.message)),
+    JSON.stringify(razor.map((f) => f.code + ':' + f.message)));
+  check('the findings of a .cshtml view are attributed to that file',
+    razor.every((f) => f.file === 'Index.cshtml'),
+    JSON.stringify(razor.map((f) => f.file)));
+
+  /* 8b. The other half of the measurement: React. */
+  const react = staticLint(path.join(FIXTURES, 'react'));
+  check('a .tsx view is linted at all',
+    react.length > 0, JSON.stringify(react.map((f) => f.code)));
+  check('a .tsx view gets its invented role reported, attributed to the file',
+    react.some((f) => f.code === 'dom_role_unknown'
+      && /rol-que-nadie-declaro/.test(f.message) && f.file === 'Orders.tsx'),
+    JSON.stringify(react.map((f) => f.code + ':' + f.file)));
+
+  /* 8c. THE REFUSAL. A directory with nothing the walk accepts must
+     not report zero findings: it must report that it read zero
+     files, at `error`, so the exit code fails too. */
+  const blind = staticLint(path.join(FIXTURES, 'unreadable'));
+  check('a directory with no readable file does NOT report zero findings',
+    blind.length > 0, JSON.stringify(blind));
+  check('it refuses with no_lintable_files',
+    blind.some((f) => f.code === 'no_lintable_files'),
+    JSON.stringify(blind.map((f) => f.code)));
+  check('the refusal is an error, so the exit code fails with it',
+    blind.some((f) => f.code === 'no_lintable_files' && f.severity === 'error'),
+    JSON.stringify(blind));
+  check('the refusal names the extensions the walk accepts',
+    blind.some((f) => f.code === 'no_lintable_files' && f.message.indexOf('.cshtml') >= 0),
+    JSON.stringify(blind.map((f) => f.message)));
+  check('the refusal names the way out, so the next framework is not a dead end',
+    blind.some((f) => f.code === 'no_lintable_files' && /--ext/.test(f.message)),
+    JSON.stringify(blind.map((f) => f.message)));
+
+  /* 8d. And the other direction: the refusal must not fire over a
+     tree it CAN read, or every conforming adopter gets an error. */
+  check('a readable tree never gets no_lintable_files',
+    !conforming.some((f) => f.code === 'no_lintable_files')
+      && !razor.some((f) => f.code === 'no_lintable_files'),
+    'conforming: ' + JSON.stringify(conforming.map((f) => f.code)));
+
+  /* 8e. lintTree: the count the CLI prints comes from the same walk
+     that produced the findings, not from a second one. */
+  const tree = typeof lintTree === 'function' ? lintTree(path.join(FIXTURES, 'razor')) : null;
+  check('lintTree reports the files it read, relative to the target',
+    tree && Array.isArray(tree.files) && tree.files.length === 1
+      && tree.files[0] === 'Index.cshtml',
+    JSON.stringify(tree && tree.files));
+  check('lintTree reports the extensions it walked with',
+    tree && Array.isArray(tree.extensions) && tree.extensions.indexOf('.cshtml') >= 0,
+    JSON.stringify(tree && tree.extensions));
+  check('lintTree and staticLint agree about the findings',
+    tree && JSON.stringify(tree.findings) === JSON.stringify(razor),
+    JSON.stringify(tree && tree.findings.map((f) => f.code)));
+  check('lintTree over an unreadable tree reports zero files AND the refusal',
+    (() => {
+      if (typeof lintTree !== 'function') return false;
+      const t = lintTree(path.join(FIXTURES, 'unreadable'));
+      return t.files.length === 0 && t.findings.some((f) => f.code === 'no_lintable_files');
+    })(), 'see lintTree');
+
+  /* 8f. --ext ADDS, it does not replace. An adopter who names one
+     extension must not lose the defaults -- that would be a second
+     false green wearing the shape of an option. */
+  if (typeof lintTree === 'function') {
+    const tmp = fs.mkdtempSync(path.join(PKG_DIR, '.lint-ext-'));
+    fs.writeFileSync(path.join(tmp, 'page.html'),
+      '<button data-nac-id="b" data-nac-role="inventado-html"></button>');
+    /* .cfm (ColdFusion) on purpose: an extension the default list
+       does NOT carry, which is the only way this case can tell
+       "--ext added it" from "it was there all along". */
+    fs.writeFileSync(path.join(tmp, 'legacy.cfm'),
+      '<button data-nac-id="c" data-nac-role="inventado-coldfusion"></button>');
+    const dflt = lintTree(tmp);
+    const added = lintTree(tmp, { extensions: ['.cfm'] });
+    const bare = lintTree(tmp, { extensions: ['cfm'] });
+    fs.rmSync(tmp, { recursive: true, force: true });
+    check('an extension the walk does not know is not read by default',
+      dflt.files.length === 1 && dflt.files[0] === 'page.html',
+      JSON.stringify(dflt.files));
+    check('--ext adds the extension',
+      added.files.indexOf('legacy.cfm') >= 0, JSON.stringify(added.files));
+    check('--ext does NOT drop the defaults',
+      added.files.indexOf('page.html') >= 0, JSON.stringify(added.files));
+    check('a dot-less extension is accepted too, since that is how it gets typed',
+      bare.files.indexOf('legacy.cfm') >= 0, JSON.stringify(bare.files));
+  }
+
+  /* 8f-bis. The extension match is case-insensitive, and that is not
+     cosmetic: a tree carrying Index.CSHTML or PAGE.HTM is normal on
+     the file systems where Razor lives, and a case-sensitive endsWith
+     turns those files into the same silence this item is about. The
+     mutation receipt of 2026-11-27 found this assertion missing --
+     reverting the walk to a case-sensitive match broke nothing. */
+  if (typeof lintTree === 'function') {
+    const tmp = fs.mkdtempSync(path.join(PKG_DIR, '.lint-case-'));
+    fs.writeFileSync(path.join(tmp, 'VIEW.CSHTML'),
+      '<button data-nac-id="u" data-nac-role="rol-en-mayusculas"></button>');
+    const upper = lintTree(tmp);
+    fs.rmSync(tmp, { recursive: true, force: true });
+    check('an uppercase extension is read: the match is case-insensitive',
+      upper.files.indexOf('VIEW.CSHTML') >= 0, JSON.stringify(upper.files));
+    check('and it is linted, not merely listed',
+      upper.findings.some((f) => f.code === 'dom_role_unknown'),
+      JSON.stringify(upper.findings.map((f) => f.code)));
+  }
+
+  /* 8g. The two call sites of the walk were separate lines with the
+     same literal. They are now one list, and this is the assertion
+     that keeps them one: `nac plugins` must read a manifest a Razor
+     file declares, or the two commands disagree about what a tree
+     contains. */
+  {
+    const tmp = fs.mkdtempSync(path.join(PKG_DIR, '.lint-inv-'));
+    fs.writeFileSync(path.join(tmp, 'View.cshtml'),
+      '<div data-nac-id="fx.go" data-nac-role="action"></div>\n'
+      + '<script>NAC.register("fx", { elements: [ { id: "fx.go", role: "action" } ] });</script>');
+    const inv = manifestInventory(tmp);
+    fs.rmSync(tmp, { recursive: true, force: true });
+    check('the manifest inventory reads the same extensions the lint does',
+      inv.some((e) => e.id === 'fx.go' && e.file === 'View.cshtml'),
+      JSON.stringify(inv));
+  }
 }
 
 console.log('');

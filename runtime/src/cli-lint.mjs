@@ -63,18 +63,84 @@ const ROLE_ALIASES = __NAC_ROLE_ALIASES__;
 // no way to ask. Never type this list either.
 const REQUIRED_LOCALES = __NAC_REQUIRED_LOCALES__;
 
+/* THE EXTENSIONS THIS LINT READS (PND-134, measured 2026-11-26 while
+   evaluating an ERP whose interface is 983 ASP.NET Razor views).
+
+   Until 2026-11-27 this list was the literal ['.html', '.htm', '.php']
+   typed into the two call sites of walk(). An adopter whose markup
+   lives anywhere else -- .cshtml, .jsx/.tsx (and this repository ships
+   a React demo), .vue -- ran `nac validate <dir>`, the walk found no
+   files, and the lint printed "Total findings: 0". Not "no files I can
+   read": zero findings, the same line a conforming tree prints. That
+   is a FALSE GREEN, the most expensive defect shape there is, because
+   the adopter stops looking.
+
+   Two things had to change, and the list is the lesser one. A list of
+   extensions is always one framework behind, so the lint now also
+   REPORTS how many files it read and REFUSES when it read none
+   (no_lintable_files, below) -- so the framework this list does not
+   know yet produces a refusal naming what the walk accepts and the
+   --ext escape hatch, instead of silence.
+
+   What is in here, and why: the server-rendered and component template
+   extensions that CARRY MARKUP. Not .js or .ts -- JSX inside a plain
+   .js file is real, but the same extension holds every build script
+   and bundle in a tree, and a validator that reads those reports
+   findings about code nobody serves. An adopter whose components live
+   in .js says so with --ext=.js, which is one word, and gets told
+   about that word by the refusal. */
+export const LINT_EXTENSIONS = [
+  '.html', '.htm', '.xhtml',          // plain markup
+  '.php',                             // including Blade (.blade.php)
+  '.cshtml', '.vbhtml', '.razor',     // ASP.NET Razor and Blazor
+  '.aspx', '.ascx', '.master',        // ASP.NET Web Forms
+  '.jsx', '.tsx',                     // React and anything JSX
+  '.vue', '.svelte', '.astro',        // single-file components
+  '.hbs', '.handlebars', '.mustache', // Handlebars / Mustache
+  '.ejs', '.erb', '.twig', '.liquid', // the other server templates
+  '.njk', '.jinja', '.jinja2', '.j2',
+  '.jsp', '.jspx',
+];
+
+/* --ext ADDS, it never replaces. An adopter who names one extension
+   must not silently lose the defaults: that would be a second false
+   green wearing the shape of an option. A bare `cshtml` is accepted
+   alongside `.cshtml` because that is how it gets typed. */
+function resolveExtensions(extra) {
+  const out = LINT_EXTENSIONS.slice();
+  for (const raw of (Array.isArray(extra) ? extra : [])) {
+    if (typeof raw !== 'string') continue;
+    const e = raw.trim().toLowerCase();
+    if (!e) continue;
+    const dotted = e.startsWith('.') ? e : '.' + e;
+    if (out.indexOf(dotted) < 0) out.push(dotted);
+  }
+  return out;
+}
+
 function walk(dir, exts) {
   const out = [];
   function rec(p) {
     const st = fs.statSync(p);
     if (st.isDirectory()) {
       for (const e of fs.readdirSync(p)) rec(path.join(p, e));
-    } else if (exts.some(x => p.endsWith(x))) {
+    } else if (exts.some(x => p.toLowerCase().endsWith(x))) {
       out.push(p);
     }
   }
   rec(dir);
   return out;
+}
+
+/* The walk, exported: what this lint WOULD read under `dir`. The CLI
+   needs it to say how many files it read, and `nac plugins` needs the
+   same answer -- the two commands reading two different lists is the
+   producer/consumer asymmetry this release spent its length removing.
+   Paths come back relative to `dir`, which is how every finding
+   attributes a file. */
+export function lintableFiles(dir, extraExtensions) {
+  const exts = resolveExtensions(extraExtensions);
+  return walk(dir, exts).map((f) => path.relative(dir, f));
 }
 
 function extractDomPairs(content) {
@@ -284,9 +350,12 @@ function elementsOf(block) {
    rules. This adds the walk and the file attribution, nothing else:
    same extractor, so `plugins` and `validate` can never disagree
    about what a file declares. */
-export function manifestInventory(dir) {
+export function manifestInventory(dir, opts) {
   const out = [];
-  for (const file of walk(dir, ['.html', '.htm', '.php'])) {
+  /* The SAME extension list the lint walks with (PND-134). Two call
+     sites with the same literal is how `plugins` and `validate` would
+     come to disagree about what a tree contains. */
+  for (const file of walk(dir, resolveExtensions(opts && opts.extensions))) {
     let content;
     try { content = fs.readFileSync(file, 'utf8'); } catch (_) { continue; }
     const rel = path.relative(dir, file);
@@ -297,9 +366,48 @@ export function manifestInventory(dir) {
   return out;
 }
 
-export function staticLint(dir) {
+/* The whole answer of a directory run: the files that were READ, the
+   extensions the walk accepted, and the findings. staticLint() keeps
+   returning the findings alone, because that is what every caller
+   since 2.0 expects; this is the shape the CLI needs so it can print
+   the file count instead of only a finding count (PND-134). The count
+   comes from the same walk that produced the findings -- not from a
+   second one that could disagree with it. */
+export function lintTree(dir, opts) {
+  const extensions = resolveExtensions(opts && opts.extensions);
+  const files = walk(dir, extensions);
+  return {
+    dir,
+    extensions,
+    files: files.map((f) => path.relative(dir, f)),
+    findings: lintFiles(dir, files, extensions),
+  };
+}
+
+export function staticLint(dir, opts) {
+  const extensions = resolveExtensions(opts && opts.extensions);
+  return lintFiles(dir, walk(dir, extensions), extensions);
+}
+
+function lintFiles(dir, files, extensions) {
   const findings = [];
-  const files = walk(dir, ['.html', '.htm', '.php']);
+
+  /* THE REFUSAL (PND-134). Zero files read is not zero findings: it
+     is the lint saying nothing about a tree it could not open, and
+     until 2026-11-27 the two printed the same line. `error`, so the
+     exit code fails with it -- a false green that exits 0 is what
+     lets an adopter wire this into a pipeline and believe it. */
+  if (files.length === 0) {
+    findings.push({
+      severity: 'error',
+      code: 'no_lintable_files',
+      file: null,
+      message: 'read 0 files under this directory, so this reports nothing about it -- '
+             + 'which is NOT the same as a conforming tree. The extensions this lint '
+             + 'reads are: ' + extensions.join(' ') + '. If the markup of this tree '
+             + 'lives in another extension, name it: nac validate <dir> --ext=.foo,.bar'
+    });
+  }
 
   /* The page-scoped role registry of SPEC.md 1.4, read ONCE. A
      missing file is the normal case and is not a finding: almost no

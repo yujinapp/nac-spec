@@ -11,8 +11,14 @@
                 time. Add --drive to let it click, which is what
                 decides the two behavioural requirements of level 1.
 
-     directory  static lint of HTML/PHP files for data-nac-id /
-                data-nac-role coherence. It CANNOT decide a level --
+     directory  static lint of the MARKUP AND TEMPLATE files of a tree
+                (the list is LINT_EXTENSIONS in cli-lint.mjs; --ext
+                adds to it) for data-nac-id / data-nac-role coherence.
+                It reports HOW MANY FILES IT READ and refuses when it
+                read none, because "Total findings: 0" over a tree it
+                could not open is the same line a conforming tree
+                prints -- that was PND-134, measured over an ERP whose
+                983 views are .cshtml. It CANNOT decide a level --
                 not one requirement of section 8 is decidable from
                 files on disk -- and it says so instead of printing a
                 number nobody measured.
@@ -30,7 +36,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { staticLint, manifestInventory } from './cli-lint.mjs';
+import { lintTree, manifestInventory, lintableFiles, LINT_EXTENSIONS } from './cli-lint.mjs';
 
 const VERSION = '2.8.0';
 const SPEC_VERSION = '2.8';
@@ -45,13 +51,20 @@ function opt(name, dflt) {
   const hit = args.find((a) => a.startsWith('--' + name + '='));
   return hit ? hit.slice(name.length + 3) : dflt;
 }
+/* --ext=.cshtml,.jsx -- extensions to ADD to the ones the lint already
+   reads (PND-134). It adds and never replaces: an adopter who names
+   one extension and silently loses the defaults would get a second
+   false green, this time wearing the shape of an option. */
+function extraExtensions() {
+  return opt('ext', '').split(',').map((e) => e.trim()).filter(Boolean);
+}
 
 function showHelp() {
   console.log('NAC CLI v' + VERSION);
   console.log('');
   console.log('Usage:');
   console.log('  nac validate <url> [options]      load the page and report a conformance level');
-  console.log('  nac validate <dir> [options]      static lint of files (cannot decide a level)');
+  console.log('  nac validate <dir> [options]      static lint of markup files (cannot decide a level)');
   console.log('  nac plugins <dir> [--json]        list the plugins, ids and roles the files declare');
   console.log('  nac --version');
   console.log('  nac --help');
@@ -66,6 +79,10 @@ function showHelp() {
   console.log('  --timeout=MS                page load / settle budget (default 30000)');
   console.log('  --json                      emit the whole report as JSON instead of prose');
   console.log('                              (both modes of validate, and plugins)');
+  console.log('  --ext=.a,.b                 ALSO read these extensions in directory mode.');
+  console.log('                              Added to the ' + LINT_EXTENSIONS.length + ' it already reads, never');
+  console.log('                              instead of them. Default list:');
+  console.log('                                ' + LINT_EXTENSIONS.join(' '));
   console.log('');
   console.log('URL mode needs Playwright, which is NOT a dependency of this package:');
   console.log('  npm i -D playwright && npx playwright install chromium');
@@ -237,7 +254,12 @@ function printUrlReport(r) {
 
 function runDir(dir) {
   if (!fs.existsSync(dir)) { console.error('error: not found: ' + dir); process.exit(2); }
-  const findings = staticLint(dir);
+  /* The files READ come back with the findings, from the same walk
+     (PND-134). Asking twice would let the count and the findings
+     disagree, which is the shape of defect this whole release is
+     about. */
+  const run = lintTree(dir, { extensions: extraExtensions() });
+  const findings = run.findings;
   const min = sevRank[minSev];
   const failing = findings.filter((f) => (sevRank[f.severity] ?? 2) >= min);
 
@@ -262,6 +284,13 @@ function runDir(dir) {
       cli_version: VERSION,
       spec_version: SPEC_VERSION,
       severity_threshold: minSev,
+      /* What the walk actually opened. A consumer that only reads
+         `total` cannot tell a clean tree from an unread one; these
+         three fields are what makes that distinction machine-readable
+         as well as printed (PND-134). */
+      files_read: run.files.length,
+      files: run.files,
+      extensions: run.extensions,
       total: findings.length,
       failing: failing.length,
       findings: findings,
@@ -276,6 +305,12 @@ function runDir(dir) {
     console.log('[' + f.severity.toUpperCase() + ']', f.code, '--', f.message, f.file ? '(' + f.file + ')' : '');
   }
   console.log('');
+  /* FIRST the files, then the findings. A finding count on its own is
+     the sentence that made this defect invisible for four minor
+     versions: a reader takes it for a verdict about the tree, when it
+     is a verdict about whatever the walk managed to open. */
+  console.log('Files read:', run.files.length,
+    '(' + run.extensions.length + ' extensions' + (flag('json') ? '' : '; --ext adds more') + ')');
   console.log('Total findings:', findings.length, '|', 'Failing at severity >=', minSev + ':', failing.length);
   console.log('');
   /* Saying this out loud is the point. The old CLI printed a finding
@@ -304,7 +339,8 @@ function runDir(dir) {
    about conformance. It answers "what is in here". */
 function runPlugins(dir) {
   if (!fs.existsSync(dir)) { console.error('error: not found: ' + dir); process.exit(2); }
-  const entries = manifestInventory(dir);
+  const entries = manifestInventory(dir, { extensions: extraExtensions() });
+  const filesRead = lintableFiles(dir, extraExtensions());
 
   const byPlugin = new Map();
   for (const e of entries) {
@@ -319,6 +355,8 @@ function runPlugins(dir) {
       target: dir,
       cli_version: VERSION,
       spec_version: SPEC_VERSION,
+      files_read: filesRead.length,
+      extensions: LINT_EXTENSIONS.concat(extraExtensions()),
       plugin_count: byPlugin.size,
       element_count: entries.length,
       plugins: sorted.map(([plugin, els]) => ({
@@ -334,8 +372,20 @@ function runPlugins(dir) {
   }
 
   if (byPlugin.size === 0) {
-    console.log('No NAC.register call was found under ' + dir + '.');
+    console.log('No NAC.register call was found under ' + dir
+      + ' (' + filesRead.length + ' file(s) read).');
     console.log('');
+    if (filesRead.length === 0) {
+      /* The same refusal the lint makes, in the command next to it
+         (PND-134): zero manifests found in zero files read says
+         nothing about the tree, and the old wording said it as if it
+         were a fact about the tree. */
+      console.log('And it read NO files, so that sentence is not about this tree: it is about');
+      console.log('a walk that found nothing it knows how to open. The extensions it reads:');
+      console.log('  ' + LINT_EXTENSIONS.concat(extraExtensions()).join(' '));
+      console.log('If the markup here lives in another one, name it: --ext=.foo,.bar');
+      process.exit(1);
+    }
     console.log('That is a fact about the tree, not an error: a page can be marked up with');
     console.log('data-nac-* attributes and never register a manifest. `nac validate` reads');
     console.log('the attributes; this command reads the manifests.');
@@ -351,7 +401,8 @@ function runPlugins(dir) {
     console.log('');
   }
   console.log(byPlugin.size + ' plugin' + (byPlugin.size === 1 ? '' : 's') + ', '
-    + entries.length + ' element' + (entries.length === 1 ? '' : 's') + '.');
+    + entries.length + ' element' + (entries.length === 1 ? '' : 's') + ', read from '
+    + filesRead.length + ' file' + (filesRead.length === 1 ? '' : 's') + '.');
   process.exit(0);
 }
 

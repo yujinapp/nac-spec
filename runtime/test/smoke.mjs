@@ -266,6 +266,80 @@ try {
   check('an unknown command still exits 2',
     bogus.code === 2, 'exit=' + bogus.code);
 
+  /* 5d. THE FALSE GREEN, AT THE PROCESS LEVEL (PND-134).
+
+     The library half of this is runtime/test/lint-rules.mjs section 8.
+     What belongs HERE is the part an adopter actually sees: the exit
+     code and the printed line. The defect was that
+     `nac validate <a tree it cannot read>` printed "Total findings: 0"
+     and exited 0 -- so a pipeline went green over a tree nobody had
+     validated. An assertion about the returned array cannot see that:
+     the exit code is the contract a CI job reads. */
+  const fixtureBlind = JSON.stringify(path.resolve(__dirname, 'fixtures', 'lint', 'unreadable'));
+  const blind = runCli('validate ' + fixtureBlind);
+  check('cli validate over a tree it cannot read EXITS NON-ZERO',
+    blind.code !== 0, 'exit=' + blind.code + ' ' + blind.out.slice(0, 200));
+  check('and it says it read zero files, rather than only counting findings',
+    /Files read: 0/.test(blind.out), blind.out.slice(0, 400));
+  check('and it names the extensions it does read',
+    /\.cshtml/.test(blind.out) && /\.tsx/.test(blind.out), blind.out.slice(0, 400));
+
+  /* Every run says how many files it read, not only the blind one:
+     the count is the context the finding total always needed. */
+  const seeing = runCli('validate ' + fixtureClean);
+  check('cli validate over a readable tree reports the file count too',
+    /Files read: [1-9]/.test(seeing.out), seeing.out.slice(0, 400));
+
+  const blindJson = runCli('validate ' + fixtureBlind + ' --json');
+  let bj = null;
+  try { bj = JSON.parse(blindJson.out); } catch (_) { bj = null; }
+  check('cli validate --json carries files_read, so a tool can tell unread from clean',
+    bj && bj.files_read === 0 && Array.isArray(bj.extensions) && bj.extensions.length > 0,
+    bj ? JSON.stringify({ f: bj.files_read, e: bj.extensions.length }) : 'unparsed');
+  check('and the refusal travels as a finding code, not only as prose',
+    bj && bj.findings.some((f) => f.code === 'no_lintable_files' && f.severity === 'error'),
+    bj ? JSON.stringify(bj.findings.map((f) => f.code)) : 'unparsed');
+
+  /* --ext is the way out, so it has to work from the command line and
+     not only from the library. Pointed at the same blind tree with
+     the extension its files use, the refusal goes away and the lint
+     reports what it found. */
+  const extRun = runCli('validate ' + fixtureBlind + ' --ext=.py --json');
+  let ej = null;
+  try { ej = JSON.parse(extRun.out); } catch (_) { ej = null; }
+  check('--ext makes the walk read the extension it was given',
+    ej && ej.files_read === 1, ej ? 'files_read=' + ej.files_read : extRun.out.slice(0, 200));
+  check('--ext ADDS: the defaults are still in the list',
+    ej && ej.extensions.indexOf('.html') >= 0 && ej.extensions.indexOf('.py') >= 0,
+    ej ? JSON.stringify(ej.extensions.slice(-3)) : 'unparsed');
+  check('with a file to read, the refusal is gone',
+    ej && !ej.findings.some((f) => f.code === 'no_lintable_files'),
+    ej ? JSON.stringify(ej.findings.map((f) => f.code)) : 'unparsed');
+
+  /* A Razor view, end to end through the process: the measurement
+     that opened PND-134 was an ERP of 983 of these. */
+  const razorRun = runCli('validate '
+    + JSON.stringify(path.resolve(__dirname, 'fixtures', 'lint', 'razor')) + ' --json');
+  let rj = null;
+  try { rj = JSON.parse(razorRun.out); } catch (_) { rj = null; }
+  check('cli validate reads a .cshtml view and reports its findings',
+    rj && rj.files_read === 1 && rj.total > 0 && rj.failing > 0,
+    rj ? JSON.stringify({ f: rj.files_read, t: rj.total }) : razorRun.out.slice(0, 200));
+
+  /* And the neighbouring command makes the same refusal, because the
+     wording it shipped ("that is a fact about the tree, not an
+     error") is FALSE when it read no files. */
+  const plBlind = runCli('plugins ' + fixtureBlind);
+  check('cli plugins over a tree it cannot read refuses instead of reassuring',
+    plBlind.code !== 0 && /read NO files/.test(plBlind.out),
+    'exit=' + plBlind.code + ' ' + plBlind.out.slice(0, 300));
+
+  /* The help has to name --ext, because the refusal points at it:
+     a way out nobody documents is a way out nobody finds. */
+  const helpExt = runCli('--help');
+  check('the help names --ext and prints the default extension list',
+    /--ext=/.test(helpExt.out) && /\.cshtml/.test(helpExt.out), helpExt.out.slice(0, 1200));
+
   /* And the help names what the CLI can now do, because the original
      defect was the help promising something the code did not do. */
   const help = runCli('--help');

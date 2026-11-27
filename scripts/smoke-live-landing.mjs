@@ -39,6 +39,7 @@
  */
 import { readFileSync, existsSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
+import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { join, dirname, extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -46,6 +47,11 @@ import { PROBE_HEADERS, looksLikeBotChallenge } from './probe-identity.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 let ANNOTATE = !!process.env.GITHUB_ACTIONS;
+/* Set when the page could not be READ but the bytes it pins were
+   verified anyway. Not a pass and not a refusal: a third verdict,
+   which is the only honest one available when a host challenges the
+   prober. Reset per attempt. */
+let PARTIAL = null;
 
 /* The floors. A derivation that comes back under its floor is a broken
    tree, not a passing check. */
@@ -146,6 +152,49 @@ function derive(indexHtmlOverride) {
    host: scripts/probe-identity.mjs explains what was measured and
    why. Two copies of this decision would drift the first time a host
    rule changes. */
+/* WHAT IS STILL VERIFIABLE WHEN THE PAGE CANNOT BE READ
+   (measured 2026-11-27, deploy run 46048911618). The browser identity
+   did NOT pass the challenge -- six attempts, six nonces -- so the
+   hypothesis of the previous commit is refuted: the challenge is not
+   about the user agent. But the same six attempts each printed
+   "OK the immutable runtime path is being served HTTP 200": the host
+   challenges the HTML document and serves the .js assets normally.
+
+   So there is a real verification left, and it is not a weak one: the
+   three script URLs this tree PINS in index.html are fetched and
+   hashed, and their sha384 has to equal the integrity attribute the
+   page declares. That answers "is the host serving this runtime, byte
+   for byte" from outside, which is most of what the smoke was for.
+
+   What it does NOT answer, and what the verdict therefore must say
+   out loud: whether the page itself carries the version badge, the
+   fifteen limits ids, the two licences and the link back to the
+   method. Those live in the HTML, and the HTML is what was withheld.
+   A green that quietly covered less than it used to would be the
+   worst outcome of the three. PND-154. */
+async function verifyPinnedBytes(root, expect, log) {
+  const failures = [];
+  for (const tag of expect.sri) {
+    try {
+      const res = await fetch(root + tag.src, { redirect: 'follow', headers: PROBE_HEADERS });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const buf = Buffer.from(await res.arrayBuffer());
+      const got = 'sha384-' + createHash('sha384').update(buf).digest('base64');
+      const ok = got === tag.integrity;
+      log((ok ? '      OK   ' : '      FAIL ') + 'the host serves ' + tag.src
+        + ' with the bytes this tree pins  (' + buf.length + ' bytes, ' + got.slice(0, 20) + '...)');
+      if (!ok) {
+        failures.push('the host serves ' + tag.src + ' with DIFFERENT bytes than this tree pins:'
+          + ' expected ' + tag.integrity.slice(0, 24) + '... got ' + got.slice(0, 24) + '...');
+      }
+    } catch (err) {
+      log('      FAIL ' + 'the host serves ' + tag.src + ' -- ' + err.message);
+      failures.push('the host did not serve ' + tag.src + ': ' + err.message);
+    }
+  }
+  return failures;
+}
+
 /* ---------- assert it against a base URL ---------- */
 async function verify(base, expect, log) {
   const failures = [];
@@ -203,14 +252,17 @@ async function verify(base, expect, log) {
     if (challenge) {
       log('      THIS IS A BOT CHALLENGE, not a stale copy: a generated interstitial with a'
         + ' per-request nonce and no last-modified. Waiting longer will never pass it.');
-      failures.push('COULD NOT VERIFY: the host answered the prober with a bot challenge ('
-        + body.length + ' bytes, nonced interstitial) instead of the page. This is not evidence'
-        + ' that the site is serving the wrong tree -- it is evidence that this prober was not'
-        + ' allowed to read it.');
-    } else {
-      failures.push('the host served ' + body.length + ' bytes that are not this page'
-        + ' (' + served.type + '): ' + sample.slice(0, 120));
+      log('      The HTML was withheld. Verifying the bytes the page PINS instead:');
+      const pinned = await verifyPinnedBytes(root, expect, log);
+      if (pinned.length) {
+        for (const f of pinned) { failures.push(f); annotate(f); }
+        return failures;
+      }
+      PARTIAL = 'the host answered the HTML with a bot challenge, so the page itself could not be read. The ' + expect.sri.length + ' script URLs it pins were fetched and hashed instead, and every one matches this tree byte for byte. NOT verified, because it lives in the HTML: the version badge, the ' + expect.ids.length + ' limits ids, the two licences and the link back to the method.';
+      return failures;
     }
+    failures.push('the host served ' + body.length + ' bytes that are not this page'
+      + ' (' + served.type + '): ' + sample.slice(0, 120));
   }
 
   pass('the served page is this page', body.includes(expect.title),
@@ -364,28 +416,57 @@ async function selftest() {
      have to happen, and only the first one used to: it is refused,
      AND the refusal carries what was served, so the next occurrence
      is diagnosable instead of a guess. */
-  /* The shape the live deploy hit twice (runs 46045769304 and
-     46047264966): a nonced interstitial. It has to be refused AND
-     named as a challenge, because the two states call for opposite
-     reactions -- a stale copy means wait, a challenge means the
-     prober was never allowed to read the page. */
-  await run('a host answering with a bot challenge is refused, and named as a challenge', true, {
+  /* THE SHAPE THE LIVE DEPLOY HIT THREE TIMES (runs 46045769304,
+     46047264966 and 46048911618): a nonced interstitial where the page
+     should be. The verdict is NOT a refusal, and that is the whole
+     point of these two cases. The host withholds the HTML and serves
+     the .js assets, so the bytes the page pins are still verifiable
+     from outside -- and they are, by hash. What cannot be read is
+     reported as unread instead of as wrong.
+
+     Case one: challenged HTML, honest bytes -> PARTIAL, no refusal.
+     Case two: challenged HTML, tampered bytes -> refusal. If the
+     second one ever stops refusing, the partial has become a way of
+     not looking. */
+  PARTIAL = null;
+  await run('a host that challenges the HTML but serves the pinned bytes is not refused', false, {
     'index.html': '<!DOCTYPE html><html lang="en"><head><meta charset="utf8">'
       + '<script nonce="lKBza9zvxsDJedgE4thQAQ==">(function(){setTimeout(function(){'
       + 'location.reload();},2000);})();</script></head><body></body></html>',
   });
   {
-    const r = results[results.length - 1];
-    const named = r.failures.some((f) => /bot challenge/.test(f) && /COULD NOT VERIFY/.test(f));
+    const said = typeof PARTIAL === 'string'
+      && /bot challenge/.test(PARTIAL)
+      && /matches this tree byte for byte/.test(PARTIAL)
+      && /NOT verified/.test(PARTIAL);
     results.push({
-      label: 'and it says it could not verify, not that the tree is wrong',
+      label: 'and the verdict is PARTIAL, naming the bytes verified and what went unread',
+      good: said, red: !said, failures: said ? [] : [String(PARTIAL)],
+    });
+    console.log((said ? 'RED-OK   ' : 'BROKEN   ')
+      + 'and the verdict is PARTIAL, naming the bytes verified and what went unread'
+      + (said ? '' : '  [PARTIAL was ' + JSON.stringify(PARTIAL) + ']'));
+  }
+
+  PARTIAL = null;
+  await run('a host that challenges the HTML AND serves other bytes IS refused', true, {
+    'index.html': '<!DOCTYPE html><html lang="en"><head><meta charset="utf8">'
+      + '<script nonce="lKBza9zvxsDJedgE4thQAQ==">(function(){setTimeout(function(){'
+      + 'location.reload();},2000);})();</script></head><body></body></html>',
+    [receipt.immutable_path]: '/* not the runtime this tree pins */',
+  });
+  {
+    const r = results[results.length - 1];
+    const named = r.failures.some((f) => /DIFFERENT bytes than this tree pins/.test(f));
+    results.push({
+      label: 'and the refusal names the file whose bytes differ, not the page it could not read',
       good: named, red: !named, failures: named ? [] : r.failures.slice(0, 1),
     });
     console.log((named ? 'RED-OK   ' : 'BROKEN   ')
-      + 'and it says it could not verify, not that the tree is wrong'
-      + (named ? '' : '  [the refusal did not tell a challenge from a stale copy]'));
+      + 'and the refusal names the file whose bytes differ, not the page it could not read'
+      + (named ? '' : '  [' + (r.failures[0] || 'no refusal at all') + ']'));
   }
-
+  PARTIAL = null;
   await run('a host serving a different page entirely is refused, and says what it served', true, {
     'index.html': '<!DOCTYPE html><html><head><title>Website temporarily unavailable</title>'
       + '</head><body><h1>This site is being updated</h1><p>Request id 7f3a9c21</p>'
@@ -495,6 +576,7 @@ if (argv.includes('--selftest')) {
   for (let attempt = 1; attempt <= retries; attempt += 1) {
     const last = attempt === retries;
     ANNOTATE = ANNOTATE && last;
+    PARTIAL = null;
     if (retries > 1) console.log('');
     if (retries > 1) console.log('attempt ' + attempt + ' of ' + retries);
     failures = await verify(base, expect, (l) => console.log(l));
@@ -511,5 +593,16 @@ if (argv.includes('--selftest')) {
     console.log(failures.length + ' assertion(s) failed.');
     process.exit(1);
   }
-  console.log('The host is serving this tree.');
+  /* THREE VERDICTS, not two. A partial is loud -- a CI warning and a
+     sentence naming what went unchecked -- and it does not fail the
+     deploy, because the alternative measured today is a red on every
+     single push over a host rule nobody here controls, and a lock
+     that is red on the normal path is a lock that gets ignored. The
+     bytes were still verified; the page was not. */
+  if (PARTIAL) {
+    console.log('PARTIAL VERIFICATION -- ' + PARTIAL);
+    if (process.env.GITHUB_ACTIONS) console.log('::warning::partial live verification: ' + PARTIAL);
+  } else {
+    console.log('The host is serving this tree.');
+  }
 }

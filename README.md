@@ -10,6 +10,30 @@
 [![npm: @nac3/runtime](https://img.shields.io/npm/v/@nac3/runtime?label=npm)](https://www.npmjs.com/package/@nac3/runtime)
 [![Tests: passing](https://img.shields.io/badge/tests-1048_passing-success)](runtime/test/)
 
+> **2.8.0 staged** (2026-11-27) -- a MINOR release, and the largest addition
+> of surface the protocol has had: **the vocabulary**. The normative text
+> declared 20 roles while this tree used 67, so **52 roles were in use and
+> declared nowhere** -- which was not cosmetic. `NAC.click()` picks the event
+> it waits for from the role on the target, so a click on a widget that
+> answers with `nac:map:marker_selected` fell back to the `action` family,
+> waited five seconds, and then reported that **the widget** had not
+> acknowledged. Section 1 now declares **65 roles**, 1.5 declares **7
+> aliases** (a spelling that once worked still works), 6.4 names the **132
+> events** the runtime emits, and `NAC.register_role()` (1.4) lets a page
+> declare a role of its own without touching the protocol. Two gates hold it:
+> one confronts the **seven** registries where the role vocabulary lives, the
+> other the events in both directions, each with its red proof.
+>
+> **Additive throughout.** No canonical role changed meaning, no published
+> event was renamed, and a manifest written against 2.6.0 registers and runs
+> unmodified. Receipts measured on the cut: `npm run check:release` green end
+> to end -- **51 gates, EXIT 0**, 2026-11-27 -- with the runtime battery (38
+> suites) among them and `demos/v28-register-role/` (32/32) driving the new
+> door through a real browser.
+>
+> **2.7.0 was never published on its own**: it was cut in the tree and its
+> changes reach adopters inside this release, so an install coming from 2.6.0
+> jumps two minors, both additive. The 2.7.0 note below says what they were.
 > **2.7.0 staged** (2026-11-25) -- a MINOR release that makes three published
 > promises true, and it carries the corrections that were staged as 2.6.1 on
 > 2026-11-24 (**2.6.1 was never published**; the renumbering is earlier than any
@@ -73,8 +97,8 @@
 > (29/29), `demos/v27-media-player/` (25/25), `demos/v26-leaflet-plugin/`
 > (38/38 against a Leaflet this project does not control) and
 > `demos/v27-headless-voice/` (35/35 in a process with no `document` and no
-> `window` at all). Not yet published to npm and not yet signed: the contract
-> index needs the owner's offline key.
+> `window` at all). **Never published to npm on its own**: it was cut in the
+> tree and its changes ship inside 2.8.0 above.
 
 > **2.6.0 shipped** (2026-11-11) -- a MINOR release that completes the plugin extension contract of section 15 for surfaces that live OUTSIDE this repository. Six hooks (RFC V26-01): an agent can now **discover** a plugin it did not register (`NAC.plugins`, `NAC.describePlugin`) and **understand** what its verbs take (`label`, `hint`, typed `params` with units and ranges); `emitter-listen` is the ninth backend and the first real event source that is not postMessage; `sdk-call` reaches an API object that never lands on `window` (`NAC.registerApiHandle`) and can pass **positional** arguments; a plugin raises its own errors under the reserved `plugin.` code space; and `synthetic-mutation` **fails closed** instead of returning a subscription that never fires. The receipt is a real third-party library, not a mock of ours: `demos/v26-leaflet-plugin/` drives Leaflet 1.9.4. A manifest written against 2.5.2 needs no changes. The 2.5.2 note below is the release before this one.
 

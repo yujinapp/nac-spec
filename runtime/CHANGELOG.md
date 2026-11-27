@@ -435,6 +435,29 @@ and a case-sensitive match.
   surface.
 
 
+### Measured again at the cut (2026-11-27)
+
+The table above was measured on 2026-11-25, the day the vocabulary landed.
+Between that day and the publication the tree kept moving -- the validator
+stopped reporting a false green on a project it could not read, the
+brownfield adoption path stopped planting four words the protocol does not
+declare, and the CLI learned to decide five conformance requirements with no
+browser. Re-measured on the published cut, with the command that produces
+each number:
+
+| What | At the cut | Command |
+|---|---|---|
+| Canonical roles declared | **65** | `node scripts/check-role-registries.mjs` |
+| Declared aliases | **7** | same |
+| Registries confronted for roles | **7** | same |
+| Events emitted, and named by 6.4 | **132**, both directions | `node scripts/check-event-vocabulary.mjs` |
+| Release chain | **51 gates, EXIT 0** | `npm run check:release` |
+
+**2.7.0 was never published to npm.** It was cut in this tree on 2026-11-25
+and its changes reach adopters inside 2.8.0, so an install coming from 2.6.0
+receives both minors at once. Both are additive: a manifest written against
+2.6.0 registers and runs unmodified.
+
 ## 2.7.0 -- 2026-11-25
 
 A MINOR release, and it carries the work that was staged as 2.6.1 on

@@ -428,7 +428,7 @@ NAC.* 呼び出し後に DOM で実際に変化する内容。ステージ 4（�
 - [SPEC.md](../SPEC.md) -- Yujin がテストの基準とする正規コントラクト。
 - [SECURITY.md](../SECURITY.md) -- 脅威モデルとプロベナンス。
 - [COVERAGE_REPORT_2026_05_10.md](COVERAGE_REPORT_2026_05_10.md) -- ライブリファレンスレポート。
-- [LAUNCH_PLAN_2026_05_10.md](LAUNCH_PLAN_2026_05_10.md) -- このテストコーパスが構築された自律 Sumi ローンチプレイブック。
+- `docs/LAUNCH_PLAN_2026_05_10.md` -- このテストコーパスが構築された自律 Sumi ローンチプレイブック。
 
 *このドキュメントは NAC3 スペックとともに進化する。編集は `yujin.app/nac-spec/docs/NAC_TEST_MANUAL.md` への PR で提出すること。*
 

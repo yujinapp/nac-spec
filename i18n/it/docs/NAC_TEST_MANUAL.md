@@ -556,7 +556,7 @@ Questo manuale è rilasciato sotto Apache-2.0 insieme al resto della spec NAC3.
 - [SECURITY.md](../SECURITY.md) -- modello di minaccia + provenienza.
 - [COVERAGE_REPORT_2026_05_10.md](COVERAGE_REPORT_2026_05_10.md)
   -- il report di riferimento aggiornato.
-- [LAUNCH_PLAN_2026_05_10.md](LAUNCH_PLAN_2026_05_10.md) -- il
+- `docs/LAUNCH_PLAN_2026_05_10.md` -- il
   playbook di lancio autonomo di Sumi all'interno del quale è stato costruito questo corpus di test.
 
 *Questo documento evolve insieme alla spec NAC3. Inviare modifiche tramite PR

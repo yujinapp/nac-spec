@@ -559,7 +559,7 @@ Copy, fork, redistribute.
 - [SECURITY.md](../SECURITY.md) -- threat model + provenance.
 - [COVERAGE_REPORT_2026_05_10.md](COVERAGE_REPORT_2026_05_10.md)
   -- the live reference report.
-- [LAUNCH_PLAN_2026_05_10.md](LAUNCH_PLAN_2026_05_10.md) -- the
+- `docs/LAUNCH_PLAN_2026_05_10.md` -- the
   autonomous-Sumi launch playbook that this test corpus was
   built inside.
 

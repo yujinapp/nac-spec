@@ -471,7 +471,7 @@ Kopieren, forken, weitergeben.
 - [SECURITY.md](../SECURITY.md) – Bedrohungsmodell + Herkunft.
 - [COVERAGE_REPORT_2026_05_10.md](COVERAGE_REPORT_2026_05_10.md)
   – der aktuelle Referenzbericht.
-- [LAUNCH_PLAN_2026_05_10.md](LAUNCH_PLAN_2026_05_10.md) – das
+- `docs/LAUNCH_PLAN_2026_05_10.md` – das
   autonome Sumi-Launch-Playbook, in dem dieser Test-Corpus entwickelt wurde.
 
 *Dieses Dokument entwickelt sich mit der NAC3-Spec weiter. Änderungen als

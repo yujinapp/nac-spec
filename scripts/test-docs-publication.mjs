@@ -194,8 +194,17 @@ testCase('a declared family with no document refuses', 'red',
   (d) => rmSync(join(d, 'docs', FAMILIES[0] + '.md')) ||
          rmSync(join(d, 'docs', FAMILIES[0] + '.html')),
   'declared public but no such document');
-testCase('a dangling link that no longer exists refuses the stale declaration', 'red',
-  (d) => put(d, 'docs/ACCESSIBILITY.md', '# accessibility, no links any more\n'),
+/* The other direction of check 4: a declaration that outlived its
+   link. Until 2026-11-27 this case removed the links from
+   ACCESSIBILITY.md and relied on KNOWN_LINKS_TO_UNPUBLISHED having
+   an entry for the human-OK checklist. PND-126 emptied that list --
+   the eight checklist links were repaired by PUBLISHING the document
+   and the ninth by turning it into a name -- so the case had to stop
+   depending on the production list carrying anything. It plants its
+   own stale entry now, which is what it was always testing. */
+testCase('a declaration nothing links any more refuses', 'red',
+  (d) => patchGate(d, 'export const KNOWN_LINKS_TO_UNPUBLISHED = [',
+    "export const KNOWN_LINKS_TO_UNPUBLISHED = [\n  'docs/DECISIONS.md',"),
   'nothing links it any more');
 
 /* --- the filter the gate emits ------------------------------------- */

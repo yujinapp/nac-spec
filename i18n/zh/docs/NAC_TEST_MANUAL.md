@@ -428,7 +428,7 @@ NAC.* 调用后 DOM 的实际变化。与阶段 4（函数返回 ok）和阶段 
 - [SPEC.md](../SPEC.md)——Yujin 测试所依据的规范合约。
 - [SECURITY.md](../SECURITY.md)——威胁模型与来源说明。
 - [COVERAGE_REPORT_2026_05_10.md](COVERAGE_REPORT_2026_05_10.md)——实时参考报告。
-- [LAUNCH_PLAN_2026_05_10.md](LAUNCH_PLAN_2026_05_10.md)——本测试语料库所依托的 autonomous-Sumi 发布手册。
+- `docs/LAUNCH_PLAN_2026_05_10.md`——本测试语料库所依托的 autonomous-Sumi 发布手册。
 
 *本文档随 NAC3 规范持续演进。请通过 PR 提交修改，目标文件为 `yujin.app/nac-spec/docs/NAC_TEST_MANUAL.md`。*
 

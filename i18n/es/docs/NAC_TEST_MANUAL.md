@@ -563,7 +563,7 @@ Copia, haz fork, redistribuye.
 - [SECURITY.md](../SECURITY.md) -- modelo de amenazas + procedencia.
 - [COVERAGE_REPORT_2026_05_10.md](COVERAGE_REPORT_2026_05_10.md)
   -- el reporte de referencia en vivo.
-- [LAUNCH_PLAN_2026_05_10.md](LAUNCH_PLAN_2026_05_10.md) -- el
+- `docs/LAUNCH_PLAN_2026_05_10.md` -- el
   playbook de lanzamiento autónomo de Sumi dentro del cual se construyó este corpus de tests.
 
 *Este documento evoluciona junto con la spec de NAC3. Envía ediciones mediante PR

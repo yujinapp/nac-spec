@@ -75,10 +75,25 @@ const ROOT = path.resolve(__dirname, '..');
 const SURVEY = process.argv.includes('--survey');
 const EMIT = process.argv.includes('--emit-filter');
 
-/* The nine. Eight are what sitemap.xml declares (scripts/build-sitemap.mjs,
+/* The TEN. Eight are what sitemap.xml declares (scripts/build-sitemap.mjs,
    the 'doc' rows); the ninth is what SPEC.md names as the translation
-   procedure. Adding a name here PUBLISHES a document: it is the whole
-   decision, in one place, and the only producer of it. */
+   procedure; the tenth was added 2026-11-27 closing PND-126 and is in
+   the sitemap too, so the rule D-24 states -- public is what the site
+   signals a reader -- stays literally true.
+
+   WHY THE TENTH. The accessibility contract and the coverage matrix
+   are published, and both of them say the MAN column is executable as
+   docs/HUMAN_OK_CHECKLIST.md: eight locales, sixteen links, all of
+   them answering with a 301 to the landing since D-24. An
+   accessibility contract that cites a checklist nobody can open is a
+   weaker contract, and the alternative -- turning sixteen citations
+   into plain text -- repairs the link by removing the document from
+   the reader. Measured before adding it: no personal address, no
+   commercial reading, nothing internal; it is a testing checklist
+   dated 2026-05-11 and it says so in its own header.
+
+   Adding a name here PUBLISHES a document: it is the whole decision,
+   in one place, and the only producer of it. */
 export const PUBLIC_DOC_FAMILIES = [
   'ACCESSIBILITY',                 /* sitemap, 0.6 -- the accessibility contract */
   'NAC_INTEROP_MCP',               /* sitemap, 0.6 -- how MCP hosts interoperate */
@@ -89,6 +104,7 @@ export const PUBLIC_DOC_FAMILIES = [
   'COVERAGE_REPORT_2026_05_10',    /* sitemap, 0.4 -- the coverage report */
   'NAC_V22_ROADMAP',               /* sitemap, 0.4 -- the roadmap ABOUT.html points at */
   'TRANSLATION_PASS',              /* SPEC.md: "the procedure is docs/TRANSLATION_PASS.md" */
+  'HUMAN_OK_CHECKLIST',            /* sitemap, 0.4 -- cited by ACCESSIBILITY and TEST_COVERAGE_MATRIX (PND-126) */
 ];
 
 /* The suffixes a public family may publish. Explicit so a new sibling
@@ -113,20 +129,26 @@ export const FORMERLY_HAND_EXCLUDED = [
    an internal document -- refuses the push instead of shipping a
    dangling link. Tracked for repair in the pending registry. */
 export const KNOWN_LINKS_TO_UNPUBLISHED = [
-  /* the human-OK checklist, from the accessibility contract and the
-     coverage matrix -- the two public documents that cite it */
-  'docs/HUMAN_OK_CHECKLIST.md',
-  'i18n/de/docs/HUMAN_OK_CHECKLIST.md',
-  'i18n/es/docs/HUMAN_OK_CHECKLIST.md',
-  'i18n/fr/docs/HUMAN_OK_CHECKLIST.md',
-  'i18n/it/docs/HUMAN_OK_CHECKLIST.md',
-  'i18n/ja/docs/HUMAN_OK_CHECKLIST.md',
-  'i18n/pt/docs/HUMAN_OK_CHECKLIST.md',
-  'i18n/zh/docs/HUMAN_OK_CHECKLIST.md',
-  /* the May launch plan, from the testing manual in all eight locales.
-     This one is also the document that carries the owner's personal
-     address, so publishing it to repair the link is not an option. */
-  'docs/LAUNCH_PLAN_2026_05_10.md',
+  /* EMPTY since 2026-11-27, and that is the close of PND-126. The
+     nine entries this list carried were repaired in two different
+     ways, because they were two different problems:
+
+       - the human-OK checklist (eight of the nine) is now PUBLISHED,
+         as the tenth family above. The two public documents that cite
+         it keep their link, and the link resolves.
+       - the May launch plan (the ninth) is NOT published and must not
+         be: it carries the owner's personal address, which is the
+         finding that made D-24 urgent. Its sixteen citations stopped
+         being links and became the document's repository path, by
+         scripts/normalize-unpublished-links.mjs -- a re-runnable
+         producer, not thirty-two hand edits, because these manuals
+         have no generator in this repository and a hand edit is how
+         the orphaned May translations happened (D-05).
+
+     The list stays, and stays checked in both directions: a page
+     written tomorrow that links an unpublished document refuses the
+     push, and an entry here that nothing links any more also
+     refuses. Empty is a state, not an absence. */
 ];
 
 /* Free-mail address shapes. The owner's own address was published in

@@ -347,6 +347,22 @@ jobs:
         # owns, and the script is a fixed point.
         run: node scripts/test-normalize-page-ids.mjs
 
+      - name: The repair of a link to an unpublished document is a producer
+        # PND-126. D-24 made the default under docs/ DENY, and its own
+        # gate then found nine links living in pages that are STILL
+        # published and pointing at documents that stopped being: a
+        # reader clicked and landed on the home page with no
+        # explanation. Eight were repaired by PUBLISHING the human-OK
+        # checklist, which the accessibility contract and the coverage
+        # matrix both cite as the executable form of their MAN column;
+        # the ninth -- the May launch plan, which carries the owner's
+        # personal address and must not be published -- stopped being a
+        # link in sixteen files and became the document's repository
+        # path. By a script, not by hand: these manuals have no
+        # generator in this repository and a hand edit is how the
+        # orphaned May translations happened (D-05). This is its red.
+        run: node scripts/test-normalize-unpublished-links.mjs
+
       - name: Spec translation gate
         # Ran only in check:release until 2026-11-24, so CI deployed a
         # tree the local gate would have refused -- the mirror image of

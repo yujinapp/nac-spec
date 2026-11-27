@@ -38,7 +38,7 @@ Measured 2026-11-25 on the staged 2.7.0 tree, every command run.
 
 | Gate | Command | Last result |
 |---|---|---|
-| Full pre-push gate | `npm run check:release` | **41 of 42 steps green, 1 red** 2026-11-25, RE-MEASURED after D-26 -- the red is the contract signature (PND-119) and nothing else. D-26 added no step: it grew the surfaces gate from 71 to 94 checks and its red suite from 20 to 29 cases, and it moved three dated numbers (the section count of the spec, the runtime battery, the contract head), each of which a gate then checked. FOUR steps joined the chain earlier that day: two with owner decision D-24 (the docs publication gate and its red) and two with D-25 (the surface doors gate and its red). The chain is joined by `&&`, so the red HIDES everything after it: the 42 were run one by one to get this number |
+| Full pre-push gate | `npm run check:release` | **47 of 48 steps green, 1 red** 2026-11-27 (the red is the contract signature, PND-119, and nothing else; the six steps added since the 42 are the brownfield browser check of PND-135, the Leaflet demo of PND-130 -- which was not in the chain and is the lesson of PND-124 -- the red of the link normalizer of PND-126, and the two vocabulary gates of 2.8.0 with their reds). Previously **41 of 42 green** 2026-11-25, RE-MEASURED after D-26 -- the red is the contract signature (PND-119) and nothing else. D-26 added no step: it grew the surfaces gate from 71 to 94 checks and its red suite from 20 to 29 cases, and it moved three dated numbers (the section count of the spec, the runtime battery, the contract head), each of which a gate then checked. FOUR steps joined the chain earlier that day: two with owner decision D-24 (the docs publication gate and its red) and two with D-25 (the surface doors gate and its red). The chain is joined by `&&`, so the red HIDES everything after it: the 42 were run one by one to get this number |
 | Runtime suites | `npm --prefix runtime test` | **green** 2026-11-25 -- **35 suites, 1149 assertion lines, 0 failing**, plus four suites that print only their own total (150 more). The count is the PASS/RED lines the battery prints; the badge said 565 earlier, which was a stale number from a smaller surface. The 34th suite is `undrivable-gate`, added with the field it locks; the 35th is `headless-profile` (D-26), **74 assertions of which 13 are red mutations** -- each lock of SPEC 19 seen failing against a runtime mutated in memory, in a sandbox with NO document at all (the harness learned a `headless` option, because a stub that answers "no elements" is still a document and the thing under test is the absence) |
 | New suites of 2.7.0 | `test:hmac`, `test:source`, `test:frozen` | **green** -- 60 + 27 + 39 verifications, **27 mutants confirmed red** between them |
 | Global validator gate | `npm run test:validate-global` | **green** -- 56 verifications, 11 of them red cases, 7 buckets provoked by one fixture |
@@ -147,12 +147,39 @@ their red proofs, and the Urazuke documents.
    machine where several agent sessions run, so the signature is not technically
    attributable to the owner (PND-056, owner).
 5. ~~**The whole of `docs/` is served publicly**~~ -- **closed 2026-11-25** by
-   owner decision D-24 (PND-068). Only the nine documents the site itself points
-   a reader at are uploaded; the other 60, their 70 translations and the 123
-   pilot captures stopped going up, the de-published URLs 301 to the landing, and
-   the default under `docs/` is now DENY with a gate and its red. What remains of
-   this shape: the root-level names are still excluded by hand, and `scripts/` is
-   published whole.
+   owner decision D-24 (PND-068). Only the documents the site itself points a
+   reader at are uploaded; the other 60, their 70 translations and the 123 pilot
+   captures stopped going up, the de-published URLs 301 to the landing, and the
+   default under `docs/` is now DENY with a gate and its red. **TEN families
+   since 2026-11-27, not nine** (PND-126, below). What remains of this shape:
+   the root-level names are still excluded by hand, and `scripts/` is published
+   whole.
+   - **The nine links the decision left behind are repaired** (PND-126, closed
+     2026-11-27). D-24's own gate found them: nine links in pages that are STILL
+     published, pointing at documents that stopped being, so a reader clicked and
+     landed on the home page with no explanation -- better than a 404 and worse
+     than an honest sentence. They were two different problems and got two
+     different answers. **Eight** were the human-OK checklist, cited in eight
+     locales by the accessibility contract AND the coverage matrix as the
+     executable form of their MAN column: it is **published** now, the tenth
+     family, declared in `sitemap.xml` so "public is what the site signals a
+     reader" stays literally true. Measured before publishing it: no personal
+     address, no commercial reading, nothing internal. **The ninth** was the May
+     launch plan, which carries the owner's personal address and must not be
+     published: its sixteen citations (eight locales, `.md` and `.html`) stopped
+     being links and became the document's repository path. By a **producer**,
+     not by hand -- `scripts/normalize-unpublished-links.mjs`, idempotent and
+     re-runnable, with its red at `scripts/test-normalize-unpublished-links.mjs`
+     in the chain -- because these manuals have no generator in this repository
+     and a hand edit is how the orphaned May translations happened (D-05). The
+     HTML repair keeps the element's `data-nac-id` and changes its role from
+     `action` to `value`: the id inventory of a published page does not move, and
+     the attribute stops promising an agent that something opens. Measured after:
+     **10 public families, 137 files uploaded, 121 withheld, 0 of them still
+     linked**, and the rewriter reports nothing to do on a second pass. Its red
+     found one real defect before the script was believed: a `../../../` that
+     climbed out of the repository was being clamped at the root, so a link this
+     tree does not own would have been rewritten.
 6. **The benchmark numbers have not been re-run** on the current release, and the
    landing says so out loud (PND-040).
 7. **Nothing, where this list used to name the browser gates.** They DO run in

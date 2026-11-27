@@ -469,7 +469,7 @@ Copiez, forkez, redistribuez.
 - [SECURITY.md](../SECURITY.md) -- modèle de menace + provenance.
 - [COVERAGE_REPORT_2026_05_10.md](COVERAGE_REPORT_2026_05_10.md)
   -- le rapport de référence en vigueur.
-- [LAUNCH_PLAN_2026_05_10.md](LAUNCH_PLAN_2026_05_10.md) -- le
+- `docs/LAUNCH_PLAN_2026_05_10.md` -- le
   playbook de lancement autonome de Sumi dans lequel ce corpus de tests a été
   élaboré.
 

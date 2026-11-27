@@ -118,6 +118,12 @@ const PAGES = [
   ['doc', 'docs/RFC_V24-04.html', 'monthly', '0.5'],
   ['doc', 'docs/COVERAGE_REPORT_2026_05_10.html', 'monthly', '0.4'],
   ['doc', 'docs/NAC_V22_ROADMAP.html', 'monthly', '0.4'],
+  /* 2026-11-27, PND-126: published because the accessibility contract
+     and the coverage matrix -- both in this list -- cite it as the
+     executable form of their MAN column, in eight locales, and until
+     today every one of those citations answered with a 301 to the
+     landing. */
+  ['doc', 'docs/HUMAN_OK_CHECKLIST.html', 'monthly', '0.4'],
 ];
 
 /** Last commit date (YYYY-MM-DD) that touched a path, straight from git. */

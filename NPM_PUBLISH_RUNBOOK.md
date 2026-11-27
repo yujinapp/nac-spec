@@ -3,6 +3,70 @@
 **Status:** ready to publish. Tarball already validated via `npm pack --dry-run`.
 **Last updated:** 2026-05-20
 
+> **The body of this runbook is from May and still says 2.3.0 everywhere.** It was
+> written for one publication and never re-generalised. The commands are still the
+> right ones; the version numbers in them are not. Read the section immediately
+> below first --- it is current, and it is the part that would otherwise be
+> forgotten. (Last publication: **2.8.0**, 2026-11-27 17:22:55 UTC, `latest`.)
+
+---
+
+## 0. QUEUED FOR THE NEXT VERSION CUT -- do these BEFORE `npm publish`
+
+Two edits to `runtime/package.json` are **ready and deliberately not applied**.
+Both live inside the published tarball, so applying them early would make the
+working tree differ from the published package in a file that ships, and
+`verify-npm-publication.mjs` **without** `--witness-release` would then report a
+difference that is not a defect. They ride the next version bump, in the same
+commit that moves `js/nac.js`.
+
+**(a) The npm showcase --- PND-088.** The published page still carries the
+description and the 10 keywords from May, and the one word missing is the public
+name itself: `nac-spec`. GitHub's 20 keywords and its description were measured
+and agreed on 2026-11-07 and are better. The window went by unused at the 2.8.0
+publish on 2026-11-27, which is the second release it has missed, because nothing
+in the chain can see it: npm serves the manifest from INSIDE the tarball, so the
+page cannot be edited without publishing.
+
+* description -> `a few HTML attributes that let AI agents, voice runners, RPA
+  bots and screen readers drive any web UI by name instead of by CSS selector`
+* keywords -> the 20 of the GitHub showcase, which are: `nac-spec`, `nac3`,
+  `nac`, `native-agent-contract`, `agent-protocol`, `ai-agents`, `agentic-ai`,
+  `browser-automation`, `web-automation`, `ui-automation`, `rpa`, `voice-ui`,
+  `screen-reader`, `a11y`, `accessibility`, `semantic-html`, `html-attributes`,
+  `ui-contract`, `specification`, `yujin`
+
+**(b) The post-publish retry window --- a lock that goes red on normal work.**
+`postpublish` runs
+`verify-npm-publication.mjs --mode post-publish --retries 8 --retry-delay 5000`,
+which gives up after **40 seconds**. npm now processes a publication
+asynchronously and says so in its own output ("Your package is being processed
+and may take a few minutes to become available"). On 2026-11-27 the publish
+succeeded and the `postpublish` exited 1 anyway, reporting "the registry does not
+publish @nac3/runtime@2.8.0" --- a false red, and exactly what the header of that
+same script warns about: a lock that goes red on normal work gets switched off
+within a week. Widen the window to cover minutes, not seconds (`--retries 40
+--retry-delay 15000` is ten minutes), and keep the distinction between "the
+registry does not serve it yet" and "the registry serves something else".
+
+**Nothing in the chain enforces either of these** --- that is the honest state.
+Both are registered as pending items and both are listed here, and that is the
+whole mechanism.
+
+## 0.1 AFTER the publish succeeds: tag the release commit
+
+The runbook already says this at the bottom and it had stopped happening: of the
+five versions published since May, **only 2.8.0 has a tag**. A published version
+with no tag cannot be located in the history by anyone who starts from npm.
+
+```bash
+# The tag goes on the RELEASE COMMIT -- the tree that was really published --
+# which is the one verify-npm-publication resolves as its witness, NOT main's HEAD:
+node scripts/verify-npm-publication.mjs --mode release --witness-release   # prints it
+git tag -a v<version> <release-commit> -m "..."
+git push origin v<version>
+```
+
 ---
 
 ## Pre-flight (do once)

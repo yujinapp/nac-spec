@@ -1,7 +1,7 @@
 {
   "runner": "run-demo-v26-leaflet-plugin.mjs",
   "rfc": "V26-01",
-  "run_at": "2026-11-27T15:57:52.915Z",
+  "run_at": "2026-11-27T16:14:01.780Z",
   "runtime_version": "2.8.0",
   "spec_version": "2.8",
   "third_party": {

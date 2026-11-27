@@ -187,7 +187,7 @@ footer .wrap>p{max-width:76ch}
   <p><strong>Verified</strong> is what was run on one machine on 2026-11-14, with its output: the
   runtime battery (15 suites, 453 PASS, 0 FAIL), the whole pre-push gate
   <code>npm run check:release</code> (exit 0, 14 scripts), the five locks that need a browser, the
-  Leaflet demo runner (37 of 37), and the orphan suites that do run. Each card carries the count its
+  Leaflet demo runner (38 of 38), and the orphan suites that do run. Each card carries the count its
   suite returned that day.</p>
   <p><strong>Believed</strong> is the <strong>Python</strong> examples: they were written for this
   manual, they do <em>not</em> live in the repository and <em>no</em> test in this tree exercises
@@ -2358,7 +2358,7 @@ for d in page.evaluate("() =&gt; NAC.plugins()"):
 print(page.evaluate("() =&gt; NAC.apiHandles()"))</code></pre></div>
 </div>
 <div class="cmd"><span class="cl">Test</span><code>cd runtime &amp;&amp; node ./test/stage13-plugin-hooks.mjs</code><span class="cr">67 PASS · measured 2026-11-14</span></div>
-<div class="cmd warn"><span class="cl">Against a real library</span><code>node scripts/run-demo-v26-leaflet-plugin.mjs</code><span class="cr">37/37 · measured 2026-11-14 · <strong>needs network</strong> (Leaflet 1.9.4) · CI does not call it</span></div>
+<div class="cmd warn"><span class="cl">Against a real library</span><code>node scripts/run-demo-v26-leaflet-plugin.mjs</code><span class="cr">38/38 · re-measured 2026-11-27, ten runs in a row · <strong>needs network for the library</strong> (Leaflet 1.9.4 from unpkg; the tiles are served by the runner) · in the chain since PND-130</span></div>
 <p style="font-size:13.6px;color:var(--ct2)">That last one is the only runner that <strong>serves the
 repository itself</strong> and needs nothing started first, and the only one that drives a
 third-party library this project does not control. That is why it declares it needs network instead
@@ -2571,7 +2571,7 @@ page.evaluate("""() =&gt; NAC.expect('acme.map',
       Math.abs(a[1]-b[1]) &lt; 0.01 })""")</code></pre></div>
 </div>
 <div class="cmd warn"><span class="cl">Test</span><code>node scripts/run-pilot-v25-04-expect-diff.mjs</code><span class="cr">Playwright · <strong>outside CI</strong></span></div>
-<div class="cmd warn"><span class="cl">And <code>expect</code> also in</span><code>node scripts/run-demo-v26-leaflet-plugin.mjs</code><span class="cr">37/37 · measured 2026-11-14</span></div>
+<div class="cmd warn"><span class="cl">And <code>expect</code> also in</span><code>node scripts/run-demo-v26-leaflet-plugin.mjs</code><span class="cr">38/38 · re-measured 2026-11-27</span></div>
 </section>
 
 <div class="divider"><span class="ln"></span><span class="kanji">面</span><span class="ln"></span></div>
@@ -3252,7 +3252,7 @@ what they are and the landing links them; no console errors and no unexpected 40
 evidence under <code>evidence/</code>; running them is manual.</p>
 <div class="tw"><table>
 <tr><th style="width:44%">Command</th><th>What it exercises</th></tr>
-<tr><td><code>node scripts/run-demo-v26-leaflet-plugin.mjs</code></td><td><strong>37 of 37, measured
+<tr><td><code>node scripts/run-demo-v26-leaflet-plugin.mjs</code></td><td><strong>38 of 38, measured
 2026-11-14.</strong> The only one that <strong>serves the repository itself</strong> and needs nothing
 started first, and the only one that drives a real third-party library (Leaflet 1.9.4).
 <strong>It needs network</strong>, and it declares that instead of reporting a green it did not
@@ -3410,7 +3410,7 @@ map, rich text, breadcrumb, carousel, timeline, window, discovery)</td>
   battery (15 suites, 453 PASS, 0 FAIL) and each suite individually with its count; the five orphan
   suites (four pass, <code>stage3-backend</code> does not start because of a path that only exists on
   the author's machine); <code>npm run check:release</code> at exit 0; the twenty-three lock scripts
-  one by one; the five browser locks; the Leaflet runner at 37 of 37; the 20 roles, 48 attributes and
+  one by one; the five browser locks; the Leaflet runner at 38 of 38; the 20 roles, 48 attributes and
   89 events read from <code>api/latest/contract.json</code>; the 23 version slots agreeing on 2.6.0;
   the 299 units and 85 sections across the nine locales; the 23 of 23 published files identical to
   the tree; the 57 references to 21 missing targets of the link lock; the exact asymmetry between CI

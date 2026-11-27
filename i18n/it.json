@@ -135,7 +135,7 @@
   "surf.s1.h": "Griglie virtualizzate",
   "surf.s1.p": "La riga 4000 di un elenco di diecimila non è nel DOM, quindi nessun nome può risolverla. Il protocollo risponde «esiste e non è disegnata» con un codice diverso da «quella riga non esiste», perché un agente deve distinguere scorri-e-riprova da fermati. Ricevuta: 29 asserzioni su 29.",
   "surf.s2.h": "Canvas di mappa",
-  "surf.s2.p": "I controlli sono DOM ordinario, le tessere sono sempre immagini, e i marcatori sono DOM in Leaflet e pixel in Mapbox. La vista si imposta con una coordinata e uno zoom dichiarati in gradi, e lo spostamento è confermato dall'evento proprio della libreria. Ricevuta: 37 su 37 contro Leaflet 1.9.4, che non controlliamo.",
+  "surf.s2.p": "I controlli sono DOM ordinario, le tessere sono sempre immagini, e i marcatori sono DOM in Leaflet e pixel in Mapbox. La vista si imposta con una coordinata e uno zoom dichiarati in gradi, e lo spostamento è confermato dall'evento proprio della libreria. Ricevuta: 38 su 38 contro Leaflet 1.9.4, che non controlliamo.",
   "surf.s3.h": "Video e audio",
   "surf.s3.p": "Un lettore raggiungibile via script entra, perché un elemento multimediale è un'API. La barra di controlli propria del browser resta fuori, e abbiamo misurato che non espone alcun nodo invece di affermarlo. Un istante viaggia come argomento in secondi, confermato dall'evento seeked del lettore stesso. Ricevuta: 25 su 25.",
   "surf.s4.h": "Solo voce, senza pagina",

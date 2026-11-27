@@ -134,7 +134,7 @@
   "surf.s1.h": "Grilles virtualisées",
   "surf.s1.p": "La ligne 4000 d'une liste de dix mille n'est pas dans le DOM, donc aucun nom ne peut la résoudre. Le protocole répond « elle existe et n'est pas dessinée » avec un code différent de « cette ligne n'existe pas », parce qu'un agent doit distinguer défiler-et-réessayer de s'arrêter. Reçu : 29 assertions sur 29.",
   "surf.s2.h": "Canvas de carte",
-  "surf.s2.p": "Les contrôles sont du DOM ordinaire, les tuiles sont toujours des images, et les marqueurs sont du DOM dans Leaflet et des pixels dans Mapbox. La vue se règle avec une coordonnée et un zoom déclarés en degrés, et le déplacement est confirmé par l'événement propre de la bibliothèque. Reçu : 37 sur 37 contre Leaflet 1.9.4, que nous ne contrôlons pas.",
+  "surf.s2.p": "Les contrôles sont du DOM ordinaire, les tuiles sont toujours des images, et les marqueurs sont du DOM dans Leaflet et des pixels dans Mapbox. La vue se règle avec une coordonnée et un zoom déclarés en degrés, et le déplacement est confirmé par l'événement propre de la bibliothèque. Reçu : 38 sur 38 contre Leaflet 1.9.4, que nous ne contrôlons pas.",
   "surf.s3.h": "Vidéo et audio",
   "surf.s3.p": "Un lecteur joignable par script entre, parce qu'un élément média est une API. La barre de contrôles propre du navigateur reste dehors, et nous avons mesuré qu'elle n'expose aucun nœud au lieu de l'affirmer. Un instant voyage comme un argument en secondes, confirmé par l'événement seeked du lecteur lui-même. Reçu : 25 sur 25.",
   "surf.s4.h": "Voix seule, sans page",

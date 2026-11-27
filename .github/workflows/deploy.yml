@@ -484,6 +484,21 @@ jobs:
         # clicked, each confirming with the event its own role declares.
         run: node e2e/brownfield-adoption-check.mjs
 
+      - name: The plugin contract against a library we do not control
+        # PND-130. The only receipt this project has against a real
+        # third-party library was the one NOBODY RAN: 2 green runs of 8
+        # on 2026-11-25, and nothing noticed because a demo was not in
+        # the chain -- which is the lesson of PND-124, applied here.
+        #
+        # It is reproducible on demand now (ten runs in a row, 38/38)
+        # and it no longer depends on a public tile service: the runner
+        # serves every tile from a 1x1 PNG of its own. It DOES need the
+        # network for Leaflet itself, from unpkg with a pinned SRI
+        # hash, and that is deliberate -- a local copy of the library
+        # would be a different claim than "the contract works against
+        # a library this project does not control".
+        run: node scripts/run-demo-v26-leaflet-plugin.mjs
+
       - name: The published install snippet actually works
         run: node e2e/snippet-install-check.mjs
 

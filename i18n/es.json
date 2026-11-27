@@ -129,7 +129,7 @@
   "surf.s1.h": "Grillas virtualizadas",
   "surf.s1.p": "La fila 4000 de una lista de diez mil no está en el DOM, así que ningún nombre puede resolverla. El protocolo contesta «existe y no está pintada» con un código distinto de «no hay tal fila», porque un agente tiene que distinguir desplazarse-y-reintentar de detenerse. Recibo: 29 de 29 aserciones.",
   "surf.s2.h": "Lienzos de mapa",
-  "surf.s2.p": "Los controles son DOM común, las teselas son siempre imágenes, y los marcadores son DOM en Leaflet y píxeles en Mapbox. La vista se fija con una coordenada y un zoom declarados en grados, y el movimiento lo confirma el evento propio de la librería. Recibo: 37 de 37 contra Leaflet 1.9.4, que no controlamos.",
+  "surf.s2.p": "Los controles son DOM común, las teselas son siempre imágenes, y los marcadores son DOM en Leaflet y píxeles en Mapbox. La vista se fija con una coordenada y un zoom declarados en grados, y el movimiento lo confirma el evento propio de la librería. Recibo: 38 de 38 contra Leaflet 1.9.4, que no controlamos.",
   "surf.s3.h": "Video y audio",
   "surf.s3.p": "Un reproductor al que se llega por script entra, porque un elemento de medios es una API. La barra de controles propia del navegador queda fuera, y medimos que expone cero nodos en vez de afirmarlo. Un instante viaja como un argumento en segundos, confirmado por el evento seeked del propio reproductor. Recibo: 25 de 25.",
   "surf.s4.h": "Sólo voz, sin página",

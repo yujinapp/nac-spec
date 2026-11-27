@@ -71,7 +71,7 @@
 > proofs among them included; the level-3 case is driven through a real browser;
 > and the surface doors carry four reference plugins -- `demos/v27-virtual-grid/`
 > (29/29), `demos/v27-media-player/` (25/25), `demos/v26-leaflet-plugin/`
-> (37/37 against a Leaflet this project does not control) and
+> (38/38 against a Leaflet this project does not control) and
 > `demos/v27-headless-voice/` (35/35 in a process with no `document` and no
 > `window` at all). Not yet published to npm and not yet signed: the contract
 > index needs the owner's offline key.

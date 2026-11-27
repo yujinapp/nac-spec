@@ -187,7 +187,7 @@ footer .wrap>p{max-width:76ch}
   <p><strong>Verificado</strong> es lo que se corrió en esta máquina el 2026-11-14 y volvió con su
   salida: la batería del runtime (453 PASS, 0 FAIL, 15 suites), la compuerta completa
   <code>npm run check:release</code> (salida 0, 14 scripts), los cinco candados que necesitan
-  navegador, el ejecutor del demo de Leaflet (37 de 37) y las suites huérfanas que sí corren.
+  navegador, el ejecutor del demo de Leaflet (38 de 38) y las suites huérfanas que sí corren.
   Cada ficha lleva el conteo que devolvió su suite ese día.</p>
   <p><strong>Creído</strong> son los ejemplos de <strong>Python</strong>: los escribí para este manual,
   <em>no</em> viven en el repositorio y <em>ninguna</em> prueba de este árbol los ejercita. No hay un
@@ -2355,7 +2355,7 @@ for d in page.evaluate("() =&gt; NAC.plugins()"):
 print(page.evaluate("() =&gt; NAC.apiHandles()"))</code></pre></div>
 </div>
 <div class="cmd"><span class="cl">Prueba</span><code>cd runtime &amp;&amp; node ./test/stage13-plugin-hooks.mjs</code><span class="cr">67 PASS · medido 2026-11-14</span></div>
-<div class="cmd warn"><span class="cl">Contra una biblioteca real</span><code>node scripts/run-demo-v26-leaflet-plugin.mjs</code><span class="cr">37/37 · medido 2026-11-14 · <strong>necesita red</strong> (Leaflet 1.9.4) · CI no lo llama</span></div>
+<div class="cmd warn"><span class="cl">Contra una biblioteca real</span><code>node scripts/run-demo-v26-leaflet-plugin.mjs</code><span class="cr">38/38 · re-medido 2026-11-27, diez corridas seguidas · <strong>necesita red para la biblioteca</strong> (Leaflet 1.9.4 desde unpkg; las teselas las sirve el ejecutor) · en la cadena desde PND-130</span></div>
 <p style="font-size:13.6px;color:var(--ct2)">Ese último es el único ejecutor que
 <strong>sirve el repositorio él mismo</strong> y no necesita que nadie levante un servidor antes, y el
 único que maneja una biblioteca de terceros que este proyecto no controla. Por eso declara que
@@ -2571,7 +2571,7 @@ page.evaluate("""() =&gt; NAC.expect('acme.map',
       Math.abs(a[1]-b[1]) &lt; 0.01 })""")</code></pre></div>
 </div>
 <div class="cmd warn"><span class="cl">Prueba</span><code>node scripts/run-pilot-v25-04-expect-diff.mjs</code><span class="cr">Playwright · <strong>fuera de CI</strong></span></div>
-<div class="cmd warn"><span class="cl">Y <code>expect</code> también en</span><code>node scripts/run-demo-v26-leaflet-plugin.mjs</code><span class="cr">37/37 · medido 2026-11-14</span></div>
+<div class="cmd warn"><span class="cl">Y <code>expect</code> también en</span><code>node scripts/run-demo-v26-leaflet-plugin.mjs</code><span class="cr">38/38 · re-medido 2026-11-27</span></div>
 </section>
 
 <h3 class="grp">G · Datos, migración progresiva e interoperación</h3>
@@ -3255,7 +3255,7 @@ qué son y la portada las enlaza; sin errores de consola ni 404 inesperados.</td
 evidencia fechada bajo <code>evidence/</code>; su ejecución es manual.</p>
 <div class="tw"><table>
 <tr><th style="width:44%">Comando</th><th>Qué ejercita</th></tr>
-<tr><td><code>node scripts/run-demo-v26-leaflet-plugin.mjs</code></td><td><strong>37 de 37, medido
+<tr><td><code>node scripts/run-demo-v26-leaflet-plugin.mjs</code></td><td><strong>38 de 38, medido
 2026-11-14.</strong> El único que <strong>sirve el repositorio él mismo</strong> y no necesita que
 levantes nada antes, y el único que maneja una biblioteca de terceros real (Leaflet 1.9.4).
 <strong>Necesita red</strong>, y lo declara en vez de reportar un verde que no midió.</td></tr>
@@ -3414,7 +3414,7 @@ calendario, gráfico, mapa, texto rico, miga, carrusel, línea de tiempo, ventan
   del runtime (15 suites, 453 PASS, 0 FAIL) y cada suite de a una con su conteo; las cinco suites
   huérfanas (cuatro pasan, <code>stage3-backend</code> no arranca por una ruta que sólo existe en la
   máquina del autor); <code>npm run check:release</code> con salida 0; los veintitrés scripts de
-  candado de a uno; los cinco candados de navegador; el ejecutor de Leaflet con 37 de 37; los 20
+  candado de a uno; los cinco candados de navegador; el ejecutor de Leaflet con 38 de 38; los 20
   roles, 48 atributos y 89 eventos leídos de <code>api/latest/contract.json</code>; los 23 huecos de
   versión coincidiendo en 2.6.0; las 299 unidades y 85 secciones en los nueve idiomas; los 23 de 23
   archivos publicados idénticos al árbol; las 57 referencias a 21 destinos faltantes del candado de

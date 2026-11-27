@@ -137,6 +137,41 @@ async function main() {
     if (/^https?:\/\/(?!127\.0\.0\.1)/.test(u)) externalFailures.push('requestfailed ' + u);
   });
 
+  /* THE TILES, SERVED BY THIS RUNNER (PND-130).
+
+     Measured 2026-11-25: 8 runs, 2 green. Re-measured 2026-11-27: 8
+     runs, 5 green, and every red run was the same three E-5
+     assertions. The tiles were one of the two candidate causes, and
+     the measurement corrected the diagnosis the item carried: this
+     machine DOES have a network -- unpkg answers, the library under
+     test really loads -- and it is tile.openstreetmap.org that fails,
+     16 requests a run. Nothing here asserts a tile, so they were
+     noise in the evidence and a difference between one run and the
+     next.
+
+     Answered the way the item's third acceptance allows -- "either
+     the tree serves them, or the demo declares it needs a network":
+     the runner fulfils every tile request with a 1x1 PNG it carries
+     in these bytes. The PUBLISHED page keeps the real tile layer,
+     because that page is what an adopter copies and a real map is
+     the point. What the runner stops doing is depending on a public
+     tile service to produce a receipt.
+
+     Leaflet itself is still fetched from unpkg with a pinned SRI
+     hash, and THAT is declared rather than stubbed: the whole claim
+     of this demo is that the contract works against a library this
+     project does not control, and a local copy of it would be a
+     different claim. So this demo needs a network for the library and
+     not for the map, and docs/STATUS.md says so. */
+  const TILE_PNG = Buffer.from(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFAAH/q842iQAAAABJRU5ErkJggg==',
+    'base64');
+  let tilesServed = 0;
+  await page.route(/tile\.openstreetmap\.org/, async (route) => {
+    tilesServed++;
+    await route.fulfill({ status: 200, contentType: 'image/png', body: TILE_PNG });
+  });
+
   const DEMO_URL = BASE + '/demos/v26-leaflet-plugin/index.html';
   await page.goto(DEMO_URL, { waitUntil: 'load', timeout: 30000 });
 
@@ -151,6 +186,57 @@ async function main() {
     await browser.close(); server.close();
     process.exit(2);
   }
+
+  /* THE RUNNER'S OWN QUIESCENCE WAIT (PND-130, 2026-11-27).
+
+     Installed here and not in the demo page on purpose: the page is
+     what an adopter copies, and this is a property of DRIVING a
+     library that animates, not of the contract being demonstrated.
+
+     WHAT IT IS FOR, measured rather than reasoned. Leaflet drops a
+     setView issued while it is animating a zoom -- and it drops it
+     SILENTLY, reporting success: _tryAnimatedZoom() opens with
+     `if (this._animatingZoom) { return true; }`, and setView treats
+     that true as "moved" and returns. Instrumented on this tree on
+     2026-11-27: at the start of E-5 the map had _animatingZoom true,
+     left by the zoom_in of the previous step -- which NAC.expect
+     confirms as soon as the zoom VALUE matches, because the library
+     sets the value early and keeps animating -- the setView did
+     nothing, no exception was raised, and the three E-5 assertions
+     read the viewport the previous step had left. That is the whole
+     of PND-130: 2 green runs of 8 on 2026-11-25, 5 of 8 on
+     2026-11-27, and the split moved with how fast the tiles failed.
+
+     It waits for the library to go QUIET -- no move or zoom event for
+     `quietMs` -- rather than reading _animatingZoom, because a test
+     that reads a private field of its subject breaks on the
+     subject's next patch release and tells nobody why. Public events
+     only, with a ceiling, so a library that never settles fails the
+     step instead of hanging it. */
+  await page.evaluate(() => {
+    window.__settle = function (quietMs, ceilingMs) {
+      const map = window.__demo.map;
+      const quiet = quietMs || 150;
+      const ceiling = ceilingMs || 3000;
+      const names = ['movestart', 'move', 'moveend', 'zoomstart', 'zoom', 'zoomend'];
+      return new Promise((resolve) => {
+        let settled = false;
+        let timer = null;
+        const bump = () => { clearTimeout(timer); timer = setTimeout(() => done('quiet'), quiet); };
+        const done = (how) => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          clearTimeout(hard);
+          names.forEach((n) => map.off(n, bump));
+          resolve(how);
+        };
+        const hard = setTimeout(() => done('ceiling'), ceiling);
+        names.forEach((n) => map.on(n, bump));
+        timer = setTimeout(() => done('quiet'), quiet);
+      });
+    };
+  });
 
   /* Leaflet itself answered -- the library under test is really here. */
   const leafletVersion = await page.evaluate(() => (window.L && window.L.version) || null);
@@ -307,7 +393,13 @@ async function main() {
     await window.NAC.call('leaflet.map', 'view.zoom_in');
     const got = await window.NAC.expect('leaflet.map', 'view.zoom', before + 1,
       { timeout_ms: 4000, comparator: (cur, want) => Math.abs(cur - want) < 0.01 });
-    return { before, got };
+    /* And then let the library finish. NAC.expect answered as soon as
+       the zoom VALUE matched, which is correct -- that IS the effect
+       it was asked to confirm -- and Leaflet sets the value early and
+       keeps animating. Leaving the animation in flight is what made
+       the next step unreliable (PND-130). */
+    const settled = await window.__settle();
+    return { before, got, settled };
   });
   assert('NAC.expect confirms the EFFECT on the real map, by tolerance',
     expectProof.got === expectProof.before + 1, expectProof);
@@ -318,31 +410,85 @@ async function main() {
   /* Put Santiago out of the viewport so its row unmounts: the exact
      lifecycle of a virtualised grid row, produced by the real map. */
   const rowGone = await page.evaluate(async () => {
-    /* WAIT FOR THE EVENT, do not sleep for it. This step used to
-       setView and sleep 600 ms, and on 2026-11-25 it was measured
-       failing on two different commits in a row: Leaflet fires
-       'moveend' from inside a requestAnimationFrame callback, a
-       headless browser throttles rAF when the page is not in the
-       foreground, and renderRows -- which is wired to 'moveend' --
-       had simply not run yet. The row was still the one the previous
-       pan had painted, so the assertion read a stale DOM and the three
-       E-5 cases that depend on it went red together. A test that
-       sleeps for an event measures the machine's mood; this one waits
-       for the event and keeps a ceiling so a real failure still
-       fails. */
+    /* WAIT FOR THIS MOVE'S EVENT, not for the next one that happens
+       to arrive (PND-130).
+
+       The history of this step is worth keeping, because the first
+       correction was right and insufficient. Originally it setView'd
+       and slept 600 ms: Leaflet fires 'moveend' from inside a
+       requestAnimationFrame callback, a headless browser throttles
+       rAF, renderRows -- wired to 'moveend' -- had not run yet, and
+       the assertion read a stale DOM. That was replaced on 2026-11-25
+       by map.once('moveend'), which fixed the sleep and left a race:
+       `once` takes the FIRST moveend to arrive, and the previous step
+       of this demo zooms the map. A zoom that is still animating ends
+       with its own moveend, `once` consumed THAT one, and the step
+       resolved before this setView had moved anything -- so the row
+       for Santiago was still painted and the same three assertions
+       went red. Measured 2026-11-27 over 8 runs: 5 green, 3 red, and
+       in every red run `rows` was 1 and the one row was `scl`, which
+       is the viewport the step was supposed to have left.
+
+       So the wait is for the event WHOSE CENTRE IS THE TARGET.
+       renderRows is registered on 'moveend' before this listener, so
+       by the time this one runs the rows have been re-rendered for
+       the same bounds. The 4 s ceiling stays: a real failure has to
+       still fail, and it does -- the assertion below reads the DOM
+       either way. */
     const map = window.__demo.map;
-    await new Promise((resolve) => {
+    const TARGET = { lat: -34.6037, lng: -58.3816 };
+    /* Wait for the library to be quiet BEFORE touching it: an
+       animation in flight swallows the move below without saying so. */
+    const quiet = await window.__settle();
+    const arrived = await new Promise((resolve) => {
       let done = false;
-      const finish = () => { if (!done) { done = true; resolve(); } };
-      map.once('moveend', () => setTimeout(finish, 0));
-      setTimeout(finish, 4000);
-      map.setView([-34.6037, -58.3816], 12);
+      const finish = (how) => {
+        if (done) return;
+        done = true;
+        map.off('moveend', onMove);
+        resolve(how);
+      };
+      const onMove = () => {
+        const c = map.getCenter();
+        if (Math.abs(c.lat - TARGET.lat) < 0.01 && Math.abs(c.lng - TARGET.lng) < 0.01) {
+          /* One turn of the event loop, so any other 'moveend'
+             listener registered after this one has also run. */
+          setTimeout(() => finish('moveend'), 0);
+        }
+      };
+      map.on('moveend', onMove);
+      setTimeout(() => finish('ceiling'), 4000);
+      /* animate:false, so the move is THIS step's and not an
+         animation's: with animation on, 'moveend' arrives at the end
+         of a transition that renderRows and the assertions then have
+         to race. map.stop() was tried here first and is NOT the
+         answer -- it cancels a pan but leaves _animatingZoom set, so
+         the move was still dropped, ten runs out of ten. What fixes
+         it is the __settle() above, which waits for the animation to
+         END instead of trying to cancel it. */
+      map.setView([TARGET.lat, TARGET.lng], 12, { animate: false });
     });
+    const c = map.getCenter();
     return {
       painted: !!document.querySelector('[data-marker-row="scl"]'),
       rows: document.querySelectorAll('[data-marker-row]').length,
+      /* Reported so a red run says WHICH of the two things failed: the
+         protocol claim, or the move that was supposed to set it up.
+         Until today every red run blamed the protocol. */
+      quiet,
+      arrived,
+      centre: { lat: Math.round(c.lat * 1000) / 1000, lng: Math.round(c.lng * 1000) / 1000 },
     };
   });
+
+  /* The precondition of the three assertions below, asserted instead
+     of assumed. Until 2026-11-27 a failed wait was reported as a
+     failure of the protocol: the three E-5 lines went red and said
+     nothing about the map never having moved. */
+  assert('the map really moved: this step own move, not an animation left running',
+    rowGone.arrived === 'moveend'
+      && Math.abs(rowGone.centre.lat - (-34.604)) < 0.01
+      && Math.abs(rowGone.centre.lng - (-58.382)) < 0.01, rowGone);
   assert('the row for a city outside the viewport is not painted',
     rowGone.painted === false, rowGone);
 
@@ -362,11 +508,11 @@ async function main() {
     const h = window.NAC.subscribe('leaflet.map', 'markers.row.scl.changed', (s) => seen.push(s));
     /* Now bring Santiago back into view: the row MOUNTS, inside the
        container the subscription is observing. */
-    window.__demo.map.setView([-34.2, -64.0], 5);
+    window.__demo.map.setView([-34.2, -64.0], 5, { animate: false });
     await new Promise((r) => setTimeout(r, 1200));
     const afterMount = seen.slice();
     /* And move again, so the mounted row's value changes. */
-    window.__demo.map.setView([-33.9, -67.0], 5);
+    window.__demo.map.setView([-33.9, -67.0], 5, { animate: false });
     await new Promise((r) => setTimeout(r, 1200));
     window.NAC.unsubscribe(h);
     return {
@@ -427,6 +573,10 @@ async function main() {
 
   assert('zero console errors from the page or the contract',
     consoleErrors.length === 0, consoleErrors.slice(0, 5));
+  /* Printed on EVERY run, not only when something failed: the number
+     of tiles this runner served is what makes "the tiles are not a
+     variable of this receipt" a measurement instead of a claim. */
+  log('NOTE  ' + tilesServed + ' tile request(s) served by this runner from its own 1x1 PNG');
   if (externalFailures.length) {
     log('NOTE  ' + externalFailures.length + ' external resource failure(s) (tiles / CDN), not asserted: ' +
       JSON.stringify(externalFailures.slice(0, 3)));

@@ -134,7 +134,7 @@
   "surf.s1.h": "Virtualisierte Tabellen",
   "surf.s1.p": "Zeile 4000 einer Liste mit zehntausend Zeilen steht nicht im DOM, also kann kein Name sie auflösen. Das Protokoll antwortet „sie existiert und ist nicht gezeichnet“ mit einem anderen Code als „diese Zeile gibt es nicht“, denn ein Agent muss scrollen-und-nochmal von aufhören unterscheiden. Beleg: 29 von 29 Prüfungen.",
   "surf.s2.h": "Karten-Canvas",
-  "surf.s2.p": "Die Bedienelemente sind gewöhnliches DOM, die Kacheln sind immer Bilder, und die Marker sind DOM in Leaflet und Pixel in Mapbox. Die Ansicht wird mit einer Koordinate und einem Zoom in Grad gesetzt, und die Bewegung bestätigt das eigene Ereignis der Bibliothek. Beleg: 37 von 37 gegen Leaflet 1.9.4, das wir nicht kontrollieren.",
+  "surf.s2.p": "Die Bedienelemente sind gewöhnliches DOM, die Kacheln sind immer Bilder, und die Marker sind DOM in Leaflet und Pixel in Mapbox. Die Ansicht wird mit einer Koordinate und einem Zoom in Grad gesetzt, und die Bewegung bestätigt das eigene Ereignis der Bibliothek. Beleg: 38 von 38 gegen Leaflet 1.9.4, das wir nicht kontrollieren.",
   "surf.s3.h": "Video und Audio",
   "surf.s3.p": "Ein per Skript erreichbarer Player kommt herein, denn ein Medienelement ist eine API. Die eigene Steuerleiste des Browsers bleibt draußen, und wir haben gemessen, dass sie null Knoten bereitstellt, statt es zu behaupten. Ein Zeitpunkt reist als Argument in Sekunden und wird vom seeked-Ereignis des Players selbst bestätigt. Beleg: 25 von 25.",
   "surf.s4.h": "Nur Stimme, ohne Seite",

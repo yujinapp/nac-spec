@@ -130,7 +130,7 @@
   "surf.s1.h": "Virtualised grids",
   "surf.s1.p": "Row 4000 of a ten thousand row list is not in the DOM, so no name can resolve to it. The protocol answers “it exists and is not painted” with a different code from “there is no such row”, because an agent has to tell scroll-and-retry from stop. Receipt: 29 of 29 assertions.",
   "surf.s2.h": "Map canvases",
-  "surf.s2.p": "The controls are ordinary DOM, the tiles are always images, and the markers are DOM in Leaflet and pixels in Mapbox. A view is set with a coordinate and a zoom declared in degrees, and the move is confirmed by the library's own event. Receipt: 37 of 37 against Leaflet 1.9.4, which we do not control.",
+  "surf.s2.p": "The controls are ordinary DOM, the tiles are always images, and the markers are DOM in Leaflet and pixels in Mapbox. A view is set with a coordinate and a zoom declared in degrees, and the move is confirmed by the library's own event. Receipt: 38 of 38 against Leaflet 1.9.4, which we do not control.",
   "surf.s3.h": "Video and audio",
   "surf.s3.p": "A player reachable by script is in, because a media element is an API. The browser's own control bar is out, and we measured that it exposes zero nodes rather than asserting it. An instant travels as an argument in seconds, confirmed by the player's own seeked event. Receipt: 25 of 25.",
   "surf.s4.h": "Voice-only, with no page",

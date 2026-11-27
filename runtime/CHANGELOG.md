@@ -121,6 +121,46 @@ current behaviour IS the specification, so the text is what moved.
   the whole group, including the three v2.8 additions, and says what
   `find` is for: checking a precondition without touching the page.
 
+### Fixed -- the one receipt against a library we do not control was not reproducible
+
+`scripts/run-demo-v26-leaflet-plugin.mjs` gave **2 green runs out of 8**
+on 2026-11-25 and 5 of 8 on 2026-11-27. It is the only receipt this
+project has against a third-party library, the landing and section
+15.12.3 cite its score, and PND-130 said its three failing assertions
+were rAF timing plus a missing network. Both halves of that diagnosis
+were wrong, and the measurement is worth more than the fix:
+
+- **Leaflet drops a `setView` issued while it is animating a zoom --
+  silently, reporting success.** `_tryAnimatedZoom()` opens with
+  `if (this._animatingZoom) { return true; }`, and `setView` takes
+  that `true` for "moved". Instrumented on this tree: the map reached
+  the E-5 step with the previous step's animation still running (the
+  step confirms with `NAC.expect` on the zoom VALUE, which is correct
+  -- the library sets it early and keeps animating), the move never
+  happened, and the three assertions reported a **protocol** failure
+  for a viewport that had never changed. The runner now waits for the
+  library to go quiet on its own public events -- not on
+  `_animatingZoom`, because a test that reads a private field of its
+  subject breaks on the subject's next patch release and tells nobody
+  why -- and the **38th assertion is that precondition**: that the map
+  really moved. A red run now says which of the two failed.
+- **The machine was never offline.** unpkg answers and the library
+  under test really loads; what fails is `tile.openstreetmap.org`, 16
+  requests a run. The runner **serves every tile itself** from a 1x1
+  PNG in its own bytes. So this demo needs a network for the
+  **library** -- by design: a local copy of Leaflet would be a
+  different claim -- and not for the map. The published page keeps the
+  real tile layer, because that page is what an adopter copies.
+
+**38/38, ten runs in a row**, and it runs **in the chain** now, which
+is the lesson of PND-124: the receipt nobody runs stops being a
+receipt. Measured which half of the fix carries the weight, because a
+fix with two parts and one reason is a fix with a part nobody tested:
+with either wait in place the demo is green three runs of three; with
+**both** removed, red three of three. `animate:false` on the move is
+defence, not a lock -- removing it alone changes nothing, and this
+entry says so rather than implying three locks where there is one.
+
 ### Fixed -- the brownfield path planted four roles the protocol does not declare
 
 Measured 2026-11-26 against an ERP with 920 interface modules -- the

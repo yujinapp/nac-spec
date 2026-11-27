@@ -129,7 +129,7 @@
   "surf.s1.h": "Grades virtualizadas",
   "surf.s1.p": "A linha 4000 de uma lista de dez mil não está no DOM, por isso nenhum nome a pode resolver. O protocolo responde «existe e não está desenhada» com um código diferente de «não existe tal linha», porque um agente tem de distinguir rolar-e-tentar-outra-vez de parar. Recibo: 29 de 29 asserções.",
   "surf.s2.h": "Telas de mapa",
-  "surf.s2.p": "Os controlos são DOM comum, os mosaicos são sempre imagens, e os marcadores são DOM no Leaflet e píxeis no Mapbox. A vista fixa-se com uma coordenada e um zoom declarados em graus, e o movimento é confirmado pelo evento próprio da biblioteca. Recibo: 37 de 37 contra o Leaflet 1.9.4, que não controlamos.",
+  "surf.s2.p": "Os controlos são DOM comum, os mosaicos são sempre imagens, e os marcadores são DOM no Leaflet e píxeis no Mapbox. A vista fixa-se com uma coordenada e um zoom declarados em graus, e o movimento é confirmado pelo evento próprio da biblioteca. Recibo: 38 de 38 contra o Leaflet 1.9.4, que não controlamos.",
   "surf.s3.h": "Vídeo e áudio",
   "surf.s3.p": "Um reprodutor a que se chega por script entra, porque um elemento de media é uma API. A barra de controlos própria do navegador fica fora, e medimos que expõe zero nós em vez de o afirmarmos. Um instante viaja como um argumento em segundos, confirmado pelo evento seeked do próprio reprodutor. Recibo: 25 de 25.",
   "surf.s4.h": "Somente voz, sem página",

@@ -38,7 +38,7 @@ const failures = [];
 console.log('role registries gate -- behaviour\n');
 
 if (!existsSync(join(ROOT, GATE))) {
-  console.log('FAILED   ' + GATE + ' does not exist: nothing in this tree confronts the five');
+  console.log('FAILED   ' + GATE + ' does not exist: nothing in this tree confronts the six');
   console.log('         places the role vocabulary lives, so every behaviour below is unmet.');
   process.exit(1);
 }
@@ -51,6 +51,11 @@ const FILES = [
   'runtime/dist/cli-lint.mjs',
   'runtime/dist/cli-levels.json',
   'api/latest/contract.json',
+  /* The sixth registry (2026-11-27, PND-135): the two tables the
+     brownfield path derives a role from. Without this file in the
+     sandbox the gate throws instead of answering, and every case
+     below would be red for the wrong reason. */
+  'js/nac-v2-extensions.js',
 ];
 
 function sandbox() {
@@ -190,6 +195,51 @@ red('an alias points at a role that does not exist',
 red('a word is both a canonical role and an alias',
   (d) => patch(d, 'SPEC.md', '| `panel` | `region` |', '| `slider` | `region` |'),
   ['FAIL', 'slider', 'unreachable']);
+
+/* -- 4b. the sixth registry: the brownfield derivation (PND-135) ---
+
+   Each case below plants back one half of the defect this registry
+   was added for. The words are the real ones: until 2026-11-27 the
+   derivation behind NAC.autoRegister returned `link`, `toggle`,
+   `select` and `interactive`, and wrote them onto the adopter's
+   elements. */
+red('the brownfield derivation maps an anchor to "link" again',
+  (d) => patch(d, 'js/nac-v2-extensions.js',
+    "    'a':                'action',", "    'a':                'link',"),
+  ['FAIL', 'link', 'PND-135']);
+
+red('the brownfield derivation maps a checkbox to "toggle" again',
+  (d) => patch(d, 'js/nac-v2-extensions.js',
+    "    'input:checkbox':   'option',", "    'input:checkbox':   'toggle',"),
+  ['FAIL', 'toggle']);
+
+red('a table value is an ALIAS instead of the canonical role',
+  (d) => patch(d, 'js/nac-v2-extensions.js',
+    "    'group':       'region',", "    'group':       'panel',"),
+  ['FAIL', 'panel', 'alias']);
+
+red('a table value is a word nobody declares',
+  (d) => patch(d, 'js/nac-v2-extensions.js',
+    "    'tree':        'tree',", "    'tree':        'arbolito',"),
+  ['FAIL', 'arbolito', 'does not declare']);
+
+red('the role goes back into the ARIA attribute instead of data-nac-role',
+  (d) => patch(d, 'js/nac-v2-extensions.js',
+    "if (!el.getAttribute('data-nac-role')) el.setAttribute('data-nac-role', role);",
+    "if (!el.getAttribute('role')) el.setAttribute('role', role);"),
+  ['FAIL', 'ARIA', 'different vocabularies']);
+
+red('the derivation table is emptied, so the gate cannot read it',
+  (d) => {
+    const p = join(d, 'js/nac-v2-extensions.js');
+    const src = readFileSync(p, 'utf8');
+    const i = src.indexOf('var _TAG_TO_NAC = {');
+    if (i < 0) throw new Error('the mutation anchor is gone: var _TAG_TO_NAC');
+    const j = src.indexOf('\n  };', i);
+    writeFileSync(p, src.slice(0, i) + 'var _TAG_TO_NAC = {\n    \'button\': \'button\''
+      + src.slice(j), 'utf8');
+  },
+  ['yielded only']);
 
 /* -- 5. the gate going blind -------------------------------------- */
 red('the role table loses its shape and the gate cannot read it',

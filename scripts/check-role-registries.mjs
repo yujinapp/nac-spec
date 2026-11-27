@@ -1,6 +1,7 @@
 #!/usr/bin/env node
-/* check-role-registries.mjs -- the five places the role vocabulary
-   lives, confronted against each other. (v2.8.0, C18)
+/* check-role-registries.mjs -- the SIX places the role vocabulary
+   lives, confronted against each other. (v2.8.0, C18; sixth added
+   2026-11-27 with PND-135)
 
    WHY THIS GATE EXISTS, measured rather than argued. The protocol
    keeps the same vocabulary in five places and until 2.8.0 nothing
@@ -25,6 +26,20 @@
         between them they must cover (1) EXACTLY.           BY HAND.
      5. click_observable_roles in runtime/dist/cli-levels.json and the
         roles[] of api/latest/contract.json -- derived, verified.
+     6. _ARIA_TO_NAC + _TAG_TO_NAC in js/nac-v2-extensions.js -- the
+        two tables the BROWNFIELD path derives a role from.   BY HAND.
+
+   THE SIXTH, and why it was missing. Until 2026-11-27 the derivation
+   behind NAC.autoRegister and NAC.adopt returned four words no
+   registry declared -- `link`, `toggle`, `select`, `interactive` --
+   and WROTE them onto the adopter's elements (PND-135). It is the
+   same class of defect as the one that opened this gate, from the
+   other side: a producer of roles that nothing compared against the
+   vocabulary. The check is one-directional ON PURPOSE: every value
+   these tables can produce must be a canonical role, but the
+   vocabulary is NOT required to be fully derivable -- most roles are
+   declared by an author, not inferred from a tag, and demanding a
+   derivation for each would be a gate asking for a worse product.
 
    THE DISTINCTION THIS GATE HAS TO MAKE, and the reason a naive
    count-comparison would be useless: registry 4 is deliberately
@@ -160,6 +175,85 @@ if (undeclared.length) {
   ok('api/latest/contract.json: every published role is declared in the spec table', (contract.roles || []).length + ' roles');
 }
 
+/* ---- 6: the brownfield derivation ------------------------------- */
+const EXT = read('js/nac-v2-extensions.js');
+/* The alias table is read here as well as below: check 6 needs to
+   tell "undeclared word" from "declared alias", and those are two
+   different messages for the adopter. */
+const specAliasesEarly = extractRoleAliases(SPEC);
+
+/* Both tables, read out of the source by name. Throws rather than
+   returning a short list: a SHORT list is the shape of the defect
+   this check exists for, arriving as a pass. */
+function mapLiteral(src, name, file) {
+  const m = src.match(new RegExp('var\\s+' + name + '\\s*=\\s*\\{([\\s\\S]*?)\\n  \\};'));
+  if (!m) throw new Error('cannot find ' + name + ' in ' + file);
+  const body = m[1].replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
+  const out = {};
+  for (const q of body.matchAll(/'([a-z][a-z0-9:-]*)'\s*:\s*'([a-z][a-z0-9-]*)'/g)) out[q[1]] = q[2];
+  if (Object.keys(out).length < 5) {
+    throw new Error(name + ' in ' + file + ' yielded only ' + Object.keys(out).length + ' entries');
+  }
+  return out;
+}
+
+const ariaToNac = mapLiteral(EXT, '_ARIA_TO_NAC', 'js/nac-v2-extensions.js');
+const tagToNac  = mapLiteral(EXT, '_TAG_TO_NAC', 'js/nac-v2-extensions.js');
+
+for (const [table, name] of [[ariaToNac, '_ARIA_TO_NAC'], [tagToNac, '_TAG_TO_NAC']]) {
+  for (const [from, to] of Object.entries(table)) {
+    if (specRoles.includes(to)) continue;
+    if (specAliasesEarly[to]) {
+      fail(name + ' derives an ALIAS instead of the canonical role',
+        '"' + from + '" -> "' + to + '", which SPEC.md 1.5 declares as an alias of "'
+        + specAliasesEarly[to] + '". The derivation is a producer: it should emit the '
+        + 'canonical spelling, not one the consumer has to resolve.');
+      continue;
+    }
+    fail(name + ' derives a role the document does not declare',
+      '"' + from + '" -> "' + to + '", and "' + to + '" is in neither the section 1 table '
+      + 'nor the 1.5 alias table. That is PND-135: the brownfield path writes the word it '
+      + 'derives onto the adopter element, and a NAC-strict runtime refuses it (SPEC 1.3).');
+  }
+}
+
+/* The four words of PND-135, named: a regression that reintroduces
+   any of them fails with the word in the message rather than with a
+   set difference the reader has to compute. */
+const PND135_WORDS = ['link', 'toggle', 'select', 'interactive'];
+const derivedValues = [...new Set(Object.values(ariaToNac).concat(Object.values(tagToNac)))];
+for (const w of PND135_WORDS) {
+  if (derivedValues.includes(w)) {
+    fail('the brownfield derivation produces "' + w + '" again (PND-135)',
+      'that word was removed on 2026-11-27 because no registry declares it; '
+      + (w === 'interactive'
+          ? '"interactive" is not a role, it is the absence of one -- the derivation returns null and reports it'
+          : 'the canonical role it was mapped to is in _ARIA_TO_NAC / _TAG_TO_NAC'));
+  }
+}
+
+/* And the other half of the fix: the role has to be written where the
+   protocol reads it. A revert to the ARIA attribute is a behaviour
+   change nothing else in this tree would notice. */
+if (/setAttribute\('role',/.test(EXT)) {
+  fail('js/nac-v2-extensions.js writes a NAC role into the ARIA role attribute',
+    'the ARIA role and the NAC role are different vocabularies (PND-135). The three '
+    + 'registration paths write data-nac-role through _applyRoleAttr; a setAttribute(\'role\', ...) '
+    + 'here means one of them went back to planting NAC words in the accessibility tree.');
+}
+if (!EXT.includes("el.setAttribute('data-nac-role', role)")) {
+  fail('js/nac-v2-extensions.js no longer writes data-nac-role',
+    'the brownfield path has to leave the role where the runtime and the static lint read '
+    + 'it, or an adopted tree is invisible to both.');
+}
+
+if (!problems.some((p) => p.what.includes('brownfield') || p.what.includes('_ARIA_TO_NAC')
+    || p.what.includes('_TAG_TO_NAC') || p.what.includes('nac-v2-extensions'))) {
+  ok('the brownfield derivation only produces declared roles',
+    Object.keys(ariaToNac).length + ' ARIA mappings + ' + Object.keys(tagToNac).length
+    + ' tag mappings -> ' + derivedValues.length + ' distinct roles, all canonical');
+}
+
 /* ---- the alias table, in three places --------------------------- */
 const specAliases = extractRoleAliases(SPEC);
 const runtimeAliases = objectKeys(NAC, '_ROLE_ALIASES', 'js/nac.js',
@@ -203,7 +297,7 @@ if (!problems.some((p) => p.what.includes('alias'))) {
 
 /* ---- report ----------------------------------------------------- */
 console.log('');
-console.log('Role registries -- five places, confronted');
+console.log('Role registries -- six places, confronted');
 console.log('');
 for (const n of notes) console.log('  OK    ' + n.what + '\n        ' + n.detail);
 if (problems.length) {
@@ -215,4 +309,4 @@ if (problems.length) {
 }
 console.log('');
 console.log('Role registry gate PASSED: ' + specRoles.length + ' canonical roles and ' +
-            Object.keys(specAliases).length + ' declared aliases agree across five registries.');
+            Object.keys(specAliases).length + ' declared aliases agree across six registries.');

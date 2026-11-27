@@ -1,5 +1,5 @@
 ---
-translation_source_hash: 45929e8582fdd9b95da60e29f6e721ad735fc5008281eb91590f33bf650176dc
+translation_source_hash: 6909814f10454b8315eacc301c02954f1f5d211816d559d135bac35c1bd93e87
 translation_quality: machine_v1
 translation_date: 2026-10-27
 translation_engine: anthropic/claude-opus-5 (Yujin Forge)
@@ -1833,6 +1833,7 @@ Ce sont ceux à lire en regard d'une passe de conformité : chacun est le runtim
 | `nac:disambiguation_requested` | Un nom a correspondu à plus d'un élément et le runtime a refusé de choisir (section 5.4). |
 | `nac:autoregister_orphan_warn` | Un élément s'est auto-enregistré parce qu'aucun manifeste ne l'a réclamé. |
 | `nac:adopt_failed` | Un élément n'a pas pu être adopté dans un manifeste. |
+| `nac:autoregister_role_underivable` | Aucun rôle déclaré n'a pu être dérivé pour un élément, donc aucun n'a été écrit (section 1). |
 | `nac:i18n_skipped` | Une étiquette n'a pas été traduite parce que son entrée de catalogue manquait (section 4.3). |
 | `nac:virtual_resolver_slow` | Un résolveur de surface virtualisée a pris plus de temps que son budget (section 15.12). |
 

@@ -1746,6 +1746,7 @@ These are the ones a conformance run should be read against: each one is the run
 | `nac:disambiguation_requested` | A name matched more than one element and the runtime refused to choose (section 5.4). |
 | `nac:autoregister_orphan_warn` | An element was auto-registered because no manifest claimed it. |
 | `nac:adopt_failed` | An element could not be adopted into a manifest. |
+| `nac:autoregister_role_underivable` | No declared role could be derived for an element, so none was written (section 1). |
 | `nac:i18n_skipped` | A label was not translated because its catalogue entry was missing (section 4.3). |
 | `nac:virtual_resolver_slow` | A virtualised-surface resolver took longer than its budget (section 15.12). |
 

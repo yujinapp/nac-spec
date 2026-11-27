@@ -1797,7 +1797,7 @@ Namen mit zwei Segmenten, und das ist Absicht: sie sprechen von keinem Element, 
 <!-- u 7b7e083164f8 | 61 6.4 The complete event vocabulary (v2.8) | prose -->
 Diese sind die, die neben einem Konformitätslauf gelesen werden sollten: jede ist das Runtime, das sagt, es habe antworten können, und dass die Antwort auf etwas beruhte, das die Seite korrigieren sollte.
 
-<!-- u ea476e804a66 | 61 6.4 The complete event vocabulary (v2.8) | prose -->
+<!-- u 5522a8d4e140 | 61 6.4 The complete event vocabulary (v2.8) | prose -->
 | Ereignis | Was es bedeutet |
 |-------|---------------|
 | `nac:duplicate_warn` | Zwei Elemente trugen dieselbe `data-nac-id`; das erste in Dokumentreihenfolge wurde verwendet. |
@@ -1805,6 +1805,7 @@ Diese sind die, die neben einem Konformitätslauf gelesen werden sollten: jede i
 | `nac:disambiguation_requested` | Ein Name passte auf mehr als ein Element und das Runtime hat sich geweigert zu wählen (Abschnitt 5.4). |
 | `nac:autoregister_orphan_warn` | Ein Element hat sich selbst registriert, weil kein Manifest es beansprucht hat. |
 | `nac:adopt_failed` | Ein Element konnte nicht in ein Manifest aufgenommen werden. |
+| `nac:autoregister_role_underivable` | Für ein Element konnte keine deklarierte Rolle abgeleitet werden, daher wurde keine geschrieben (Abschnitt 1). |
 | `nac:i18n_skipped` | Eine Beschriftung wurde nicht übersetzt, weil ihr Katalogeintrag fehlte (Abschnitt 4.3). |
 | `nac:virtual_resolver_slow` | Ein Auflöser für eine virtualisierte Oberfläche hat länger gebraucht als sein Budget (Abschnitt 15.12). |
 

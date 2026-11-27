@@ -586,7 +586,14 @@
         if (entry.element) {
           entry.element.setAttribute('data-nac-id', fullSlug);
           entry.element.setAttribute('data-nac-parent', chain.join(' '));
-          if (entry.role) entry.element.setAttribute('role', entry.role);
+          /* PND-135: the role the host declared, resolved against the
+             vocabulary and written where the protocol reads it. An
+             undeclared word is reported instead of planted -- this
+             path never threw and must not start: an adopter upgrading
+             a minor version does not get an exception. */
+          var _regRole = _declaredRole(entry.role);
+          if (entry.role && !_regRole) _warnUnderivableRole(fullSlug, entry.element);
+          _applyRoleAttr(entry.element, _regRole);
           if (entry.label_i18n) {
             var lbl = t.bind(null);
             var labelText = (function () {
@@ -735,20 +742,227 @@
     return 'auto_' + (Math.abs(h)).toString(36);
   }
 
+  /* ---------------------------------------------------------------
+     ROLE DERIVATION (rewritten 2026-11-27, PND-135)
+
+     WHAT IT DID, measured 2026-11-26 against an ERP with 920
+     interface modules -- the exact case the brownfield path exists
+     for. This function returned four words that NO registry declares:
+     `link` for an <a href>, `toggle` for a checkbox, `select` for a
+     <select>, and `interactive` for anything else. None of the four
+     is in the normative table of SPEC.md section 1, none is one of
+     the seven declared aliases of 1.5, and none is in the runtime's
+     own known-role set. And autoRegister did not keep them to itself:
+     it WROTE them onto the adopter's elements.
+
+     Why that was not cosmetic. SPEC 1.3 says a NAC-strict runtime
+     SHOULD refuse an unknown role at register time, and strict is the
+     default since 2.3 -- so the path this project opened in 2.0 to
+     adopt a legacy tree produced exactly what the adopter's own
+     runtime rejects. It is the same producer/consumer asymmetry 2.8.0
+     closed for the 52 roles the tree used and the text did not
+     declare, arriving from the other direction.
+
+     THE DECISION, taken 2026-11-27 and written here rather than in a
+     commit message: the four are MAPPED to canonical roles, and
+     `interactive` is not mapped at all because it is not a role --
+     it is the absence of one. Declaring the four as new roles was
+     the wrong half of the fork: a vocabulary that grows every time a
+     derivation cannot decide is a vocabulary that means nothing.
+
+     And the derivation now ASKS instead of asserting: every word it
+     is about to return goes through the runtime's own vocabulary
+     (NAC.canonical_role + NAC.roles), so a page that declared its
+     own role with NAC.register_role() -- the door 2.8.0 opened -- is
+     honoured here too, and a word this table gets wrong is caught at
+     runtime rather than planted. scripts/check-role-registries.mjs
+     confronts the two tables below against the runtime's set as a
+     SIXTH registry, so they cannot drift from it in silence.
+     --------------------------------------------------------------- */
+
+  /* ARIA role -> NAC role. Two different vocabularies: the ARIA role
+     says what a thing IS to assistive technology, the NAC role says
+     what an agent can DO with it, and the old code treated them as
+     the same string. Absent from this table = cannot be derived, which
+     is a decision and not an omission: `img`, `presentation` and
+     `tooltip` have no NAC role, and inventing one for them is what
+     this item is about. */
+  var _ARIA_TO_NAC = {
+    'button':      'button',
+    'link':        'action',
+    'menuitem':    'action',
+    'menuitemcheckbox': 'option',
+    'menuitemradio':    'option',
+    'checkbox':    'option',
+    'radio':       'option',
+    'switch':      'option',
+    'option':      'option',
+    'textbox':     'field',
+    'searchbox':   'field',
+    'spinbutton':  'field',
+    'combobox':    'combobox',
+    'listbox':     'listbox',
+    'slider':      'slider',
+    'tab':         'tab',
+    'tablist':     'tablist',
+    'tabpanel':    'tabpanel',
+    'dialog':      'modal',
+    'alertdialog': 'confirm-dialog',
+    'status':      'status',
+    'alert':       'status',
+    'progressbar': 'status',
+    'log':         'log',
+    'menu':        'menu',
+    'menubar':     'menu',
+    'navigation':  'navigation',
+    'region':      'region',
+    'group':       'region',
+    'banner':      'banner',
+    'list':        'list',
+    'listitem':    'row',
+    'row':         'row',
+    'tree':        'tree',
+    'treeitem':    'tree-node',
+    'table':       'data-table',
+    'grid':        'data-table',
+    'treegrid':    'data-table'
+  };
+
+  /* Tag (and, for the two tags where the type decides, tag:type) ->
+     NAC role. `a` without an href is NOT here: an anchor with no
+     destination is not an action, and the old code called it
+     `interactive`. */
+  var _TAG_TO_NAC = {
+    'button':           'button',
+    'a':                'action',
+    'summary':          'accordion-toggle',
+    'textarea':         'field',
+    'input':            'field',
+    'input:checkbox':   'option',
+    'input:radio':      'option',
+    'input:range':      'slider',
+    'select':           'combobox',
+    'select:multiple':  'listbox'
+  };
+
+  /* Every word the two tables can produce, computed once. It is what
+     the derivation falls back to when the runtime is older than 2.8
+     and cannot be asked -- never a hand-typed role list, which is the
+     defect that made the static lint call conforming pages wrong for
+     four minor versions. */
+  var _DERIVABLE_ROLES = (function () {
+    var out = [];
+    [_ARIA_TO_NAC, _TAG_TO_NAC].forEach(function (table) {
+      Object.keys(table).forEach(function (k) {
+        if (out.indexOf(table[k]) < 0) out.push(table[k]);
+      });
+    });
+    return out;
+  })();
+
+  /* The word, only if the vocabulary declares it. Returns the
+     canonical spelling (so a legacy alias arrives resolved) or null,
+     and null MEANS null: the caller does not get a guess. */
+  function _declaredRole(word) {
+    if (!word) return null;
+    var w = String(word).toLowerCase();
+    try {
+      if (typeof NAC.canonical_role === 'function') {
+        w = NAC.canonical_role(w) || w;
+      }
+      if (typeof NAC.roles === 'function') {
+        var v = NAC.roles() || {};
+        if (Array.isArray(v.canonical) && v.canonical.indexOf(w) >= 0) return w;
+        if (Array.isArray(v.registered) && v.registered.some(function (r) {
+          return r && (r.role === w || r === w);
+        })) return w;
+        /* The vocabulary answered, and it does not know this word.
+           That is an answer, not a reason to fall through. */
+        return null;
+      }
+    } catch (_) { /* fall through to the table */ }
+    return _DERIVABLE_ROLES.indexOf(w) >= 0 ? w : null;
+  }
+
   function _deriveRole(el) {
-    var tag = el.tagName.toLowerCase();
-    var attrRole = el.getAttribute('role');
-    if (attrRole) return attrRole;
-    if (tag === 'button') return 'button';
-    if (tag === 'a' && el.hasAttribute('href')) return 'link';
-    if (tag === 'input') {
-      var t = el.getAttribute('type') || 'text';
-      if (t === 'checkbox' || t === 'radio') return 'toggle';
-      return 'field';
+    if (!el || !el.getAttribute) return null;
+
+    /* 1. The protocol's own attribute, first: if the author already
+          said what this is, nothing here is a derivation. */
+    var declared = el.getAttribute('data-nac-role');
+    if (declared) return _declaredRole(declared);
+
+    /* 2. The ARIA role, through the mapping -- and if it is not in the
+          mapping, it still gets its chance at the vocabulary, because
+          an earlier version of THIS function wrote NAC roles into the
+          ARIA attribute and those trees exist. */
+    var aria = el.getAttribute('role');
+    if (aria) {
+      var a = String(aria).toLowerCase();
+      return _declaredRole(_ARIA_TO_NAC[a] || a);
     }
-    if (tag === 'textarea') return 'field';
-    if (tag === 'select') return 'select';
-    return 'interactive';
+
+    /* 3. The element itself. */
+    var tag = (el.tagName || '').toLowerCase();
+    if (tag === 'input') {
+      var t = String(el.getAttribute('type') || 'text').toLowerCase();
+      return _declaredRole(_TAG_TO_NAC['input:' + t] || _TAG_TO_NAC.input);
+    }
+    if (tag === 'select') {
+      var multi = el.hasAttribute && el.hasAttribute('multiple');
+      return _declaredRole(multi ? _TAG_TO_NAC['select:multiple'] : _TAG_TO_NAC.select);
+    }
+    if (tag === 'a') {
+      return (el.hasAttribute && el.hasAttribute('href'))
+        ? _declaredRole(_TAG_TO_NAC.a) : null;
+    }
+    if (_TAG_TO_NAC[tag]) return _declaredRole(_TAG_TO_NAC[tag]);
+
+    /* 4. data-nac-action: the author declared an action on this
+          element, so `action` is READ rather than guessed. This is
+          what the cards of example-v20-full.php get, and what used to
+          come back as `interactive`. */
+    if (el.getAttribute('data-nac-action')) return _declaredRole('action');
+
+    /* 5. Nothing. The caller says so out loud; it does not invent. */
+    return null;
+  }
+
+  /* The role goes where the protocol reads it: data-nac-role.
+
+     Until 2026-11-27 all three registration paths wrote it into the
+     ARIA `role` attribute instead -- a category error with two shapes.
+     For `button` and `link` it wrote the element's OWN implicit ARIA
+     role back onto it, which changes nothing; for `toggle`, `select`,
+     `field` and `interactive` it wrote tokens that do not exist in
+     WAI-ARIA, which a user agent ignores -- so no assistive technology
+     ever saw any of it, while `data-nac-role`, the attribute the
+     runtime and the static lint both read, was left empty.
+
+     Only when absent, like every other attribute these paths write: an
+     author who declared a role keeps it. */
+  function _applyRoleAttr(el, role) {
+    if (!el || !role || !el.setAttribute) return;
+    if (!el.getAttribute('data-nac-role')) el.setAttribute('data-nac-role', role);
+  }
+
+  /* A derivation that came back empty is reported, not swallowed: the
+     adopter has three ways to answer it (declare data-nac-role, pass
+     derive.role, or register the vocabulary this tree uses with
+     NAC.register_role) and no way to learn that from silence. */
+  function _warnUnderivableRole(slug, el) {
+    try {
+      document.dispatchEvent(new CustomEvent('nac:autoregister_role_underivable', {
+        detail: {
+          slug: slug,
+          tag: (el && el.tagName) ? el.tagName.toLowerCase() : null,
+          aria_role: (el && el.getAttribute) ? (el.getAttribute('role') || null) : null,
+          hint: 'no canonical NAC role could be derived: declare data-nac-role, '
+              + 'pass derive.role, or NAC.register_role() the vocabulary this tree uses'
+        },
+        bubbles: true
+      }));
+    } catch (_) { /* headless (SPEC 19): no document to dispatch on */ }
   }
 
   function _deriveLabel(el) {
@@ -809,6 +1023,11 @@
     var role = (opts.derive && opts.derive.role === 'auto')
       ? _deriveRole(el)
       : (opts.derive && opts.derive.role) || _deriveRole(el);
+    /* An explicit derive.role is the HOST talking, so it is resolved
+       against the vocabulary too rather than trusted blindly -- the
+       same courtesy the derivation gets, for the same reason. */
+    if (role) role = _declaredRole(role);
+    if (!role) _warnUnderivableRole(fullSlug, el);
 
     var entry = {
       slug:        fullSlug,
@@ -825,7 +1044,7 @@
     if (parentSlug) {
       el.setAttribute('data-nac-parent', parentSlug.split(SEPARATOR).join(' '));
     }
-    if (role && !el.getAttribute('role')) el.setAttribute('role', role);
+    _applyRoleAttr(el, role);
     if (labelI18n && !el.getAttribute('aria-label')) {
       var lab = labelI18n[_currentLocale] || labelI18n.es || labelI18n.en || fullSlug;
       el.setAttribute('aria-label', lab);
@@ -933,6 +1152,9 @@
         var role = (rule.derive && rule.derive.role)
           ? rule.derive.role(el)
           : _deriveRole(el);
+        /* PND-135: a rule's own derive.role goes through the
+           vocabulary like everything else. */
+        role = _declaredRole(role);
         var labelI18n = (rule.derive && rule.derive.label_i18n)
           ? rule.derive.label_i18n(el)
           : (function () { var o={}; o[_currentLocale]=_deriveLabel(el); return o; })();
@@ -950,9 +1172,10 @@
           adopted:      true,
           registered_at: Date.now()
         };
+        if (!role) _warnUnderivableRole(fullSlug, el);
         _scopes[fullSlug] = entry;
         el.setAttribute('data-nac-id', fullSlug);
-        if (role && !el.getAttribute('role')) el.setAttribute('role', role);
+        _applyRoleAttr(el, role);
         if (labelI18n && !el.getAttribute('aria-label')) {
           var lab = labelI18n[_currentLocale] || labelI18n.es || labelI18n.en || fullSlug;
           el.setAttribute('aria-label', lab);

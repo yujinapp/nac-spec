@@ -1,5 +1,5 @@
 ---
-translation_source_hash: 45929e8582fdd9b95da60e29f6e721ad735fc5008281eb91590f33bf650176dc
+translation_source_hash: 6909814f10454b8315eacc301c02954f1f5d211816d559d135bac35c1bd93e87
 translation_quality: machine_v1
 translation_date: 2026-10-27
 translation_engine: anthropic/claude-opus-5 (Yujin Forge)
@@ -1674,6 +1674,7 @@ error: <message>}}`.
 | `nac:disambiguation_requested` | طابق اسمٌ أكثر من عنصر فرفضت بيئة التشغيل أن تختار (القسم 5.4). |
 | `nac:autoregister_orphan_warn` | سُجّل عنصر تلقائيًا لأن لا بيانات تعريف طالبت به. |
 | `nac:adopt_failed` | لم يمكن ضمّ عنصر إلى بيانات تعريف. |
+| `nac:autoregister_role_underivable` | لم يكن من الممكن استنتاج أي دور معلن لعنصر، لذلك لم يُكتب أي دور (القسم 1). |
 | `nac:i18n_skipped` | لم تُترجم تسمية لأن مدخلتها في الكتالوج غائبة (القسم 4.3). |
 | `nac:virtual_resolver_slow` | استغرق حالُّ سطحٍ مُفترَض أطول من ميزانيته (القسم 15.12). |
 

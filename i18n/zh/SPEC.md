@@ -1,5 +1,5 @@
 ---
-translation_source_hash: 45929e8582fdd9b95da60e29f6e721ad735fc5008281eb91590f33bf650176dc
+translation_source_hash: 6909814f10454b8315eacc301c02954f1f5d211816d559d135bac35c1bd93e87
 translation_quality: machine_v1
 translation_date: 2026-10-27
 translation_engine: anthropic/claude-opus-5 (Yujin Forge)
@@ -1598,6 +1598,7 @@ DOM 的 `click` 事件在处理函数运行之前就发出了。NAC3 的契约�
 | `nac:disambiguation_requested` | 一个名称匹配到多于一个元素，运行时拒绝替人选择（5.4 节）。 |
 | `nac:autoregister_orphan_warn` | 一个元素自动注册了，因为没有清单声明拥有它。 |
 | `nac:adopt_failed` | 一个元素无法被纳入某个清单。 |
+| `nac:autoregister_role_underivable` | 无法为某个元素推导出已声明的角色，因此没有写入任何角色（1 节）。 |
 | `nac:i18n_skipped` | 一个标签没有被翻译，因为它的目录条目缺失（4.3 节）。 |
 | `nac:virtual_resolver_slow` | 一个虚拟化表面的解析器用的时间超过了它的预算（15.12 节）。 |
 

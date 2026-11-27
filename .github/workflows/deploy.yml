@@ -466,6 +466,24 @@ jobs:
         # markup and running it.
         run: node e2e/landing-nac-contract-check.mjs
 
+      - name: Adopting a legacy page plants only declared vocabulary
+        # PND-135, and it is in the chain because the demo of PND-124
+        # was NOT: a receipt nobody runs stops being a receipt. Measured
+        # 2026-11-26 against an ERP with 920 interface modules, the
+        # brownfield derivation returned four words no registry declares
+        # -- link, toggle, select, interactive -- and WROTE them onto the
+        # adopter's elements, which a NAC-strict runtime then refuses
+        # (SPEC 1.3). The stub-DOM half is runtime/test/autoregister-roles.mjs;
+        # this half exists for the three claims only a browser can
+        # answer: that an unknown ARIA token is ignored by the user
+        # agent (asked of Chromium through CDP, which is the evidence
+        # that moving the role to data-nac-role costs no assistive
+        # technology anything), that <select multiple> and
+        # <input type=range> derive from attributes a browser reads for
+        # itself, and that every adopted control is DRIVABLE -- all ten
+        # clicked, each confirming with the event its own role declares.
+        run: node e2e/brownfield-adoption-check.mjs
+
       - name: The published install snippet actually works
         run: node e2e/snippet-install-check.mjs
 

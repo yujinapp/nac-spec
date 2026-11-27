@@ -1,5 +1,5 @@
 ---
-translation_source_hash: 45929e8582fdd9b95da60e29f6e721ad735fc5008281eb91590f33bf650176dc
+translation_source_hash: 6909814f10454b8315eacc301c02954f1f5d211816d559d135bac35c1bd93e87
 translation_quality: machine_v1
 translation_date: 2026-10-27
 translation_engine: anthropic/claude-opus-5 (Yujin Forge)
@@ -1829,6 +1829,7 @@ Questi sono quelli da leggere accanto a una passata di conformità: ognuno è il
 | `nac:disambiguation_requested` | Un nome ha corrisposto a più di un elemento e il runtime si è rifiutato di scegliere (sezione 5.4). |
 | `nac:autoregister_orphan_warn` | Un elemento si è autoregistrato perché nessun manifesto lo ha reclamato. |
 | `nac:adopt_failed` | Un elemento non è potuto essere adottato dentro un manifesto. |
+| `nac:autoregister_role_underivable` | Nessun ruolo dichiarato ha potuto essere derivato per un elemento, quindi non ne è stato scritto alcuno (sezione 1). |
 | `nac:i18n_skipped` | Un'etichetta non è stata tradotta perché mancava la sua voce di catalogo (sezione 4.3). |
 | `nac:virtual_resolver_slow` | Un risolutore di superficie virtualizzata ha richiesto più del suo budget (sezione 15.12). |
 

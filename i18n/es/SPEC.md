@@ -1,5 +1,5 @@
 ---
-translation_source_hash: 45929e8582fdd9b95da60e29f6e721ad735fc5008281eb91590f33bf650176dc
+translation_source_hash: 6909814f10454b8315eacc301c02954f1f5d211816d559d135bac35c1bd93e87
 translation_quality: machine_v1
 translation_date: 2026-10-27
 translation_engine: anthropic/claude-opus-5 (Yujin Forge)
@@ -1812,6 +1812,7 @@ Estos son los que hay que leer junto con una corrida de conformidad: cada uno es
 | `nac:disambiguation_requested` | Un nombre coincidió con más de un elemento y el runtime se negó a elegir (sección 5.4). |
 | `nac:autoregister_orphan_warn` | Un elemento se autorregistró porque ningún manifiesto lo reclamó. |
 | `nac:adopt_failed` | Un elemento no pudo adoptarse dentro de un manifiesto. |
+| `nac:autoregister_role_underivable` | No se pudo derivar ningún rol declarado para un elemento, así que no se escribió ninguno (sección 1). |
 | `nac:i18n_skipped` | Una etiqueta no se tradujo porque faltaba su entrada de catálogo (sección 4.3). |
 | `nac:virtual_resolver_slow` | Un resolutor de superficie virtualizada tardó más que su presupuesto (sección 15.12). |
 

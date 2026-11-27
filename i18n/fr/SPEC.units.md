@@ -1780,7 +1780,7 @@ Des noms à deux segments, et c'est voulu : ils ne parlent d'aucun élément, do
 <!-- u 7b7e083164f8 | 61 6.4 The complete event vocabulary (v2.8) | prose -->
 Ce sont ceux à lire en regard d'une passe de conformité : chacun est le runtime qui dit qu'il a pu répondre, et que la réponse s'est appuyée sur quelque chose que la page devrait corriger.
 
-<!-- u ea476e804a66 | 61 6.4 The complete event vocabulary (v2.8) | prose -->
+<!-- u 5522a8d4e140 | 61 6.4 The complete event vocabulary (v2.8) | prose -->
 | Événement | Ce qu'il signifie |
 |-------|---------------|
 | `nac:duplicate_warn` | Deux éléments portaient le même `data-nac-id` ; le premier dans l'ordre du document a été utilisé. |
@@ -1788,6 +1788,7 @@ Ce sont ceux à lire en regard d'une passe de conformité : chacun est le runtim
 | `nac:disambiguation_requested` | Un nom a correspondu à plus d'un élément et le runtime a refusé de choisir (section 5.4). |
 | `nac:autoregister_orphan_warn` | Un élément s'est auto-enregistré parce qu'aucun manifeste ne l'a réclamé. |
 | `nac:adopt_failed` | Un élément n'a pas pu être adopté dans un manifeste. |
+| `nac:autoregister_role_underivable` | Aucun rôle déclaré n'a pu être dérivé pour un élément, donc aucun n'a été écrit (section 1). |
 | `nac:i18n_skipped` | Une étiquette n'a pas été traduite parce que son entrée de catalogue manquait (section 4.3). |
 | `nac:virtual_resolver_slow` | Un résolveur de surface virtualisée a pris plus de temps que son budget (section 15.12). |
 

@@ -1,5 +1,5 @@
 ---
-translation_source_hash: 45929e8582fdd9b95da60e29f6e721ad735fc5008281eb91590f33bf650176dc
+translation_source_hash: 6909814f10454b8315eacc301c02954f1f5d211816d559d135bac35c1bd93e87
 translation_quality: machine_v1
 translation_date: 2026-10-27
 translation_engine: anthropic/claude-opus-5 (Yujin Forge)
@@ -1850,6 +1850,7 @@ Diese sind die, die neben einem Konformitätslauf gelesen werden sollten: jede i
 | `nac:disambiguation_requested` | Ein Name passte auf mehr als ein Element und das Runtime hat sich geweigert zu wählen (Abschnitt 5.4). |
 | `nac:autoregister_orphan_warn` | Ein Element hat sich selbst registriert, weil kein Manifest es beansprucht hat. |
 | `nac:adopt_failed` | Ein Element konnte nicht in ein Manifest aufgenommen werden. |
+| `nac:autoregister_role_underivable` | Für ein Element konnte keine deklarierte Rolle abgeleitet werden, daher wurde keine geschrieben (Abschnitt 1). |
 | `nac:i18n_skipped` | Eine Beschriftung wurde nicht übersetzt, weil ihr Katalogeintrag fehlte (Abschnitt 4.3). |
 | `nac:virtual_resolver_slow` | Ein Auflöser für eine virtualisierte Oberfläche hat länger gebraucht als sein Budget (Abschnitt 15.12). |
 

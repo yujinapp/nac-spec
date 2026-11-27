@@ -1729,7 +1729,7 @@ Nomes de dois segmentos, e é de propósito: não falam de nenhum elemento, ent�
 <!-- u 7b7e083164f8 | 61 6.4 The complete event vocabulary (v2.8) | prose -->
 Estes são os que devem ser lidos junto com uma corrida de conformidade: cada um é o runtime dizendo que conseguiu responder, e que a resposta se apoiou em algo que a página deveria consertar.
 
-<!-- u ea476e804a66 | 61 6.4 The complete event vocabulary (v2.8) | prose -->
+<!-- u 5522a8d4e140 | 61 6.4 The complete event vocabulary (v2.8) | prose -->
 | Evento | O que significa |
 |-------|---------------|
 | `nac:duplicate_warn` | Dois elementos carregavam o mesmo `data-nac-id`; usou-se o primeiro na ordem do documento. |
@@ -1737,6 +1737,7 @@ Estes são os que devem ser lidos junto com uma corrida de conformidade: cada um
 | `nac:disambiguation_requested` | Um nome coincidiu com mais de um elemento e o runtime se recusou a escolher (seção 5.4). |
 | `nac:autoregister_orphan_warn` | Um elemento se autorregistrou porque nenhum manifesto o reclamou. |
 | `nac:adopt_failed` | Um elemento não pôde ser adotado dentro de um manifesto. |
+| `nac:autoregister_role_underivable` | Nenhum papel declarado pôde ser derivado para um elemento, portanto nenhum foi escrito (seção 1). |
 | `nac:i18n_skipped` | Um rótulo não foi traduzido porque faltava sua entrada de catálogo (seção 4.3). |
 | `nac:virtual_resolver_slow` | Um resolvedor de superfície virtualizada demorou mais que seu orçamento (seção 15.12). |
 

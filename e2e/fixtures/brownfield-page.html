@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NAC3 brownfield fixture -- a legacy page being adopted</title>
+</head>
+<body>
+<!--
+  A LEGACY page: no data-nac-id, no data-nac-role, no manifest. The
+  only NAC attribute anywhere is data-nac-action on the two cards,
+  which is what a tree looks like halfway through adoption.
+
+  This is the fixture of e2e/brownfield-adoption-check.mjs (PND-135).
+  Everything below is here because the derivation has to decide
+  something about it:
+
+    - an <a href> and an <a> with no destination        (action / nothing)
+    - a checkbox, a radio, a text input, a range        (option / field / slider)
+    - a <select> and a <select multiple>                (combobox / listbox)
+    - a div with data-nac-action and a bare div         (action / nothing)
+    - role="checkbox", a real ARIA role                 (option)
+    - role="tooltip", a real ARIA role with no NAC peer (nothing)
+    - role="panel", a NAC role an earlier version of this very
+      derivation used to WRITE into the ARIA attribute, and which
+      SPEC.md 1.5 declares as an alias of region
+    - role="interactive", the word the old fallback planted. It stays
+      in this fixture on purpose: the check asks the BROWSER what it
+      computes for it, which is the evidence that no assistive
+      technology ever saw any of those four words.
+
+  data-probe is for the check and means nothing to the protocol.
+  The listeners at the bottom confirm each click with the event the
+  element's role declares, which is what makes the driving half of
+  the check a real drive and not a smoke test.
+-->
+<main data-nac-plugin="legacy" data-nac-id="legacy" data-nac-role="plugin">
+
+  <button id="save" data-probe="button">Save</button>
+  <a id="detail" href="#detail" data-probe="anchor">Detail</a>
+  <a id="nowhere" data-probe="anchor-no-href">Disabled link</a>
+
+  <input id="active" type="checkbox" data-probe="checkbox" aria-label="Active">
+  <input id="kind" type="radio" name="kind" data-probe="radio" aria-label="Kind">
+  <input id="who" type="text" data-probe="text" aria-label="Who">
+  <input id="much" type="range" min="0" max="10" data-probe="range" aria-label="How much">
+
+  <select id="one" data-probe="select-one" aria-label="Pick one">
+    <option value="a">A</option>
+  </select>
+  <select id="many" multiple data-probe="select-multi" aria-label="Pick many">
+    <option value="a">A</option>
+  </select>
+
+  <div id="card" data-nac-action="open_card" data-probe="card">A card</div>
+  <div id="plain" data-probe="plain">Just a div</div>
+
+  <div id="ariachk" role="checkbox" data-probe="aria-checkbox">ARIA checkbox</div>
+  <div id="ariatip" role="tooltip" data-probe="aria-tooltip">ARIA tooltip</div>
+  <div id="ariapanel" role="panel" data-probe="legacy-aria-panel">A legacy NAC role in the ARIA slot</div>
+  <div id="ariainteractive" role="interactive" data-probe="legacy-aria-interactive">The word the old fallback planted</div>
+
+</main>
+
+<script src="/nac-spec/js/nac.js"></script>
+<script src="/nac-spec/js/nac-v2-extensions.js"></script>
+<script>
+(function () {
+  /* A legacy page has no versioned manifest, so it cannot satisfy
+     STRICT_VERSIONING -- every click would reject with
+     version_required before the role mattered. Turning it off is what
+     an adopter in the middle of adoption actually does, and it is the
+     only line in this fixture that is not about roles. */
+  NAC.STRICT_VERSIONING = false;
+
+  /* Every refusal the adoption reports, kept for the check. A
+     derivation that cannot decide has to SAY so, and this is where
+     the page hears it. */
+  window.__UNDERIVABLE__ = [];
+  document.addEventListener('nac:autoregister_role_underivable', function (e) {
+    window.__UNDERIVABLE__.push(e.detail);
+  });
+
+  /* The confirmations. A click on an adopted control has to emit the
+     event ITS role declares -- that is the mechanism the undeclared
+     words broke: an unknown role fell back to the action family and
+     waited five seconds for an event the widget never sent. */
+  function confirm(el) {
+    el.addEventListener('click', function () {
+      var role = el.getAttribute('data-nac-role');
+      var id = el.getAttribute('data-nac-id');
+      /* The event is read from the runtime's own vocabulary
+         (NAC.roles().click_events), not from a table typed here: a
+         page that hard-codes the event name confirms with whatever it
+         was written against, which is how a fixture passes while the
+         protocol has moved. */
+      var events = (NAC.roles().click_events || {})[role] || [];
+      var type = events[0];
+      if (!type) return;
+      document.dispatchEvent(new CustomEvent(type, {
+        detail: { plugin: 'legacy', nac_id: id, action_id: id },
+        bubbles: true
+      }));
+    });
+  }
+
+  /* The adoption itself, through the two documented doors: adopt()
+     for the rule-driven half and autoRegister() for the per-element
+     half. Permissive i18n because a legacy tree has no catalogue --
+     which is the whole premise of the brownfield path. */
+  NAC.adopt({
+    selector: 'a', parent: null, observe: false,
+    i18n_strict: 'permissive'
+  });
+
+  var ids = ['save', 'detail', 'nowhere', 'active', 'kind', 'who', 'much',
+             'one', 'many', 'card', 'plain', 'ariachk', 'ariatip',
+             'ariapanel', 'ariainteractive'];
+  ids.forEach(function (id) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    try { NAC.autoRegister(el, { i18n_strict: 'permissive' }); } catch (_) {}
+  });
+
+  document.querySelectorAll('[data-nac-id]').forEach(confirm);
+  window.__ADOPTION_DONE__ = true;
+})();
+</script>
+</body>
+</html>

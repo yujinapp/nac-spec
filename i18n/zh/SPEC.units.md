@@ -1545,7 +1545,7 @@ DOM 的 `click` 事件在处理函数运行之前就发出了。NAC3 的契约�
 <!-- u 7b7e083164f8 | 61 6.4 The complete event vocabulary (v2.8) | prose -->
 这些应当与一次合规运行并排着读：每一个都是运行时在说它本来能回答，而这个回答依赖于页面应该修正的某件事。
 
-<!-- u ea476e804a66 | 61 6.4 The complete event vocabulary (v2.8) | prose -->
+<!-- u 5522a8d4e140 | 61 6.4 The complete event vocabulary (v2.8) | prose -->
 | 事件 | 含义 |
 |-------|---------------|
 | `nac:duplicate_warn` | 两个元素带着相同的 `data-nac-id`；使用了文档顺序中的第一个。 |
@@ -1553,6 +1553,7 @@ DOM 的 `click` 事件在处理函数运行之前就发出了。NAC3 的契约�
 | `nac:disambiguation_requested` | 一个名称匹配到多于一个元素，运行时拒绝替人选择（5.4 节）。 |
 | `nac:autoregister_orphan_warn` | 一个元素自动注册了，因为没有清单声明拥有它。 |
 | `nac:adopt_failed` | 一个元素无法被纳入某个清单。 |
+| `nac:autoregister_role_underivable` | 无法为某个元素推导出已声明的角色，因此没有写入任何角色（1 节）。 |
 | `nac:i18n_skipped` | 一个标签没有被翻译，因为它的目录条目缺失（4.3 节）。 |
 | `nac:virtual_resolver_slow` | 一个虚拟化表面的解析器用的时间超过了它的预算（15.12 节）。 |
 

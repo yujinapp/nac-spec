@@ -121,6 +121,78 @@ current behaviour IS the specification, so the text is what moved.
   the whole group, including the three v2.8 additions, and says what
   `find` is for: checking a precondition without touching the page.
 
+### Fixed -- the brownfield path planted four roles the protocol does not declare
+
+Measured 2026-11-26 against an ERP with 920 interface modules -- the
+exact case `NAC.autoRegister` and `NAC.adopt` exist for -- and fixed on
+2026-11-27 (PND-135).
+
+`_deriveRole()` in `js/nac-v2-extensions.js` returned four words no
+registry of this protocol declares, and the three registration paths
+WROTE the word onto the adopter's element:
+
+| It derived | For | Now |
+|---|---|---|
+| `link` | `<a href>` | `action` |
+| `toggle` | a checkbox or radio | `option` |
+| `select` | a `<select>` | `combobox` (`listbox` when `multiple`) |
+| `interactive` | anything else | **nothing**, and the refusal is reported |
+
+None of the four is in the normative table of section 1, none is one
+of the seven declared aliases of 1.5, and none is in the runtime's own
+known-role set. That is not a tidiness complaint: section 1.3 says a
+NAC-strict runtime SHOULD refuse an unknown role at register time and
+strict has been the default since 2.3, so the path this project opened
+in 2.0 to adopt a legacy tree produced exactly what the adopter's own
+runtime rejects. It is the asymmetry 2.8.0 closed for the 52 roles the
+tree used and the text did not declare, arriving from the other side.
+
+**`interactive` was not mapped, because it is not a role -- it is the
+absence of one.** Declaring the four as new vocabulary was the wrong
+half of the fork: a vocabulary that grows every time a derivation
+cannot decide is a vocabulary that means nothing. When nothing can be
+derived, the element is still registered (its id and its label do not
+depend on the vocabulary) and a new event says so:
+`nac:autoregister_role_underivable`, carrying the slug, the tag, the
+ARIA role it saw, and the three ways the adopter can answer it.
+
+**The derivation now ASKS instead of asserting.** Every word it is
+about to return goes through `NAC.canonical_role` + `NAC.roles()`, so
+a legacy spelling arrives resolved (`panel` -> `region`), a role the
+page declared with `NAC.register_role()` -- the door 2.8.0 opened --
+is honoured here too, and a word a table gets wrong is refused at
+runtime instead of planted. A host-supplied `derive.role` goes through
+the same check, for the same reason.
+
+**Changed behaviour, named because it is a behaviour change.** The
+role is written to `data-nac-role`; it is no longer written into the
+ARIA `role` attribute. Those are two different vocabularies and the
+old code treated them as one string. For `button` and `link` it wrote
+the element's own implicit ARIA role back onto it (no effect); for
+`toggle`, `select`, `field` and `interactive` it wrote tokens WAI-ARIA
+does not define -- verified in Chromium through CDP: the computed role
+of a `<div role="interactive">` is **not** `interactive`, the user
+agent ignores the token -- so no assistive technology ever saw any of
+it, while `data-nac-role`, the attribute both the runtime and the
+static lint read, was left empty. An attribute the page itself wrote
+is still never overwritten.
+
+Added with it: `nac:autoregister_role_underivable` in section 6.4 and
+in the nine translations (132 events named, both directions), and a
+SIXTH registry in `scripts/check-role-registries.mjs` -- the two
+derivation tables, confronted against the normative role table, with
+six new cases in its red.
+
+Receipt: `runtime/test/autoregister-roles.mjs`, 52 assertions with 7
+in-memory mutations, and `e2e/brownfield-adoption-check.mjs`, a legacy
+page adopted in a real browser -- 16 elements adopted, 12 with a
+declared role, **all 10 drivable ones clicked**, each confirming with
+the event its own role declares (which is the mechanism the undeclared
+words broke: an unknown role fell back to the `action` family and
+waited five seconds for an event the widget never sent). It runs in
+the chain, because the lesson of PND-124 is that a receipt nobody runs
+stops being a receipt. Five mutations planted, five caught.
+
 ### Fixed -- the validator was blind to two of the three ways markup is written today
 
 Measured 2026-11-26 while evaluating an ERP whose interface is 983

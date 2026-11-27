@@ -1,5 +1,5 @@
 ---
-translation_source_hash: 45929e8582fdd9b95da60e29f6e721ad735fc5008281eb91590f33bf650176dc
+translation_source_hash: 6909814f10454b8315eacc301c02954f1f5d211816d559d135bac35c1bd93e87
 translation_quality: machine_v1
 translation_date: 2026-10-27
 translation_engine: anthropic/claude-opus-5 (Yujin Forge)
@@ -1754,6 +1754,7 @@ v2.7 तक यह दस्तावेज़ **16** घटनाओं के 
 | `nac:disambiguation_requested` | एक नाम एक से अधिक तत्व से मिला और रनटाइम ने चुनने से इनकार किया (खंड 5.4)। |
 | `nac:autoregister_orphan_warn` | एक तत्व स्वतः पंजीकृत हुआ क्योंकि किसी मैनिफ़ेस्ट ने उस पर दावा नहीं किया। |
 | `nac:adopt_failed` | एक तत्व किसी मैनिफ़ेस्ट में समाहित नहीं हो सका। |
+| `nac:autoregister_role_underivable` | किसी तत्व के लिए कोई घोषित भूमिका व्युत्पन्न नहीं की जा सकी, इसलिए कोई लिखी नहीं गई (खंड 1)। |
 | `nac:i18n_skipped` | एक लेबल अनूदित नहीं हुआ क्योंकि उसकी कैटलॉग-प्रविष्टि नहीं थी (खंड 4.3)। |
 | `nac:virtual_resolver_slow` | एक वर्चुअलाइज़्ड सतह के समाधक ने अपने बजट से अधिक समय लिया (खंड 15.12)। |
 

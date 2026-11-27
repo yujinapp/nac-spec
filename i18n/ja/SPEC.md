@@ -1,5 +1,5 @@
 ---
-translation_source_hash: 45929e8582fdd9b95da60e29f6e721ad735fc5008281eb91590f33bf650176dc
+translation_source_hash: 6909814f10454b8315eacc301c02954f1f5d211816d559d135bac35c1bd93e87
 translation_quality: machine_v1
 translation_date: 2026-10-27
 translation_engine: anthropic/claude-opus-5 (Yujin Forge)
@@ -1728,6 +1728,7 @@ v2.7 まで、この文書は **16** のイベントに名前を与え、参照�
 | `nac:disambiguation_requested` | ひとつの名前が複数の要素に一致し、ランタイムは選ぶことを拒んだ（5.4 節）。 |
 | `nac:autoregister_orphan_warn` | どのマニフェストも要求しなかったため、要素が自動登録された。 |
 | `nac:adopt_failed` | 要素をマニフェストに取り込めなかった。 |
+| `nac:autoregister_role_underivable` | 要素に対して宣言済みのロールを導出できなかったため、ロールは書き込まれなかった（1 節）。 |
 | `nac:i18n_skipped` | カタログの項目が欠けていたため、ラベルが翻訳されなかった（4.3 節）。 |
 | `nac:virtual_resolver_slow` | 仮想化サーフェスの解決器が、割り当てられた予算より長くかかった（15.12 節）。 |
 

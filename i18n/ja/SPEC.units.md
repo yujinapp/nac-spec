@@ -1675,7 +1675,7 @@ v2.7 まで、この文書は **16** のイベントに名前を与え、参照�
 <!-- u 7b7e083164f8 | 61 6.4 The complete event vocabulary (v2.8) | prose -->
 これらは適合性の実行と並べて読むべきものである。それぞれは、ランタイムが答えられたこと、そしてその答えがページの直すべき何かに依っていたことを述べている。
 
-<!-- u ea476e804a66 | 61 6.4 The complete event vocabulary (v2.8) | prose -->
+<!-- u 5522a8d4e140 | 61 6.4 The complete event vocabulary (v2.8) | prose -->
 | イベント | 意味 |
 |-------|---------------|
 | `nac:duplicate_warn` | 二つの要素が同じ `data-nac-id` を持っていた。文書順で最初のものが使われた。 |
@@ -1683,6 +1683,7 @@ v2.7 まで、この文書は **16** のイベントに名前を与え、参照�
 | `nac:disambiguation_requested` | ひとつの名前が複数の要素に一致し、ランタイムは選ぶことを拒んだ（5.4 節）。 |
 | `nac:autoregister_orphan_warn` | どのマニフェストも要求しなかったため、要素が自動登録された。 |
 | `nac:adopt_failed` | 要素をマニフェストに取り込めなかった。 |
+| `nac:autoregister_role_underivable` | 要素に対して宣言済みのロールを導出できなかったため、ロールは書き込まれなかった（1 節）。 |
 | `nac:i18n_skipped` | カタログの項目が欠けていたため、ラベルが翻訳されなかった（4.3 節）。 |
 | `nac:virtual_resolver_slow` | 仮想化サーフェスの解決器が、割り当てられた予算より長くかかった（15.12 節）。 |
 

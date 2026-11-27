@@ -69,7 +69,7 @@ async function resolveChromium() {
    registering manifests changes between calls -- and a validator whose
    findings depend on when it looked is not measuring the page. */
 
-function pageObservation() {
+export function pageObservation() {
   /* Runs INSIDE the page. Must be self-contained: no closures over
      anything in this file. */
   const N = window.NAC;
@@ -350,7 +350,18 @@ function pass(detail) { return { verdict: 'pass', detail }; }
 function failV(detail) { return { verdict: 'fail', detail }; }
 function unverified(detail) { return { verdict: 'unverified', detail }; }
 
-const DECIDERS = {
+/* EXPORTED, 2026-11-27 (PLAN_LUNES / PND-141): the harness mode of
+   runtime/src/cli-harness.mjs decides the same eleven requirements
+   over a page mounted in Node instead of one loaded in a browser, and
+   it does it with THESE deciders and THIS observer -- not with copies.
+
+   That is the whole point of the third mode: between "read the files"
+   and "drive a browser" there was a missing rung, and a rung that
+   carried its own decider table would be a second opinion about what
+   the contract says. One table, two observers. The observer below is
+   already written to be self-contained (it runs inside the page), so
+   the harness can run the same function text inside its sandbox. */
+export const DECIDERS = {
   manifest_registered(ctx) {
     const n = ctx.obs.plugin_count;
     return n >= 1
@@ -623,7 +634,7 @@ export const IMPLEMENTED_DECIDERS = Object.keys(DECIDERS).sort();
 
 /* ---- the report ------------------------------------------------------ */
 
-function decideAll(levels, ctx) {
+export function decideAll(levels, ctx) {
   const out = [];
   for (const lv of levels.levels) {
     for (const r of lv.requirements) {
@@ -662,7 +673,7 @@ function decideAll(levels, ctx) {
    lets a report say "level 1" without saying that three of its four
    requirements were never measured. A level is a measurement, not a
    certificate. */
-function reportLevel(levels, verdicts) {
+export function reportLevel(levels, verdicts) {
   let reached = null;
   for (const lv of levels.levels) {
     const upto = verdicts.filter((v) => v.level <= lv.level && v.machine_checkable);

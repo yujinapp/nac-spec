@@ -720,6 +720,40 @@ function buildCliLevels(implementedDeciders) {
   return JSON.stringify(out, null, 2) + '\n';
 }
 
+/* THE DOCUMENT STUB, PUBLISHED (2026-11-27, PLAN_LUNES).
+
+   runtime/src/dom-harness.mjs is the document the battery mounts the
+   runtime in -- eighteen suites' worth of DOM surface, with the three
+   things the eighteen hand-rolled harnesses before it did not have. It
+   lived in runtime/test/lib/ until 2026-11-27 and moved into src/ when
+   the third CLI mode made it a PUBLISHED source; the old path is a
+   re-export, so every suite keeps its import.
+
+   So the build PUBLISHES it, and the alternative is what makes this
+   worth a paragraph: a second stub written for the CLI would be a
+   second answer to "what does this runtime need from a document", and
+   the two would drift the first time the runtime touched a new DOM
+   API -- which is the shape of defect this release spent its length
+   removing. One implementation, two consumers: the suites import the
+   source, the published CLI imports this copy.
+
+   Copied rather than generated, with its header kept: there is nothing
+   to substitute in it -- the root resolves two levels up from src/ and
+   from dist/ alike -- and a generated copy of a file that needs no
+   generation is a file nobody can diff. */
+function buildDomHarness() {
+  const srcPath = path.join(CLI_SRC_DIR, 'dom-harness.mjs');
+  if (!fs.existsSync(srcPath)) {
+    console.error('build: cannot find the document stub at ' + srcPath);
+    console.error('build: refusing to emit a CLI harness mode with no document to mount in.');
+    process.exit(1);
+  }
+  /* Nothing to substitute: from runtime/src/ and from runtime/dist/
+     alike the repository root is two levels up, which is the reason
+     the file was moved into src/ rather than copied out of test/. */
+  return read(srcPath);
+}
+
 function buildCliLint() {
   /* The lint is a REAL SOURCE FILE: runtime/src/cli-lint.mjs. Until
      2026-11-24 it lived here, inside a template string, with every
@@ -825,9 +859,11 @@ function main() {
   write(path.join(DIST_DIR, 'cli.js'),       stampCliSource('cli.mjs'));
   write(path.join(DIST_DIR, 'cli-url.mjs'),  stampCliSource('cli-url.mjs'));
   write(path.join(DIST_DIR, 'cli-lint.mjs'), buildCliLint());
+  write(path.join(DIST_DIR, 'cli-harness.mjs'), stampCliSource('cli-harness.mjs'));
+  write(path.join(DIST_DIR, 'dom-harness.mjs'), buildDomHarness());
   // Make CLI executable on POSIX.
   try { fs.chmodSync(path.join(DIST_DIR, 'cli.js'), 0o755); } catch (_) {}
-  console.log('built: cli.js + cli-url.mjs + cli-lint.mjs + cli-levels.json');
+  console.log('built: cli.js + cli-url.mjs + cli-lint.mjs + cli-harness.mjs + dom-harness.mjs + cli-levels.json');
 
   // Copy SPEC.md + LICENSE + NOTICE for npm publish (files: dist/ + tracked).
   // The root copy is the only producer: a NOTICE maintained twice by hand

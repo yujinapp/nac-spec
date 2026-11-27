@@ -14,8 +14,10 @@ npm install @nac3/runtime
 - The v2.0 brownfield extensions (scope tree, ephemeral capture,
   HMAC, isTrusted).
 - A reference chat client that wires voice + LLM + dispatcher.
-- A CLI (`npx nac validate <dir>`) that statically lints HTML/PHP
-  for NAC contract violations.
+- A CLI (`npx nac validate <target>`) with three modes: a static
+  lint over your markup, a **harness** mode that mounts a page in Node
+  and decides the conformance requirements that do not need a browser,
+  and a URL mode that drives a real one.
 - TypeScript types.
 
 ## Hello world (vanilla)
@@ -86,11 +88,17 @@ export function Greet() {
 
 ## CLI
 
+Three modes, and they do not pretend to be each other.
+
+### 1. Static lint -- reads files, executes nothing
+
 ```
 npx @nac3/runtime validate ./src
 ```
 
-Static lint over your HTML/PHP. Reports:
+It reads 28 markup and template extensions (`--ext=.foo` adds more),
+**says how many files it read**, and refuses when it read none -- a
+tree it could not open must not look like a conforming one. Reports:
 
 - `tab_role_drift` -- a `data-nac-id="tab.X"` without
   `data-nac-role="tab"`.
@@ -101,11 +109,69 @@ Static lint over your HTML/PHP. Reports:
 - `tab_id_manifest_role_drift` -- manifest entry id like `tab.X`
   but the entry's role isn't `'tab'`.
 
+- `no_lintable_files` -- it read ZERO files, so it is reporting
+  nothing about this tree. Not the same as a clean tree, and it says
+  so instead of printing `Total findings: 0`.
+
 Exit codes:
 
 - `0` -- no findings at the configured severity (default `error`).
 - `1` -- findings at or above the configured severity.
 - `2` -- target not found / argument error.
+
+### 2. Harness -- mounts the page in Node
+
+```
+npx @nac3/runtime validate ./page.html --harness --requirements
+```
+
+It parses the markup into a synthesised document, loads the runtime,
+**runs the page's own scripts** in a sandbox with no network, and then
+asks the runtime the same questions the browser mode asks -- with the
+same observer and the same decider table, so the two modes cannot form
+two opinions about what the contract says.
+
+Of the eleven requirements of SPEC.md section 8 it **decides five** and
+**declares the other six**, each with the reason it cannot:
+
+- three are a human judgement no tool makes (which widgets an agent
+  *should* be able to operate is the author's call);
+- two are behavioural -- the completion event comes from your handler,
+  so they need the page driven (`--drive`, mode 3);
+- and one is `validate_global({probe: true})`, which asks the document
+  whether an element is *reachable*. A synthesised document answers
+  whatever its stub decides, not what a browser would, so deciding it
+  here would be measuring the stub.
+
+A mode that decided eleven of eleven would be lying about at least one
+of them. What it *can* decide it decides for real, including in the
+negative: an id your manifest advertises that nothing paints makes
+"`NAC.click(id)` works for every advertised id" **false** without
+driving anything.
+
+It **executes your page**, which is the difference between this mode
+and the lint above. The lint still touches nothing.
+
+Exit codes:
+
+- `0` -- nothing decidable fails at level 1 (the normal answer: no
+  level can be *asserted* from Node, and that is not a failure of your
+  page).
+- `1` -- a level 1 requirement was decided to FAIL. A decided failure
+  at level 2 or 3 is printed and does not fail the run: a page that
+  never aimed at level 3 is not broken for lacking an HMAC.
+- `2` -- nothing to mount, or more than one page and no `index`.
+
+### 3. URL -- drives a real browser
+
+```
+npx @nac3/runtime validate https://example.org/app --drive
+```
+
+Needs Playwright, which is **not** a dependency of this package
+(`npm i -D playwright && npx playwright install chromium`). This is
+the only mode that can report a conformance level, because three of
+the four requirements of level 1 are about what the page DOES.
 
 ## Subpath imports
 

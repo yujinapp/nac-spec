@@ -173,10 +173,17 @@ for (const [f, why] of Object.entries(EXCLUDED)) {
    exist, not that there are no others.
    ------------------------------------------------------------------ */
 const EXPECTED_ARTEFACTS = [
+  'cli-harness.mjs',
   'cli-levels.json',
   'cli-lint.mjs',
   'cli-url.mjs',
   'cli.js',
+  /* 2026-11-27 (PLAN_LUNES): the document stub the battery mounts the
+     runtime in, published because the third CLI mode needs it and an
+     installed package does not ship test/. ONE implementation with two
+     consumers -- a second stub written for the CLI would be a second
+     answer to what the runtime needs from a document. */
+  'dom-harness.mjs',
   'nac-chat-client.browser.js',
   'nac-chat-client.cjs',
   'nac-chat-client.d.ts',

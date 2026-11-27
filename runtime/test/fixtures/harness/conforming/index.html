@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Harness fixture -- what the mode CAN decide</title></head>
+<body>
+<!--
+  The positive control: a page that satisfies every requirement the
+  harness mode can decide. It registers a manifest, declares its
+  surface in elements[], carries label_i18n in the ten locales, and
+  leaves validate_global with no error-severity findings.
+
+  It does NOT reach a conformance level, and that is the honest
+  outcome: two of the four requirements of level 1 are behavioural and
+  one is a human judgement, so no tool can assert level 1 from Node.
+  A fixture that "reached level 1" here would mean the mode was
+  overreaching.
+-->
+<main data-nac-plugin="fixture">
+  <section data-nac-id="fixture.region.main" data-nac-role="region">
+    <button data-nac-id="fixture.action.save" data-nac-role="action" data-nac-action="save">Save</button>
+    <input data-nac-id="fixture.field.name" data-nac-role="field" aria-label="Name">
+  </section>
+</main>
+<script src="../../../../../js/nac.js"></script>
+<script>
+(function () {
+  function li(v) {
+    return { es: v, en: v, pt: v, fr: v, it: v, de: v, ja: v, zh: v, hi: v, ar: v };
+  }
+  /* Built with a HELPER on purpose: a mode that read the manifest
+     literal out of the file instead of running the page would miss
+     this one, which is the false green the harness mode exists to
+     avoid. */
+  NAC.register({
+    plugin_slug: 'fixture',
+    version: '1.0.0',
+    nac_version: '2.8',
+    elements: [
+      { id: 'fixture.region.main', role: 'region', label_i18n: li('Main') },
+      { id: 'fixture.action.save', role: 'action', label_i18n: li('Save'),
+        actions: [{ verb: 'save', label_i18n: li('Save') }] },
+      { id: 'fixture.field.name', role: 'field', label_i18n: li('Name') }
+    ]
+  });
+})();
+</script>
+</body>
+</html>

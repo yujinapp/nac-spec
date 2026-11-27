@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Harness fixture -- no manifest</title></head>
+<body>
+<!--
+  THE NEGATIVE CONTROL of the harness mode (PLAN_LUNES).
+
+  A page with marked-up elements and NO manifest: it violates
+  L1-bb23d963 ("the page registers at least one plugin manifest"),
+  which is a requirement the harness mode CAN decide. So this page
+  must come back with level 1 REFUSED, naming that requirement.
+
+  Without this fixture a mode that always answered "nothing is
+  decidable" would pass its own suite, which is the cheap way to
+  satisfy the done-when of this work and the reason the control is
+  here rather than in a comment.
+-->
+<main data-nac-plugin="lonely">
+  <button data-nac-id="lonely.save" data-nac-role="action" data-nac-action="save">Save</button>
+  <input data-nac-id="lonely.name" data-nac-role="field" aria-label="Name">
+</main>
+<script src="../../../../../js/nac.js"></script>
+<script>
+/* Deliberately registers nothing. The runtime loads and the page
+   declares no manifest, which is the whole fixture. */
+window.__fixture = 'no-manifest';
+</script>
+</body>
+</html>

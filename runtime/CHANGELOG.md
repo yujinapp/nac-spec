@@ -121,6 +121,85 @@ current behaviour IS the specification, so the text is what moved.
   the whole group, including the three v2.8 additions, and says what
   `find` is for: checking a precondition without touching the page.
 
+### Added -- a THIRD mode for `nac validate`: decide in Node what does not need a browser
+
+The CLI had two modes and the gap between them was the size of a
+feature. Pointed at a URL it reports a conformance level; pointed at a
+directory it answered
+
+    Conformance level: NOT DECIDABLE IN THIS MODE
+      A static lint reads files; every requirement of SPEC.md section 8
+      is about what the RUNTIME registered and what the page DOES.
+
+The reasoning is right and the conclusion is too strong. Between
+reading bytes and driving Chromium there is a rung this project
+already built eighteen times -- the runtime mounted in Node over a
+synthesised document -- and "the page registers at least one manifest"
+never needed a browser.
+
+`nac validate <page> --harness` is that rung. It parses the markup into
+the synthesised document, loads the runtime, **runs the page's own
+scripts** in a sandbox with no network, and asks the runtime the same
+questions the browser mode asks -- with the **same observer and the
+same decider table**, exported from `cli-url.mjs` rather than copied,
+because two rungs with two opinions about what the contract says would
+be worse than one rung.
+
+**It decides five of the eleven requirements and declares the other
+six, each with the reason it cannot.** That ratio is the deliverable,
+not a shortfall:
+
+- three are a human judgement no tool makes;
+- two are behavioural -- the completion event comes from the page's
+  handler, so they need the page driven;
+- and one is `validate_global({probe: true})`, which asks the document
+  whether an element is REACHABLE. A synthesised document answers
+  whatever its stub decides, so deciding it here would be measuring
+  the stub. The published contract calls that requirement `static`
+  because in a browser no driving is needed; in Node it is not, and
+  this mode says so instead of inheriting the word.
+
+A mode that decided eleven of eleven would be lying about at least one,
+and the one it would lie about is `isTrusted`: in a synthesised
+document the fixture writes that flag, so a harness can only ever
+check that the code LOOKS at it.
+
+**And what it decides, it decides in both directions.** An id a
+manifest advertises that nothing paints makes "`NAC.click(id)` works
+for every advertised id" **false** without driving anything -- the
+negative half of a requirement whose positive half is undecidable
+here. Three fixtures are the controls: a page with no manifest (level 1
+REFUSED, naming `L1-bb23d963`), a page advertising a ghost id (level 1
+REFUSED, naming `L1-1f78457d`), and a page that satisfies everything
+decidable -- which still reaches **no level**, and that is the honest
+outcome.
+
+`--requirements` prints all eleven with the verdict and the reason,
+because a level without the list of what nobody measured reads as a
+certificate. Exit 1 only when a level 1 requirement was decided to
+fail: a mode whose normal answer is "not asserted" must not exit
+non-zero for it, or the honest declaration costs the exit code.
+
+Two structural changes came with it, both of them about having ONE
+implementation:
+
+- `runtime/test/lib/dom-harness.mjs` moved to
+  `runtime/src/dom-harness.mjs` and is now **published** as
+  `dist/dom-harness.mjs`; the old path is a re-export, so the eighteen
+  suites that import it keep working byte for byte. A second document
+  stub written for the CLI would have been a second answer to "what
+  does this runtime need from a document", and the two would have
+  drifted the first time the runtime touched a new DOM API.
+- `loadRuntime()` gained `runtimeSource` / `extensionsSource`: the
+  battery reads `js/nac.js`, the installed CLI reads `dist/nac.cjs`,
+  and neither guesses.
+
+Receipt: `runtime/test/cli-harness.mjs`, 45 assertions with five
+in-memory mutations -- the declarations removed so the mode claims all
+eleven, the page scripts not run so the manifest is never seen, the
+unresolved-id failure turned off, the runtime mounted twice, and the
+markup not parsed. Five planted, five caught.
+
 ### Added -- the demo register_role shipped without, and the defect it found
 
 `NAC.register_role()` (section 1.4) shipped in 2.8.0 with 68 assertions

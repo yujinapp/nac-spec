@@ -2,7 +2,8 @@
 /* =====================================================================
    NAC CLI v__NAC_CLI_VERSION__ -- the entry point.
 
-   Two modes, and they do not pretend to be each other:
+   THREE modes since 2026-11-27, and they do not pretend to be each
+   other:
 
      URL        loads the page in a real browser, asks the runtime what
                 it registered, and REPORTS A CONFORMANCE LEVEL against
@@ -22,6 +23,19 @@
                 not one requirement of section 8 is decidable from
                 files on disk -- and it says so instead of printing a
                 number nobody measured.
+
+   harness    MOUNTS the page in Node -- parses its markup into a
+                synthesised document, loads the runtime, runs the
+                page's own scripts -- and decides the requirements that
+                do not need a browser, declaring each of the others
+                with the reason it cannot. `--harness`. It decides
+                FIVE of the eleven and says so; a mode that decided
+                eleven would be lying about at least one of them.
+                PLAN_LUNES, 2026-11-27: the gap between the two modes
+                above was that the directory mode answered "not
+                decidable in this mode" for requirements the project
+                already knew how to measure -- 18 of its suites mount
+                the runtime in Node, which is the rung this mode is.
 
    Audit N-18: before 2.5.0 the URL mode aborted with exit 2 and no
    mode ever printed a level, while SPEC.md section 8 promised this
@@ -65,6 +79,8 @@ function showHelp() {
   console.log('Usage:');
   console.log('  nac validate <url> [options]      load the page and report a conformance level');
   console.log('  nac validate <dir> [options]      static lint of markup files (cannot decide a level)');
+  console.log('  nac validate <dir> --harness     MOUNT the page in Node and decide what is');
+  console.log('                                    decidable without a browser (5 of the 11)');
   console.log('  nac plugins <dir> [--json]        list the plugins, ids and roles the files declare');
   console.log('  nac --version');
   console.log('  nac --help');
@@ -79,6 +95,13 @@ function showHelp() {
   console.log('  --timeout=MS                page load / settle budget (default 30000)');
   console.log('  --json                      emit the whole report as JSON instead of prose');
   console.log('                              (both modes of validate, and plugins)');
+  console.log('  --harness                   directory mode: mount the page in a synthesised');
+  console.log('                              document, load the runtime, RUN THE PAGE SCRIPTS,');
+  console.log('                              and report a verdict per conformance requirement.');
+  console.log('                              It executes the page in a sandbox with no network;');
+  console.log('                              the plain directory mode never executes anything.');
+  console.log('  --requirements              with --harness: the full breakdown, all 11 of them,');
+  console.log('                              each DECIDED (pass/fail) or NOT-DECIDABLE with why');
   console.log('  --ext=.a,.b                 ALSO read these extensions in directory mode.');
   console.log('                              Added to the ' + LINT_EXTENSIONS.length + ' it already reads, never');
   console.log('                              instead of them. Default list:');
@@ -250,6 +273,121 @@ function printUrlReport(r) {
   }
 }
 
+/* ---- harness mode (PLAN_LUNES) --------------------------------------
+   The third rung: decide what Node can decide, declare the rest. The
+   deciding lives in cli-harness.mjs; this prints it. */
+
+async function runHarnessMode(target) {
+  const mod = await import('./cli-harness.mjs');
+  let r;
+  try {
+    r = await mod.harnessDecide(target, {});
+  } catch (e) {
+    console.error('error: the harness mode failed: ' + ((e && e.message) || e));
+    process.exit(2);
+  }
+  if (!r.ok) {
+    if (flag('json')) {
+      console.log(JSON.stringify({ mode: 'harness', ok: false, error: r.error,
+        scripts: r.scripts || null }, null, 2));
+    } else {
+      console.error('error: ' + r.error);
+      for (const sc of (r.scripts || [])) {
+        console.error('  script ' + sc.src + ': '
+          + (sc.ran ? 'ran' : (sc.skipped || sc.error || 'did not run')));
+      }
+    }
+    process.exit(2);
+  }
+
+  if (flag('json')) {
+    console.log(JSON.stringify(Object.assign({ cli_version: VERSION }, r), null, 2));
+    process.exit(exitCodeFor(r));
+  }
+
+  console.log('Mounted ' + r.page);
+  console.log('  runtime  ' + (r.runtime_version || '?') + '  from ' + r.runtime_source);
+  console.log('  scripts  ' + r.scripts.filter((x) => x.ran).length + ' ran, '
+    + r.scripts.filter((x) => !x.ran).length + ' not');
+  for (const sc of r.scripts) {
+    if (sc.ran) continue;
+    console.log('           ' + sc.src + ': ' + (sc.skipped || sc.error));
+  }
+  console.log('  surface  ' + r.advertised + ' advertised id(s), ' + r.painted + ' painted');
+  if (r.unresolved_advertised.length) {
+    console.log('           ' + r.unresolved_advertised.length
+      + ' advertised id(s) resolve to nothing: '
+      + r.unresolved_advertised.slice(0, 5).join(', '));
+  }
+  console.log('');
+
+  if (flag('requirements')) {
+    /* The breakdown IS the deliverable. A level without the list of
+       what was never measured is worse than no level at all: it reads
+       as a certificate. */
+    for (const q of r.requirements) {
+      const tag = q.verdict === 'pass' ? 'DECIDED  pass'
+        : q.verdict === 'fail' ? 'DECIDED  FAIL'
+        : 'NOT-DECIDABLE';
+      console.log('[' + tag + '] ' + q.requirement_id + '  (' + q.check + ')');
+      console.log('    ' + String(q.text || '').split('\n')[0].slice(0, 120));
+      console.log('    -> ' + String(q.detail || '').replace(/\s+/g, ' ').slice(0, 300));
+      console.log('');
+    }
+  }
+
+  for (const lv of r.by_level) {
+    console.log('Level ' + lv.level + ': ' + lv.passed.length + ' passed, '
+      + lv.failed.length + ' failed, ' + lv.not_decidable.length
+      + ' not decidable in this mode (of ' + lv.total + ')');
+    if (lv.failed.length) console.log('    failed: ' + lv.failed.join(', '));
+    if (lv.not_decidable.length) console.log('    not decidable: ' + lv.not_decidable.join(', '));
+  }
+  console.log('');
+
+  if (r.level.level) {
+    console.log('Conformance level: ' + r.level.level
+      + '  (' + r.level.decided + ' of ' + r.level.total + ' requirements decided)');
+  } else {
+    const l1 = r.by_level.filter((x) => x.level === 1)[0] || { failed: [], not_decidable: [] };
+    if (l1.failed.length) {
+      console.log('Conformance level: NONE -- level 1 is REFUSED by ' + l1.failed.join(', '));
+    } else {
+      console.log('Conformance level: NOT ASSERTED -- every requirement this mode could decide');
+      console.log('  passes, and ' + l1.not_decidable.length + ' of the 4 requirements of level 1');
+      console.log('  are not decidable without a browser: ' + l1.not_decidable.join(', '));
+      console.log('  A level asserted without them would be a number nobody measured.');
+    }
+  }
+  if (!flag('requirements')) {
+    console.log('');
+    console.log('  --requirements prints the verdict and the reason for all '
+      + r.total + ' requirements.');
+  }
+  process.exit(exitCodeFor(r));
+}
+
+/* THE EXIT CODE OF THIS MODE, and the decision inside it.
+
+   The URL mode exits 1 when no level could be reported. Inheriting
+   that here would make this mode exit 1 on EVERY page, because no
+   level can be asserted from Node by construction -- three of the
+   four requirements of level 1 are a human judgement or need the page
+   driven. A gate whose normal answer is failure is a gate nobody
+   wires up.
+
+   So: exit 1 when a requirement OF LEVEL 1 was decided to FAIL -- the
+   page is not even minimally addressable, which is a fact and not a
+   limitation of the instrument. A decided failure at level 2 or 3 is
+   printed and does NOT fail the run: a page that never aimed at level
+   3 is not broken for lacking an HMAC. And an undecidable requirement
+   is never a failure -- that would make the honest declaration cost an
+   exit code, which is the incentive this whole mode exists to get
+   right. */
+function exitCodeFor(r) {
+  return r.requirements.some((q) => q.level === 1 && q.verdict === 'fail') ? 1 : 0;
+}
+
 /* ---- directory mode ------------------------------------------------- */
 
 function runDir(dir) {
@@ -418,7 +556,15 @@ if (cmd === 'plugins') {
   }
   runPlugins(path.resolve(target));
 } else if (IS_URL) {
+  if (flag('harness')) {
+    console.error('error: --harness MOUNTS a local page in Node; point it at a file or a');
+    console.error('       directory. For a URL the browser mode decides more, not less:');
+    console.error('       nac validate ' + target + ' --drive');
+    process.exit(2);
+  }
   runUrl(target);
+} else if (flag('harness')) {
+  runHarnessMode(path.resolve(target));
 } else {
   runDir(path.resolve(target));
 }

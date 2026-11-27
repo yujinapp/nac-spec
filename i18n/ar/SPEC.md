@@ -1,5 +1,5 @@
 ---
-translation_source_hash: 97703d37683ffc3b794ca7ee774447caa491297977b20e3c393f71be76e0cf2b
+translation_source_hash: ba2e09c09d150702069b9ef42927e943e56b78bac038f2d1f90f2d83d82a6672
 translation_quality: machine_v1
 translation_date: 2026-10-27
 translation_engine: anthropic/claude-opus-5 (Yujin Forge)
@@ -11,8 +11,8 @@ translation_source_version: 2.9.0
 translation_source_date: 2026-10-27
 translation_sections: 107
 translation_sections_canonical: 107
-translation_units: 506
-translation_units_canonical: 506
+translation_units: 507
+translation_units_canonical: 507
 translation_canonical_url: /nac-spec/SPEC.html
 ---
 
@@ -2756,6 +2756,17 @@ interface PluginDescriptor {
 6. والاسم المأخوذ حين كان الصف على الشاشة والمستخدم بعد تفكيكه يتصرف كما
    تقول (2) و (3): الاسم يظل صحيحا، والعقدة لا، والجواب يقول أي الأمرين
    حدث.
+
+**`declareVirtual` هو المسار الذي كان قبل هذا الباب، وهو يعمل كما كان.**
+`NAC.declareVirtual(spec)` موجود في وحدة التوسعات منذ 2.0 -- نمط سبيكة يحتوي `{i}`،
+وعدد، ومُحلِّل -- وهو يجيب عن السطح نفسه من باب الـ DOM. يحل صفًا في نداء واحد ويُرجع
+`null` للفشلين كليهما: النمط الذي لم يطابق شيئًا، والفهرس الواقع خارج المجموعة. هذا رمز
+واحد لجوابين، وهو بالضبط ما تمنعه القاعدة 3. بارك المالك هذا الباب (D-30, 2026-11-27):
+المجموعة المُحاكاة افتراضيًا تدخل من عقد التوسعة في القسم 15، وهذا ما يكتبه المتبنّي
+الجديد. `declareVirtual` لا يُحذف ولا يُهمَل إلى تحذير -- الوعد 7 في القسم 12 يعني أن
+الشيفرة المكتوبة تجاهه في 2.0 تستمر في العمل بلا تغيير -- لكنه لا يحقق القاعدة 3، لذا
+فإن وكيلًا يقود مجموعة من خلاله لا يستطيع إلا أن يعيد المحاولة على غير هدى. الاثنان ليسا
+متكافئين، وأيهما تستخدمه شجرة ليس مسألة ذوق.
 
 الإضافة المرجعية والإيصال: `demos/v27-virtual-grid/`، 10,000 صف فوق مُحاكٍ
 مكتوب باليد، يقوده `scripts/run-demo-v27-virtual-grid.mjs`.

@@ -2839,6 +2839,22 @@ resuelve los nombres consultando el documento. Las reglas:
    siendo válido, el nodo no, y la respuesta dice cuál de las dos cosas
    pasó.
 
+<!-- u 0126582ef59c | 92 15.12.1 Virtualised collections | prose -->
+**`declareVirtual` es el camino que existia antes de esta puerta, y sigue
+funcionando.** `NAC.declareVirtual(spec)` esta en el modulo de extensiones
+desde la 2.0 -- un patron de slug con `{i}`, un conteo y un resolvedor -- y
+responde a esta misma superficie por la puerta del DOM. Resuelve una fila en
+una sola llamada y devuelve `null` para LAS DOS fallas: el patron que no
+coincidio con nada, y el indice fuera de la coleccion. Eso es un codigo para
+dos respuestas, que es justo lo que prohibe la regla 3. El dueno bendijo ESTA
+puerta (D-30, 2026-11-27): una coleccion virtualizada entra por el contrato
+de extension de la seccion 15, y eso es lo que escribe un adoptante nuevo.
+`declareVirtual` no se quita ni se deprecia a una advertencia -- la promesa 7
+de la seccion 12 significa que el codigo escrito contra el en la 2.0 sigue
+corriendo sin cambios -- pero no cumple la regla 3, asi que un agente que
+maneja una coleccion a traves de el solo puede reintentar a ciegas. Los dos
+no son equivalentes, y cual usa un arbol no es una cuestion de gusto.
+
 <!-- u e76018f0da87 | 92 15.12.1 Virtualised collections | prose -->
 Plugin de referencia y recibo: `demos/v27-virtual-grid/`, 10,000 filas
 sobre un virtualizador escrito a mano, manejado por

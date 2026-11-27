@@ -7,9 +7,15 @@ an organisation the package is not published under (`@yujin`). None of
 it was true any more. If you are looking for that history, it is in
 `git log` -- not here.
 
-This is the current procedure, and it is the only one. The package is
-published **by hand from the owner machine**; see "The open decision"
-at the end for why that is still the case and what it costs.
+Updated 2026-11-27: the package is **no longer published by hand**. The
+owner decided criterion 1 of PRE-3 (D-32, "SI"), so CI publishes it --
+after the deploy, from the same commit, only when the registry does not
+already have that version. What is left for a person is cutting the
+release commit and bumping the version. The section "Publishing a
+stable release" below is what that now looks like; the manual path is
+kept under "Publishing by hand" because a token can expire and a
+registry can be down, and the recipe for the day CI cannot do it must
+not have to be reinvented.
 
 ---
 
@@ -66,25 +72,57 @@ because a gate nobody proved red is a decoration.
 
 ## Publishing a stable release
 
+Since D-32 this is four steps and none of them is `npm publish`.
+
 ```bash
 # 1. The version lives in one place. Bump it there and nowhere else.
 #    Everything that repeats it is derived and checked by the gate.
-#    runtime/package.json -> "version": "2.5.3"
+#    runtime/package.json -> "version": "2.10.0"
 
 # 2. From the repository root: the full release chain.
 #    Integrity, stylesheets, version coherence, contract API, the
 #    translation gates, the live-landing self test, and the npm channel.
 npm run check:release
 
-# 3. Publish from the package directory.
+# 3. Sign the contract index (offline key, needs the passphrase since
+#    D-33) and cut the RELEASE COMMIT. Its subject MUST begin with
+#    "release(<version>)": that is how the post-publish gate finds the
+#    tree to compare the published tarball against, and the publisher
+#    REFUSES to publish a version that has no such commit.
+node scripts/sign-contract-api.mjs --sign
+git add -A && git commit -m "release(2.10.0): <what changed>"
+
+# 4. Push. That is the publication.
+git push
+```
+
+The push runs `.github/workflows/deploy.yml`: the battery on two
+platforms, the deploy, and then the `publish-npm` job, which runs
+`scripts/npm-publish-if-new.mjs`. That program asks the registry first
+and does nothing when the version is already out -- so an ordinary push
+is not a publication and is not red either.
+
+To see what it would decide, without publishing:
+
+```bash
+npm run publish:npm -- --dry-run
+```
+
+## Publishing by hand
+
+For the day the token is expired, the registry refused the automated
+job, or a prerelease has to go out off-cycle. It is the same two
+commands it always was, and the same checks still run around them:
+
+```bash
 cd runtime
 npm publish --access public      # prepublishOnly and postpublish run here
-
-# 4. If step 3's postpublish check printed a red, STOP and read it.
-#    It names the file and the first differing line. A published
-#    version cannot be replaced -- it can only be superseded -- so the
-#    fix is a new patch version, not a retry.
 ```
+
+If the postpublish check printed a red, STOP and read it. It names the
+file and the first differing line. A published version cannot be
+replaced -- it can only be superseded -- so the fix is a new patch
+version, not a retry.
 
 To re-run the post-publish check on its own, from the repository root:
 
@@ -132,19 +170,30 @@ resolve is this tree.
   `--allow-offline` exists for deliberate offline work and is never used
   in CI.
 
-## The open decision
+## The decision that closed this (D-32, 2026-11-27)
 
-Acceptance criterion 1 of PRE-3 (`docs/PENDING.md`) is still **not met**:
-one build should produce both channels from the same tree, with neither
-published by hand. The CDN channel is published by CI on every push. The
-npm channel is published from this laptop, because publishing from CI
-needs an automation token stored as the `NPM_TOKEN` repository secret,
-and that is the owner's decision to take -- a token with write access to
-the scope, living in GitHub.
+Acceptance criterion 1 of PRE-3 (`docs/PENDING.md`) asked for one build
+producing both channels from the same tree, with neither published by
+hand. It was open for a month because closing it needed something only
+the owner can decide: an automation token living in GitHub.
 
-What the gate above does and does not buy, stated plainly: a divergent
-publication can no longer go **unnoticed** -- the publish command itself
-reports it, and CI reports it on every later push. It can still
-**happen**, because nothing prevents a human from publishing at the
-wrong moment. Closing that last gap is criterion 1, and it waits on the
-token decision.
+He decided it, and the token is **granular and publish-only** -- it can
+publish `@nac3/runtime` and it cannot do anything else to the account.
+It is the `NPM_TOKEN` secret of this repository, read by exactly one
+job, `publish-npm`.
+
+What that changes, stated plainly. Before: a divergent publication could
+not go **unnoticed** (the publish command reported it, and CI reported
+it on every later push) but it could still **happen**, because nothing
+prevented a human from publishing at the wrong moment, from a dirty
+tree, or from a branch. Now the only publisher is a job that starts from
+a clean checkout of the pushed commit, refuses a version with no release
+commit, refuses a registry it cannot reach, refuses a registry that is
+ahead of the tree, and runs the whole battery before anything leaves the
+runner.
+
+What it does NOT change, and this is the part worth keeping straight:
+**the contract signing key is still offline and still never a CI
+secret** (PND-034 option A). CI can publish a package. It cannot sign a
+contract. The two credentials answer different questions, and only one
+of them is now in GitHub.

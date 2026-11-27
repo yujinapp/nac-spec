@@ -2923,6 +2923,21 @@ by querying the document. The rules:
    unmounted behaves as (2) and (3) say: the name stays valid, the
    node does not, and the answer says which of the two happened.
 
+**`declareVirtual` is the path that came before this door, and it keeps
+working.** `NAC.declareVirtual(spec)` has been in the extensions module
+since 2.0 -- a slug pattern with `{i}`, a count and a resolver -- and it
+answers this same surface through the DOM door. It resolves a row in one
+call and returns `null` for BOTH failures: the pattern that matched
+nothing, and the index outside the collection. That is one code for two
+answers, which is what rule 3 forbids. The owner blessed THIS door (D-30,
+2026-11-27): a virtualised collection enters through the extension
+contract of section 15, and that is what a new adopter writes.
+`declareVirtual` is neither removed nor deprecated into a warning --
+promise 7 of section 12 means code written against it in 2.0 keeps
+running unchanged -- but it does not satisfy rule 3, so an agent driving
+a collection through it can only retry blindly. The two are not
+equivalent, and which one a tree uses is not a matter of taste.
+
 Reference plugin and receipt: `demos/v27-virtual-grid/`, 10,000 rows
 over a hand-written virtualiser, driven by
 `scripts/run-demo-v27-virtual-grid.mjs`.

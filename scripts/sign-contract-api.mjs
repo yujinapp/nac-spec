@@ -25,6 +25,7 @@
      node scripts/sign-contract-api.mjs --sign
      node scripts/sign-contract-api.mjs --sign --key D:/keys/mykey.pem
      node scripts/sign-contract-api.mjs --witness
+     node scripts/sign-contract-api.mjs --encrypt-key
 
    --witness rewrites the witness record in docs/CONTRACT_API_SIGNING.md
    from api/index.json, api/trust.json and api/attestation.json. It needs
@@ -42,13 +43,21 @@
    --keygen and the key is written encrypted (aes-256-cbc). The same
    variable must then be set for every --sign.
 
+   --encrypt-key encrypts an EXISTING key in place with that same
+   variable, for a key that was created without one (PND-056, owner
+   decision of 2026-11-27, option A). It does not rotate anything: the
+   private half is unchanged, so api/trust.json and every signature
+   already made stay valid.
+
    ASCII only. No dependency beyond node core.
    ===================================================================== */
 
 import {
   createHash, generateKeyPairSync, createPrivateKey, createPublicKey, sign as edSign,
 } from 'node:crypto';
-import { readFileSync, writeFileSync, mkdirSync, existsSync, chmodSync } from 'node:fs';
+import {
+  readFileSync, writeFileSync, mkdirSync, existsSync, chmodSync, unlinkSync, renameSync,
+} from 'node:fs';
 import { dirname, join, resolve, relative, isAbsolute } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { homedir } from 'node:os';
@@ -242,6 +251,142 @@ function keygen() {
   console.log('lets anyone detect a substituted key.');
   console.log('');
   console.log('Next: node scripts/sign-contract-api.mjs --sign');
+}
+
+/* ---- encrypt-key ---------------------------------------------------
+   PND-056, owner decision of 2026-11-27 (option A). Until that day the
+   key existed on disk in the clear, so any process running as this user
+   could sign in the owner's name -- and on this machine that was not
+   hypothetical: two agent sessions worked on this repository at once.
+
+   Encrypting does NOT rotate anything: the private half is the same
+   key, re-exported under aes-256-cbc. api/trust.json, the chain and
+   every signature already made stay valid. What changes is that
+   --sign now needs NAC3_CONTRACT_KEY_PASSPHRASE.
+
+   The operation is one-way on the only copy of an irreplaceable file,
+   so it is done through a sibling temp file and the original is
+   replaced ONLY after the encrypted copy has been read back and its
+   public half proved identical. A half-written key is the one outcome
+   that no later commit can repair. */
+
+function encryptKey() {
+  const pass = passphrase();
+  if (!pass) {
+    die(
+      'NAC3_CONTRACT_KEY_PASSPHRASE is not set: there is no passphrase to encrypt the key with',
+      'set it first, in the same shell:',
+      '  PowerShell   $env:NAC3_CONTRACT_KEY_PASSPHRASE = "<passphrase>"',
+      '  bash         export NAC3_CONTRACT_KEY_PASSPHRASE="<passphrase>"',
+      'and keep it somewhere that is NOT this machine. Lose it and the key is lost:',
+      'the only remedy is publishing a new key, which every consumer has to learn about.'
+    );
+  }
+
+  const trust = readTrust();
+  const active = trust && Array.isArray(trust.keys)
+    ? trust.keys.filter((k) => k.status === 'active')
+    : [];
+  const fallbackId = active.length === 1 ? active[0].key_id : null;
+  const givenPath = arg('--key', null);
+  if (!givenPath && !fallbackId) {
+    die('cannot tell which key to encrypt: api/trust.json publishes ' + active.length + ' active keys',
+        'pass --key <path> explicitly.');
+  }
+  const keyPath = refuseInsideRepo(givenPath || defaultKeyPath(fallbackId));
+  if (!existsSync(keyPath)) {
+    die('no private key at ' + keyPath,
+        'pass --key <path> if it lives elsewhere, or set NAC3_CONTRACT_SIGNING_KEY.');
+  }
+
+  const raw = readFileSync(keyPath);
+  if (raw.toString('utf8').indexOf('ENCRYPTED') >= 0) {
+    die(
+      'the key at ' + keyPath + ' is already encrypted',
+      'this program will not re-encrypt one: changing a passphrase means decrypting with',
+      'the old one, and taking both at once from one variable cannot be done unambiguously.',
+      'To change it, export the key by hand with openssl, or create a new key with --keygen --rotate.'
+    );
+  }
+
+  let privateKey = null;
+  try {
+    privateKey = createPrivateKey(raw);
+  } catch (e) {
+    die('could not read the private key at ' + keyPath + ': ' + e.message);
+  }
+  const before = fingerprintOf(createPublicKey(privateKey));
+
+  /* Informative, deliberately not a refusal: encrypting a retired key,
+     or one this repository never published, is legitimate. What would
+     be a defect is encrypting a key whose public half then differs --
+     and that is checked below, on the bytes, not on this file. */
+  const published = (trust && Array.isArray(trust.keys) ? trust.keys : [])
+    .find((k) => k.fingerprint_sha384 === before.fingerprint_sha384);
+  const standing = published
+    ? 'api/trust.json publishes it as ' + published.status + ' (key_id ' + published.key_id + ')'
+    : 'WARN  api/trust.json does not publish this key: it is not one this repository signs with';
+
+  const tmpPath = keyPath + '.encrypting';
+  if (existsSync(tmpPath)) {
+    die('a leftover file is in the way: ' + tmpPath,
+        'a previous run was interrupted. Inspect it, then remove it by hand -- this program',
+        'will not overwrite anything that might be the only copy of a key.');
+  }
+
+  const pem = privateKey.export({
+    type: 'pkcs8', format: 'pem', cipher: 'aes-256-cbc', passphrase: pass,
+  });
+  writeFileSync(tmpPath, pem, { mode: 0o600, flag: 'wx' });
+  try { chmodSync(tmpPath, 0o600); } catch { /* best effort on Windows ACLs */ }
+
+  const abort = (msg, ...more) => {
+    try { unlinkSync(tmpPath); } catch { /* nothing else to do */ }
+    die(msg, ...more);
+  };
+
+  /* Three proofs before the original is touched. Each one is a failure
+     that has happened to somebody: a key that cannot be read back, a
+     key that is not the same key, and a "ciphered" key that opens
+     without the passphrase. */
+  let reread = null;
+  try {
+    reread = createPrivateKey({ key: readFileSync(tmpPath), passphrase: pass });
+  } catch (e) {
+    abort('the encrypted copy cannot be read back with that passphrase: ' + e.message,
+          'the original key at ' + keyPath + ' was NOT touched.');
+  }
+  const after = fingerprintOf(createPublicKey(reread));
+  if (after.fingerprint_sha384 !== before.fingerprint_sha384) {
+    abort('the encrypted copy is not the same key -- refusing to replace the original',
+          'before ' + before.fingerprint_sha384,
+          'after  ' + after.fingerprint_sha384,
+          'the original key at ' + keyPath + ' was NOT touched.');
+  }
+  let openedWithout = false;
+  try { createPrivateKey(readFileSync(tmpPath)); openedWithout = true; } catch { /* expected */ }
+  if (openedWithout) {
+    abort('the copy opens WITHOUT the passphrase: it is not encrypted',
+          'the original key at ' + keyPath + ' was NOT touched.');
+  }
+
+  renameSync(tmpPath, keyPath);
+
+  console.log('');
+  console.log('Encrypted the offline signing key in place.');
+  console.log('  key file     ' + keyPath);
+  console.log('  cipher       aes-256-cbc (pkcs8)');
+  console.log('  fingerprint  ' + after.fingerprint_sha384);
+  console.log('  same key     yes -- the public half is byte-identical, so nothing rotated:');
+  console.log('               api/trust.json, the chain and every signature already made stand.');
+  console.log('  ' + standing);
+  console.log('');
+  console.log('From now on every signature needs the passphrase in the environment:');
+  console.log('  $env:NAC3_CONTRACT_KEY_PASSPHRASE = "<passphrase>"');
+  console.log('  node scripts/sign-contract-api.mjs --sign');
+  console.log('');
+  console.log('Without it --sign fails naming the variable. There is no recovery for a lost');
+  console.log('passphrase: store it off this machine today.');
 }
 
 /* ---- sign ---------------------------------------------------------- */
@@ -452,6 +597,7 @@ function witnessOnly() {
 /* ---- main ---------------------------------------------------------- */
 
 if (has('--keygen')) keygen();
+else if (has('--encrypt-key')) encryptKey();
 else if (has('--sign')) signIndex();
 else if (has('--witness')) witnessOnly();
 else {
@@ -460,6 +606,7 @@ else {
   console.log('  --keygen [--key-id <id>] [--key <path>] [--rotate]   create the offline key, publish its public half');
   console.log('  --sign   [--key <path>]                              sign the current api/index.json');
   console.log('  --witness                                            rewrite the witness record in docs/ (no key needed)');
+  console.log('  --encrypt-key [--key <path>]                         encrypt an existing key in place (needs NAC3_CONTRACT_KEY_PASSPHRASE)');
   console.log('');
   console.log('This program only SIGNS. Verification is in build-contract-api.mjs (gate)');
   console.log('and verify-contract-api.mjs (consumer, over a URL).');

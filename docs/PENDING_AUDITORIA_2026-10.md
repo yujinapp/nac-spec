@@ -2508,6 +2508,54 @@ Arreglado: las tres son derivadas (huella del `SPEC.md` de hoy, fecha
 de la pasada leida del almacen) y se agrego `translation_engine`, que
 nombra el motor que la produjo.
 
+### N-55 (nuevo, 2026-10-26, escrito el 2026-11-27) La clave que firma el contrato vivia sin passphrase en una maquina con varias sesiones de agente
+
+**Que esta mal:** el argumento entero de la capa 4 de la cadena del contrato es
+que la firma vale porque la pone el dueno con una clave que no vive ni en el
+repositorio ni en CI. La custodia offline resuelve la mitad -- el servidor
+comprometido no puede firmar -- y dejaba abierta la otra: la maquina del dueno
+no distinguia al dueno de **lo que corre en su nombre**.
+
+**Como aparecio (no salio de leer):** al arrancar un turno medi que
+`api/attestation.json` ya estaba firmado, con `signed_at` un minuto antes de
+que el turno empezara. No habia sido yo. Le pregunte al dueno y confirmo que fue
+el -- pero la pregunta **solo se pudo responder preguntando**.
+
+**Evidencia medida (2026-10-26):** `scripts/sign-contract-api.mjs` linea 119, la
+passphrase era opcional (`process.env.NAC3_CONTRACT_KEY_PASSPHRASE || null`);
+linea 235, el propio `--keygen` imprime `encrypted no` cuando no se le paso una.
+La clave vigente se genero asi: sin cifrar, con modo `0o600`, que en Windows es
+best effort y lo dice el comentario de la linea 198. Ese mismo dia hubo **dos
+sesiones de agente** trabajando sobre `C:\yujin-nac-spec` al mismo tiempo.
+
+**Por que NO se arreglo el dia que se midio:** cifrar o no cifrar es una decision
+del dueno con un costo que paga el -- tiene que guardar la frase en algun lado
+que no sea esa maquina y tipearla en cada firma, y si la pierde hay que **rotar**
+la clave, lo que cuesta un `api/trust.json` nuevo y un periodo de dos claves
+activas. Escribir `--encrypt-key` antes de la decision habria sido construir
+sobre una respuesta que no estaba.
+
+**Donde vive el arreglo:** `scripts/sign-contract-api.mjs` (`--encrypt-key`), su
+rojo en `scripts/test-contract-signing-key.mjs`, y
+`docs/CONTRACT_API_SIGNING.md`. **Registro:** `PND-056`.
+
+**Severidad:** avisa. **Estado:** CERRADO el 2026-11-27 por la decision **D-33**
+del dueno (opcion A). El comando existe, medido y con su rojo; cifrar la clave
+vigente es el unico paso que le queda al dueno, y hasta que lo corra la clave
+sigue en claro.
+
+**Defecto de numeracion que este hallazgo arrastraba, y por que esta escrito
+aca:** `PND-056` se titulaba *"N-47 (nuevo)"*, y **N-47** en este documento
+(linea 2132) es OTRO hallazgo -- *"La version vive ahora en diez catalogos de la
+portada, y ningun candado los miraba"*. Dos hallazgos distintos con el mismo
+numero durante un mes, y el de la clave de firma no estaba escrito aca en
+absoluto: un grep de `passphrase`, `sin cifrar` y `encrypt-key` sobre todo el
+archivo daba cero. Vivia solo en el registro de pendientes, igual que N-31 antes
+de que se lo pasara a este documento. Hoy tiene su numero propio -- este -- y el
+titulo del item quedo corregido.
+
+---
+
 ## 4. Grupos de convergencia
 
 Estos son el mismo problema visto de dos lados y **tienen que cerrarse juntos**:

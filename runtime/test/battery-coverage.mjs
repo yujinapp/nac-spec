@@ -188,6 +188,12 @@ const EXPECTED_ARTEFACTS = [
   'nac-chat-client.cjs',
   'nac-chat-client.d.ts',
   'nac-chat-client.mjs',
+  /* D-31 (PND-137): until 2.9.0 the build emitted three bundles and the
+     cross-app interop, which was in main, reached no adopter. */
+  'nac-mcp-interop.browser.js',
+  'nac-mcp-interop.cjs',
+  'nac-mcp-interop.d.ts',
+  'nac-mcp-interop.mjs',
   'nac-v2-extensions.browser.js',
   'nac-v2-extensions.cjs',
   'nac-v2-extensions.d.ts',

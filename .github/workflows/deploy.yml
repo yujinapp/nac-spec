@@ -197,6 +197,20 @@ jobs:
         # localhost, no network.
         run: node scripts/test-contract-api-http.mjs
 
+      - name: The signing key tool goes red when it should
+        # PND-056, owner decision of 2026-11-27 (option A). The key
+        # that signs the contract chain used to sit on disk in the
+        # clear, so "the owner signed this" rested on the physical
+        # control of a machine where two agent sessions ran at once.
+        # --encrypt-key closes that by rewriting the one
+        # irreplaceable file this project has, so its red is all
+        # refusals: it will not touch a key it cannot read back, it
+        # will not call "encrypted" a file that opens without the
+        # passphrase, and --sign afterwards fails by name. The suite
+        # generates its own throwaway key -- it never reads the
+        # owner one, which is the point of the item.
+        run: node scripts/test-contract-signing-key.mjs
+
       - name: Published package gate
         # The other half of the delivery contract, and the half that had
         # nobody watching it: `npm install @nac3/runtime`. Version
@@ -231,6 +245,18 @@ jobs:
         # cases cover the gate's own honesty: "not published yet" is
         # not a divergence, and an unreachable registry is never a pass.
         run: node scripts/test-npm-publication-gate.mjs
+
+      - name: The publisher goes red when it should
+        # PND-067 criterion 1, owner decision D-32 of 2026-11-27. A
+        # publication is the one irreversible act here -- npm never
+        # lets a version be republished -- so the program that decides
+        # WHETHER to publish is seen refusing before it is trusted: an
+        # unreachable registry (never read as "not published yet"), a
+        # registry ahead of the tree, a missing release commit (the
+        # shallow-clone case), a missing token. And the opposite
+        # mistake too: it must NOT be red on a push with nothing to
+        # publish, which is most pushes. Local registry, no network.
+        run: node scripts/test-npm-publish-ci.mjs
 
       - name: Landing i18n guard
         # The landing ships in ten locales and the switcher only serves a
@@ -947,3 +973,76 @@ jobs:
         # cannot make them: the private key is offline on the owner
         # machine, never a repository secret (owner decision, PND-034).
         run: node scripts/verify-contract-api.mjs --expect-head-from-repo
+
+  # ------------------------------------------------------------------
+  # PND-067 criterion 1, owner decision D-32 of 2026-11-27 ("SI"):
+  # "una sola construccion produce los dos canales desde el mismo arbol
+  # y ninguno se publica a mano".
+  #
+  # Until today the npm half was a person typing `npm publish` on one
+  # machine. The gate for it existed and was good -- it brings the
+  # published tarball back from the registry and compares it file by
+  # file against the tree at the release commit -- so a divergent
+  # publication could not pass UNNOTICED. It could still HAPPEN.
+  #
+  # This job is the only publisher now, and it runs AFTER the deploy on
+  # purpose: the two doors of the delivery contract move in one
+  # direction and in one order, the site first and the package second,
+  # both from the same commit. If the deploy fails, nothing is
+  # published -- which is the right way round, because a package is
+  # forever and a deploy can be repeated.
+  #
+  # Idempotent by construction: scripts/npm-publish-if-new.mjs asks the
+  # registry first and exits 0 with a notice when the version is
+  # already out. That is most pushes, and a publisher that painted them
+  # red would be switched off in a week.
+  #
+  # The token is a GRANULAR, PUBLISH-ONLY automation token, kept as the
+  # NPM_TOKEN secret of this repository. Note what that does NOT change:
+  # the contract signing key is still offline and still never a CI
+  # secret (PND-034 option A, and D-33 of 2026-11-27 put a passphrase
+  # on it). CI can publish a package; it cannot sign a contract.
+  # ------------------------------------------------------------------
+  publish-npm:
+    needs: deploy
+    name: Publish @nac3/runtime to npm
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      # `secrets` cannot be read in a step-level `if`, so the presence of
+      # the secret -- never its value -- is lifted into the environment.
+      HAS_NPM_TOKEN: ${{ secrets.NPM_TOKEN != '' }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          # Full history for the same reason the deploy job needs it: the
+          # publisher refuses to publish a version with no
+          # "release(<version>)" commit, because that commit is what the
+          # post-publish gate compares the tarball against.
+          fetch-depth: 0
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          registry-url: 'https://registry.npmjs.org'
+
+      - name: The secret is not configured, so nothing is published
+        if: env.HAS_NPM_TOKEN != 'true'
+        run: |
+          echo "NOTICE  NPM_TOKEN is not a secret of this repository, so the npm channel is"
+          echo "        still published by hand and criterion 1 of PND-067 is not closed."
+          echo "        Set it with:  gh secret set NPM_TOKEN"
+          echo "        The deploy above already succeeded: this job publishes nothing and"
+          echo "        is deliberately NOT red, because a missing secret is a decision."
+
+      - name: Publish if the registry does not have this version yet
+        if: env.HAS_NPM_TOKEN == 'true'
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        # This runs runtime/package.json prepublishOnly (build + version
+        # coherence + the whole battery) before anything leaves the
+        # runner, and postpublish after, which brings the tarball back
+        # from the registry and compares it against this tree.
+        run: node scripts/npm-publish-if-new.mjs

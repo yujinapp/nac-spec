@@ -1,6 +1,6 @@
 {
   "api_schema": 1,
-  "chain_head": "sha384-AyY3pK2yLNSCbsTrcCtmtJdoBa89I2/hCK/SpvaG92DeTX8oFJzFTsSCEHOnCSku",
+  "chain_head": "sha384-ym0DA2AZ95nCVGMlmvW+IT6mdHzLKnUHL2Q9cXHjDzq0uG2LVs3VaAQAOaJsJD/a",
   "generated_by": "scripts/build-contract-api.mjs",
   "mirrored_channel": "stable",
   "mirrored_in_api_latest": "2.9.0",

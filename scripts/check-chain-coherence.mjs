@@ -59,6 +59,8 @@ export const POST_DEPLOY_ONLY = {
     'asserts what the SERVER returns for the tree just uploaded; before the upload the same script runs as --selftest, and that half IS in check:release',
   'scripts/verify-contract-api.mjs':
     'fetches the published contract chain from the host and witnesses its head against this repository; there is no host to ask before the upload',
+  'scripts/npm-publish-if-new.mjs':
+    'PUBLISHES the package (PND-067 criterion 1, D-32): it is the second door of the delivery contract and it runs after the first, so a failed deploy publishes nothing. It cannot be part of a pre-push gate for the obvious reason -- a local run would publish from a laptop, which is the very thing this job replaced',
 };
 
 /* Steps that run locally only, with the reason. Keep this empty if you

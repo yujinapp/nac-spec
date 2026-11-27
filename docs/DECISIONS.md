@@ -1888,3 +1888,227 @@ la cadena. Es lo único que un build no puede producir por sí mismo:
 *Producido en la estación N2 de la escalera Urazuke. Una entrada de este archivo
 no se edita después de escrita: si el dueño cambia de opinión, se agrega una
 entrada nueva con la fecha nueva y la anterior queda como historia.*
+
+---
+
+## D-30 -- La colección virtualizada: cuál de las dos puertas es la puerta
+
+**Traída al dueño:** 2026-11-27, con las tres salidas y la evidencia de las dos
+puntas (`PND-136`, abierta el 2026-11-26 midiendo eProduction, donde toda la
+superficie de listados es jqxGrid).
+
+**Decisión del dueño, 2026-11-27, textual:**
+
+> PND-136 bendecir la 2.7
+
+**Qué eligió:** la salida (b). La puerta de una colección virtualizada es el
+**contrato de extensión de la sección 15**, el que la 15.12.1 declaró en la
+2.7.0 bajo D-25, y `NAC.declareVirtual(spec)` --- el primitivo brownfield de la
+2.0 que resuelve la misma superficie por la puerta del DOM --- queda como **el
+camino anterior, que sigue funcionando**. No es la salida que yo había
+recomendado: mi lectura era (c), los dos con su alcance escrito, porque el único
+recibo de la puerta bendecida corre sobre un virtualizador escrito a mano y no
+sobre una librería de terceros. El dueño eligió una sola puerta, y la razón de
+peso está en el texto: con un solo código para dos fallas, `declareVirtual` no
+puede cumplir la regla 3 de la 15.12.1, así que los dos **no** son equivalentes.
+
+**Consecuencia (lo que la decisión obligó a hacer, el mismo día):**
+
+* `SPEC.md` **15.12.1** nombra `declareVirtual` por primera vez: dice que es el
+  camino anterior, que **no se quita ni se deprecia a una advertencia** (promesa
+  7 de la sección 12: el código escrito contra él en la 2.0 sigue corriendo sin
+  cambios), y dice qué le falta --- la distinción de las dos fallas, sin la cual
+  un agente sólo puede reintentar a ciegas.
+* Las **nueve traducciones** quedaron en 507 de 507 unidades: la unidad nueva se
+  tradujo a los nueve idiomas, con los identificadores idénticos letra por letra
+  (`declareVirtual`, `NAC.declareVirtual(spec)`, `{i}`, `null`) y los números
+  intactos, que es lo que el candado de identidad verifica.
+* El corte de versión **no se movió**: la 2.9.0 ya estaba cortada y sin
+  publicar, así que esto entra en ella. La cadena del contrato sí se movió (el
+  texto normativo es una de sus entradas), y eso obligó a **re-firmar**.
+
+**Qué NO resolvió (abierto):**
+
+* El único recibo de la puerta bendecida sigue siendo `demos/v27-virtual-grid/`,
+  un virtualizador **escrito a mano**. El caso que motivó la puerta --- ag-grid,
+  TanStack, jqxGrid --- no tiene recibo todavía. Eso no contradice la decisión:
+  es trabajo que se puede pedir, y hoy no está hecho.
+
+---
+
+## D-31 -- El interop MCP: se publica como cuarta entrada del paquete
+
+**Traída al dueño:** 2026-11-27 (`PND-137`, abierta el 2026-11-26: el pedido de
+eProduction decía "accesibilidad agéntica", así que por dónde entra el agente
+dejó de ser una pregunta teórica).
+
+**Decisión del dueño, 2026-11-27, textual:**
+
+> PND-137 SI
+
+**Qué eligió:** la salida (a), que era la segunda mitad de mi lectura ((b) ahora,
+(a) cuando alguien lo pida) y la que el dueño adelantó: el adoptante es él. El
+interop **se publica**. `js/nac-mcp-interop.js` estaba en `main` con un
+encabezado que decía *"v2.3 PREVIEW. Lives in branch feat/nac-interop-mcp"*, el
+build emitía tres bundles y `npm install @nac3/runtime` no traía nada de esto.
+
+**Consecuencia (lo que la decisión obligó a hacer, el mismo día):**
+
+* Cuarta entrada del paquete: `@nac3/runtime/mcp-interop`, con sus cuatro
+  artefactos (`.mjs`, `.cjs`, `.browser.js`, `.d.ts`) y su tipado propio.
+* **Dos defectos salieron de publicarlo**, los dos medidos antes de escribirlos:
+  el archivo terminaba en `})(window);` --- el único de los cuatro que exigía un
+  navegador, así que los bundles ESM y CJS no se podían ni cargar fuera de uno
+  --- y las tres funciones que reportan por eventos del DOM morían con
+  `ReferenceError` sin documento en vez de negar por nombre. Hoy niegan con
+  `no_document`, que es la regla que **D-26** escribió para los primitivos del
+  runtime; `list_remote_apps()`, que sólo lee estado, funciona igual.
+* El encabezado dice qué es y qué **no** es: la navegación cruzada entre
+  aplicaciones es **opcional** y ningún nivel de conformidad la menciona.
+* Su batería (`runtime/test/mcp-interop-entry.mjs`, 38 aserciones) carga el
+  bundle **construido**, no la fuente, y entró a `npm test`, que corre en las dos
+  plataformas. Rojo medido con tres mutaciones: sin la entrada en `exports`, con
+  el `(window)` de vuelta, y sin el guardia de `export_tree` --- 2, 8 y 2 fallas.
+
+**Qué NO resolvió (abierto):**
+
+* El interop no tiene recibo contra **dos aplicaciones reales**: su batería usa
+  un NAC y un documento mínimos escritos en el propio archivo. Lo que prueba es
+  el contrato de carga y el de nombres, no una sesión cruzada sobre HTTP.
+
+---
+
+## D-32 -- La publicación a npm pasa a CI
+
+**Traída al dueño:** 2026-11-27 (`PND-067`, criterio 1, abierto desde el
+2026-10-28 --- el único criterio de PRE-3 que seguía en rojo).
+
+**Decisión del dueño, 2026-11-27, textual:**
+
+> PND-067 SI
+
+**Qué eligió:** que exista un `NPM_TOKEN` como secreto del repositorio y que
+**CI publique**. Era lo único que faltaba para que *"una sola construcción
+produzca los dos canales desde el mismo árbol y ninguno se publique a mano"*.
+
+**Consecuencia (lo que la decisión obligó a hacer, el mismo día):**
+
+* `scripts/npm-publish-if-new.mjs`: pregunta al registro **primero** y no hace
+  nada cuando la versión ya está publicada --- que es lo que pasa en casi todos
+  los push, y un publicador que los pintara rojos se apaga en una semana. Niega,
+  en cambio, cuatro cosas: un registro que no se puede alcanzar (jamás leído
+  como "todavía no publicado"), un registro que va **adelante** del árbol (eso es
+  una publicación a mano desde otro árbol, y cuál de los dos es la verdad no lo
+  decide un script), la falta del commit `release(<version>)` --- que es el
+  testigo con el que el candado posterior compara el tarball, y su ausencia es el
+  caso del clon superficial --- y la falta del token, nombrando el secreto.
+* El job `publish-npm` corre **después** del deploy: las dos puertas se mueven en
+  un orden, el sitio primero y el paquete después, los dos del mismo commit. Si
+  el deploy falla no se publica nada, que es el orden correcto --- un deploy se
+  repite, un paquete es para siempre.
+* Rojo medido (`scripts/test-npm-publish-ci.mjs`, 23 aserciones, registro local,
+  sin red) con tres mutaciones: el registro inalcanzable leído como 404, la
+  negativa del testigo anulada y el aviso de "ya publicado" silenciado.
+* `runtime/PUBLISH_INSTRUCTIONS.md` reescrito: el procedimiento son cuatro pasos
+  y ninguno es `npm publish`. El camino a mano queda escrito para el día que el
+  token expire.
+
+**Qué NO resolvió, y conviene no confundirlo:**
+
+* **La clave de firma del contrato sigue offline y sigue sin ser un secreto de
+  CI** (PND-034 opción A). CI puede publicar un paquete; **no puede firmar un
+  contrato**. Son dos credenciales que contestan preguntas distintas y sólo una
+  está ahora en GitHub.
+* El token lo guarda el dueño: mientras el secreto no exista, el job avisa y no
+  publica --- y **no se pone rojo**, porque un secreto que falta es una decisión,
+  no un defecto del árbol.
+
+---
+
+## D-33 -- La clave de firma pasa a tener passphrase
+
+**Traída al dueño:** 2026-11-27 (`PND-056`, abierto desde el 2026-10-26, cuando
+medí que la firma era anterior al turno y tuve que **preguntar** quién la había
+puesto: no había mecanismo que distinguiera al dueño de cualquier proceso con
+consola en esa máquina).
+
+**Decisión del dueño, 2026-11-27, textual:**
+
+> PND-056 SI
+
+**Qué eligió:** la opción A, cifrar la clave vigente. La alternativa honesta era
+la B --- dejarla como estaba y escribir que la atribución descansa en el control
+físico de la máquina --- y la rechazó.
+
+**Consecuencia (lo que la decisión obligó a hacer, el mismo día):**
+
+* `scripts/sign-contract-api.mjs --encrypt-key`: toma la clave que ya existe y
+  la reescribe cifrada con `aes-256-cbc`. **No rota nada**: la mitad privada es
+  la misma, así que `api/trust.json`, la cadena y todas las firmas ya hechas
+  siguen valiendo. La operación es de ida sobre el único archivo irreemplazable
+  del proyecto, así que escribe un archivo hermano, lo **lee de vuelta**, prueba
+  que la mitad pública es idéntica y que **no** abre sin la frase, y sólo
+  entonces reemplaza el original.
+* Rojo medido (`scripts/test-contract-signing-key.mjs`, 30 aserciones): 20 de
+  las 30 fallaban contra la base. Niega sin passphrase nombrando la variable,
+  niega una clave que ya está cifrada, niega mientras haya un temporal de una
+  corrida interrumpida --- y **no lo borra**, porque podría ser la única copia de
+  una clave ---, niega una ruta dentro del repositorio, y deja la clave byte a
+  byte igual en los cuatro casos. La suite **genera su propia clave de descarte**:
+  nunca lee ni copia la del dueño, que es justo el punto del item.
+* Lo que falta es del dueño y es un comando: correrlo. Mientras no lo corra, la
+  clave sigue en claro y esta decisión no está entregada.
+
+**Qué NO resolvió (abierto):**
+
+* Una passphrase en una variable de entorno la ve cualquier proceso **del mismo
+  árbol de procesos** mientras está exportada. Esto sube el costo de firmar en
+  nombre del dueño; no lo vuelve imposible. Lo que sí vuelve imposible es firmar
+  leyendo un archivo del disco, que era el estado anterior.
+* El defecto de numeración que este item arrastraba (dos hallazgos distintos
+  llamados **N-47**) quedó corregido en el mismo cambio: el de la clave de firma
+  es **N-55** en `docs/PENDING_AUDITORIA_2026-10.md`, con sus nueve campos.
+
+---
+
+## D-34 -- Los pendientes de otros repositorios salen del registro
+
+**Traída al dueño:** 2026-11-27. Se la traje el día anterior como pregunta
+("¿los saco del registro de nac-spec o preferís que sigan acá como
+recordatorio?") y la contestó dentro del mismo mensaje de las cuatro decisiones.
+
+**Decisión del dueño, 2026-11-27, textual:**
+
+> Y borra todos los pendientes de otros repos.
+
+**Qué eligió:** que los **seis** items que no se pueden tocar desde este
+repositorio dejen de estar en su registro. Son `PND-064` (los scripts de build
+de un repo privado servidos en rpaforce.com), `PND-065` (un defecto de la
+herramienta Forge: el recibo `red_proof` no puede nombrar trabajo de otro
+repositorio), `PND-081` (la ficha de npm de Forge manda a un 404), `PND-086`
+(19 páginas del sitio de Forge enlazan un repositorio privado), `PND-089` (la
+página de compuertas de Urazuke enlaza un registro de decisiones no publicado) y
+`PND-090` (la descarga del escritorio, el manifiesto de winget y los mensajes de
+error en diez idiomas, los tres apuntando a un repositorio sin acceso).
+
+**Consecuencia (lo que la decisión obligó a hacer, el mismo día):**
+
+* Se **borraron**, no se cerraron --- igual que los 25 peldaños de D-29 y por la
+  misma razón: un cierre afirmaría que el trabajo se hizo, y ninguno de los seis
+  se hizo. El registro pasó de **11 items abiertos a 5**, medido con
+  `yujin.pending.list` antes y después, y el contador `next_id` **no se tocó**,
+  así que ningún número se reusa.
+* El texto completo de los seis quedó en
+  `docs/ARCHIVO_OTROS_REPOS_2026-11-27.json`, **rastreado en git y no
+  publicado** --- la misma combinación que D-29 necesitó, y por el mismo motivo:
+  es su único respaldo, porque el registro de Forge no versiona. Medido:
+  `node scripts/check-docs-publication.mjs` lo cuenta entre los **123
+  retenidos**, no entre los 137 que suben.
+
+**Qué NO resolvió (abierto):**
+
+* **Los seis problemas siguen existiendo.** Lo que salió del registro es su
+  seguimiento acá, no el defecto: el sitio de Forge sigue enlazando un
+  repositorio privado y la descarga del escritorio sigue dando 404. Si se
+  trabajan, se trabajan en su propio repositorio y con su propio registro --- que
+  es exactamente lo que esta decisión reconoce.

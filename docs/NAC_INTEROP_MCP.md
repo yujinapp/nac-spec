@@ -2,10 +2,37 @@
 
 > **v2.3.0-alpha.1 preview now available (2026-05-12)** -- adds `NAC.invoke` and `NAC.utter` for payload-bearing actions. The v2.2 contracts described in this document still hold; v2.3 is additive. See SPEC.md sec 5.1.4 and CHANGELOG for details.
 
-**Status:** v2.3 preview (branch `feat/nac-interop-mcp`, not yet
-merged to main).
-**Spec section:** to be inserted as SPEC.md sec 11 when the feature
-moves out of preview.
+**Status: PUBLISHED since 2.9.0** (owner decision **D-31**, 2026-11-27,
+closing `PND-137`). It ships as the fourth entry of the package,
+`@nac3/runtime/mcp-interop`, and its load contract is the one
+`@nac3/runtime/extensions` has: load the runtime first, and with no
+`window.NAC` this module warns and installs nothing.
+
+The two lines above this one were wrong for months and the correction
+is worth keeping: this file said *"v2.3 preview, branch
+`feat/nac-interop-mcp`, not yet merged to main"* while
+`js/nac-mcp-interop.js` sat in `main` -- and the build emitted three
+bundles, so `npm install @nac3/runtime` brought none of it. The tree
+insinuated a capability that no door delivered.
+
+**What it is NOT.** Cross-app navigation is **optional**. Nothing in
+`SPEC.md` requires it and no conformance level mentions it: an agent
+reaches a NAC3 application by calling `NAC.click` / `NAC.call` on the
+document, or through the intermediary of SPEC 11.1 (which 15.12.7 made
+normative for voice-only interfaces under D-26). What this module adds
+is a different capability -- driving a **second** application by name
+from inside the first.
+
+**It needs a document.** `export_tree`, `import_remote_tree` and
+`disconnect_remote` report through DOM events, so under the headless
+profile (SPEC 19) they refuse by name with `no_document` instead of
+dying on a property of `undefined` -- the rule D-26 wrote for the core
+primitives. `list_remote_apps()` reads state only and works anywhere.
+
+**Spec section:** still not in `SPEC.md`, and that is deliberate.
+Publishing a module is not the same as making it normative: this
+document is its specification, and section 11.1 of `SPEC.md` covers the
+intermediary, which is a different thing.
 
 ## Why
 

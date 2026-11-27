@@ -1,5 +1,5 @@
 ---
-translation_source_hash: 97703d37683ffc3b794ca7ee774447caa491297977b20e3c393f71be76e0cf2b
+translation_source_hash: ba2e09c09d150702069b9ef42927e943e56b78bac038f2d1f90f2d83d82a6672
 translation_quality: machine_v1
 translation_date: 2026-10-27
 translation_engine: anthropic/claude-opus-5 (Yujin Forge)
@@ -11,8 +11,8 @@ translation_source_version: 2.9.0
 translation_source_date: 2026-10-27
 translation_sections: 107
 translation_sections_canonical: 107
-translation_units: 506
-translation_units_canonical: 506
+translation_units: 507
+translation_units_canonical: 507
 translation_canonical_url: /nac-spec/SPEC.html
 ---
 
@@ -3029,6 +3029,21 @@ resuelve los nombres consultando el documento. Las reglas:
    de que se desmontó se comporta como dicen (2) y (3): el nombre sigue
    siendo válido, el nodo no, y la respuesta dice cuál de las dos cosas
    pasó.
+
+**`declareVirtual` es el camino que existia antes de esta puerta, y sigue
+funcionando.** `NAC.declareVirtual(spec)` esta en el modulo de extensiones
+desde la 2.0 -- un patron de slug con `{i}`, un conteo y un resolvedor -- y
+responde a esta misma superficie por la puerta del DOM. Resuelve una fila en
+una sola llamada y devuelve `null` para LAS DOS fallas: el patron que no
+coincidio con nada, y el indice fuera de la coleccion. Eso es un codigo para
+dos respuestas, que es justo lo que prohibe la regla 3. El dueno bendijo ESTA
+puerta (D-30, 2026-11-27): una coleccion virtualizada entra por el contrato
+de extension de la seccion 15, y eso es lo que escribe un adoptante nuevo.
+`declareVirtual` no se quita ni se deprecia a una advertencia -- la promesa 7
+de la seccion 12 significa que el codigo escrito contra el en la 2.0 sigue
+corriendo sin cambios -- pero no cumple la regla 3, asi que un agente que
+maneja una coleccion a traves de el solo puede reintentar a ciegas. Los dos
+no son equivalentes, y cual usa un arbol no es una cuestion de gusto.
 
 Plugin de referencia y recibo: `demos/v27-virtual-grid/`, 10,000 filas
 sobre un virtualizador escrito a mano, manejado por

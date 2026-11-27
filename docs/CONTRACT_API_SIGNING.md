@@ -19,7 +19,7 @@ Cuatro capas, de la mas barata a la que cubre el caso peor:
 | 1. Direccionamiento por contenido (`sha384` + largo de cada superficie) | un artefacto editado | una cadena reconstruida |
 | 2. Cadena de hashes append-only (cada entrada lleva el hash de la anterior) | reescribir una version vieja, purgar una entrada | un host que reconstruye toda la cadena |
 | 3. Testigos independientes de la cabeza (repositorio; tarball de npm pendiente, ver abajo) | un host comprometido que sirve una falsificacion coherente | un **repositorio** comprometido: quien puede pushear mueve todos los testigos |
-| 4. **Firma Ed25519 con clave offline** | el repositorio y el CI comprometidos: ninguno de los dos puede firmar | que te roben la clave de la maquina |
+| 4. **Firma Ed25519 con clave offline y cifrada** | el repositorio y el CI comprometidos: ninguno de los dos puede firmar; y desde el 2026-11-27 (D-33) tampoco firma un proceso que simplemente corra como tu usuario, porque la clave en disco no abre sin la frase | que te roben la clave **y** la frase, o que capturen la frase mientras esta exportada en el ambiente |
 
 **Precision sobre la capa 3, medido el 2026-10-24.** `api/index.json` declara
 tres testigos de la cabeza: el host, la historia de git y el tarball de npm.
@@ -63,6 +63,45 @@ node scripts/sign-contract-api.mjs --keygen
 ```
 
 La misma variable tiene que estar seteada en cada firma.
+
+### Cifrar una clave que ya existe (D-33, 2026-11-27)
+
+La clave vigente se genero **sin** frase, y eso tenia una consecuencia que el
+resto de este documento no decia: cualquier proceso que corra como tu usuario
+podia leerla y firmar en tu nombre. En esta maquina eso no era hipotetico --
+hubo dos sesiones de agente sobre el repositorio el mismo dia. El dueno decidio
+cifrarla (`PND-056`, opcion A, hallazgo **N-55**).
+
+```
+$env:NAC3_CONTRACT_KEY_PASSPHRASE = "<tu frase>"
+node scripts/sign-contract-api.mjs --encrypt-key
+```
+
+**No rota nada.** La mitad privada es la misma clave, reexportada con
+`aes-256-cbc`: `api/trust.json` no se toca, la cadena no se toca y toda firma
+ya hecha sigue verificando. El programa lo prueba antes de reemplazar el
+original -- escribe un archivo hermano, lo lee de vuelta con la frase, compara
+la huella de la mitad publica contra la de antes y comprueba que **no** abre sin
+la frase. Si cualquiera de las tres falla, el original queda intacto y lo dice.
+
+Lo que cambia es que **cada firma necesita la frase**:
+
+```
+$env:NAC3_CONTRACT_KEY_PASSPHRASE = "<tu frase>"
+node scripts/sign-contract-api.mjs --sign
+```
+
+Sin ella, `--sign` falla nombrando la variable en vez de tirar una excepcion de
+OpenSSL. Y el programa **se niega** a re-cifrar una clave ya cifrada: cambiar la
+frase significa descifrar con la vieja, y tomar las dos de una sola variable no
+se puede hacer sin ambiguedad -- para eso esta `--keygen --rotate`.
+
+**Lo que esto no compra, dicho de frente.** Una frase exportada en el ambiente
+la ve cualquier proceso del mismo arbol de procesos mientras siga exportada.
+Esto sube el costo de firmar en tu nombre; no lo vuelve imposible. Lo que si
+vuelve imposible es firmar leyendo un archivo del disco, que era el estado
+anterior. Y la atribucion sigue descansando, al final, en que la frase la
+conozcas solo vos: si la guardas en la misma maquina, volvimos al principio.
 
 **Respaldo.** Copia el `.pem` a un medio offline el mismo dia. No hay
 recuperacion: si se pierde, el unico remedio es publicar una clave nueva, y
@@ -137,7 +176,7 @@ una comparacion que da verde contra el valor equivocado.
 | index_sha384 | sha384-NtteQ0/XZiIO4+eequdwBpPlknur5NM9Qq8ea9+fdT+kmgMcXJVdH26WzVABqoXd |
 | entry_count | 9 |
 | versions | 2.5.0-alpha.5 2.5.0 2.5.1 2.5.2 2.6.0 2.6.1 2.7.0 2.8.0 2.9.0 |
-| signed_at | 2026-11-27T15:31:08Z |
+| signed_at | 2026-11-27T20:38:05Z |
 
 Comando listo para pegar, para un tercero que no confia en el servidor
 ni en este repositorio:

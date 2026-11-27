@@ -1,5 +1,5 @@
 ---
-translation_source_hash: 97703d37683ffc3b794ca7ee774447caa491297977b20e3c393f71be76e0cf2b
+translation_source_hash: ba2e09c09d150702069b9ef42927e943e56b78bac038f2d1f90f2d83d82a6672
 translation_quality: machine_v1
 translation_date: 2026-10-27
 translation_engine: anthropic/claude-opus-5 (Yujin Forge)
@@ -11,8 +11,8 @@ translation_source_version: 2.9.0
 translation_source_date: 2026-10-27
 translation_sections: 107
 translation_sections_canonical: 107
-translation_units: 506
-translation_units_canonical: 506
+translation_units: 507
+translation_units_canonical: 507
 translation_canonical_url: /nac-spec/SPEC.html
 ---
 
@@ -2625,6 +2625,16 @@ interface PluginDescriptor {
    形式。
 6. 在该行还在屏幕上时取得的名字, 在它被卸载之后使用, 行为就按 (2) 和 (3) 所
    说的: 名字仍然有效, 节点不再有效, 而答案会说明发生的是哪一种。
+
+**`declareVirtual` 是这道门之前就存在的路径，而且它继续有效。**
+`NAC.declareVirtual(spec)` 自 2.0 起就在扩展模块中 -- 一个带 `{i}` 的 slug 模式、
+一个计数和一个解析器 -- 它通过 DOM 这道门回应同一个表面。它在一次调用中解析一行，
+但对两种失败都返回 `null`：没有匹配到任何东西的模式，以及落在集合之外的下标。
+这就是用一个代码回答两件事，而这正是规则 3 所禁止的。所有者祝福了这道门
+(D-30, 2026-11-27)：虚拟化集合从第 15 节的扩展契约进入，新的采用者写的就是它。
+`declareVirtual` 既不被移除，也不被降级为警告 -- 第 12 节的承诺 7 意味着在 2.0
+中针对它写的代码会继续不变地运行 -- 但它不满足规则 3，所以通过它驱动集合的代理
+只能盲目重试。两者并不等价，一棵树使用哪一个不是口味问题。
 
 参考插件与凭据: `demos/v27-virtual-grid/`, 手写虚拟化器之上的 10,000 行, 由
 `scripts/run-demo-v27-virtual-grid.mjs` 驱动。

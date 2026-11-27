@@ -179,6 +179,7 @@ the four requirements of level 1 are about what the page DOES.
 import NAC               from '@nac3/runtime';
 import '@nac3/runtime/extensions';     // v2.0 brownfield primitives
 import '@nac3/runtime/chat-client';    // reference voice + chat client
+import '@nac3/runtime/mcp-interop';    // optional: drive a SECOND app by name
 ```
 
 ## Status

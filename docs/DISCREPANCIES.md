@@ -22,6 +22,13 @@ decididas quedan con su frase textual en `docs/DECISIONS.md`.
 **Decididas hasta hoy (2026-10-30):** 2 de 8 -- D-01 y D-02. Las otras seis
 siguen esperando su palabra y **ninguna se tocó**.
 
+**Agregada el 2026-11-27:** una más, **D-14** --- las dos puertas de una colección
+virtualizada ---, y queda CERRADA el mismo día por la decisión **D-30** del dueño.
+Vivía sólo en el registro de pendientes (`PND-136`) desde el 2026-11-26, que es
+el defecto que este documento existe para no tener: el propio item decía *"va a
+docs/DISCREPANCIES.md"* y nadie la escribió acá. Total hoy: **14 entradas, 8
+decididas**.
+
 **Agregadas el 2026-11-11:** cinco más, **D-09 a D-13**, todas del contrato de
 extensión de la sección 15 (el camino por el que una superficie nueva vive en
 otro repositorio). Aparecieron midiendo los enganches que faltan a pedido del
@@ -535,6 +542,37 @@ React, el handle de un visor, una instancia de mapa -- y el binding lo nombra co
 `handle`; `args_order` agrega el orden posicional. El caso que 15.1 nombraba
 desde la 2.5 ahora se puede expresar, y el demo de Leaflet lo ejercita contra un
 objeto que nunca aterriza en `window`. Publicada en 2.6.0 (enganche E-4).
+
+---
+
+### D-14 -- `declareVirtual` (2.0) y la puerta de la 15.12.1 (2.7) resuelven la misma superficie
+
+| Punta | Qué dice | Evidencia |
+|---|---|---|
+| El texto normativo | 15.12.1 (2.7.0, decisión **D-25**) manda la colección virtualizada al contrato de extensión de la sección 15, y su regla 3 es explícita: alcanzar una fila que el DATO tiene y el DOM no es una llamada de plugin, y el plugin **DEBE** distinguir las dos fallas con dos códigos propios --- `plugin.row_not_materialized` (existe, no está montada, reintentable) y `plugin.row_not_found` (no existe, reintentar nunca va a funcionar). Textual: *"un código para las dos es el defecto que esta regla prohíbe"* | `SPEC.md` 15.12.1 |
+| El código | `declareVirtual(spec)` (línea 1197) y `_resolveVirtual(slug)` (línea 1213), de la **2.0**, resuelven la misma superficie por la puerta del DOM: un patrón de slug con `{i}`, un conteo y un resolvedor. Y `_resolveVirtual` devuelve `null` en los dos casos --- cuando ningún patrón coincide **y** cuando el índice está fuera de rango (líneas 1223 y 1236) | `js/nac-v2-extensions.js`, leído el 2026-11-26 |
+
+Apareció midiendo eProduction, donde jqWidgets jqxGrid cubre toda la superficie
+de listados. **No es un bug que se arregla** (regla 10): la 15.12.1 legisla sobre
+un *plugin* de la sección 15, y `declareVirtual` no es un plugin --- es el
+primitivo brownfield de la 2.0 que la 15.12.1 nunca revisó. Las dos puntas son
+coherentes consigo mismas. Lo que faltaba era la decisión de **cuál es la
+puerta**, porque un adoptante con una grilla se encontraba con dos mecanismos y
+el texto normativo nombraba uno solo.
+
+**Qué hay que decidir.** (a) `declareVirtual` queda como la puerta DOM declarada
+y se le pide la distinción de dos códigos --- cambia el contorno de una función
+publicada desde la 2.0; (b) se declara el camino anterior hacia el plugin de la
+15.12.1, sin borrarlo (promesa 7 de la sección 12); (c) quedan los dos, cada uno
+con su alcance escrito.
+
+**Estado:** CERRADA el 2026-11-27 por la decisión **D-30** del dueño, que eligió
+**(b)**: se bendice la puerta de la 2.7. `SPEC.md` 15.12.1 nombra
+`declareVirtual` como el camino anterior que sigue funcionando y dice qué le
+falta; las nueve traducciones quedaron al 100%. Mi recomendación había sido (c)
+y el dueño eligió (b) --- queda escrito porque la diferencia importa: con un solo
+código para dos fallas los dos mecanismos no son equivalentes, y (c) habría
+dejado eso como una cuestión de gusto.
 
 ---
 

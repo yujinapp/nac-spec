@@ -1,0 +1,139 @@
+{
+  "archived_at": "2026-11-27T21:11:45.611Z",
+  "reason": "Pedido del dueno, 2026-11-27, textual: \"Y borra todos los pendientes de otros repos.\" Los seis items de abajo describen trabajo REAL y verificado, y ninguno se puede tocar desde este repositorio: cinco viven en yujin-forge / urazuke / rpaforce y el sexto es un defecto de la herramienta Forge. Se borran, no se cierran: un cierre afirmaria que el trabajo se hizo. Este archivo es su unico respaldo -- el registro de Forge no versiona -- y por eso vive bajo docs/, que desde D-24 esta versionado en git y fuera del sitio al mismo tiempo.",
+  "decision": "D-34",
+  "project": "nac-spec-tooling",
+  "count": 6,
+  "items": [
+    {
+      "id": "PND-064",
+      "title": "Los scripts de build de un repo privado se sirven publicos en rpaforce.com/build/ (anterior a esta sesion, sin credenciales expuestas)",
+      "category": "infra",
+      "priority": 40,
+      "created_at": 1793139370826,
+      "updated_at": 1795615808587,
+      "body": "ORIGEN: observado el 2026-10-27 al medir el deploy de PND-060. No es de esa tarea y no se toco.\n\nEL HECHO, medido: https://rpaforce.com/build/prerender-urazuke.mjs -> HTTP 200. https://rpaforce.com/build/verify-nac-spec-indexable.mjs -> HTTP 200. El deploy de pkuschnirof/rpaforce (repo PRIVADO) hace un rsync overlay del arbol entero a public_html excluyendo solo .git/, .github/, .gitignore, .yujin-forge/, yujin.forge.json, README.md, /.htaccess y api/config.local.php. build/ NO esta excluido, asi que los 19 programas .mjs del generador, mas build/CONTRATO_urazuke_homes.md y build/RECIBO_urazuke_homes.md, quedan legibles por cualquiera. Via yujin.app/build/ da 404 (ese host sirve otro directorio), solo pasa por rpaforce.com.\n\nSEVERIDAD, verificada y no supuesta: NO hay credenciales expuestas. Se busco password/secret/token/api_key/clave privada en los .mjs rastreados y los dos unicos aciertos son publicos POR DISENO -- la clave de IndexNow (ae5a4c...), que el protocolo exige publicar como archivo .txt en el sitio para probar la propiedad, y el token del beacon de Cloudflare, que ya viaja en el HTML de cada pagina. Asi que esto no es una fuga: es superficie de informacion (como se genera el sitio, que compuertas existen, las rutas internas) de un repositorio que se eligio privado.\n\nANTERIOR A ESTA SESION: ya pasaba con los 17 programas que estaban antes; los dos nuevos de PND-060 se sumaron a la lista, no la crearon.\n\nSALIDA PROPUESTA: agregar --exclude='/build/' al rsync del deploy (y, si se quiere, un .htaccess que niegue el directorio en el servidor para lo ya desplegado -- el rsync NO borra, asi que excluirlo no limpia lo que ya esta arriba: eso hay que sacarlo del servidor a mano o con un paso explicito). CRITERIO DE ACEPTACION: rpaforce.com/build/prerender-urazuke.mjs no contesta 200, con una guarda que lo afirme sobre el arbol que se despliega (el flujo ya tiene build/verify-deploy-htaccess.mjs, que es donde cae natural).\n\nDECISION DEL DUENO de ESE repo, no de nac-spec: es su sitio y su eleccion de cuanto mostrar.",
+      "related_doc": "docs/PENDING.md",
+      "history": [
+        {
+          "at": 1793184991031,
+          "note": "REVISION DEL 2026-10-28 (auditoria de pendientes no-Urazuke, PND-066). SIGUE ABIERTO, verificado hoy en vivo con los dos mismos pedidos del cuerpo.\n\nMEDIDO: https://rpaforce.com/build/prerender-urazuke.mjs -> HTTP 200. https://rpaforce.com/build/verify-nac-spec-indexable.mjs -> HTTP 200. Los programas del generador de un repositorio privado siguen legibles por cualquiera.\n\nLa severidad tampoco cambio: sigue siendo superficie de informacion, no fuga -- el barrido de credenciales del cuerpo no encontro ningun valor secreto, y los dos aciertos son publicos por diseno (la clave de IndexNow, que el protocolo exige publicar, y el token del beacon de Cloudflare, que ya viaja en cada pagina).\n\nNO SE CIERRA Y NO SE TOCA DESDE ACA: es decision del dueno de pkuschnirof/rpaforce, no de nac-spec. El arreglo escrito sigue siendo el mismo (--exclude='/build/' en el rsync, mas sacar a mano lo ya subido porque el rsync no borra, mas la guarda en build/verify-deploy-htaccess.mjs). Queda en el registro de este proyecto solo porque fue aca donde se midio.",
+          "kind": "progress"
+        },
+        {
+          "at": 1795615808587,
+          "note": "REVISADO EL 2026-11-25 al cerrar la task force. SIGUE ABIERTO y NO se puede trabajar desde este repositorio: los scripts estan servidos por rpaforce.com, que es otro sistema con otro despliegue. Desde nac-spec no hay forma de cambiar lo que ese servidor entrega. Se deja la nota para que una sesion posterior no lo tome esperando resolverlo aca. Lo que SI se verifico hoy sobre este arbol, por si la pregunta vuelve de este lado: el ensayo en seco del rsync del propio workflow contra un checkout limpio sube 1182 archivos, y dos cosas que no eran producto y si subian quedaron arregladas en el commit 593f2bf (un documento interno de 46 KB rastreado en la raiz, borrado; y /.forge/, excluido). Es la misma clase de hallazgo que este item, medida del lado que si controlamos.",
+          "kind": "progress"
+        }
+      ]
+    },
+    {
+      "id": "PND-065",
+      "title": "Defecto de Forge: el recibo red_proof no puede nombrar trabajo de OTRO repositorio, y su handler exige un argumento (mutation_diff) que su schema no publica",
+      "category": "bug",
+      "priority": 16,
+      "created_at": 1793139561322,
+      "updated_at": 1795614840832,
+      "body": "ORIGEN: medido el 2026-10-27 al intentar cerrar PND-060, cuyo entregable vive en pkuschnirof/rpaforce y no en este proyecto.\n\nSINTOMA 1 -- el recibo no puede nombrar su sujeto. yujin.evidence.run corre el comando en la raiz del proyecto activo y sella el recibo con el ref y el dirty flag de ESE repositorio. Cuando el trabajo vive en otro repo (caso normal: un candado en el repo que publica el sitio, un cambio en un repo hermano), el recibo queda con metadatos que NO describen a su sujeto. Hoy solo se puede compensar escribiendo la aclaracion en la nota, que es lo que se hizo en RCP-104..108. Un recibo que nombra mal a su sujeto es peor que no tenerlo: es exactamente el error que se corrigio esta manana en un recibo que decia medir el servidor y media el repositorio.\n\nSINTOMA 2 -- el red_proof es estructuralmente imposible cross-repo. kind=red_proof arma un worktree de ESTE repositorio al base_ref y copia test_files project-relative adentro. Si el test vive en otro repo, no hay test_files que copiar y el worktree es del arbol equivocado. Consecuencia concreta: pending.close rechaza shipped por falta de red_proof aunque la prueba en rojo EXISTA y este medida -- en PND-060 hay dos (RCP-105: 10 mutaciones en rojo con falla nombrada; RCP-108: la guarda nueva contra el arbol historico real, 8 fallas nombradas, exit 1) y ninguna se puede archivar bajo el kind que el registro exige. El unico camino que queda es el force_reason del dueno, que la doctrina reserva para el dueno y no para Forge: o sea que un defecto del instrumento termina pidiendole al dueno que firme una excepcion.\n\nSINTOMA 3 -- ASIMETRIA PRODUCTOR/CONSUMIDOR en el propio verbo (SQ 14). El handler contesta: \"red_proof needs test_files ... or mutation_diff (a unified diff that plants one defect in the new code, when the base does not have the module: D-037)\". El schema que devuelve yujin.nac3.discover-schemas para yujin.evidence.run NO declara mutation_diff: sus propiedades son kind, command, pending_id, step, base_ref, test_files, timeout_ms, note. O sea que el handler acepta y pide un argumento que su propio schema publicado no nombra, y un agente que compone args leyendo el schema -- que es lo que el protocolo manda hacer -- no puede saber que existe. Se descubre unicamente por el mensaje de error.\n\nSALIDA PROPUESTA: (a) publicar mutation_diff en el schema (es el arreglo mas barato y cierra la asimetria); (b) un argumento repo_dir en evidence.run, para que el recibo selle el ref del repositorio que de verdad se midio; (c) con (b), que red_proof sepa armar el worktree en ese repositorio.\n\nCRITERIO DE ACEPTACION: un recibo de un trabajo en otro repositorio sella el ref de ESE repositorio; un red_proof se puede registrar con su base_ref de ese repositorio; y el schema publicado nombra todos los argumentos que el handler exige, con un test que compare las dos listas.",
+      "related_doc": "docs/PENDING.md",
+      "history": [
+        {
+          "at": 1793184966455,
+          "note": "REVISION DEL 2026-10-28 (auditoria de pendientes no-Urazuke, PND-066). SIGUE ABIERTO. El sintoma 3 lo re-medi hoy CONTRA EL SCHEMA VIVO, no contra el cuerpo del pendiente.\n\nMEDIDO: yujin.nac3.discover-schemas({verb_ids:['yujin.evidence.run']}) devuelve hoy, manifest v1.10q9jq0, estas propiedades y nada mas: kind, command, pending_id, step, base_ref, test_files, timeout_ms, note. NO publica mutation_diff -- el argumento que el handler exige y nombra en su mensaje de error -- y NO publica repo_dir. La asimetria productor/consumidor del verbo esta intacta: un agente que compone args leyendo el schema publicado, que es lo que el protocolo manda hacer, sigue sin poder saber que mutation_diff existe.\n\nLa descripcion del verbo tampoco cambio en lo que importa: 'red_proof (the new test run in a temporary worktree at base_ref with test_files copied in -- must FAIL there)' sigue describiendo un worktree de ESTE repositorio, asi que los sintomas 1 y 2 (el recibo que no puede nombrar trabajo de otro repo, y el red_proof estructuralmente imposible cross-repo) siguen en pie por construccion.\n\nNOTA DE ALCANCE: es un defecto de Forge, no de nac-spec. No se arregla desde este repositorio, pero el costo lo paga este proyecto -- es lo que obliga a pedirle al dueno un force_reason cuando el trabajo vive en pkuschnirof/rpaforce, que es exactamente el caso de PND-063 y PND-064, dos de los pendientes que esta revision deja abiertos.",
+          "kind": "progress"
+        },
+        {
+          "at": 1795614840832,
+          "note": "REVISADO EL 2026-11-25 durante la task force. SIGUE ABIERTO y NO es un defecto de este repositorio: es un defecto del producto Forge, y nada de lo que se haga en nac-spec lo arregla. Tres cosas medidas hoy que conviene dejar escritas:\n\n1. Hoy es INALCANZABLE de todos modos. El metodo Urazuke sigue apagado en la configuracion de Forge (D-06), asi que yujin.evidence.run contesta 'Urazuke is disabled for this Forge' y el recibo red_proof no se puede ni intentar. El defecto no se puede reproducir desde aca, y por eso no se puede verificar un arreglo tampoco.\n\n2. La consecuencia practica para este proyecto ya tiene su via declarada: los cierres con reason=shipped van con la salida escrita del registro (sin_recibos_porque), transcribiendo los comandos y sus resultados. Eso queda contado como excepcion en pending stats, que es la medida honesta de la suspension.\n\n3. QUE FALTA, y es del dueno: esto se escala al producto Forge (ticket de soporte o el canal que corresponda). NO se abrio un ticket desde esta sesion a proposito: un ticket es una comunicacion hacia afuera en nombre del dueno, y la delegacion del 2026-11-25 era para decidir sobre el codigo de este repositorio, no para hablarle a un proveedor en su nombre. El texto del ticket, si lo quiere, es el cuerpo de este item tal como esta.",
+          "kind": "progress"
+        }
+      ]
+    },
+    {
+      "id": "PND-081",
+      "title": "La ficha de npm de Forge manda a un 404: homepage y repository apuntan a un repositorio privado",
+      "category": "user_blocked",
+      "priority": 15,
+      "created_at": 1794054037804,
+      "updated_at": 1794055677538,
+      "body": "@nac3/forge-cli 1.28.0 (tag latest) declara homepage=https://github.com/yujinapp/yujin-forge#readme y repository=git+https://github.com/yujinapp/yujin-forge.git. Ese repositorio es privado (gh api repos/yujinapp/yujin-forge -> \"private\": true) y contesta 404 a quien no tiene acceso.\n\nVERIFICADO sin credenciales (fetch sin token, 2026-11-07): 404 para yujinapp/yujin-forge; 200 para yujinapp/nac-spec; 200 para pkuschnirof/urazuke. O sea que el control positivo descarta un bloqueo de red.\n\nESCALA: 11.202 descargas el mes pasado y 2.659 la ultima semana (api.npmjs.org/downloads/point). Los dos enlaces principales de esa pagina -- \"Homepage\" y \"Repository\" -- no llevan a ninguna parte.\n\nLA PAGINA PUBLICA SI EXISTE: https://yujin.app/yujin-forge/ contesta 200 y la portada de yujin.app ya la enlaza. Arreglarlo es cambiar dos campos del package.json de Forge y publicar.\n\nDOS COSAS MAS, en el mismo paquete:\n- El README publicado abre con \"Status: v1.0.51 (2026-06-28)\" mientras el paquete va en 1.28.0 del 2026-11-04. La primera pantalla declara una version de hace cinco meses.\n- @nac3/forge-rn (0.1.0-alpha.3) declara homepage=https://yujin.app/forge, que da 404; la direccion viva es /yujin-forge/.\n\nPor que es del dueno: el campo repository de un paquete declara donde vive el codigo, y hoy el codigo vive en privado. Apuntarlo al sitio esconde esa asimetria en vez de resolverla; la pregunta previa es que parte de Forge es publica. Tambien hay un esqueleto publico con el mismo nombre (pkuschnirof/yujin-forge, 0,12 MB, ultimo empuje 2026-05-18) que es lo que encuentra quien busca \"yujin forge\" en GitHub.\n\nNO SE TOCO NADA: el paquete y el repositorio viven fuera de este arbol y el pedido era medir. Detalle en docs/internal/medicion-fichas-forge-urazuke-7-nov-2026.md seccion 2.",
+      "blocker_kind": "user_decision",
+      "blocker_who": "dueno",
+      "spec": {
+        "acceptance": [
+          "Dado el paquete @nac3/forge-cli publicado, cuando un visitante sin credenciales abre el enlace Homepage de su pagina de npm, entonces aterriza en una pagina que contesta 200",
+          "Dado @nac3/forge-rn, cuando se abre su homepage declarada, entonces no da 404",
+          "Dado el README publicado de @nac3/forge-cli, cuando se lee su primera pantalla, entonces la version que declara coincide con la version publicada"
+        ],
+        "how_verified": "Se abre la pagina de npm del paquete en una ventana sin sesion y se hace clic en Homepage y en Repository; se compara la version del encabezado del README con el tag latest del registro."
+      },
+      "history": [
+        {
+          "at": 1794055677538,
+          "note": "DESBLOQUEADO Y ARREGLADO EN EL REPOSITORIO DE FORGE. El dueno decidio el 2026-11-07 (\"arregla todos los issues sobre Nac3, Forge y Urazuke\"), asi que se ejecuto. Commit b76ab2b en yujinapp/yujin-forge main: homepage pasa de github.com/yujinapp/yujin-forge#readme a https://yujin.app/yujin-forge/ (verificado 200 hoy); bugs pasa a la misma pagina mas contact@yujin.app, que es la direccion que docs/SECURITY.md y docs/PRIVACY_POLICY.md ya publican; y el campo repository se QUITO. Esa ultima es una decision tomada por el agente y conviene saber por que: el codigo de Forge vive en privado, un campo ausente no afirma nada y uno que apunta a un 404 afirma algo falso; apuntarlo al sitio habria escondido la asimetria. En packages/nac3-rn (@nac3/forge-rn): homepage pasa de https://yujin.app/forge (404) a /yujin-forge/ y se quito su repository por lo mismo. Y el README publicado, que abria con \"Status: v1.0.51 (2026-06-28)\", ahora declara v1.28.0 (2026-11-04) -- fecha verificada contra el registro, time['1.28.0']=2026-11-04T04:28Z -- con las notas de abajo fechadas en la version que las midio, para no re-afirmar como actuales afirmaciones que no se re-midieron. El commit lleva [skip ci] a proposito: tocar packages/nac3-rn/** dispara la compilacion del APK de Android y su subida a Diawi, y esto es metadata; el gancho de pre-push (lefthook), que segun ci.yml es lo que cubre de verdad, si corrio -- once compuertas en verde, 70,8 s. POR QUE SIGUE ABIERTO: npm sirve el package.json del TARBALL, no el del repositorio. Hasta el proximo `npm publish` la pagina de @nac3/forge-cli sigue mostrando los enlaces muertos. El criterio de aceptacion (un visitante sin credenciales hace clic en Homepage y aterriza en un 200) se cumple cuando el dueno publique; la publicacion de un paquete con 11.202 descargas al mes no la decide el agente. SIGUE ABIERTO TAMBIEN, y es la pregunta de fondo: que parte de Forge es publica. pkuschnirof/yujin-forge, el esqueleto de mayo, es lo que encuentra quien busca \"yujin forge\" en GitHub.",
+          "kind": "progress"
+        }
+      ]
+    },
+    {
+      "id": "PND-086",
+      "title": "Sitio de Forge: 19 paginas enlazan un repositorio que a cualquier visitante le contesta 404, y no hay camino conocido para desplegar el arreglo",
+      "category": "user_blocked",
+      "priority": 20,
+      "created_at": 1794058790282,
+      "updated_at": 1794058790282,
+      "body": "Medido el 2026-11-07 rastreando yujin.app/yujin-forge/ (31 paginas visitadas):\n\n1. 19 paginas llevan en el pie <a href=\"https://github.com/yujinapp/yujin-forge\">GitHub</a>. Ese repositorio es PRIVADO: a quien no sea el dueno, GitHub le contesta 404. Son funcionalidad.html y las 17 paginas de /pruebas/ mas su indice. Verificado sin credenciales, y verificado tambien que el mismo metodo SI abre los repositorios publicos del dueno, asi que el 404 no es un bloqueo de la sonda.\n2. La portada enlaza docs/HOW_WE_GOT_HERE_2026_06_06.md de ese mismo repositorio privado (404), y funcionalidad-mobile.html enlaza docs/MOBILE_DISTRIBUTION_RUNBOOK.md (404). El productor de esos dos SI esta en el repositorio: scripts/gen_landing_i18n.mjs, en una cadena de 10 idiomas.\n3. workflows.html enlaza FORGE_BEHAVIOR_MATRIX.md, y el servidor contesta 403 a CUALQUIER .md bajo /yujin-forge/ (probado con un nombre inexistente: tambien 403). Es configuracion del hosting, no un archivo faltante.\n\nPOR QUE NO LO ARREGLE: el sitio no se despliega desde el repositorio. Se genera a C:/RPAForce/yujin.app/yujin-forge (que ademas esta DESACTUALIZADO respecto de lo que sirve el servidor: contexto.html mide 12122 bytes en disco contra 13116 en vivo) y se sube a mano al hosting (GoDaddy / secureserver.net, visible en el script de monitoreo que inyecta el host). No encontre workflow ni script de subida. Adivinar un camino de despliegue sobre un sitio en produccion no se hace.\n\nY 18 de las 19 paginas no tienen generador en el repositorio: el pie dice 'alpha.59z.156 -- las 17 pruebas', de una version anterior, y no hay script que las emita.\n\nLO QUE HACE FALTA DEL DUENO, dos cosas:\n- QUE parte de Forge es publica. El codigo real es privado; hay un esqueleto publico de mayo (pkuschnirof/yujin-forge, 2026-05-18, sin descripcion ni etiquetas). Mientras no se decida, no se sabe si el enlace 'GitHub' del pie debe apuntar al esqueleto, desaparecer, o convertirse en la pagina publica.\n- COMO se sube el sitio. Con eso, el arreglo son 19 pies de pagina y una regeneracion.",
+      "blocker_kind": "user_decision",
+      "blocker_who": "Pablo",
+      "spec": {
+        "acceptance": [
+          "dado el sitio de Forge en produccion, cuando se rastrean sus 31 paginas, entonces ninguna enlaza una direccion que conteste 404 o 403",
+          "dado el pie de pagina de /pruebas/, cuando un visitante sin credenciales hace clic en GitHub, entonces llega a algo que existe"
+        ],
+        "how_verified": "Rastrear https://yujin.app/yujin-forge/ siguiendo sus subpaginas y pedir el estado de cada enlace sin credenciales. Verde = cero 404 y cero 403 en enlaces propios."
+      }
+    },
+    {
+      "id": "PND-089",
+      "title": "Urazuke: la pagina de compuertas manda al registro de decisiones, que no esta publicado",
+      "category": "user_blocked",
+      "priority": 50,
+      "created_at": 1794058835999,
+      "updated_at": 1794058835999,
+      "body": "Medido el 2026-11-07 rastreando yujin.app/urazuke/ (96 paginas). Es el UNICO enlace roto del sitio de Urazuke: todo lo demas resuelve.\n\nhttps://yujin.app/urazuke/docs/COMPUERTAS.html, al final, dice que las decisiones D-050, D-051 y las del Anexo H 'estan en el registro de decisiones, escrito en castellano, que es el idioma del metodo', y enlaza DECISIONES.html. Esa pagina no existe: docs/DECISIONES.md no esta en la lista de documentos que build/build.mjs convierte a HTML (linea 62).\n\nApuntarlo al markdown no sirve: el hosting contesta 403 a CUALQUIER .md bajo /urazuke/ (probado con un nombre inexistente, tambien 403). Es configuracion del servidor.\n\nENTONCES SON DOS OPCIONES, y las dos son una linea:\n- agregar DECISIONES a la lista de documentos generados, y el registro de decisiones del metodo pasa a ser publico;\n- sacar el enlace y dejar el texto, que ya nombra las decisiones por su codigo.\n\nLo decide el dueno porque es publicar o no un documento que lo cita textualmente. En nac-spec la decision analoga ya esta tomada en la direccion contraria: docs/DECISIONS.md se EXCLUYE del despliegue justamente por eso. Si el mismo criterio vale aca, la respuesta es sacar el enlace.",
+      "blocker_kind": "user_decision",
+      "blocker_who": "Pablo",
+      "spec": {
+        "acceptance": [
+          "dado el sitio de Urazuke, cuando se rastrean sus 96 paginas, entonces ninguna enlaza una direccion que conteste 404",
+          "dado un lector de la pagina de compuertas, cuando quiere ver una decision citada, entonces o la encuentra publicada o la pagina no le promete un enlace"
+        ],
+        "how_verified": "Abrir https://yujin.app/urazuke/docs/COMPUERTAS.html, ir al final y hacer clic en el enlace del registro de decisiones. Hoy da 404."
+      }
+    },
+    {
+      "id": "PND-090",
+      "title": "Forge manda a sus usuarios a un repositorio al que no pueden entrar: la descarga del escritorio, el manifiesto de winget y los mensajes de error en diez idiomas",
+      "category": "bug",
+      "priority": 25,
+      "created_at": 1794058851795,
+      "updated_at": 1795615800859,
+      "body": "Encontrado el 2026-11-07 mientras se corregian los enlaces publicos del paquete, NO buscandolo. El mismo repositorio privado que rompia la ficha de npm (yujinapp/yujin-forge, 404 para cualquiera que no sea el dueno) esta citado en tres lugares donde le llega al usuario final:\n\n1. src/core/self_update.ts linea 25: DESKTOP_RELEASE = 'https://github.com/yujinapp/yujin-forge/releases/tag/desktop-latest'. Quien pida actualizar el escritorio recibe una direccion que le contesta 404. Este es el mas grave de los tres porque rompe una DESCARGA, no un 'mas informacion': apuntarlo a la pagina publica no es equivalente, y donde viven de verdad los binarios del escritorio lo sabe el dueno.\n2. scripts/gen_winget_manifest.mjs linea 61: PackageUrl del manifiesto de winget apunta al mismo 404. Eso viaja al catalogo de paquetes de Windows.\n3. src/i18n/catalogs/{es,en,pt,fr,ja,zh,hi,ar,de,it}.json: el texto que se le muestra al usuario cuando algo falla le pide abrir un issue en yujinapp/yujin-forge/issues 'con el codigo + traceback'. Diez idiomas, y el destino no existe para el. En la ficha de npm esto ya se resolvio apuntando a la pagina publica mas contact@yujin.app.\n\nPOR QUE NO LO ARREGLE EN EL MISMO COMMIT: regla 3 del contrato, alcance exacto. El pedido era la ficha del paquete y los enlaces de las portadas; estos tres son otra cosa (una descarga, un catalogo de Windows y la mensajeria de errores) y el primero necesita un dato que solo tiene el dueno. Queda con su evidencia, que es lo que la regla manda.\n\nDepende de la misma decision que PND-086: que parte de Forge es publica.",
+      "spec": {
+        "acceptance": [
+          "dado un usuario que pide actualizar el escritorio, cuando Forge le ofrece la descarga, entonces la direccion existe",
+          "dado un usuario que ve un error, cuando el mensaje le dice donde reportarlo, entonces ese destino existe y lo puede abrir sin credenciales",
+          "dado el manifiesto de winget, cuando se publica, entonces su PackageUrl resuelve"
+        ],
+        "how_verified": "Pedir las tres direcciones sin credenciales de GitHub (navegador en incognito alcanza). Verde = ninguna contesta 404."
+      },
+      "history": [
+        {
+          "at": 1795615800859,
+          "note": "REVISADO EL 2026-11-25 al cerrar la task force. SIGUE ABIERTO y NO se puede trabajar desde este repositorio: el defecto esta en el producto Forge -- la pagina de descarga del escritorio, el manifiesto de winget y los mensajes de error en diez idiomas -- y nada de lo que se commitee en nac-spec lo toca. Se deja la nota para que una sesion posterior no lo tome esperando poder resolverlo aca: necesita acceso al repositorio de Forge, que ademas es el mismo que a un visitante le contesta 404 (que es el defecto). Agrupado con PND-065, PND-081 y PND-086, que son del mismo sistema y estan en la misma situacion.",
+          "kind": "progress"
+        }
+      ]
+    }
+  ]
+}

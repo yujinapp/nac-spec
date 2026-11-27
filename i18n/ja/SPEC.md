@@ -1,5 +1,5 @@
 ---
-translation_source_hash: 97703d37683ffc3b794ca7ee774447caa491297977b20e3c393f71be76e0cf2b
+translation_source_hash: ba2e09c09d150702069b9ef42927e943e56b78bac038f2d1f90f2d83d82a6672
 translation_quality: machine_v1
 translation_date: 2026-10-27
 translation_engine: anthropic/claude-opus-5 (Yujin Forge)
@@ -11,8 +11,8 @@ translation_source_version: 2.9.0
 translation_source_date: 2026-10-27
 translation_sections: 107
 translation_sections_canonical: 107
-translation_units: 506
-translation_units_canonical: 506
+translation_units: 507
+translation_units_canonical: 507
 translation_canonical_url: /nac-spec/SPEC.html
 ---
 
@@ -2877,6 +2877,18 @@ protocol が覆うものにも、対象外と宣言したものにも -- 見つ�
 6. 行が画面にあるあいだに取った名前を、アンマウントのあとに使った場合は (2)
    と (3) の言うとおりに振る舞います。名前は有効なまま、ノードは無効になり、
    答えはそのどちらが起きたのかを述べます。
+
+**`declareVirtual` はこの扉より前からあった道であり、これからも動き続ける。**
+`NAC.declareVirtual(spec)` は 2.0 から拡張モジュールに入っている -- `{i}` を含むスラッグ
+パターン、件数、そしてリゾルバ -- そして同じ表面を DOM の扉から扱う。一回の呼び出しで
+行を解決するが、二つの失敗の両方に対して `null` を返す。すなわち何にも一致しなかった
+パターンと、コレクションの外にある添字である。これは二つの答えに一つのコードであり、
+規則 3 が禁じているものそのものだ。所有者はこの扉を祝福した (D-30, 2026-11-27)。
+仮想化されたコレクションは第 15 節の拡張契約から入る。新しい採用者が書くのはそれで
+ある。`declareVirtual` は削除されず、警告への非推奨化もされない -- 第 12 節の約束 7 は、
+2.0 でそれに対して書かれたコードが変更なしに動き続けることを意味する -- しかし規則 3
+を満たさないので、それを通してコレクションを操作するエージェントは手探りで再試行する
+しかない。二つは等価ではなく、木がどちらを使うかは好みの問題ではない。
 
 参照プラグインと受領証: `demos/v27-virtual-grid/`、手書きの仮想化機構の上に
 10,000 行。駆動するのは `scripts/run-demo-v27-virtual-grid.mjs` です。

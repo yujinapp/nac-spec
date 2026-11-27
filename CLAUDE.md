@@ -129,6 +129,29 @@ publicado, ya tiene adoptantes, y cada cambio sale a producción.
   su rojo. Un pedido de **cambiar** el significado de un rol canónico, renombrar un evento
   publicado o rechazar un alias contradice D-28; **agregar** vocabulario no lo contradice,
   eso es justamente lo que D-27 habilitó.
+* **La colección virtualizada entra por UNA puerta, y `declareVirtual` es el camino
+  anterior --- decisión del dueño, 2026-11-27** (D-30, textual: *"PND-136 bendecir la
+  2.7"*). La puerta es el **contrato de extensión de la sección 15**, el que la 15.12.1
+  declaró en la 2.7.0; `NAC.declareVirtual(spec)` --- el primitivo de la 2.0 que resuelve
+  la misma superficie por la puerta del DOM --- **no se quita ni se deprecia a una
+  advertencia** (promesa 7 de la sección 12), y la 15.12.1 ahora lo **nombra** diciendo qué
+  le falta: devuelve `null` para las dos fallas, así que no puede cumplir la regla 3 y un
+  agente que maneja una colección a través de él sólo puede reintentar a ciegas. Los dos
+  **no** son equivalentes. Un pedido de borrarlo contradice la promesa 7; un pedido de
+  mandar una grilla de terceros por `declareVirtual` contradice esta decisión.
+* **El interop MCP se publica: el paquete tiene CUATRO entradas desde la 2.9.0 ---
+  decisión del dueño, 2026-11-27** (D-31, textual: *"PND-137 SI"*).
+  `@nac3/runtime/mcp-interop` entrega la navegación cruzada entre aplicaciones, que es
+  **opcional**: ningún nivel de conformidad la menciona, y un agente alcanza una app NAC3
+  llamando `NAC.click` / `NAC.call` sobre el documento o por el intermediario de 11.1.
+  Hasta ese día el archivo estaba en `main` con un encabezado que decía *"v2.3 PREVIEW,
+  lives in branch feat/nac-interop-mcp"* y el build emitía tres bundles, así que
+  `npm install` no traía nada --- el árbol insinuaba una capacidad que ninguna puerta
+  entregaba. Publicarlo encontró dos defectos reales: terminaba en `})(window);` (el único
+  de los cuatro que exigía navegador) y tres de sus cuatro funciones morían con
+  `ReferenceError` sin documento en vez de negar con `no_document`, que es la regla que
+  D-26 escribió para los primitivos. Su spec es `docs/NAC_INTEROP_MCP.md` y **no** está en
+  `SPEC.md`: publicar un módulo no es volverlo normativo.
 * **Lo que NO es parte del sistema** (decisión del dueño, 2026-10-24): el CRM y el
   intermediario de chat son **ejemplos de consumidor**, no el producto. No se los toma, no
   se los audita como parte de esto.
@@ -166,9 +189,22 @@ literal `/nac-spec/` —incluido el destino del `rsync`— enfrentadas entre sí
 `scripts/test-mount-path.mjs`. Un pedido de hacer el árbol servible desde cualquier raíz
 contradice esta decisión y se le trae al dueño antes de ejecutarlo.
 
-Lo que falta de este lado, y es del dueño: la publicación a npm todavía se hace **a mano**;
-automatizarla necesita un `NPM_TOKEN` como secreto del repo (**PND-067**). Hoy una
-publicación divergente no puede pasar inadvertida, pero todavía puede ocurrir.
+**La publicación a npm dejó de ser a mano el 2026-11-27** (decisión del dueño **D-32**,
+textual: *"PND-067 SI"*, cerrando el último criterio en rojo de PRE-3). El job
+`publish-npm` de `deploy.yml` corre **después** del deploy y publica con
+`scripts/npm-publish-if-new.mjs`, que pregunta al registro primero y **no hace nada**
+cuando la versión ya está publicada --- lo que pasa en casi todos los push. Niega, en
+cambio, un registro inalcanzable (jamás leído como "todavía no publicado"), un registro
+que va adelante del árbol, la falta del commit `release(<version>)` (el testigo con el que
+el candado posterior compara el tarball) y la falta del token, nombrando el secreto. Rojo:
+`scripts/test-npm-publish-ci.mjs`, 23 aserciones contra un registro local.
+
+Lo que falta de este lado, y es del dueño: **guardar el `NPM_TOKEN`** (granular, de sólo
+publicación) como secreto del repositorio --- `gh secret set NPM_TOKEN`. Mientras no exista,
+el job avisa y no publica, y **no se pone rojo**: un secreto que falta es una decisión, no
+un defecto del árbol. Y una distinción que conviene no perder: **la clave que firma el
+contrato sigue offline y sigue sin ser un secreto de CI** (PND-034 opción A, y D-33 le puso
+passphrase). CI puede publicar un paquete; no puede firmar un contrato.
 
 ## 3. La cadena es la batería de caracterización (no hay ambiente de prueba)
 
@@ -185,7 +221,7 @@ entera **antes** del paso que despliega.
   y corre los siete pasos de navegador antes del upload --- eso cerró **PND-049**, y esta
   línea afirmaba lo contrario porque estaba copiada del texto del pendiente en vez de
   medida. (b) Los cinco scripts de etapa que nadie ejecutaba entraron a la batería
-  (TF-C02 / C05 / C06). Hoy `check:release` tiene **55 pasos** y
+  (TF-C02 / C05 / C06). Hoy `check:release` tiene **58 pasos** y
   `check-chain-coherence.mjs` **refuse** un arbol donde las dos listas de la bateria
   ---la de `package.json` y la del workflow--- discrepen, asi que agregar un candado a una
   sola de las dos ya no es posible. **Re-medido el 2026-11-27**, despues de publicar la
@@ -193,7 +229,13 @@ entera **antes** del paso que despliega.
   primera vez que esta cadena no tuvo ningun rojo. Los cuatro pasos que la llevaron de 51
   a 55 son del mismo dia: el candado del **pin del runner** (PND-147, la primera vez que
   el ambiente queda enfrentado contra una declaracion) y el del **sitemap** (PND-063),
-  cada uno con su rojo. Dato operativo que no cambia: la cadena esta unida por `&&`, asi
+  cada uno con su rojo. Los dos que la llevaron de 56 a 58 son de la ronda de la tarde:
+  el rojo del comando que cifra la clave de firma (D-33) y el del publicador a npm
+  (D-32). **Medido esa tarde, de a un paso, sobre el arbol de la ronda: 57 de 58 en
+  verde.** El unico rojo es el paso 15 --- la firma del indice del contrato ---, y es la
+  forma normal de un corte aca: D-30 movio el texto normativo, el texto normativo es una
+  entrada de la cadena del contrato, y una firma es lo unico que un build no puede
+  producir por si mismo. Dato operativo que no cambia: la cadena esta unida por `&&`, asi
   que un rojo **tapa** a los pasos que vienen detras --- para contarlos todos con un rojo
   adentro hay que correrlos de a uno.
 * **La cadena corre en las dos plataformas desde el 2026-11-27** (PND-148). Era el punto
@@ -315,7 +357,14 @@ lo que parezca urgente en la conversación. Dos reglas que ya costaron tiempo:
 
 * **El estado de un pendiente se mide antes de trabajarlo, no se lee.** El texto de un item
   dice la verdad del día en que se escribió: si dice "esperando al dueño", se busca la
-  decisión antes de creerle.
+  decisión antes de creerle. Esto no es teórico: la semana del 2026-11-24 aparecieron
+  **nueve** items que el registro daba por abiertos y que estaban resueltos.
+* **El registro sólo lleva trabajo que se puede hacer desde acá** (decisión del dueño
+  **D-34**, 2026-11-27, textual: *"Y borra todos los pendientes de otros repos"*). Los seis
+  items que vivían en otro repositorio se borraron --- su texto queda en
+  `docs/ARCHIVO_OTROS_REPOS_2026-11-27.json`, rastreado y no publicado --- y el registro
+  quedó en **5 abiertos**. Los problemas que describían siguen existiendo: lo que salió es
+  su seguimiento acá.
 * Lo que aparece de paso —un secreto en el código, un camino muerto, una regla duplicada,
   una consulta sin índice— **se registra con su evidencia**, no se arregla en el momento.
 

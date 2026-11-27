@@ -63,6 +63,13 @@ function pkgWith(chain) {
 const DECLARED_POST = [
   'node scripts/smoke-live-landing.mjs --base https://yujin.app/nac-spec/ --retries 3',
   'node scripts/verify-contract-api.mjs --expect-head-from-repo',
+  /* The publisher (PND-067 criterion 1, D-32). Every entry of
+     POST_DEPLOY_ONLY has to appear in a fixture that is supposed to
+     AGREE: rule 4 of the gate refuses a declaration that outlives what
+     it was about, and from inside a fixture a real declaration looks
+     exactly like a stale one. That rule is the reason this line exists,
+     and it is also what caught its absence. */
+  'node scripts/npm-publish-if-new.mjs',
 ];
 /* The shape that agrees: same scripts both sides, the battery in both,
    the --selftest half locally, the live half after the upload. */

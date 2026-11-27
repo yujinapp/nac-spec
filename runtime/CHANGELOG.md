@@ -3,8 +3,56 @@
 ## 2.9.0 -- 2026-11-27
 
 A MINOR release, additive, and the one this project found by measuring
-**itself**. Two things: the **document vocabulary** (five roles), and a
-static validator that follows a `<script src>` reference.
+**itself**. Three things: the **document vocabulary** (five roles), a
+static validator that follows a `<script src>` reference, and -- added
+on the same day, by owner decisions D-30 and D-31 -- a **fourth package
+entry** and the first mention of `declareVirtual` in the normative text.
+
+### A fourth entry: `@nac3/runtime/mcp-interop` (D-31)
+
+Cross-app navigation ships. `js/nac-mcp-interop.js` had been in `main`
+with a header that said *"v2.3 PREVIEW. Lives in branch
+feat/nac-interop-mcp"*, while the build emitted three bundles -- so
+`npm install @nac3/runtime` brought none of it, and the tree insinuated
+a capability that no door delivered (`PND-137`).
+
+```js
+import '@nac3/runtime';              // first: the runtime
+import '@nac3/runtime/mcp-interop';  // then: this
+```
+
+It adds four members to `window.NAC` -- `export_tree`,
+`import_remote_tree`, `list_remote_apps`, `disconnect_remote` -- and
+teaches the ordinary primitives the `remote:<namespace>:<peer_id>` id
+form, so a second application becomes addressable **by name** from the
+first. Its specification is `docs/NAC_INTEROP_MCP.md`.
+
+It is **optional**: nothing in `SPEC.md` requires it and no conformance
+level mentions it. Publishing it surfaced two real defects, both
+measured before they were written:
+
+* the file ended in `})(window);` -- the only one of the four published
+  sources that demanded a browser global, so the ESM and CJS bundles
+  could not have been loaded outside one. It now carries the same
+  `typeof window !== 'undefined'` guard its three siblings carry.
+* the three functions that report through DOM events died with
+  `ReferenceError` in a process with no document. They now refuse by
+  name with `no_document`, which is the rule **D-26** wrote for the
+  core primitives in 2.8.0. `list_remote_apps()` reads state only and
+  works anywhere.
+
+### `declareVirtual` is named in 15.12.1 for the first time (D-30)
+
+A behaviour clarification, not a code change. Section 15.12.1 (2.7.0)
+sent virtualised collections to the extension contract of section 15,
+and `NAC.declareVirtual(spec)` -- in the extensions module since 2.0 --
+answers the same surface through the DOM door, returning `null` for
+BOTH failures where rule 3 of that section requires two distinct codes.
+The owner blessed the 15.12.1 door: a virtualised collection enters
+through the extension contract, and `declareVirtual` is **the path that
+came before it and keeps working**. It is neither removed nor deprecated
+into a warning (promise 7 of section 12), and the text now says what it
+cannot do, so the choice between the two stops looking like taste.
 
 ### The five roles, and why the measurement was in the tens of thousands
 

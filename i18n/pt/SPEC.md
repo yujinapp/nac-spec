@@ -1,5 +1,5 @@
 ---
-translation_source_hash: 97703d37683ffc3b794ca7ee774447caa491297977b20e3c393f71be76e0cf2b
+translation_source_hash: ba2e09c09d150702069b9ef42927e943e56b78bac038f2d1f90f2d83d82a6672
 translation_quality: machine_v1
 translation_date: 2026-10-27
 translation_engine: anthropic/claude-opus-5 (Yujin Forge)
@@ -11,8 +11,8 @@ translation_source_version: 2.9.0
 translation_source_date: 2026-10-27
 translation_sections: 107
 translation_sections_canonical: 107
-translation_units: 506
-translation_units_canonical: 506
+translation_units: 507
+translation_units_canonical: 507
 translation_canonical_url: /nac-spec/SPEC.html
 ---
 
@@ -2975,6 +2975,21 @@ consultando o documento. As regras:
 6. Um nome tomado enquanto a linha estava no ecrã e usado depois de ela
    se desmontar comporta-se como dizem (2) e (3): o nome continua
    válido, o nó não, e a resposta diz qual das duas coisas aconteceu.
+
+**`declareVirtual` e o caminho que existia antes desta porta, e continua
+funcionando.** `NAC.declareVirtual(spec)` esta no modulo de extensoes desde a
+2.0 -- um padrao de slug com `{i}`, uma contagem e um resolvedor -- e responde
+a esta mesma superficie pela porta do DOM. Resolve uma linha em uma unica
+chamada e devolve `null` para AS DUAS falhas: o padrao que nao casou com
+nada, e o indice fora da colecao. Isso e um codigo para duas respostas, que e
+justamente o que a regra 3 proibe. O dono abencoou ESTA porta (D-30,
+2026-11-27): uma colecao virtualizada entra pelo contrato de extensao da
+secao 15, e e isso que um novo adotante escreve. `declareVirtual` nao e
+removido nem depreciado para um aviso -- a promessa 7 da secao 12 significa
+que o codigo escrito contra ele na 2.0 continua rodando sem alteracao -- mas
+ele nao satisfaz a regra 3, de modo que um agente que conduz uma colecao
+atraves dele so pode tentar de novo as cegas. Os dois nao sao equivalentes, e
+qual deles uma arvore usa nao e questao de gosto.
 
 Plugin de referência e recibo: `demos/v27-virtual-grid/`, 10,000 linhas
 sobre um virtualizador escrito à mão, conduzido por

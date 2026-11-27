@@ -2785,6 +2785,22 @@ consultando o documento. As regras:
    se desmontar comporta-se como dizem (2) e (3): o nome continua
    válido, o nó não, e a resposta diz qual das duas coisas aconteceu.
 
+<!-- u 0126582ef59c | 92 15.12.1 Virtualised collections | prose -->
+**`declareVirtual` e o caminho que existia antes desta porta, e continua
+funcionando.** `NAC.declareVirtual(spec)` esta no modulo de extensoes desde a
+2.0 -- um padrao de slug com `{i}`, uma contagem e um resolvedor -- e responde
+a esta mesma superficie pela porta do DOM. Resolve uma linha em uma unica
+chamada e devolve `null` para AS DUAS falhas: o padrao que nao casou com
+nada, e o indice fora da colecao. Isso e um codigo para duas respostas, que e
+justamente o que a regra 3 proibe. O dono abencoou ESTA porta (D-30,
+2026-11-27): uma colecao virtualizada entra pelo contrato de extensao da
+secao 15, e e isso que um novo adotante escreve. `declareVirtual` nao e
+removido nem depreciado para um aviso -- a promessa 7 da secao 12 significa
+que o codigo escrito contra ele na 2.0 continua rodando sem alteracao -- mas
+ele nao satisfaz a regra 3, de modo que um agente que conduz uma colecao
+atraves dele so pode tentar de novo as cegas. Os dois nao sao equivalentes, e
+qual deles uma arvore usa nao e questao de gosto.
+
 <!-- u e76018f0da87 | 92 15.12.1 Virtualised collections | prose -->
 Plugin de referência e recibo: `demos/v27-virtual-grid/`, 10,000 linhas
 sobre um virtualizador escrito à mão, conduzido por

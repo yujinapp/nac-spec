@@ -1,12 +1,12 @@
 /**
  * NAC MCP Interop -- host-side runtime for cross-app navigation.
  *
- * Adds three public functions to window.NAC:
+ * Adds FOUR public functions to window.NAC:
  *
- *   NAC.export_tree(opts?)            -> NACExportV1
- *   NAC.import_remote_tree(payload, conn) -> RemoteHandle
- *   NAC.list_remote_apps()            -> RemoteHandle[]
- *   NAC.disconnect_remote(namespace)  -> void
+ *   NAC.export_tree(opts?)                -> NACExportV1
+ *   NAC.import_remote_tree(payload, conn)  -> RemoteHandle
+ *   NAC.list_remote_apps()                -> RemoteHandle[]
+ *   NAC.disconnect_remote(namespace)      -> void
  *
  * And patches NAC.click / fill / tab / tab_by_label / etc to
  * detect 'remote:<namespace>:<peer_id>' prefixes and proxy the
@@ -14,7 +14,29 @@
  *
  * Spec: docs/NAC_INTEROP_MCP.md.
  *
- * Status: v2.3 PREVIEW. Lives in branch feat/nac-interop-mcp.
+ * STATUS: published since 2.9.0 as the fourth entry of the package
+ * (owner decision D-31 of 2026-11-27, closing PND-137). Until that day
+ * this header said "v2.3 PREVIEW, lives in branch feat/nac-interop-mcp"
+ * while the file sat in main and reached no adopter: the build emitted
+ * three bundles and npm install brought none of this.
+ *
+ *   import '@nac3/runtime';              // first: the runtime
+ *   import '@nac3/runtime/mcp-interop';  // then: this
+ *
+ * Load order is the same contract js/nac-v2-extensions.js has: with no
+ * window.NAC this file warns and installs nothing.
+ *
+ * WHAT IT IS NOT. Cross-app navigation is OPTIONAL and no conformance
+ * level mentions it. An agent reaches a NAC3 application by calling
+ * NAC.click / NAC.call on the document, or through the intermediary of
+ * SPEC 11.1; what this file adds is a different capability -- driving a
+ * SECOND application by name from inside the first.
+ *
+ * IT NEEDS A DOCUMENT. The proxy reports through DOM events, so three
+ * of the four functions refuse by name under the headless profile
+ * (SPEC 19) instead of throwing ReferenceError at a property of
+ * undefined -- the same rule D-26 wrote for the primitives of the core
+ * runtime. list_remote_apps() reads state only and works anywhere.
  */
 
 (function (global) {
@@ -44,6 +66,22 @@
     return e;
   }
 
+  /* D-26 made this the rule for the core runtime: a primitive that
+     needs a document NAMES that it has none instead of dying on a
+     property of undefined. This module became publishable the day it
+     entered the package (D-31), and a published entry that throws
+     ReferenceError on a server is the same defect wearing a new file
+     name. Three of the four public functions report through DOM
+     events; list_remote_apps does not, and is not guarded. */
+  function _requireDocument(fnName) {
+    if (typeof document === 'undefined') {
+      throw _err('no_document',
+        fnName + ': cross-app navigation reports through DOM events and there is no '
+        + 'document in this process (SPEC 19 headless profile). list_remote_apps() is '
+        + 'the only function here that works without one.');
+    }
+  }
+
   function _parseRemote(nac_id) {
     if (typeof nac_id !== 'string') return null;
     if (nac_id.indexOf(REMOTE_PREFIX) !== 0) return null;
@@ -71,6 +109,7 @@
   /* ---------- export_tree ---------- */
 
   function export_tree(opts) {
+    _requireDocument('export_tree');
     opts = opts || {};
     var scope = opts.scope || 'full';
     var includeDom = !!opts.include_dom_state;
@@ -163,6 +202,7 @@
   /* ---------- import_remote_tree ---------- */
 
   function import_remote_tree(payload, conn) {
+    _requireDocument('import_remote_tree');
     if (!payload || typeof payload !== 'object') {
       throw _err('invalid', 'import_remote_tree: payload required');
     }
@@ -294,6 +334,7 @@
   }
 
   function disconnect_remote(namespace) {
+    _requireDocument('disconnect_remote');
     var handle = _remotes[namespace];
     if (!handle) return;
     /* Unregister each namespaced plugin. */
@@ -506,4 +547,8 @@
     global.console.log('[nac-interop] installed (v2.3 preview) on top of NAC ' + global.NAC.version);
   }
 
-})(window);
+/* The same guard its three siblings carry. Until 2.9.0 this file ended
+   with (window), so the ESM and CJS bundles of the package could not
+   even be LOADED outside a browser -- which is one reason it was never
+   published. */
+})(typeof window !== 'undefined' ? window : globalThis);

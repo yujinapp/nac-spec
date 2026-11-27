@@ -1,5 +1,5 @@
 ---
-translation_source_hash: 97703d37683ffc3b794ca7ee774447caa491297977b20e3c393f71be76e0cf2b
+translation_source_hash: ba2e09c09d150702069b9ef42927e943e56b78bac038f2d1f90f2d83d82a6672
 translation_quality: machine_v1
 translation_date: 2026-10-27
 translation_engine: anthropic/claude-opus-5 (Yujin Forge)
@@ -11,8 +11,8 @@ translation_source_version: 2.9.0
 translation_source_date: 2026-10-27
 translation_sections: 107
 translation_sections_canonical: 107
-translation_units: 506
-translation_units_canonical: 506
+translation_units: 507
+translation_units_canonical: 507
 translation_canonical_url: /nac-spec/SPEC.html
 ---
 
@@ -3061,6 +3061,23 @@ risolve i nomi interrogando il documento. Le regole:
 6. Un nome preso mentre la riga era sullo schermo e usato dopo che si è
    smontata si comporta come dicono (2) e (3): il nome resta valido, il
    nodo no, e la risposta dice quale delle due cose è accaduta.
+
+**`declareVirtual` e la strada che esisteva prima di questa porta, e
+continua a funzionare.** `NAC.declareVirtual(spec)` e nel modulo delle
+estensioni dalla 2.0 -- uno schema di slug con `{i}`, un conteggio e un
+resolver -- e risponde a questa stessa superficie dalla porta del DOM.
+Risolve una riga in una sola chiamata e restituisce `null` per TUTTI E DUE i
+fallimenti: lo schema che non ha trovato nulla, e l'indice fuori dalla
+collezione. Questo e un solo codice per due risposte, che e esattamente
+quello che la regola 3 vieta. Il proprietario ha benedetto QUESTA porta
+(D-30, 2026-11-27): una collezione virtualizzata entra dal contratto di
+estensione della sezione 15, ed e quello che scrive un nuovo adottante.
+`declareVirtual` non viene rimosso ne deprecato a un avviso -- la promessa 7
+della sezione 12 significa che il codice scritto contro di esso nella 2.0
+continua a girare senza modifiche -- ma non soddisfa la regola 3, quindi un
+agente che guida una collezione attraverso di esso puo solo riprovare alla
+cieca. I due non sono equivalenti, e quale ne usi un albero non e una
+questione di gusto.
 
 Plugin di riferimento e ricevuta: `demos/v27-virtual-grid/`, 10,000
 righe su un virtualizzatore scritto a mano, guidato da

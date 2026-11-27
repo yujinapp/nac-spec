@@ -2923,6 +2923,23 @@ Abschnitt 7 Namen durch eine Abfrage des Dokuments auflöst. Die Regeln:
    (3) es sagen: der Name bleibt gültig, der Knoten nicht, und die
    Antwort sagt, welches von beiden geschehen ist.
 
+<!-- u 0126582ef59c | 92 15.12.1 Virtualised collections | prose -->
+**`declareVirtual` ist der Weg, der vor dieser Tur bestand, und er
+funktioniert weiter.** `NAC.declareVirtual(spec)` liegt seit 2.0 im
+Erweiterungsmodul -- ein Slug-Muster mit `{i}`, eine Anzahl und ein Resolver
+-- und beantwortet dieselbe Oberflache durch die DOM-Tur. Es lost eine Zeile
+in einem einzigen Aufruf auf und gibt `null` fur BEIDE Fehler zuruck: das
+Muster, das nichts getroffen hat, und den Index ausserhalb der Sammlung. Das
+ist ein Code fur zwei Antworten, und genau das verbietet Regel 3. Der
+Eigentumer hat DIESE Tur gesegnet (D-30, 2026-11-27): eine virtualisierte
+Sammlung tritt uber den Erweiterungsvertrag von Abschnitt 15 ein, und das
+schreibt ein neuer Anwender. `declareVirtual` wird weder entfernt noch zu
+einer Warnung abgekundigt -- Versprechen 7 in Abschnitt 12 bedeutet, dass
+Code, der in 2.0 dagegen geschrieben wurde, unverandert weiterlauft -- aber
+es erfullt Regel 3 nicht, also kann ein Agent, der eine Sammlung daruber
+steuert, nur blind erneut versuchen. Die beiden sind nicht gleichwertig, und
+welchen ein Baum verwendet, ist keine Geschmacksfrage.
+
 <!-- u e76018f0da87 | 92 15.12.1 Virtualised collections | prose -->
 Referenz-Plugin und Beleg: `demos/v27-virtual-grid/`, 10,000 Zeilen über
 einem handgeschriebenen Virtualisierer, angetrieben von

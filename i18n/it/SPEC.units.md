@@ -2871,6 +2871,24 @@ risolve i nomi interrogando il documento. Le regole:
    smontata si comporta come dicono (2) e (3): il nome resta valido, il
    nodo no, e la risposta dice quale delle due cose è accaduta.
 
+<!-- u 0126582ef59c | 92 15.12.1 Virtualised collections | prose -->
+**`declareVirtual` e la strada che esisteva prima di questa porta, e
+continua a funzionare.** `NAC.declareVirtual(spec)` e nel modulo delle
+estensioni dalla 2.0 -- uno schema di slug con `{i}`, un conteggio e un
+resolver -- e risponde a questa stessa superficie dalla porta del DOM.
+Risolve una riga in una sola chiamata e restituisce `null` per TUTTI E DUE i
+fallimenti: lo schema che non ha trovato nulla, e l'indice fuori dalla
+collezione. Questo e un solo codice per due risposte, che e esattamente
+quello che la regola 3 vieta. Il proprietario ha benedetto QUESTA porta
+(D-30, 2026-11-27): una collezione virtualizzata entra dal contratto di
+estensione della sezione 15, ed e quello che scrive un nuovo adottante.
+`declareVirtual` non viene rimosso ne deprecato a un avviso -- la promessa 7
+della sezione 12 significa che il codice scritto contro di esso nella 2.0
+continua a girare senza modifiche -- ma non soddisfa la regola 3, quindi un
+agente che guida una collezione attraverso di esso puo solo riprovare alla
+cieca. I due non sono equivalenti, e quale ne usi un albero non e una
+questione di gusto.
+
 <!-- u e76018f0da87 | 92 15.12.1 Virtualised collections | prose -->
 Plugin di riferimento e ricevuta: `demos/v27-virtual-grid/`, 10,000
 righe su un virtualizzatore scritto a mano, guidato da

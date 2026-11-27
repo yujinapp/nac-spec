@@ -2878,6 +2878,23 @@ les noms en interrogeant le document. Les règles :
    valide, le nœud non, et la réponse dit laquelle des deux choses est
    arrivée.
 
+<!-- u 0126582ef59c | 92 15.12.1 Virtualised collections | prose -->
+**`declareVirtual` est le chemin qui existait avant cette porte, et il
+continue de fonctionner.** `NAC.declareVirtual(spec)` est dans le module
+d'extensions depuis la 2.0 -- un motif de slug avec `{i}`, un compte et un
+resolveur -- et il repond a cette meme surface par la porte du DOM. Il resout
+une ligne en un seul appel et renvoie `null` pour LES DEUX echecs : le motif
+qui n'a rien trouve, et l'indice hors de la collection. C'est un seul code
+pour deux reponses, ce que la regle 3 interdit precisement. Le proprietaire a
+beni CETTE porte (D-30, 2026-11-27) : une collection virtualisee entre par le
+contrat d'extension de la section 15, et c'est ce qu'ecrit un nouvel
+adoptant. `declareVirtual` n'est ni retire ni deprecie en avertissement -- la
+promesse 7 de la section 12 signifie que le code ecrit contre lui en 2.0
+continue de tourner sans changement -- mais il ne satisfait pas la regle 3,
+donc un agent qui conduit une collection a travers lui ne peut que reessayer
+a l'aveugle. Les deux ne sont pas equivalents, et lequel un arbre utilise
+n'est pas une affaire de gout.
+
 <!-- u e76018f0da87 | 92 15.12.1 Virtualised collections | prose -->
 Plugin de référence et reçu : `demos/v27-virtual-grid/`, 10,000 lignes
 sur un virtualiseur écrit à la main, piloté par

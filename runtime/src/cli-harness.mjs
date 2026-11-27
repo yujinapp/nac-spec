@@ -330,10 +330,21 @@ export async function harnessDecide(target, opts) {
          Running it twice would install a SECOND NAC over the first and
          throw away everything the first had registered -- which is not
          a crash, it is a quieter thing: the report would be about the
-         second instance and nobody would know. Skipped by identity of
-         the file, and reported so the reader can see it happened. */
+         second instance and nobody would know.
+
+         TWO belts, and both are load-bearing. The resolved path
+         catches the page loading the very file this mode mounted. The
+         NAME catches a different file called nac.js -- a vendored copy,
+         a bundle, a stub -- which is the only belt that can. That
+         second one matched the POSIX separator alone until 2026-11-27,
+         so on Windows it never fired and the impostor ran: measured,
+         it answered "N.manifest is not a function" because the second
+         script had replaced the NAC the page had just registered
+         against. Both separators now. Receipt: the three assertions
+         over fixtures/harness/vendored-runtime-name/ in
+         test/cli-harness.mjs. */
       if (path.resolve(abs) === path.resolve(runtimeSource)
-          || /(^|[\/])nac(\.browser)?\.js$/.test(abs)) {
+          || /(^|[\\\/])nac(\.browser)?\.js$/.test(abs)) {
         scriptLog.push({ src: s.src, skipped: 'this IS the runtime, already mounted by this mode' });
         continue;
       }

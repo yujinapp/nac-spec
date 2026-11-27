@@ -416,6 +416,38 @@ three-extension walk, the removed refusal, the refusal demoted to
 `warn`, `--ext` replacing instead of adding, the dropped file count,
 and a case-sensitive match.
 
+### Fixed -- on Windows the harness mode ran a SECOND runtime and lost the
+registration
+
+The third mode skips a `<script>` the page loads when that script IS the
+runtime this mode already mounted. Otherwise a second NAC installs over the
+first and the report describes an instance that registered nothing -- not a
+crash, a quieter thing. The check has two belts: the resolved path, and the
+NAME, which is the only one that catches a page loading a DIFFERENT file
+called `nac.js` (a vendored copy, a bundle, a stub). The name was matched
+with a character class holding the POSIX separator alone, so on Windows the
+second belt never fired. Measured, with a fixture that loads a local
+`nac.js` that is not the runtime: the impostor ran inside the sandbox and
+the mode answered `the observation failed inside the harness: N.manifest is`
+`not a function` -- the second script had replaced the NAC the page had just
+registered against.
+
+Found by the deploy of this very release, on a Linux runner, and how it was
+found is the half worth keeping. The red case at the bottom of the suite
+prefixed `false &&` to the FIRST clause of an OR, which under JavaScript
+precedence reads `(false && A) || B`. On Windows the second belt did not
+match, so the mutation looked red and the case passed while proving nothing;
+on Linux it did match, so the script was still skipped and the case FAILED.
+The same mutation, two platforms, two wrong answers, and the suite was green
+on the machine it was written on. It now disables the whole condition, both
+belts, with a slice instead of a pattern that would have to restate the name
+regex.
+
+Receipt: `runtime/test/cli-harness.mjs` -- **48 checks** (45 before), green on
+Windows and green on Linux in a `node:22-slim` container. The three new
+assertions over `fixtures/harness/vendored-runtime-name/` were red on Windows
+before the fix, with the clobbered-NAC error quoted above as their detail.
+
 ### Kept, deliberately
 
 - `feedback` is a role, not an alias of `status`. It looked like a

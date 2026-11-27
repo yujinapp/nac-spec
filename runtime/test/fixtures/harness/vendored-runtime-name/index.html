@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Harness fixture -- a file named nac.js that is not the runtime</title></head>
+<body>
+<!--
+  The fixture for the SECOND belt of the identity check.
+
+  The page loads the real runtime the way the conforming fixture does,
+  and then loads a LOCAL file that is also called nac.js and is not the
+  runtime at all. The first belt (same resolved path as the source this
+  mode mounted) does not catch it: they are different files. Only the
+  name does.
+
+  What this fixture is worth: before 2026-11-27 the name was matched
+  with a character class that held the POSIX separator alone, so on
+  Windows the second belt never fired, the local file RAN inside the
+  sandbox, and it threw away the registration the page had just made --
+  and the report would have been about the clobbered instance. The red
+  case for that lived at the bottom of the suite and could not see it,
+  because it disabled one clause of an OR and the other one kept the
+  behaviour.
+-->
+<main data-nac-plugin="vendored">
+  <section data-nac-id="vendored.region.main" data-nac-role="region">
+    <button data-nac-id="vendored.action.save" data-nac-role="action" data-nac-action="save">Save</button>
+  </section>
+</main>
+<script src="../../../../../js/nac.js"></script>
+<script>
+(function () {
+  function li(v) {
+    return { es: v, en: v, pt: v, fr: v, it: v, de: v, ja: v, zh: v, hi: v, ar: v };
+  }
+  NAC.register({
+    plugin_slug: 'vendored',
+    version: '1.0.0',
+    nac_version: '2.8',
+    elements: [
+      { id: 'vendored.region.main', role: 'region', label_i18n: li('Main') },
+      { id: 'vendored.action.save', role: 'action', label_i18n: li('Save'),
+        actions: [{ verb: 'save', label_i18n: li('Save') }] }
+    ]
+  });
+})();
+</script>
+<script src="nac.js"></script>
+</body>
+</html>

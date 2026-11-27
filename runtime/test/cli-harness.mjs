@@ -157,6 +157,34 @@ check('the manifest built by a HELPER was seen, which a literal reader would hav
   byId['L1-bb23d963'].verdict === 'pass' && /1 manifest/.test(byId['L1-bb23d963'].detail),
   byId['L1-bb23d963'].detail);
 
+/* The identity check has TWO belts and until 2026-11-27 only one of
+   them was measured. The first is the resolved path: the page loads the
+   same file this mode already mounted. The second is the NAME, and it is
+   the only one that catches a page loading a DIFFERENT file called
+   nac.js -- a vendored copy, a bundle, a stub. That second belt matched
+   the separator with a character class holding the POSIX one alone, so
+   on Windows it never fired: the impostor RAN inside the sandbox and
+   threw away the registration the page had just made, and the report
+   would have described the clobbered instance without saying so.
+
+   It was invisible to the RED case at the bottom of this file, which
+   disabled the first clause of an OR while the second kept the
+   behaviour -- so the proof was green on Windows, red on Linux, and
+   proved the dedupe on neither. Found by the deploy of the 2.8.0,
+   whose runner is Linux. These three assertions are what that costs. */
+const vendored = await harness.harnessDecide(path.join(FIX, 'vendored-runtime-name'), {});
+const vendoredSkips = (vendored.scripts || []).filter((x) => /already mounted/.test(x.skipped || ''));
+check('a file merely NAMED nac.js is skipped as well, which only the name can catch',
+  vendored.ok === true && vendoredSkips.length === 2,
+  JSON.stringify((vendored.scripts || []).map((x) => x.src + ' -> ' + (x.skipped || (x.ran ? 'ran' : '?')))));
+check('and the one the name caught is the local copy, not the runtime this mode mounted',
+  vendoredSkips.some((x) => x.src === 'nac.js'),
+  JSON.stringify(vendoredSkips.map((x) => x.src)));
+check('so what the page registered SURVIVED instead of being thrown away',
+  vendored.ok === true
+    && vendored.requirements.some((q) => q.requirement_id === 'L1-bb23d963' && q.verdict === 'pass'),
+  vendored.ok ? JSON.stringify(vendored.by_level[0]) : vendored.error);
+
 /* ==================================================================
    3. The negative controls.
    ================================================================== */
@@ -311,9 +339,23 @@ await red('an unresolved advertised id stops being a decided failure',
              why: 'it was still decided FAIL' };
   });
 
+/* The mutation disables the WHOLE condition, both belts, and does it
+   with a pattern that does not restate the name regex -- the earlier
+   version prefixed "false &&" to the first clause only, which under
+   JavaScript precedence reads (false && A) || B, so the second belt
+   kept skipping the script and the case was green while proving
+   nothing. On Linux the same mutation WAS red, for the opposite
+   reason: there the second belt matched, so the first was never
+   load-bearing. One mutation, two platforms, two wrong answers. */
 await red('the runtime is mounted twice, throwing away what the page registered',
-  (s) => s.replace("      if (path.resolve(abs) === path.resolve(runtimeSource)",
-                   "      if (false && path.resolve(abs) === path.resolve(runtimeSource)"),
+  (s) => {
+    /* Both belts at once, by slicing instead of by a pattern that would
+       have to restate the name regex and would rot with it. */
+    const a = s.indexOf('      if (path.resolve(abs) === path.resolve(runtimeSource)');
+    const t = s.indexOf('.test(abs)) {', a);
+    if (a < 0 || t < 0) return s;
+    return s.slice(0, a) + '      if (false) {' + s.slice(t + 13);
+  },
   async (mod) => {
     const r = await mod.harnessDecide(path.join(FIX, 'conforming'), {});
     const skipped = (r.scripts || []).some((x) => /already mounted/.test(x.skipped || ''));

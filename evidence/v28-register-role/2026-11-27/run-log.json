@@ -1,6 +1,6 @@
 {
   "demo": "V28-01 register_role (SPEC 1.4)",
-  "run_at": "2026-11-27T16:41:33.680Z",
+  "run_at": "2026-11-27T16:58:22.690Z",
   "runtime": {
     "v": "2.8.0",
     "s": "2.8"
@@ -164,7 +164,7 @@
           "plugin_instance_violations": [],
           "plugin_count": 1,
           "total_ids": 3,
-          "timestamp": 1795797693408,
+          "timestamp": 1795798702395,
           "tolerated": [],
           "has_errors": false
         }
@@ -184,7 +184,7 @@
         "seen": [
           "nac:gantt:bar_moved"
         ],
-        "ms": 3,
+        "ms": 2,
         "error": null
       }
     },
@@ -198,7 +198,7 @@
     {
       "name": "fast, not after the action-family timeout: the fallback is gone",
       "ok": true,
-      "detail": "3 ms"
+      "detail": "2 ms"
     },
     {
       "name": "and the APPLICATION state really changed -- the bar moved one day",
@@ -209,7 +209,7 @@
         "seen": [
           "nac:gantt:bar_moved"
         ],
-        "ms": 3,
+        "ms": 2,
         "error": null
       }
     },

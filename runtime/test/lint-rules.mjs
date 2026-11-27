@@ -538,6 +538,127 @@ if (fs.existsSync(specPath)) {
   }
 }
 
+/* ------------------------------------------------------------------
+   9. THE ROLE REGISTRY IS READ PER FILE (PND-132, 2026-11-27).
+
+      THE DEFECT, found by writing the demo that exercises
+      NAC.register_role end to end rather than by reading the code:
+      the lint looked for nac3.roles.json at exactly one path, the
+      LINT ROOT, and SPEC.md 1.4 says the declaration goes "next to
+      the markup". The two agree while an adopter lints the directory
+      their page lives in, and disagree the moment anyone lints a
+      PARENT -- which is what runtime/test/smoke.mjs does when it runs
+      `nac validate demos`. Every register_role call in the tree came
+      back as role_registration_undeclared, at `error`, over a
+      registry sitting right beside the page: the lint reporting a
+      page as wrong for doing what the specification asks.
+   ------------------------------------------------------------------ */
+{
+  const { lintTree } = lintMod;
+  const mk = (root, files) => {
+    for (const [rel, body] of Object.entries(files)) {
+      const abs = path.join(root, rel);
+      fs.mkdirSync(path.dirname(abs), { recursive: true });
+      fs.writeFileSync(abs, body);
+    }
+  };
+  const REG = JSON.stringify({ roles: [{ role: 'gantt-bar', events: ['nac:gantt:bar_moved'] }] });
+  const PAGE = '<div data-nac-id="g.bar" data-nac-role="gantt-bar"></div>'
+    + '<script>NAC.register_role("gantt-bar", { events: ["nac:gantt:bar_moved"] });</script>';
+
+  /* 9a. The case that always worked: the registry at the lint root. */
+  {
+    const tmp = fs.mkdtempSync(path.join(PKG_DIR, '.lint-reg-'));
+    mk(tmp, { 'page.html': PAGE, 'nac3.roles.json': REG });
+    const out = lintTree(tmp).findings;
+    fs.rmSync(tmp, { recursive: true, force: true });
+    check('a registry at the lint root declares the role',
+      !out.some((f) => f.code === 'role_registration_undeclared'),
+      JSON.stringify(out.map((f) => f.code)));
+    check('and the role it declares is not reported as unknown vocabulary',
+      !out.some((f) => f.code === 'dom_role_unknown'),
+      JSON.stringify(out.map((f) => f.code + ':' + f.message)));
+  }
+
+  /* 9b. THE DEFECT: the registry beside the page, linted from above. */
+  {
+    const tmp = fs.mkdtempSync(path.join(PKG_DIR, '.lint-reg-'));
+    mk(tmp, { 'demo/page.html': PAGE, 'demo/nac3.roles.json': REG });
+    const out = lintTree(tmp).findings;
+    fs.rmSync(tmp, { recursive: true, force: true });
+    check('a registry BESIDE the page is read when a parent is linted',
+      !out.some((f) => f.code === 'role_registration_undeclared'),
+      JSON.stringify(out.map((f) => f.code + ' ' + f.file)));
+    check('and the element carrying that role is not reported as unknown either',
+      !out.some((f) => f.code === 'dom_role_unknown'),
+      JSON.stringify(out.map((f) => f.code)));
+  }
+
+  /* 9c. And it still REFUSES when nobody declared it: the lock has to
+     keep refusing, or the fix above is just a way of going quiet. */
+  {
+    const tmp = fs.mkdtempSync(path.join(PKG_DIR, '.lint-reg-'));
+    mk(tmp, { 'demo/page.html': PAGE });
+    const out = lintTree(tmp).findings;
+    fs.rmSync(tmp, { recursive: true, force: true });
+    const u = out.filter((f) => f.code === 'role_registration_undeclared');
+    check('a register_role with NO registry anywhere above it is still an error',
+      u.length === 1 && u[0].severity === 'error', JSON.stringify(out.map((f) => f.code)));
+    check('and the message says where it looked',
+      u.length === 1 && /beside it/.test(u[0].message), u.length ? u[0].message : '');
+  }
+
+  /* 9d. The orphan, attributed to the registry that carries it rather
+     than to a path at the root that may not exist. */
+  {
+    const tmp = fs.mkdtempSync(path.join(PKG_DIR, '.lint-reg-'));
+    mk(tmp, {
+      'demo/page.html': '<p data-nac-id="x" data-nac-role="region"></p>',
+      'demo/nac3.roles.json': REG,
+    });
+    const out = lintTree(tmp).findings;
+    fs.rmSync(tmp, { recursive: true, force: true });
+    const o = out.filter((f) => f.code === 'role_registration_orphan');
+    check('a declaration nobody registers is reported against ITS OWN file',
+      o.length === 1 && o[0].file === 'demo/nac3.roles.json',
+      JSON.stringify(out.map((f) => f.code + ':' + f.file)));
+  }
+
+  /* 9e. Two registries on the path: the nearer one wins, and the
+     further one still covers what it declares alone. */
+  {
+    const tmp = fs.mkdtempSync(path.join(PKG_DIR, '.lint-reg-'));
+    mk(tmp, {
+      'nac3.roles.json': JSON.stringify({ roles: [{ role: 'root-only', events: ['nac:r:x'] }] }),
+      'demo/nac3.roles.json': REG,
+      'demo/page.html': PAGE
+        + '<script>NAC.register_role("root-only", { events: ["nac:r:x"] });</script>',
+    });
+    const out = lintTree(tmp).findings;
+    fs.rmSync(tmp, { recursive: true, force: true });
+    check('a role declared at the root still covers a page in a subdirectory',
+      !out.some((f) => f.code === 'role_registration_undeclared'),
+      JSON.stringify(out.map((f) => f.code + ' ' + f.file + ' ' + f.message.slice(0, 60))));
+    check('and neither registry is reported as an orphan',
+      !out.some((f) => f.code === 'role_registration_orphan'),
+      JSON.stringify(out.filter((f) => f.code === 'role_registration_orphan')
+        .map((f) => f.file + ':' + f.message.slice(0, 60))));
+  }
+
+  /* 9f. An unparseable registry beside a page is still an error, and
+     it names the file it could not read. */
+  {
+    const tmp = fs.mkdtempSync(path.join(PKG_DIR, '.lint-reg-'));
+    mk(tmp, { 'demo/page.html': PAGE, 'demo/nac3.roles.json': '{ not json' });
+    const out = lintTree(tmp).findings;
+    fs.rmSync(tmp, { recursive: true, force: true });
+    const bad = out.filter((f) => f.code === 'role_registry_unreadable');
+    check('an unparseable registry in a subdirectory refuses, naming the file',
+      bad.length === 1 && bad[0].file === 'demo/nac3.roles.json' && bad[0].severity === 'error',
+      JSON.stringify(out.map((f) => f.code + ':' + f.file)));
+  }
+}
+
 console.log('');
 if (failures === 0) console.log('LINT-RULES PASS');
 else console.error('LINT-RULES FAIL (' + failures + ')');

@@ -121,6 +121,65 @@ current behaviour IS the specification, so the text is what moved.
   the whole group, including the three v2.8 additions, and says what
   `find` is for: checking a precondition without touching the page.
 
+### Added -- the demo register_role shipped without, and the defect it found
+
+`NAC.register_role()` (section 1.4) shipped in 2.8.0 with 68 assertions
+over a stub DOM and 13 red mutations, and with **no demo exercising it
+on a page** -- the only one of the twenty pieces of the vocabulary
+release that was half delivered (PND-132).
+
+`demos/v28-register-role/` is a Gantt widget whose role the protocol
+does not have, declaring its own vocabulary, and
+`scripts/run-demo-v28-register-role.mjs` drives it in Chromium: **32
+assertions, no network**, in the chain. Three of its claims are the
+ones a stub cannot answer:
+
+- **`click()` waits for THIS role's completion event.** That is the
+  entire cost of the 52 undeclared roles: an unknown role falls back
+  to the `action` family, waits five seconds for an event the widget
+  never sends, and reports that *the widget* did not confirm. The
+  three bars are driven one by one, each confirms with
+  `nac:gantt:bar_moved` in milliseconds, and the application's own
+  state moves with it. With `expected_plugin_version` passed, because
+  turning `STRICT_VERSIONING` off would have made the demo exercise
+  less than it claims.
+- **The two declarations agree** -- the runtime one and the
+  `nac3.roles.json` the static validator reads. The runner executes
+  the built CLI over the demo directory, then copies it **without**
+  the JSON and asserts the validator refuses: a pass that cannot fail
+  is not a receipt.
+- **The five refusals refuse in a browser**: a canonical role, a
+  declared alias, an illegal name, a completion event outside this
+  protocol, and a second definition of a role already registered --
+  while an identical re-registration stays idempotent.
+
+**And writing it measured a defect in the shipped validator.** The
+lint looked for `nac3.roles.json` at exactly one path, the lint root,
+while section 1.4 says the declaration goes *next to the markup*. The
+two agree while an adopter lints the directory their page lives in and
+disagree the moment anyone lints a PARENT -- which is what the runtime
+battery does when it runs `nac validate demos`. Every `register_role`
+call in a tree came back as `role_registration_undeclared`, at
+`error`, over a registry sitting right beside the page: the validator
+reporting a page as wrong for doing what the specification asks.
+
+A file's registry is now every `nac3.roles.json` on the path from the
+lint root down to its own directory, nearest one winning; a root
+registry still covers everything under it. `role_registration_orphan`
+is reported against the registry that carries the declaration instead
+of a path at the root that may not exist. Six cases in
+`runtime/test/lint-rules.mjs` section 9, including the one that
+matters in the other direction: a `register_role` with no registry
+anywhere above it is **still** an error.
+
+Three mutations planted, three caught: the root-only lookup (four reds
+in the lint suite, one in the demo, and `nac validate demos` going red
+in the battery), the JSON removed (three reds in the demo), and the
+runtime registration removed -- which does not even reach an assertion,
+because the strict runtime then refuses the manifest and the page never
+finishes booting. That last one is the asymmetry this release exists
+about, arriving as a boot failure.
+
 ### Fixed -- the one receipt against a library we do not control was not reproducible
 
 `scripts/run-demo-v26-leaflet-plugin.mjs` gave **2 green runs out of 8**

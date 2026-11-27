@@ -515,6 +515,18 @@ jobs:
         # a library this project does not control".
         run: node scripts/run-demo-v26-leaflet-plugin.mjs
 
+      - name: A page declaring a word the protocol does not have
+        # PND-132, the last thing missing from the 2.8.0 vocabulary
+        # release: NAC.register_role shipped as an API with 68
+        # assertions over a stub DOM and no demo on a page. Three
+        # claims need a browser -- that click() waits for the
+        # REGISTERED role's completion event instead of falling back to
+        # the action family (which is the whole cost of the 52
+        # undeclared roles), that the runtime declaration and the
+        # nac3.roles.json the static validator reads agree, and that
+        # the five refusals refuse. 32 assertions, no network.
+        run: node scripts/run-demo-v28-register-role.mjs
+
       - name: The published install snippet actually works
         run: node e2e/snippet-install-check.mjs
 

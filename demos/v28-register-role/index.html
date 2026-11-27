@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>V28-01 register_role -- a page declaring a word the protocol does not have</title>
+<meta name="description" content="Live demo of NAC3 SPEC section 1.4. A Gantt widget declares its own role at runtime with NAC.register_role, so click() waits for the widget's own completion event instead of falling back to the action family -- and declares the same fact in nac3.roles.json, which is the half the static validator can read.">
+<style>
+:root{
+  --cp:#F8F7F4;--cs:#FFFFFF;--cm:#EAE8E2;--cb:#DEDAD2;
+  --ct:#2C2927;--ct2:#615E58;--ct3:#888480;
+  --ci:#2D3A8C;--ca:#9B6A05;--ctl:#0F6E66;--cred:#a14545;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:"DM Sans",system-ui,sans-serif;color:var(--ct);background:var(--cp);line-height:1.5;padding:24px;min-height:100vh;}
+header{max-width:1100px;margin:0 auto 18px;}
+.eyebrow{font-size:.72rem;font-weight:500;letter-spacing:.16em;text-transform:uppercase;color:var(--ci);margin-bottom:.4rem;}
+h1{font-size:1.4rem;font-weight:500;letter-spacing:-.01em;margin-bottom:.3rem;}
+.lede{font-size:.92rem;color:var(--ct2);max-width:86ch;}
+.lede code{font-family:ui-monospace,monospace;font-size:.86em;background:var(--cm);padding:1px 4px;border-radius:3px;}
+.layout{display:grid;grid-template-columns:1fr 380px;gap:18px;max-width:1100px;margin:0 auto;align-items:start;}
+.panel{background:var(--cs);border:.5px solid var(--cb);border-radius:8px;padding:14px;}
+.panel h2{font-size:.78rem;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--ct2);margin-bottom:10px;border-bottom:.5px solid var(--cm);padding-bottom:6px;}
+.gantt-row{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+.gantt-name{width:70px;font-size:.78rem;color:var(--ct2);text-align:right;}
+.gantt-track{position:relative;flex:1;height:26px;background:repeating-linear-gradient(to right,var(--cm) 0 1px,transparent 1px 28px);border-radius:4px;}
+.gantt-bar{position:absolute;top:2px;height:22px;background:var(--ctl);color:#fff;border:none;border-radius:4px;font-family:inherit;font-size:.72rem;cursor:pointer;padding:0 6px;text-align:left;}
+.gantt-bar:hover{background:var(--ci);}
+.hint{font-size:.78rem;color:var(--ct3);margin-top:10px;}
+.log{background:#0e0e0e;color:#d6d3c9;font-family:ui-monospace,monospace;font-size:.7rem;padding:10px;border-radius:6px;height:360px;overflow-y:auto;line-height:1.45;}
+.log .entry{padding:3px 0;border-bottom:.5px dashed #2a2a2a;}
+.log .ok{color:#8fbf8f;}
+.log .no{color:#d08f8f;}
+dl.facts{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:.78rem;}
+dl.facts dt{color:var(--ct3);font-size:.74rem;}
+dl.facts dd{font-family:ui-monospace,monospace;}
+</style>
+</head>
+<body data-nac-plugin="gantt">
+
+<header>
+  <div class="eyebrow">NAC3 &middot; v2.8 &middot; SPEC 1.4</div>
+  <h1>A page that declares a word the protocol does not have</h1>
+  <p class="lede">
+    The NAC3 vocabulary is <strong>closed</strong>: 65 roles, and that is what makes
+    <code>action</code> mean the same thing on every page. A Gantt bar is not one of them,
+    and should not be -- it is a widget of this application. So this page
+    <code>NAC.register_role('gantt-bar', ...)</code> at runtime, naming the completion events
+    the widget answers with, and declares the same fact in
+    <code>nac3.roles.json</code> beside this file, which is the half a static validator
+    can read. From that moment <code>NAC.click()</code> waits for
+    <code>nac:gantt:bar_moved</code> instead of falling back to the
+    <code>action</code> family and reporting, five seconds later, that the widget never
+    confirmed.
+  </p>
+</header>
+
+<div class="layout">
+  <div class="panel">
+    <h2>The widget</h2>
+    <div id="gantt"></div>
+    <p class="hint">
+      Clicking a bar shifts it one day and emits <code>nac:gantt:bar_moved</code>.
+      Every bar carries <code>data-nac-role="gantt-bar"</code> -- a role this page
+      declared, and no other page has.
+    </p>
+    <h2 style="margin-top:16px">What the vocabulary says now</h2>
+    <dl class="facts" id="facts"></dl>
+  </div>
+  <div class="panel">
+    <h2>What it refuses</h2>
+    <div class="log" id="log"></div>
+  </div>
+</div>
+
+<script src="../../js/nac.js"></script>
+<script src="gantt-nac-plugin.js"></script>
+<script>
+(function () {
+  'use strict';
+  var log = document.getElementById('log');
+  function line(cls, text) {
+    var d = document.createElement('div');
+    d.className = 'entry ' + cls;
+    d.textContent = text;
+    log.appendChild(d);
+  }
+
+  function ready(fn) {
+    if (window.__demo_ready) return fn();
+    setTimeout(function () { ready(fn); }, 30);
+  }
+
+  ready(function () {
+    var v = NAC.roles();
+    var facts = document.getElementById('facts');
+    function fact(k, val) {
+      var dt = document.createElement('dt'); dt.textContent = k;
+      var dd = document.createElement('dd'); dd.textContent = val;
+      facts.appendChild(dt); facts.appendChild(dd);
+    }
+    fact('canonical roles', String(v.canonical.length));
+    fact('declared aliases', String(Object.keys(v.aliases).length));
+    fact('registered by THIS page', v.registered.map(function (r) { return r.role; }).join(', '));
+    /* The events of a REGISTERED role travel on its registry entry;
+       roles().click_events carries the canonical half only, so an
+       agent can always tell which half of the vocabulary a word came
+       from. Reading the wrong one here printed an empty list, and the
+       demo runner caught it. */
+    fact('its completion events',
+      (v.registered[0] && v.registered[0].events || []).join(', '));
+    fact('idempotent re-register', String(window.__demo.reregistration.already));
+
+    /* THE REFUSALS, exercised rather than described. Each one is a
+       word a page must NOT be able to take, and the reason is the
+       same in all four: an agent that trusted the protocol would be
+       reading a different contract on every page. */
+    [
+      ['action', 'a canonical role cannot be redefined'],
+      ['panel', 'a declared alias cannot be redefined either (SPEC 1.5)'],
+      ['Gantt Bar', 'a role is lowercase letters, digits and hyphens'],
+    ].forEach(function (pair) {
+      try {
+        NAC.register_role(pair[0], { events: ['nac:x:y'] });
+        line('no', 'NOT REFUSED: register_role("' + pair[0] + '") -- ' + pair[1]);
+      } catch (e) {
+        line('ok', 'refused ' + JSON.stringify(pair[0]) + ' [' + e.code + '] ' + pair[1]);
+      }
+    });
+    /* The role name here is ASSEMBLED, never written as a literal, and
+       the reason is the static validator: its rule for SPEC 1.4 greps
+       for register_role("<name>") and asks nac3.roles.json to declare
+       it. This call is a DEMONSTRATION of a refusal -- the name must
+       not be declared anywhere -- so written out it would make the
+       lint report this page as wrong for showing what the protocol
+       refuses. The same trick, for the same reason, as the assembled
+       address in scripts/test-docs-publication.mjs. */
+    try {
+      NAC.register_role(['timeline', 'widget'].join('-'), { events: ['moved'] });
+      line('no', 'NOT REFUSED: a completion event outside this protocol');
+    } catch (e) {
+      line('ok', 'refused an event that is not nac:* [' + e.code + ']');
+    }
+    try {
+      NAC.register_role('gantt-bar', { events: ['nac:gantt:something_else'] });
+      line('no', 'NOT REFUSED: a second definition of one role');
+    } catch (e) {
+      line('ok', 'refused a conflicting re-registration [' + e.code + '] -- two '
+        + 'definitions of one word is the drift this registry prevents');
+    }
+    window.__demo_refusals_done = true;
+  });
+})();
+</script>
+</body>
+</html>

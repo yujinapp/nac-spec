@@ -409,30 +409,54 @@ function lintFiles(dir, files, extensions) {
     });
   }
 
-  /* The page-scoped role registry of SPEC.md 1.4, read ONCE. A
-     missing file is the normal case and is not a finding: almost no
-     page registers a role. A file that is present and unparseable IS
-     a finding, because the alternative is silently linting against an
-     empty registry and reporting every registered role as unknown --
-     the failure mode this release spent its length removing. */
-  const registryPath = path.join(dir, 'nac3.roles.json');
-  const registeredRoles = new Map();
-  const usedRegistrations = new Set();
-  let registryPresent = false;
-  if (fs.existsSync(registryPath)) {
-    registryPresent = true;
+  /* THE PAGE-SCOPED ROLE REGISTRY of SPEC.md 1.4, read PER FILE
+     (2026-11-27, PND-132).
+
+     Until today this read exactly one path -- nac3.roles.json at the
+     lint ROOT -- and section 1.4 says the declaration goes "next to
+     the markup". The two agree while an adopter lints the directory
+     the page lives in, and disagree the moment anyone lints a PARENT
+     of it: every register_role call in the tree became
+     role_registration_undeclared, at `error`, over a registry that
+     was sitting right beside the page. Found by writing the demo that
+     exercises register_role end to end: `nac validate demos` -- which
+     runtime/test/smoke.mjs runs -- would have reported the demo as
+     wrong for doing what section 1.4 asks.
+
+     So a file's effective registry is every nac3.roles.json on the
+     path from the lint root down to that file's own directory, the
+     nearest one winning on a conflict. A root registry still applies
+     to everything under it, which is the behaviour the old code had
+     for the one case it handled.
+
+     A MISSING registry is the normal case and not a finding: almost
+     no page registers a role. A registry that is present and
+     unparseable IS one, because the alternative is silently linting
+     against an empty registry and reporting every registered role as
+     unknown -- the failure mode this release spent its length
+     removing. */
+  const registries = new Map();   /* dir (relative, '' = root) -> Map(role -> spec) */
+  const registryUsed = new Map();  /* same key -> Set(role actually registered below) */
+
+  function loadRegistry(absDir) {
+    const key = path.relative(dir, absDir).split(path.sep).join('/');
+    if (registries.has(key)) return key;
+    const file = path.join(absDir, 'nac3.roles.json');
+    if (!fs.existsSync(file)) { registries.set(key, null); return key; }
+    const relFile = (key ? key + '/' : '') + 'nac3.roles.json';
+    const map = new Map();
     try {
-      const parsed = JSON.parse(fs.readFileSync(registryPath, 'utf8'));
+      const parsed = JSON.parse(fs.readFileSync(file, 'utf8'));
       const list = Array.isArray(parsed && parsed.roles) ? parsed.roles : [];
       for (const r of list) {
-        if (r && typeof r.role === 'string') registeredRoles.set(r.role, r);
+        if (r && typeof r.role === 'string') map.set(r.role, r);
       }
       if (!list.length) {
         findings.push({
           severity: 'warn',
           code: 'role_registry_empty',
-          file: 'nac3.roles.json',
-          message: 'nac3.roles.json is present and declares no roles. If this directory ' +
+          file: relFile,
+          message: relFile + ' is present and declares no roles. If this directory ' +
                    'registers none, delete the file; an empty registry and a missing one ' +
                    'mean the same thing to this lint and only one of them says so.'
         });
@@ -441,12 +465,52 @@ function lintFiles(dir, files, extensions) {
       findings.push({
         severity: 'error',
         code: 'role_registry_unreadable',
-        file: 'nac3.roles.json',
-        message: 'nac3.roles.json could not be parsed (' + (e && e.message) + '). Linting ' +
+        file: relFile,
+        message: relFile + ' could not be parsed (' + (e && e.message) + '). Linting ' +
                  'against an empty registry would report every registered role as unknown, ' +
                  'so this refuses instead (SPEC.md 1.4).'
       });
     }
+    registries.set(key, map);
+    registryUsed.set(key, new Set());
+    return key;
+  }
+
+  /* Every directory from the lint root down to `absDir`, nearest last,
+     so a registry closer to the file overrides one above it. */
+  function registryChain(absDir) {
+    const steps = [];
+    let cur = absDir;
+    for (;;) {
+      steps.unshift(cur);
+      const rel = path.relative(dir, cur);
+      if (!rel || rel === '.' || rel.startsWith('..')) break;
+      const up = path.dirname(cur);
+      if (up === cur) break;
+      cur = up;
+    }
+    return steps.map((d) => loadRegistry(d));
+  }
+
+  function rolesFor(absDir) {
+    const out = new Map();
+    for (const key of registryChain(absDir)) {
+      const m = registries.get(key);
+      if (!m) continue;
+      for (const [role, spec] of m) out.set(role, spec);
+    }
+    return out;
+  }
+
+  /* Which registry a register_role call counts as using: the nearest
+     one on the chain that declares it. */
+  function markUsed(absDir, role) {
+    const chain = registryChain(absDir);
+    for (let i = chain.length - 1; i >= 0; i--) {
+      const m = registries.get(chain[i]);
+      if (m && m.has(role)) { registryUsed.get(chain[i]).add(role); return true; }
+    }
+    return false;
   }
 
   for (const file of files) {
@@ -454,6 +518,9 @@ function lintFiles(dir, files, extensions) {
     try { content = fs.readFileSync(file, 'utf8'); }
     catch (_) { continue; }
     const rel = path.relative(dir, file);
+
+    /* PND-132: the registry that applies to THIS file. */
+    const registeredRoles = rolesFor(path.dirname(file));
 
     const domPairs = extractDomPairs(content);
     const manifestEntries = extractManifestEntries(content);
@@ -607,18 +674,17 @@ function lintFiles(dir, files, extensions) {
        element unreliable, while a declaration nobody uses yet is
        merely untidy. */
     for (const m of content.matchAll(/\bregister_role\s*\(\s*['"]([a-z][a-z0-9-]*)['"]/g)) {
-      if (!registeredRoles.has(m[1])) {
+      if (!markUsed(path.dirname(file), m[1])) {
         findings.push({
           severity: 'error',
           code: 'role_registration_undeclared',
           file: rel,
           message: 'this file calls NAC.register_role("' + m[1] + '") and no nac3.roles.json ' +
-                   'in ' + (registryPath || 'the linted directory') + ' declares it. A static ' +
-                   'validator cannot see a role declared in JavaScript, so every finding about ' +
-                   'an element carrying that role would be unreliable (SPEC.md 1.4).'
+                   'beside it -- or in any directory between it and the linted root -- declares ' +
+                   'it. A static validator cannot see a role declared in JavaScript, so every ' +
+                   'finding about an element carrying that role would be unreliable (SPEC.md 1.4).'
         });
       }
-      usedRegistrations.add(m[1]);
     }
 
     /* Rule 6: opens_dangling -- data-nac-opens pointing at an id this
@@ -743,22 +809,25 @@ function lintFiles(dir, files, extensions) {
       }
     }
   }
-  /* The other direction: a role declared for the lint that no page
+  /* The other direction, now per registry (PND-132): a role declared
+     for the lint that no page under that registry's directory
      registers. warn, not error -- an unused declaration misleads a
      reader of nac3.roles.json and breaks nothing. */
-  if (registryPresent) {
-    for (const role of registeredRoles.keys()) {
-      if (!usedRegistrations.has(role)) {
-        findings.push({
-          severity: 'warn',
-          code: 'role_registration_orphan',
-          file: 'nac3.roles.json',
-          message: 'nac3.roles.json declares role "' + role + '" and no file in this ' +
-                   'directory calls NAC.register_role("' + role + '"). A declaration ' +
-                   'nobody uses is a reader believing a role exists on a page where it ' +
-                   'does not (SPEC.md 1.4).'
-        });
-      }
+  for (const [key, map] of registries) {
+    if (!map) continue;
+    const used = registryUsed.get(key) || new Set();
+    const relFile = (key ? key + '/' : '') + 'nac3.roles.json';
+    for (const role of map.keys()) {
+      if (used.has(role)) continue;
+      findings.push({
+        severity: 'warn',
+        code: 'role_registration_orphan',
+        file: relFile,
+        message: relFile + ' declares role "' + role + '" and no file under that ' +
+                 'directory calls NAC.register_role("' + role + '"). A declaration ' +
+                 'nobody uses is a reader believing a role exists on a page where it ' +
+                 'does not (SPEC.md 1.4).'
+      });
     }
   }
 

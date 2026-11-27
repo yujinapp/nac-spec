@@ -1,0 +1,10 @@
+{
+  "_comment": "The STATIC half of NAC.register_role (SPEC.md 1.4). The page declares this role at runtime; the lint runs with no page and cannot see a role declared in JavaScript, so the same fact is declared here, next to the markup. The lint reports role_registration_undeclared when the page registers a role this file does not carry, and role_registration_orphan in the other direction -- two declarations of one fact is the asymmetry v2.8 exists to remove, so neither side is left to good intentions.",
+  "roles": [
+    {
+      "role": "gantt-bar",
+      "events": ["nac:gantt:bar_moved", "nac:gantt:bar_blocked"],
+      "describes": "A bar on a Gantt timeline: a task with a start day and a duration."
+    }
+  ]
+}

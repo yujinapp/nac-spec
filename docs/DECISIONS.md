@@ -320,7 +320,17 @@ Verificado: `usesCustomOpenGraphImage = true` en `yujinapp/nac-spec` y en
   evaluadores en su propia cadena.
 * **El repositorio viejo** `pkuschnirof/nac-spec` (**PND-080**), que el dueño
   separó explícitamente en el mismo mensaje como pregunta abierta: *"Cómo hacemos
-  Eliminamos pkuschnirof/nac-spec ó lo ruteamos al nuevo?"*. Sin decidir.
+  Eliminamos pkuschnirof/nac-spec ó lo ruteamos al nuevo?"*. Sin decidir **por escrito**, y **ejecutada de hecho el mismo día**:
+  medido el 2026-11-27 contra la API de GitHub, el repositorio viejo está
+  **archivado** (`archived: true`), su descripción y la primera línea de su
+  README dicen *"HISTORICAL ARCHIVE -- NAC v1.0 (frozen 2026-05-10)"* y mandan
+  a `github.com/yujinapp/nac-spec`, y su `homepage` apunta a
+  `https://yujin.app/nac-spec/`. Último empuje: 2026-11-07, el mismo día de la
+  pregunta. O sea que de las tres salidas que **PND-080** planteaba
+  ---archivar, reapuntar o privar--- el dueño tomó las dos primeras y las
+  ejecutó él mismo, como hizo con el interruptor de Urazuke (D-06). La
+  decisión quedó escrita en el acto y no en una frase, y este párrafo es el
+  registro de haberla medido.
 * **El nombre.** El dueño pidió en la misma sesión *"considera ir reemplazando
   nac3 por nac-spec"*. Registrado con su análisis y su medición en **PND-084**,
   sin ejecutar nada: toca el ámbito de npm y los identificadores del protocolo,

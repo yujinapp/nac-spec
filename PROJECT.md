@@ -18,7 +18,7 @@ first) stays in force.
 | Location | Role | Push policy |
 |---|---|---|
 | `github.com/yujinapp/nac-spec` (THIS repo) | **Canonical + development.** Sole source of truth from 2026-05-23 onward. NPM, the landing page, every "made with NAC3" reference, every adopter URL points here. Spec + runtime + RFCs + tests + landing + demos all live here. Local working dir: `c:/yujin-nac-spec/`. | Direct push to main is fine for iteration. Tag releases when promoting alpha -> stable. Force-push needs an explicit recovery tag pushed first (precedent: `pre-v25-consolidation-2026-05-23`). |
-| `npm: @nac3/runtime` | The published npm package. | `npm publish` from `runtime/` of a clean clone (or working tree). Must match canonical SPEC.md at publish time. Alpha tags publish with `--tag alpha`; stable promotion via `npm dist-tag add @nac3/runtime@X.Y.Z latest`. Last published: `2.5.0-alpha.5` (`latest` and `alpha`). |
+| `npm: @nac3/runtime` | The published npm package. | `npm publish` from `runtime/` of a clean clone (or working tree). Must match canonical SPEC.md at publish time. Alpha tags publish with `--tag alpha`; stable promotion via `npm dist-tag add @nac3/runtime@X.Y.Z latest`. Last published: **`2.6.0`** (2026-11-11, `latest`). The tree is at **2.8.0** and that version is NOT published yet (PND-119 / PND-067); the distance is two minor versions, both additive. Corrected 2026-11-27: this cell said `2.5.0-alpha.5` for six months. |
 | `github.com/pkuschnirof/rpaforce-crm` (sibling, NOT a NAC repo) | **CRM monorepo, sibling project.** Held a NAC3 development copy under `packages/nac/` + `yujin.app/nac-spec/` until 2026-05-23 commit `0ff3afa`, which deleted both. **No NAC code lives there now.** Cross-references only (Sumi Discord KB build script + the unified agent under `agent/unified/`). | Do NOT push NAC commits there. The dirs do not exist anymore. |
 
 **Historical mapping (pre-2026-05-23, kept for archaeology + for
@@ -95,12 +95,12 @@ docs ARE part of the feature.
 | `rfcs/RFC-V<NN>-*.md` | every transition | bump the status line at the top + add a dated note explaining the transition |
 | `rfcs/README.md` (RFC index) | every transition | move the row to the new state column / update the "Shipped in" cell |
 | `SPEC.md` | `In implementation` -> `Implemented` | add the normative spec section; drop any "(planned)" markers |
-| `runtime/CHANGELOG.md` (canonical) + `packages/nac/CHANGELOG.md` (mirror) | `Implemented` -> `Alpha` and `Alpha` -> `Production` | add the version entry referencing the RFC ids |
+| `runtime/CHANGELOG.md` -- the ONLY changelog | `Implemented` -> `Alpha` and `Alpha` -> `Production` | add the version entry referencing the RFC ids. Corrected 2026-11-27: this row also named `packages/nac/CHANGELOG.md` as a mirror, and that path has not existed since the 2026-05-23 consolidation deleted it -- which section 1 of this same file says. |
 | `README.md` (canonical and runtime) | `Alpha` -> `Production` | update the "Status" + "Made with NAC3" sections |
 | `index.html` (landing) | `Alpha` -> `Production` | bump version pill, footer date, asset cache-busts, demo card if a new example PHP exists |
 | `docs/V<X>_STATUS.md` | every transition during a release cycle | tick the row for the RFC |
-| Manual de Usuario (`docs/USER_MANUAL.md`) | `Implemented` or later (whichever introduces user-visible behavior) | section on how the feature behaves from the user's perspective + screenshots / GIFs |
-| Manual de Diseño Técnico (`docs/TECHNICAL_DESIGN.md`) | `Implemented` | architecture-level description: where the feature lives in the runtime, what state it owns, what events it fires, how it interacts with other features. Aimed at integrators and contributors. |
+| The user-facing manual -- today `docs/NAC_TEST_MANUAL.md` and `docs/MANUAL_NAC3_FEATURES.html` | `Implemented` or later (whichever introduces user-visible behavior) | section on how the feature behaves from the user's perspective + screenshots / GIFs. **Corrected 2026-11-27:** this row named `docs/USER_MANUAL.md`, which has never existed in this tree; the two documents named here are what a reader actually has. |
+| The technical design -- today `SPEC.md` (normative) plus `docs/SEMANTIC_TREE.md` (the recovered map of the system) | `Implemented` | architecture-level description: where the feature lives in the runtime, what state it owns, what events it fires, how it interacts with other features. Aimed at integrators and contributors. **Corrected 2026-11-27:** this row named `docs/TECHNICAL_DESIGN.md`, which has never existed either. A single design document may still be written when the method asks for it; naming one that does not exist is what made this whole list stop being read. |
 | `IMPLEMENTATION_GUIDE.md` | `Alpha` or later | adopter-facing how-to: minimal manifest snippet, common pitfalls, migration notes |
 | `README_DEMOS.md` + `demos/index.html` (lista de demos) | when a new `example-v*.php` ships | add the new demo card / entry + screenshot link |
 | `benchmark/index.html` / `methodology.html` | when an RFC changes any measurable behavior (success rate, latency, silent damage) | re-run the relevant benchmark slice + update the published numbers + add an entry to `docs/BENCHMARK_PROVENANCE.md` |
@@ -251,9 +251,17 @@ evidence. This gate was instituted 2026-05-25.
   build script was rewritten on 2026-05-23 for the new topology
   (was `../../yujin.app/nac-spec/js/` in the historical
   rpaforce-crm world; now `../js/`).
-- `npm test` in `runtime/` runs the full suite. CI gate (when
-  GitHub Actions is wired): same script on every push to main of
-  this repo.
+- `npm test` in `runtime/` runs the full suite (37 suites as of
+  2026-11-27). **Continuous integration is not a plan: it is the only
+  door to production.** `.github/workflows/deploy.yml` runs the whole
+  battery on every push to `main` -- 49 steps, Chromium installed for
+  the browser gates -- and the deploy step runs only after all of them
+  pass. `npm run check:release` is the same battery locally, and
+  `scripts/check-chain-coherence.mjs` refuses a tree where the two
+  lists disagree, so a gate cannot be added to one of them only.
+  *(This bullet read "CI gate (when GitHub Actions is wired)" until
+  2026-11-27, in a project where that chain had been the only path to
+  production for months.)*
 - Release flow: bump `runtime/package.json` -> `npm run build`
   -> `npm test` -> commit + tag -> `npm publish` (with `--tag alpha`
   for pre-releases) -> verify by fresh clone + re-run tests.
@@ -339,8 +347,17 @@ Standard cadence for any feature (from initial idea to shipped):
   -- each with runtime code + Layer 2 visual (Playwright + screenshots)
   + Layer 3 Pilot LIVE (Claude sonnet-4-6) evidence. Total across
   all three layers: ~470+ PASS / 0 FAIL.
-- **Published.** `@nac3/runtime@2.5.0-alpha.5` on npm
-  `latest = alpha` tag. Git tag `v2.5.0-alpha.5` pushed.
+- **Published.** `@nac3/runtime@2.6.0` on npm (2026-11-11, `latest`).
+  The tree is at `2.8.0`, unpublished: 2.7.0 added the surface doors
+  (SPEC 15.12) and the screenless profile (SPEC 19), 2.8.0 the
+  vocabulary (65 roles, 7 declared aliases, 132 named events). Both
+  additive. The publication is still a MANUAL step -- automating it
+  needs an `NPM_TOKEN` as a repository secret (PND-067) -- and the
+  contract index has to be signed by the owner before 2.8.0 goes out
+  (PND-119). A divergent publication cannot pass unnoticed, though:
+  `scripts/verify-npm-publication.mjs` fetches the published tarball
+  back and compares every file against the tree of that version.
+  *(This bullet said `2.5.0-alpha.5` until 2026-11-27.)*
 - **Sumi Discord KB path update**: the build script in
   `rpaforce-crm/tools/discord-setup/worker/build-knowledge.mjs`
   still reads from the deleted `yujin.app/nac-spec/SPEC.md`
@@ -355,7 +372,16 @@ Standard cadence for any feature (from initial idea to shipped):
 
 ---
 
-*Last reviewed: 2026-05-25 (v2.5 line complete, alpha.5 published
-to npm latest, Blocks B/C/D shipped with Layer 2 + Layer 3 LIVE
-evidence). Update this file in the same commit as any topology /
-norm change.*
+*Last reviewed: **2026-11-27** -- four statements corrected, and
+nothing else touched (PND-072, discrepancy D-08, under the owner's
+delegation of that date; the owner's decision of 2026-10-30 keeps this
+file as the norms manual and not the map). The four: the published npm
+version (said `2.5.0-alpha.5`, is `2.6.0`, tree at `2.8.0`), continuous
+integration as a future tense (it has been the only door to production
+for months), a changelog mirror at a path deleted in May, and two
+documents the table declared mandatory that have never existed. The
+map of the system is `docs/SEMANTIC_TREE.md`; the living state, with
+the command behind every number, is `docs/STATUS.md`. Previously
+reviewed 2026-05-25 (v2.5 line complete, alpha.5 published to npm
+latest, Blocks B/C/D shipped with Layer 2 + Layer 3 LIVE evidence).
+Update this file in the same commit as any topology / norm change.*

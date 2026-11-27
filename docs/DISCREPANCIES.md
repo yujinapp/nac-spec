@@ -83,12 +83,16 @@ la cadena es la única puerta a producción desinforma a quien lo lee primero.
 está"* -- la opción 2. `PROJECT.md` sigue siendo el manual de normas; el mapa es
 `docs/SEMANTIC_TREE.md` y la puerta de entrada de cada sesión es `CLAUDE.md`.
 Escrita en `docs/DECISIONS.md` y como **regla confirmada** al lado del nodo
-(`docs/SEMANTIC_TREE.md` sección 0, `CLAUDE.md` sección 4). **No cierra la parte
-3:** el contenido viejo de `PROJECT.md` (la cadena declarada como objetivo
-futuro, el espejado a este mismo repositorio, la versión `2.5.0-alpha.5`) queda
-registrado como pendiente con su medición y sin tocar (**PND-072**) -- el dueño
-decidió el rol del documento, no si se le corrige el contenido. El punto 4 de esa
-lista es D-08, que sigue sin decidir.
+(`docs/SEMANTIC_TREE.md` sección 0, `CLAUDE.md` sección 4). **La parte 3 quedó
+abierta ese día y se cerró el 2026-11-27:** el contenido viejo de `PROJECT.md`
+(la cadena declarada como objetivo futuro, el espejo de changelog en una ruta
+borrada en mayo, la versión `2.5.0-alpha.5` y dos documentos declarados
+obligatorios que nunca existieron) se corrigió bajo la delegación del dueño de
+ese día, con **PND-072** y con D-08 -- cuatro afirmaciones y la fecha de
+revisión, nada más: ni una sección reordenada, agregada ni quitada (regla 7).
+Cada corrección dice en su propia línea que es una corrección y de qué fecha,
+porque una tabla que se arregla en silencio vuelve a envejecer sin que nadie se
+entere.
 
 ---
 
@@ -298,8 +302,27 @@ peldaño 20), o se corrige la lista para que nombre lo que existe.
 el método los pida.** Una lista que nombra documentos inexistentes se vuelve
 ruido y se deja de leer entera, que es lo que le pasó a esta.
 
-**Estado:** no traída todavía. Depende de D-01: si `PROJECT.md` cambia de rol,
-esta lista se mueve con él.
+**Estado: CERRADA el 2026-11-27** bajo la delegación del dueño de ese día
+("avanza con todas las tareas que puedas autónomamente hacer decidiendo todo sin
+mi palabra"), **por la recomendación escrita arriba**: se corrigieron las
+referencias y los manuales se crearán cuando el método los pida.
+
+Re-medido antes de editar, y la medición cambió el tamaño del hallazgo: de los
+seis documentos que esta entrada nombraba, `PROJECT.md` hoy cita **tres**
+(`docs/USER_MANUAL.md`, `docs/TECHNICAL_DESIGN.md` y el espejo
+`packages/nac/CHANGELOG.md`) -- los nombres `docs/REACT_GUIDE.md` y
+`docs/ANGULAR_GUIDE.md` ya no están en el archivo, y `docs/ADOPTION_GUIDE.md`
+tampoco. Y los otros **diecisiete** documentos que esa misma tabla nombra sí
+existen, uno por uno. Así que la lista no era ruido entero: eran tres filas.
+
+Qué quedó escrito en su lugar: el changelog es `runtime/CHANGELOG.md` y nada más
+(el espejo vive en una ruta que el propio `PROJECT.md` sección 1 dice que se
+borró en mayo); el manual de usuario son los documentos que un lector tiene hoy
+(`docs/NAC_TEST_MANUAL.md` y `docs/MANUAL_NAC3_FEATURES.html`); el diseño
+técnico son `SPEC.md` y `docs/SEMANTIC_TREE.md`. Cada corrección dice en la
+propia fila que es una corrección y de qué fecha, porque una tabla que se
+arregla en silencio vuelve a envejecer sin que nadie se entere. Entregado con
+PND-072.
 
 ---
 

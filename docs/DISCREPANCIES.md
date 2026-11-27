@@ -210,7 +210,38 @@ secundarios a nueve idiomas es un costo grande para material que no es
 normativo; lo que no se puede dejar así es ofrecer un idioma y entregar otra
 cosa.
 
-**Estado:** no traída todavía.
+**Estado: CERRADA el 2026-11-27** bajo la delegación del dueño del 2026-11-26,
+con la recomendación escrita arriba ---**declarar el alcance de la regla del 100%
+y congelar `docs/` como está**--- y con una medición que cambió la segunda mitad
+de esa recomendación: **el candado que pedía ya existe y ya está en la cadena.**
+
+Lo que se midió hoy, y es lo único que decidía si esto era un problema o una
+asimetría sin consecuencia:
+
+* **Dónde podía doler.** De las diez familias de documento que **D-24** dejó
+  públicas, por los nueve idiomas, hay 90 casillas: **59 existen y 31 no**
+  (árabe falta en las diez, hindi en seis, y `RFC_V24-04` y `TRANSLATION_PASS`
+  no tienen ninguna traducción). Eso confirma la desparejez, y no la convierte
+  en promesa incumplida por sí solo.
+* **Qué OFRECE el sitio.** Las nueve banderas de la portada apuntan **solo** a
+  `i18n/<loc>/SPEC.html` ---el texto normativo, que sí está al 100% en los
+  nueve--- y no hay portada localizada ni selector de idioma en las páginas de
+  documento: `docs/ACCESSIBILITY.html` no lleva `hreflang` ni un solo enlace a
+  `i18n/`. O sea que **nadie ofrece un documento en un idioma en el que no
+  existe**.
+* **Y lo que lo mantiene así no es la suerte.** `scripts/check-tree-links.mjs`
+  rechaza un árbol cuyas páginas nombren un archivo que el árbol no tiene, está
+  **dentro de `check:release`** y hoy pasa en verde. Ese es exactamente el
+  candado que esta recomendación pedía escribir, y ya estaba escrito para otro
+  motivo (dos defectos de la misma forma medidos el 2026-11-07, uno de ellos
+  **las nueve páginas traducidas nombrando un directorio que no se localiza**).
+
+**La decisión, entonces:** la regla del 100% cubre **el texto normativo y las
+guías**, y los documentos secundarios de `i18n/<loc>/docs/` quedan **congelados
+como están**. Traducir treinta documentos no normativos a nueve idiomas es un
+costo grande para material que ninguna página ofrece, y lo que no se podía
+dejar pasar ---ofrecer un idioma y entregar otra cosa--- ya lo niega un candado
+de la cadena. Queda escrito en `CLAUDE.md` sección 1, al lado del nodo (regla 4).
 
 ---
 

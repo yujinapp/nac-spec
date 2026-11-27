@@ -49,6 +49,19 @@ publicado, ya tiene adoptantes, y cada cambio sale a producción.
 * **El inglés manda.** `SPEC.md` es el texto normativo. Las nueve traducciones viven en
   `i18n/<lang>/` y se regeneran en cada versión; los **identificadores no se traducen**
   (nombres de atributos, verbos, números y direcciones son idénticos letra por letra).
+  **El alcance de la regla del 100% es el texto normativo y las guías**
+  (decisión del 2026-11-27 bajo delegación, `docs/DISCREPANCIES.md` D-04): los
+  documentos secundarios de `i18n/<loc>/docs/` están **congelados como están** y
+  son desparejos a propósito --- medido ese día: de las diez familias públicas por
+  nueve idiomas, 59 de 90 casillas existen, y árabe falta en las diez. No es deuda
+  silenciosa por dos razones que conviene no perder: ninguna página **ofrece** un
+  documento en un idioma en el que no existe (las banderas de la portada apuntan
+  solo a `i18n/<loc>/SPEC.html`, y las páginas de documento no llevan selector ni
+  `hreflang`), y `scripts/check-tree-links.mjs`, que está en la cadena, **rechaza**
+  un árbol donde una página nombre un archivo que no existe --- hoy: 333 páginas,
+  1790 referencias, todas resuelven. Un pedido de completar `i18n/<loc>/docs/` al
+  100% no contradice nada --- es trabajo que se puede pedir --- pero no es deuda
+  pendiente.
 * **El nombre público es `nac-spec`; el protocolo se llama NAC3** (decisión del dueño,
   2026-11-07, `docs/DECISIONS.md` D-07, textual: *"nac-spec como nombre público. Paquete
   sigue nac3"*). La vidriera --- descripción del repositorio, etiquetas, `keywords` de npm,

@@ -177,23 +177,23 @@ body[data-chat-open="1"] .chat{transform:translateX(0)}
 </style>
 </head>
 <body>
-<a href="#main" class="skip-link" data-i18n="skip">Skip to content</a>
+<a href="#main" class="skip-link" data-nac-id="nac_landing.nav.skip" data-nac-role="action" data-nac-action="skip_to_content" data-i18n="skip">Skip to content</a>
 
 <header class="site" data-nac-id="nac_landing.topbar" data-nac-role="region">
   <div class="header-inner">
-    <a class="logo-link" href="https://yujin.app/" data-i18n-attr="aria-label:logo.aria" aria-label="Yujin — home">
+    <a class="logo-link" href="https://yujin.app/" data-nac-id="nac_landing.nav.home" data-nac-role="action" data-nac-action="open" data-i18n-attr="aria-label:logo.aria" aria-label="Yujin — home">
       <span class="yujin">楽</span><span class="nac">NAC3</span>
     </a>
     <nav class="header-actions" data-i18n-attr="aria-label:nav.aria" aria-label="Main navigation">
-      <a class="nav-hide" href="#what" data-i18n="nav.what">What it is</a>
-      <a class="nav-hide" href="#review" data-i18n="nav.review">Review</a>
-      <a class="nav-hide" href="#testing" data-i18n="nav.testing">Testing</a>
-      <a class="nav-hide" href="#demos" data-i18n="nav.demos">Demos</a>
-      <a class="nav-hide" href="#limits" data-i18n="nav.limits">Limits</a>
-      <a href="SPEC.md" data-i18n="nav.spec">Spec</a>
+      <a class="nav-hide" href="#what" data-nac-id="nac_landing.nav.what" data-nac-role="action" data-nac-action="goto" data-i18n="nav.what">What it is</a>
+      <a class="nav-hide" href="#review" data-nac-id="nac_landing.nav.review" data-nac-role="action" data-nac-action="goto" data-i18n="nav.review">Review</a>
+      <a class="nav-hide" href="#testing" data-nac-id="nac_landing.nav.testing" data-nac-role="action" data-nac-action="goto" data-i18n="nav.testing">Testing</a>
+      <a class="nav-hide" href="#demos" data-nac-id="nac_landing.nav.demos" data-nac-role="action" data-nac-action="goto" data-i18n="nav.demos">Demos</a>
+      <a class="nav-hide" href="#limits" data-nac-id="nac_landing.nav.limits" data-nac-role="action" data-nac-action="goto" data-i18n="nav.limits">Limits</a>
+      <a href="SPEC.md" data-nac-id="nac_landing.nav.spec" data-nac-role="action" data-nac-action="open" data-i18n="nav.spec">Spec</a>
       <button class="hdr-btn" id="autopilot-toggle" data-nac-id="nac_landing.autopilot.toggle" data-nac-role="action" data-nac-action="autopilot_toggle" aria-pressed="false" data-i18n="nav.tour">tour</button>
       <button class="hdr-btn" id="chat-toggle" data-nac-id="nac_landing.chat.toggle" data-nac-role="action" data-nac-action="chat_toggle" aria-pressed="false" data-i18n="nav.chat">chat</button>
-      <select class="yujin-lang-select" id="lang-select" data-i18n-attr="aria-label:nav.lang" aria-label="Language"></select>
+      <select class="yujin-lang-select" id="lang-select" data-nac-id="nac_landing.nav.lang" data-nac-role="combobox" data-i18n-attr="aria-label:nav.lang" aria-label="Language"></select>
     </nav>
   </div>
 </header>
@@ -312,8 +312,8 @@ node -e "const c=require('crypto'),f=require('fs');console.log('sha384-'+c.creat
       <li data-i18n-html="ura.l3"><strong>And the suite can be generated.</strong> From a manifest: one test per role and acknowledgement family, across Playwright, Cypress, Vitest and WebdriverIO. In the case study below that produced 66 end-to-end tests — 4.7× more cases than the fork's hand-written suite.</li>
     </ol>
     <div class="cta-row" style="margin:1.1rem 0 0">
-      <a class="btn btn-p" style="background:var(--ctl)" href="https://yujin.app/urazuke/" data-i18n="ura.cta">Read the Urazuke method →</a>
-      <a class="btn btn-s" href="guides/LLM_WIRING.md" data-i18n="ura.cta2">How the wiring works</a>
+      <a class="btn btn-p" style="background:var(--ctl)" href="https://yujin.app/urazuke/" data-nac-id="nac_landing.testing.urazuke" data-nac-role="action" data-nac-action="open" data-i18n="ura.cta">Read the Urazuke method →</a>
+      <a class="btn btn-s" href="guides/LLM_WIRING.md" data-nac-id="nac_landing.testing.wiring" data-nac-role="action" data-nac-action="open" data-i18n="ura.cta2">How the wiring works</a>
     </div>
     <p class="caveat" data-i18n-html="ura.caveat"><strong>Said plainly:</strong> you do not need NAC3 to apply Urazuke, and you do not need Urazuke to use NAC3. They are a method and a protocol, by different authors, under different licences. They meet at exactly one point — step zero's testability criterion — and that point is where using both costs less than using either alone.</p>
   </div>
@@ -430,7 +430,7 @@ node -e "const c=require('crypto'),f=require('fs');console.log('sha384-'+c.creat
 
   <div class="receipt" data-nac-id="nac_landing.compare.screenshot" data-nac-role="region">
     <strong class="lbl" data-i18n="cmp.label">The other way in: agents that look at pixels</strong>
-    <p data-i18n="cmp.p1">An agent that reads the screen and moves a pointer needs no cooperation from the author, and that is the axis where it wins: on this page 36 of 73 interactive elements carry a name, and a camera sees all 73. What that way in costs is the other axis, so we measured it on our own pages instead of arguing about it.</p>
+    <p data-i18n="cmp.p1">An agent that reads the screen and moves a pointer needs no cooperation from the author, and that is the axis where it wins: on this page 76 of 76 interactive elements carry a name, and a camera sees all 76. What that way in costs is the other axis, so we measured it on our own pages instead of arguing about it. Naming all of them was a decision about this page, not a property of the web: the axis is every page where nobody did.</p>
     <p data-i18n="cmp.p2">Opening row 4000 of the ten thousand row grid takes the protocol 3 steps and 2.7 kB of declaration, 5 ms, confirmed by reading the application's own state. The same task through pixels needs 261 frames and 301 megapixels — 19.5 seconds of capture before a model has even looked — because the camera has to scroll there one viewport at a time. In the arithmetic published beside the data, that is about 590 times the input.</p>
     <p data-i18n="cmp.p3">What we did not measure: whether a vision model succeeds, how often it damages something silently, and what the inference costs. That needs a provider key and real spend, and borrowing somebody else's number would not be a measurement of this protocol. The raw data says so in its own words.</p>
     <p><a href="bench/screenshot-vs-protocol.json" data-nac-id="nac_landing.compare.data" data-nac-role="action" data-nac-action="open" data-i18n="cmp.data">The raw data and the method, as JSON →</a></p>
@@ -466,7 +466,7 @@ node -e "const c=require('crypto'),f=require('fs');console.log('sha384-'+c.creat
       <div class="fig"><div class="k">3.5×</div><div class="l" data-i18n="ev.b.f3">fewer round-trips than MCP</div></div>
       <div class="fig"><div class="k">~US$15</div><div class="l" data-i18n="ev.b.f4">to re-run it yourself · 1 h 23 min</div></div>
     </div>
-    <a href="benchmark/" data-i18n="ev.b.cta">See results and methodology →</a>
+    <a href="benchmark/" data-nac-id="nac_landing.evidence.benchmark" data-nac-role="action" data-nac-action="open" data-i18n="ev.b.cta">See results and methodology →</a>
     <div class="receipt"><strong class="lbl" data-i18n="ev.receipt">Receipt</strong>
       <p data-i18n="ev.b.r1">Run 2026-05-19 against runtime v2.3. Five models, 1 h 23 min wall-clock, about US$15. Raw output, methodology and a reproducible bundle are published; the bundle re-runs with three commands.</p>
       <p data-i18n-html="ev.b.r2"><strong>These figures have not been re-measured on a later runtime.</strong> Read them as what v2.3 did, not as a claim about the current release.</p>
@@ -483,7 +483,7 @@ node -e "const c=require('crypto'),f=require('fs');console.log('sha384-'+c.creat
       <div class="fig"><div class="k">4</div><div class="l" data-i18n="ev.c.f3">test frameworks generated</div></div>
       <div class="fig"><div class="k">~$0.50</div><div class="l" data-i18n="ev.c.f4">end to end</div></div>
     </div>
-    <a href="conduit/" data-i18n="ev.c.cta">Read the case study →</a>
+    <a href="conduit/" data-nac-id="nac_landing.evidence.conduit" data-nac-role="action" data-nac-action="open" data-i18n="ev.c.cta">Read the case study →</a>
     <div class="receipt"><strong class="lbl" data-i18n="ev.receipt">Receipt</strong>
       <p data-i18n="ev.c.r1">Run 2026-05-22 against v2.3.1 on the RealWorld “Conduit” React application. The full write-up, both gate verdicts and the failure deep-dives — including what did not work — are published.</p>
       <p data-i18n-html="ev.c.r2"><strong>Not re-measured on a later runtime.</strong></p>
@@ -500,10 +500,10 @@ node -e "const c=require('crypto'),f=require('fs');console.log('sha384-'+c.creat
     <p class="lede" data-i18n="ad.lede">Your project belongs here. There is a bounty for the first ten open-source apps that adopt it.</p>
   </div>
   <div class="grid g4">
-    <div class="card"><h4><span class="kanji">楽</span><span data-i18n="ad.a1.h">Yujin CRM</span></h4><p data-i18n="ad.a1.p">The reference production app: pipelines, deliveries, inventory and finance, every screen compliant.</p><a href="https://yujin.app/crm/" data-i18n="ad.visit">Visit →</a></div>
-    <div class="card"><h4><span class="kanji">見</span><span data-i18n="ad.a2.h">Reference demos</span></h4><p data-i18n="ad.a2.p">Nine live demos — vanilla, React, Angular, data table, interop. Public source, Apache-2.0.</p><a href="#demos" data-i18n="ad.see">See demos →</a></div>
-    <div class="card"><h4><span class="kanji">聲</span><span data-i18n="ad.a3.h">Atlas Pro voice ad</span></h4><p data-i18n="ad.a3.p">A voice-driven advertisement that closes the sale itself, in ten languages. Live.</p><a href="ads-demo/atlas-pro/" data-i18n="ad.try">Try it →</a></div>
-    <div class="card"><h4><span class="kanji">君</span><span data-i18n="ad.a4.h">Your app</span></h4><p data-i18n="ad.a4.p">Run the playbook to migrate a web app in a single afternoon, and claim a bounty.</p><a href="guides/AI_PLAYBOOK_NEW_PROJECT.md" data-i18n="ad.playbook">The playbook →</a></div>
+    <div class="card"><h4><span class="kanji">楽</span><span data-i18n="ad.a1.h">Yujin CRM</span></h4><p data-i18n="ad.a1.p">The reference production app: pipelines, deliveries, inventory and finance, every screen compliant.</p><a href="https://yujin.app/crm/" data-nac-id="nac_landing.adopter.crm" data-nac-role="action" data-nac-action="open" data-i18n="ad.visit">Visit →</a></div>
+    <div class="card"><h4><span class="kanji">見</span><span data-i18n="ad.a2.h">Reference demos</span></h4><p data-i18n="ad.a2.p">Nine live demos — vanilla, React, Angular, data table, interop. Public source, Apache-2.0.</p><a href="#demos" data-nac-id="nac_landing.adopter.demos" data-nac-role="action" data-nac-action="goto" data-i18n="ad.see">See demos →</a></div>
+    <div class="card"><h4><span class="kanji">聲</span><span data-i18n="ad.a3.h">Atlas Pro voice ad</span></h4><p data-i18n="ad.a3.p">A voice-driven advertisement that closes the sale itself, in ten languages. Live.</p><a href="ads-demo/atlas-pro/" data-nac-id="nac_landing.adopter.atlas" data-nac-role="action" data-nac-action="open" data-i18n="ad.try">Try it →</a></div>
+    <div class="card"><h4><span class="kanji">君</span><span data-i18n="ad.a4.h">Your app</span></h4><p data-i18n="ad.a4.p">Run the playbook to migrate a web app in a single afternoon, and claim a bounty.</p><a href="guides/AI_PLAYBOOK_NEW_PROJECT.md" data-nac-id="nac_landing.adopter.playbook" data-nac-role="action" data-nac-action="open" data-i18n="ad.playbook">The playbook →</a></div>
   </div>
 </div></section>
 
@@ -536,7 +536,7 @@ node -e "const c=require('crypto'),f=require('fs');console.log('sha384-'+c.creat
         <li data-i18n-html="pay.p.l2"><strong>Pilot</strong> — USD 5/month, free with Forge, shipping next. One controller — voice, chat, keyboard — across every compliant app in the registry.</li>
       </ul>
       <p class="small" style="margin-top:.7rem" data-i18n="pay.p.byok">Both are bring-your-own-key: the subscription covers the tooling, never the AI consumption. You pay your model provider directly.</p>
-      <a href="https://yujin.app/yujin-forge/" data-i18n="pay.p.cta">Forge →</a>
+      <a href="https://yujin.app/yujin-forge/" data-nac-id="nac_landing.layer.forge" data-nac-role="action" data-nac-action="open" data-i18n="pay.p.cta">Forge →</a>
     </div>
   </div>
 </div></section>
@@ -552,28 +552,28 @@ node -e "const c=require('crypto'),f=require('fs');console.log('sha384-'+c.creat
     <div>
       <h4 data-i18n="bd.g1">Specification</h4>
       <ul>
-        <li><a href="SPEC.md">SPEC.md</a> — <span data-i18n="bd.g1.a">the canonical contract</span></li>
-        <li><a href="ABOUT.md">ABOUT.md</a> — <span data-i18n="bd.g1.b">two-minute pitch and version status</span></li>
-        <li><a href="SECURITY.md">SECURITY.md</a> — <span data-i18n="bd.g1.c">threat model by trust boundary</span></li>
-        <li><a href="docs/ACCESSIBILITY.md">ACCESSIBILITY.md</a> — <span data-i18n="bd.g1.d">how it sits beside ARIA</span></li>
+        <li><a href="SPEC.md" data-nac-id="nac_landing.builders.spec" data-nac-role="action" data-nac-action="open">SPEC.md</a> — <span data-i18n="bd.g1.a">the canonical contract</span></li>
+        <li><a href="ABOUT.md" data-nac-id="nac_landing.builders.about" data-nac-role="action" data-nac-action="open">ABOUT.md</a> — <span data-i18n="bd.g1.b">two-minute pitch and version status</span></li>
+        <li><a href="SECURITY.md" data-nac-id="nac_landing.builders.security" data-nac-role="action" data-nac-action="open">SECURITY.md</a> — <span data-i18n="bd.g1.c">threat model by trust boundary</span></li>
+        <li><a href="docs/ACCESSIBILITY.md" data-nac-id="nac_landing.builders.accessibility" data-nac-role="action" data-nac-action="open">ACCESSIBILITY.md</a> — <span data-i18n="bd.g1.d">how it sits beside ARIA</span></li>
       </ul>
     </div>
     <div>
       <h4 data-i18n="bd.g2">Adoption</h4>
       <ul>
-        <li><a href="guides/REACT.md">React guide</a> — <span data-i18n="bd.g2.a">greenfield, brownfield, study case</span></li>
-        <li><a href="guides/ANGULAR.md">Angular guide</a> — <span data-i18n="bd.g2.b">service, directive, study case</span></li>
-        <li><a href="guides/LLM_WIRING.md">LLM wiring</a> — <span data-i18n="bd.g2.c">the intermediary backend, with reference code</span></li>
-        <li><a href="guides/AI_PLAYBOOK_NEW_PROJECT.md">AI playbook</a> — <span data-i18n="bd.g2.d">migrate an app in an afternoon</span></li>
+        <li><a href="guides/REACT.md" data-nac-id="nac_landing.builders.react" data-nac-role="action" data-nac-action="open">React guide</a> — <span data-i18n="bd.g2.a">greenfield, brownfield, study case</span></li>
+        <li><a href="guides/ANGULAR.md" data-nac-id="nac_landing.builders.angular" data-nac-role="action" data-nac-action="open">Angular guide</a> — <span data-i18n="bd.g2.b">service, directive, study case</span></li>
+        <li><a href="guides/LLM_WIRING.md" data-nac-id="nac_landing.builders.wiring" data-nac-role="action" data-nac-action="open">LLM wiring</a> — <span data-i18n="bd.g2.c">the intermediary backend, with reference code</span></li>
+        <li><a href="guides/AI_PLAYBOOK_NEW_PROJECT.md" data-nac-id="nac_landing.builders.playbook" data-nac-role="action" data-nac-action="open">AI playbook</a> — <span data-i18n="bd.g2.d">migrate an app in an afternoon</span></li>
       </ul>
     </div>
     <div>
       <h4 data-i18n="bd.g3">Project</h4>
       <ul>
-        <li><a href="https://www.npmjs.com/package/@nac3/runtime">@nac3/runtime</a> — <span data-i18n="bd.g3.a">ESM, CJS, types and CLI</span></li>
-        <li><a href="https://github.com/yujinapp/nac-spec">GitHub</a> — <span data-i18n="bd.g3.b">source, issues, RFC discussions</span></li>
-        <li><a href="CONTRIBUTING.md">Contributing</a> — <span data-i18n="bd.g3.c">the RFC process for spec changes</span></li>
-        <li><a href="LICENSE">LICENSE</a> — <span data-i18n="bd.g3.d">Apache-2.0</span></li>
+        <li><a href="https://www.npmjs.com/package/@nac3/runtime" data-nac-id="nac_landing.builders.npm" data-nac-role="action" data-nac-action="open">@nac3/runtime</a> — <span data-i18n="bd.g3.a">ESM, CJS, types and CLI</span></li>
+        <li><a href="https://github.com/yujinapp/nac-spec" data-nac-id="nac_landing.builders.github" data-nac-role="action" data-nac-action="open">GitHub</a> — <span data-i18n="bd.g3.b">source, issues, RFC discussions</span></li>
+        <li><a href="CONTRIBUTING.md" data-nac-id="nac_landing.builders.contributing" data-nac-role="action" data-nac-action="open">Contributing</a> — <span data-i18n="bd.g3.c">the RFC process for spec changes</span></li>
+        <li><a href="LICENSE" data-nac-id="nac_landing.builders.license" data-nac-role="action" data-nac-action="open">LICENSE</a> — <span data-i18n="bd.g3.d">Apache-2.0</span></li>
       </ul>
     </div>
   </div>
@@ -617,8 +617,8 @@ node -e "const c=require('crypto'),f=require('fs');console.log('sha384-'+c.creat
   </div>
   <div class="grid g3">
     <div class="card"><h4 data-i18n="gov.c1.h">NAC3 is a protocol</h4><p data-i18n="gov.c1.p">A contract between web UIs and the agents that drive them. Apache-2.0, edited here, changed through a public RFC process.</p></div>
-    <div class="card"><h4 data-i18n="gov.c2.h">Urazuke is a method</h4><p data-i18n="gov.c2.p">A way of building software with AI in which the owner verifies evidence instead of reading code. Different author, Creative Commons BY-SA 4.0, and it works without us.</p><a href="https://yujin.app/urazuke/" data-i18n="gov.c2.a">yujin.app/urazuke →</a></div>
-    <div class="card"><h4 data-i18n="gov.c3.h">Forge is a tool</h4><p data-i18n="gov.c3.p">Commercial software that implements the method and speaks the protocol. Useful, optional, and not to be confused with either.</p><a href="https://yujin.app/yujin-forge/" data-i18n="gov.c3.a">yujin.app/yujin-forge →</a></div>
+    <div class="card"><h4 data-i18n="gov.c2.h">Urazuke is a method</h4><p data-i18n="gov.c2.p">A way of building software with AI in which the owner verifies evidence instead of reading code. Different author, Creative Commons BY-SA 4.0, and it works without us.</p><a href="https://yujin.app/urazuke/" data-nac-id="nac_landing.governance.urazuke" data-nac-role="action" data-nac-action="open" data-i18n="gov.c2.a">yujin.app/urazuke →</a></div>
+    <div class="card"><h4 data-i18n="gov.c3.h">Forge is a tool</h4><p data-i18n="gov.c3.p">Commercial software that implements the method and speaks the protocol. Useful, optional, and not to be confused with either.</p><a href="https://yujin.app/yujin-forge/" data-nac-id="nac_landing.governance.forge" data-nac-role="action" data-nac-action="open" data-i18n="gov.c3.a">yujin.app/yujin-forge →</a></div>
   </div>
   <div class="receipt"><strong class="lbl" data-i18n="gov.why.label">Why we say it this way</strong><p data-i18n="gov.why.p">Because readers — and the AI assistants they ask — keep collapsing the three into one product narrative. A protocol you can implement without us, a method you can follow with any tool, and a product we sell are not the same kind of thing, and conflating them is the fastest way to misjudge all three.</p></div>
 </div></section>
@@ -629,12 +629,12 @@ node -e "const c=require('crypto'),f=require('fs');console.log('sha384-'+c.creat
   <div class="footer-inner">
     <span class="brand">楽 Yujin</span>
     <nav>
-      <a href="SPEC.md" data-i18n="foot.spec">Specification</a>
-      <a href="api/index.json" data-i18n="foot.api">Contract API</a>
-      <a href="https://github.com/yujinapp/nac-spec" data-i18n="foot.gh">GitHub</a>
+      <a href="SPEC.md" data-nac-id="nac_landing.footer.spec" data-nac-role="action" data-nac-action="open" data-i18n="foot.spec">Specification</a>
+      <a href="api/index.json" data-nac-id="nac_landing.footer.api" data-nac-role="action" data-nac-action="open" data-i18n="foot.api">Contract API</a>
+      <a href="https://github.com/yujinapp/nac-spec" data-nac-id="nac_landing.footer.github" data-nac-role="action" data-nac-action="open" data-i18n="foot.gh">GitHub</a>
       <a href="https://yujin.app/urazuke/" data-nac-id="nac_landing.footer.urazuke" data-nac-role="action" data-nac-action="open" data-i18n="foot.ura">Urazuke</a>
-      <a href="https://yujin.app/yujin-forge/" data-i18n="foot.forge">Forge</a>
-      <a href="SECURITY.md" data-i18n="foot.sec">Security</a>
+      <a href="https://yujin.app/yujin-forge/" data-nac-id="nac_landing.footer.forge" data-nac-role="action" data-nac-action="open" data-i18n="foot.forge">Forge</a>
+      <a href="SECURITY.md" data-nac-id="nac_landing.footer.security" data-nac-role="action" data-nac-action="open" data-i18n="foot.sec">Security</a>
     </nav>
     <span style="margin-left:auto" data-i18n="foot.license">Apache-2.0 · the Native Agent Contract</span>
   </div>
@@ -685,6 +685,22 @@ node -e "const c=require('crypto'),f=require('fs');console.log('sha384-'+c.creat
     }
     function demo(key, l) {
       return { id: 'nac_landing.demo.' + key, role: 'action', actions: [{ verb: 'open', label_i18n: l }], label_i18n: l };
+    }
+    /* PND-128. `link` for a document or a destination that LEAVES the
+       page -- the navigation is the outcome, so there is nothing to
+       confirm; `navlink` for the header family and the two in-page
+       anchors, which stay and therefore owe a confirmation (wired
+       below, with the two that already did). A leading '..' in the key
+       means the id is written out in full rather than prefixed. */
+    function link(key, l) {
+      return { id: 'nac_landing.' + key, role: 'action',
+               actions: [{ verb: 'open', label_i18n: l }], label_i18n: l };
+    }
+    function navlink(key, verb, l) {
+      var id = key.indexOf('..') === 0
+        ? 'nac_landing.' + key.slice(2)
+        : 'nac_landing.nav.' + key;
+      return { id: id, role: 'action', actions: [{ verb: verb, label_i18n: l }], label_i18n: l };
     }
     /* A language link is labelled with its own endonym in every locale: the name
        of a language does not translate, and inventing ten variants of "Deutsch"
@@ -816,6 +832,76 @@ node -e "const c=require('crypto'),f=require('fs');console.log('sha384-'+c.creat
           label_i18n: li('Pie de pagina','Footer','Rodape','Pied de page','Pie di pagina','Fusszeile','フッター','页脚','footer','تذييل') },
         /* N-15 asked for the link back to the method to live in the footer
            as well, and asked for it declared like every other link. */
+
+        /* ---- PND-128: the thirty-seven that were touchable and nameless.
+
+           Measured 2026-11-25 by scripts/bench-screenshot-vs-protocol.mjs:
+           73 visible interactive elements on this page, 36 of them carrying
+           a NAC3 name. The bench COUNTS; nobody had listed them, and the
+           list is what changed the decision. The item that registered this
+           expected most of the 37 to be chrome of the chat widget, to be
+           declared by its own manifest. Listed in a browser on 2026-11-27:
+           NONE of them is. All thirty-seven are this page's own navigation
+           and document links -- the header, the language selector, the card
+           calls to action, the twelve links of the builders section, the
+           governance pair and the footer.
+
+           So the decision became the easy one: the landing of a protocol
+           about discoverability names everything a reader can touch. 73 of
+           73. The published figure in cmp.p1 and the bench move with it,
+           and the argument the figure serves does NOT change -- a camera
+           still needs no cooperation from any author, and most pages are
+           not this one. What stops being true is the implication that even
+           this page leaves half of itself unreachable. */
+        navlink('skip', 'skip_to_content', li('Saltar al contenido','Skip to content','Saltar para o conteudo','Aller au contenu','Vai al contenuto','Zum Inhalt springen','本文へスキップ','跳到内容','content par jayen','تخطَّ إلى المحتوى')),
+        navlink('home', 'open', endonym('Yujin')),
+        navlink('what', 'goto', li('Que es','What it is','O que e','Ce que c est','Cos e','Was es ist','概要','是什么','kya hai','ما هو')),
+        navlink('review', 'goto', li('Revision','Review','Revisao','Revue','Revisione','Review','レビュー','评审','sameeksha','مراجعة')),
+        navlink('testing', 'goto', li('Pruebas','Testing','Testes','Tests','Test','Tests','テスト','测试','parikshan','اختبار')),
+        navlink('demos', 'goto', li('Demos','Demos','Demos','Demos','Demo','Demos','デモ','演示','demo','عروض')),
+        navlink('limits', 'goto', li('Limites','Limits','Limites','Limites','Limiti','Grenzen','制限','限制','seemaen','حدود')),
+        navlink('spec', 'open', endonym('SPEC.md')),
+        /* The language selector: a real control, and the one element of the
+           thirty-seven that is not a link. role=combobox (SPEC.md 1.2), so
+           an agent asked to read this page in another language has a name
+           to act on instead of a selector to guess. */
+        { id: 'nac_landing.nav.lang', role: 'combobox',
+          label_i18n: li('Idioma','Language','Idioma','Langue','Lingua','Sprache','言語','语言','bhasha','اللغة') },
+
+        link('testing.urazuke', endonym('Urazuke')),
+        link('testing.wiring', li('Como se conecta un LLM','How the LLM wiring works','Como se liga um LLM','Comment brancher un LLM','Come si collega un LLM','Wie ein LLM angebunden wird','LLM の接続方法','LLM 如何接线','LLM wiring','كيف يتم توصيل LLM')),
+
+        link('evidence.benchmark', li('Resultados y metodo','Results and methodology','Resultados e metodo','Resultats et methode','Risultati e metodo','Ergebnisse und Methode','結果と方法','结果与方法','parinam aur vidhi','النتائج والمنهجية')),
+        link('evidence.conduit', li('El caso de estudio','The case study','O caso de estudo','L etude de cas','Il caso di studio','Die Fallstudie','ケーススタディ','案例研究','case study','دراسة الحالة')),
+
+        link('adopter.crm', endonym('Yujin CRM')),
+        navlink('..adopter.demos', 'goto', li('Ver los demos','See the demos','Ver as demos','Voir les demos','Vedi le demo','Demos ansehen','デモを見る','查看演示','demo dekhen','شاهد العروض')),
+        link('adopter.atlas', endonym('Atlas Pro')),
+        link('adopter.playbook', li('El instructivo de migracion','The migration playbook','O guia de migracao','Le guide de migration','Il manuale di migrazione','Das Migrations-Playbook','移行プレイブック','迁移手册','migration playbook','دليل الترحيل')),
+
+        link('layer.forge', endonym('Yujin Forge')),
+
+        link('builders.spec', endonym('SPEC.md')),
+        link('builders.about', endonym('ABOUT.md')),
+        link('builders.security', endonym('SECURITY.md')),
+        link('builders.accessibility', endonym('ACCESSIBILITY.md')),
+        link('builders.react', li('Guia de React','React guide','Guia de React','Guide React','Guida React','React-Leitfaden','React ガイド','React 指南','React guide','دليل React')),
+        link('builders.angular', li('Guia de Angular','Angular guide','Guia de Angular','Guide Angular','Guida Angular','Angular-Leitfaden','Angular ガイド','Angular 指南','Angular guide','دليل Angular')),
+        link('builders.wiring', li('Conexion con un LLM','LLM wiring','Ligacao com um LLM','Branchement LLM','Collegamento LLM','LLM-Anbindung','LLM 接続','LLM 接线','LLM wiring','توصيل LLM')),
+        link('builders.playbook', li('Instructivo para IA','AI playbook','Guia para IA','Guide pour IA','Manuale per IA','KI-Playbook','AI プレイブック','AI 手册','AI playbook','دليل الذكاء الاصطناعي')),
+        link('builders.npm', endonym('@nac3/runtime')),
+        link('builders.github', endonym('GitHub')),
+        link('builders.contributing', endonym('CONTRIBUTING.md')),
+        link('builders.license', endonym('LICENSE')),
+
+        link('governance.urazuke', endonym('yujin.app/urazuke')),
+        link('governance.forge', endonym('yujin.app/yujin-forge')),
+
+        link('footer.spec', endonym('SPEC.md')),
+        link('footer.api', endonym('api/index.json')),
+        link('footer.github', endonym('GitHub')),
+        link('footer.forge', endonym('Yujin Forge')),
+        link('footer.security', endonym('SECURITY.md')),
         { id: 'nac_landing.footer.urazuke', role: 'action', actions: [{ verb: 'open' }],
           label_i18n: li('Metodo Urazuke','Urazuke method','Metodo Urazuke','Methode Urazuke','Metodo Urazuke','Urazuke-Methode','裏付けの方法','Urazuke 方法','Urazuke method','طريقة Urazuke') }
       ]
@@ -990,7 +1076,15 @@ node -e "const c=require('crypto'),f=require('fs');console.log('sha384-'+c.creat
        from: the list said five and driving the page in a browser found
        six. The sixth is the same shape as the fifth and was missed by
        reading rather than measuring. */
-    ['nac_landing.limits.governance', 'nac_landing.cta.demo'].forEach(function (id) {
+    ['nac_landing.limits.governance', 'nac_landing.cta.demo',
+     /* PND-128: the five header anchors, the skip link and the card
+        anchor that point at a fragment of THIS page. Same shape as
+        the two above -- the browser follows the fragment, the document
+        is not replaced, so there is someone left to hear the
+        confirmation and therefore someone owed one. */
+     'nac_landing.nav.skip', 'nac_landing.nav.what', 'nac_landing.nav.review',
+     'nac_landing.nav.testing', 'nac_landing.nav.demos', 'nac_landing.nav.limits',
+     'nac_landing.adopter.demos'].forEach(function (id) {
       var el = document.querySelector('[data-nac-id="' + id + '"]');
       if (!el) return;
       NAC.bindAction(el, function () { /* the browser follows the fragment */ },

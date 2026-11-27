@@ -1,7 +1,7 @@
 {
   "bench": "screenshot-vs-protocol",
   "schema_version": 1,
-  "run_at": "2026-11-25T16:44:22.865Z",
+  "run_at": "2026-11-27T13:05:26.299Z",
   "environment": {
     "node": "v22.16.0",
     "chromium": "148.0.7778.96",
@@ -28,29 +28,29 @@
       "id": "landing.open_governance",
       "what": "Operate one named action on the published landing page (the in-page link to Governance).",
       "page": "/index.html",
-      "page_scroll_height_px": 12934,
+      "page_scroll_height_px": 14552,
       "protocol": {
-        "ms": 22.30000001192093,
-        "chars_read": 22249,
-        "bytes_read": 24812,
-        "elements": 56,
+        "ms": 12.900000035762787,
+        "chars_read": 43263,
+        "bytes_read": 46954,
+        "elements": 103,
         "steps": 2,
         "ok": true,
         "code": null,
         "outcome": "confirmed by the action lifecycle event"
       },
       "screenshot": {
-        "frames": 21,
-        "png_bytes": 3652187,
-        "pixels": 24192000,
-        "capture_ms": 3465,
-        "steps": 21,
+        "frames": 43,
+        "png_bytes": 7453333,
+        "pixels": 49536000,
+        "capture_ms": 5729,
+        "steps": 43,
         "outcome": "not measured: whether a vision model would find and hit the target",
         "loop": "one frame per viewport of scroll until the target is inside the viewport, plus one frame to verify the click"
       },
       "derived": {
-        "protocol_text_tokens_estimate": 5563,
-        "screenshot_image_tokens_estimate": 32256
+        "protocol_text_tokens_estimate": 10816,
+        "screenshot_image_tokens_estimate": 66048
       }
     },
     {
@@ -63,9 +63,9 @@
         "rows": 10000
       },
       "protocol": {
-        "ms": 4.599999964237213,
-        "chars_read": 2701,
-        "bytes_read": 2701,
+        "ms": 6.300000011920929,
+        "chars_read": 2718,
+        "bytes_read": 2718,
         "steps": 3,
         "ok": true,
         "code": null,
@@ -74,15 +74,15 @@
       },
       "screenshot": {
         "frames": 261,
-        "png_bytes": 32778887,
+        "png_bytes": 32829595,
         "pixels": 300672000,
-        "capture_ms": 19516,
+        "capture_ms": 27753,
         "steps": 261,
         "outcome": "not measured: whether a vision model would track its position across the scroll",
         "loop": "one frame per viewport of scrolling inside the grid container until row 4000 is painted, plus one frame to verify"
       },
       "derived": {
-        "protocol_text_tokens_estimate": 676,
+        "protocol_text_tokens_estimate": 680,
         "screenshot_image_tokens_estimate": 400896
       }
     },
@@ -97,9 +97,9 @@
         "note": "The protocol passes 4 with a declared unit of seconds. A pointer has to land on a pixel of this bar: one pixel is 0.026 s of this 12 s clip, and the SAME bar holding a two hour recording would make one pixel 15.7 s. That is geometry, not an opinion about vision models."
       },
       "protocol": {
-        "ms": 115.60000002384186,
-        "chars_read": 2509,
-        "bytes_read": 2509,
+        "ms": 129.30000001192093,
+        "chars_read": 2526,
+        "bytes_read": 2526,
         "steps": 2,
         "ok": true,
         "code": null,
@@ -108,15 +108,15 @@
       },
       "screenshot": {
         "frames": 2,
-        "png_bytes": 209924,
+        "png_bytes": 210146,
         "pixels": 2304000,
-        "capture_ms": 100,
+        "capture_ms": 118,
         "steps": 2,
         "outcome": "not measured: whether a vision model would hit the right pixel of the bar",
         "loop": "one frame per viewport of scroll until the timeline is visible, plus one frame to verify"
       },
       "derived": {
-        "protocol_text_tokens_estimate": 628,
+        "protocol_text_tokens_estimate": 632,
         "screenshot_image_tokens_estimate": 3072
       }
     }
@@ -127,8 +127,8 @@
     "what": "Twenty captures of the SAME idle page, with nothing touched between them. Every distinct frame is a different input a vision model would be reading for an unchanged page."
   },
   "coverage_where_screenshots_win": {
-    "interactive_elements": 73,
-    "carrying_a_nac3_name": 36,
+    "interactive_elements": 76,
+    "carrying_a_nac3_name": 76,
     "what": "Measured on this project own landing page, which is as marked up as a page gets. The protocol reaches what an author named; a camera sees every one of them with no cooperation at all. That is the axis where the screenshot path wins, and it is why it exists."
   },
   "protocol_determinism": {

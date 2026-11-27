@@ -280,7 +280,15 @@ testCase('the bench stops declaring what it did not measure', 'red',
 
 testCase('the prose quotes a coverage the bench never measured', 'red',
   (d) => patchJson(d, 'i18n/en.json', (o) => {
-    o['cmp.p1'] = o['cmp.p1'].replace('36 of 73 interactive elements', '70 of 73 interactive elements');
+    /* The figure moved on 2026-11-27 (PND-128): the landing named its
+       last thirty-seven touchable elements, so the prose says 76 of
+       76. The mutation is the same one -- a number the bench never
+       measured -- and it is written against the CURRENT prose rather
+       than a literal that went stale: patchJson throws if the
+       replacement matches nothing, so a case whose anchor rots fails
+       loudly instead of passing for the wrong reason. */
+    o['cmp.p1'] = o['cmp.p1'].replace(/(\d+) of (\d+) interactive elements/,
+      (m, a, b) => (Number(a) - 6) + ' of ' + b + ' interactive elements');
   }),
   /coverage, named elements/);
 

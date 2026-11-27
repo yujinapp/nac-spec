@@ -1,6 +1,6 @@
 {
   "demo": "V28-01 register_role (SPEC 1.4)",
-  "run_at": "2026-11-27T19:23:20.901Z",
+  "run_at": "2026-11-27T19:31:05.842Z",
   "runtime": {
     "v": "2.9.0",
     "s": "2.9"
@@ -165,7 +165,7 @@
           "plugin_instance_violations": [],
           "plugin_count": 1,
           "total_ids": 3,
-          "timestamp": 1795807400604,
+          "timestamp": 1795807865501,
           "tolerated": [],
           "has_errors": false
         }

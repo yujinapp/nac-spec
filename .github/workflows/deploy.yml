@@ -33,7 +33,22 @@ on:
 jobs:
   deploy:
     name: Rsync to GoDaddy
-    runs-on: ubuntu-latest
+    # PINNED, on purpose, and the pin is part of the battery.
+    #
+    # `ubuntu-latest` rolled to Ubuntu 26.04 and the deploy of 2026-11-27
+    # (run 46036229631) died on its first step, before a single gate ran:
+    #   BEWARE: your OS is not officially supported by Playwright
+    #   Cannot install dependencies for ubuntu26.04-x64 with Playwright 1.60.0!
+    #   Error: ERROR: Playwright does not support chromium on ubuntu26.04-x64
+    # Nothing in this tree had changed -- the runner label had. The seven
+    # browser gates were skipped and the rsync never happened, which is the
+    # chain failing closed and is the behaviour we want; what we do not want
+    # is a rolling label deciding, without a commit, which environment this
+    # project is characterized against. Produccion es el unico destino and
+    # this chain IS the battery, so the environment it runs in is pinned like
+    # anything else the battery depends on. Moving this line is a deliberate
+    # act: bump Playwright first, then re-run the seven browser steps.
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - name: Checkout

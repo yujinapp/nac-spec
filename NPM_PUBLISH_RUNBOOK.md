@@ -11,47 +11,58 @@
 
 ---
 
-## 0. QUEUED FOR THE NEXT VERSION CUT -- do these BEFORE `npm publish`
+## 0. ALREADY IN THE TREE, RIDING THE NEXT CUT -- do not re-do them
 
-Two edits to `runtime/package.json` are **ready and deliberately not applied**.
-Both live inside the published tarball, so applying them early would make the
-working tree differ from the published package in a file that ships, and
-`verify-npm-publication.mjs` **without** `--witness-release` would then report a
-difference that is not a defect. They ride the next version bump, in the same
-commit that moves `js/nac.js`.
+Two changes to `runtime/package.json` are **applied in the tree and not yet
+published**. They need no action at the next publish; they travel with it. This
+section exists so nobody applies them twice or reverts them thinking the tree
+drifted.
 
-**(a) The npm showcase --- PND-088.** The published page still carries the
-description and the 10 keywords from May, and the one word missing is the public
-name itself: `nac-spec`. GitHub's 20 keywords and its description were measured
-and agreed on 2026-11-07 and are better. The window went by unused at the 2.8.0
-publish on 2026-11-27, which is the second release it has missed, because nothing
-in the chain can see it: npm serves the manifest from INSIDE the tarball, so the
-page cannot be edited without publishing.
+**(a) The npm showcase --- PND-088, applied 2026-11-27.** The published page
+carried the description and the 10 keywords from May, and the one word missing
+was the public name itself: `nac-spec`. GitHub's 20 keywords and its description
+had been measured and agreed on 2026-11-07 and are better. The window went by
+unused at the 2.8.0 publish earlier the same day --- the second release it had
+missed --- so the edit is now **in the tree**, where a cut cannot forget it:
 
 * description -> `a few HTML attributes that let AI agents, voice runners, RPA
   bots and screen readers drive any web UI by name instead of by CSS selector`
-* keywords -> the 20 of the GitHub showcase, which are: `nac-spec`, `nac3`,
-  `nac`, `native-agent-contract`, `agent-protocol`, `ai-agents`, `agentic-ai`,
+* keywords -> the 20 of the GitHub showcase: `nac-spec`, `nac3`, `nac`,
+  `native-agent-contract`, `agent-protocol`, `ai-agents`, `agentic-ai`,
   `browser-automation`, `web-automation`, `ui-automation`, `rpa`, `voice-ui`,
   `screen-reader`, `a11y`, `accessibility`, `semantic-html`, `html-attributes`,
   `ui-contract`, `specification`, `yujin`
 
-**(b) The post-publish retry window --- a lock that goes red on normal work.**
-`postpublish` runs
-`verify-npm-publication.mjs --mode post-publish --retries 8 --retry-delay 5000`,
-which gives up after **40 seconds**. npm now processes a publication
+**(b) The post-publish retry window --- PND-150, applied 2026-11-27.**
+`postpublish` gave up after **40 seconds**. npm now processes a publication
 asynchronously and says so in its own output ("Your package is being processed
-and may take a few minutes to become available"). On 2026-11-27 the publish
-succeeded and the `postpublish` exited 1 anyway, reporting "the registry does not
-publish @nac3/runtime@2.8.0" --- a false red, and exactly what the header of that
-same script warns about: a lock that goes red on normal work gets switched off
-within a week. Widen the window to cover minutes, not seconds (`--retries 40
---retry-delay 15000` is ten minutes), and keep the distinction between "the
-registry does not serve it yet" and "the registry serves something else".
+and may take a few minutes to become available"), so on 2026-11-27 the publish
+succeeded and `postpublish` exited 1 anyway, reporting "the registry does not
+publish @nac3/runtime@2.8.0". A false red, at the one irreversible step of the
+release --- which is how a lock gets switched off within the week. The window is
+now **ten minutes** (`--retries 40 --retry-delay 15000`), and when it does run
+out the refusal names what it waited, says the asynchronous window is the
+likelier explanation, points at `npm run verify:npm` for later, and says what
+must NOT be done: publish again. Four assertions in
+`scripts/test-npm-publication-gate.mjs` case 9 lock that text; they were red
+before the sentences existed.
 
-**Nothing in the chain enforces either of these** --- that is the honest state.
-Both are registered as pending items and both are listed here, and that is the
-whole mechanism.
+**What this does to the delivery contract, measured rather than assumed.** The
+tree now differs from the published 2.8.0 inside `runtime/`, which is the first
+thing `verify-npm-publication.mjs` is asked about. The two witnesses answer
+differently **on purpose**, and both answers are right:
+
+* `npm run check:npm` (`--mode release --witness-release`) -> **green**, because
+  it witnesses the tree AT THE RELEASE COMMIT: "25 of 25 published files
+  identical to the repository, 0 differing lines". This is the one in the chain,
+  and the one that answers "is the published package the tree it was cut from?"
+* the same script with **no witness flag** -> witnesses the WORKING tree, and
+  prints "The published npm package is NOT this WORKING TREE ... Any line
+  `runtime/` has gained since 2.8.0 was cut appears here as a divergence and is
+  not one", **exit 0**. It explains itself and does not cry wolf. Worth knowing
+  before reading it as a problem: an earlier draft of this runbook claimed it
+  would report a difference and that was the stated reason for not applying
+  (a) --- measured, it does not.
 
 ## 0.1 AFTER the publish succeeds: tag the release commit
 

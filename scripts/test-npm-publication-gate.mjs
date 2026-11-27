@@ -287,6 +287,23 @@ async function main() {
     'exit code ' + r.code + '\n' + r.out);
   assert(r.out.indexOf('post-publish mode requires it') >= 0, 'and says why', r.out);
 
+  /* And the four sentences that keep this refusal from being read as
+     a failed publication (PND-150). The 2.8.0 publish was ACCEPTED by
+     npm and this check went red forty seconds later, because npm
+     processes a publication asynchronously. The exit code is right --
+     post-publish mode cannot verify what the registry does not serve
+     -- but a bare refusal, at the one irreversible step of the whole
+     release, is how a lock gets switched off. These assertions were
+     RED when they were written: the refusal said none of it. */
+  assert(r.out.indexOf('WAITED:') >= 0,
+    'the refusal says how long it waited, not just that it failed', r.out);
+  assert(r.out.indexOf('ASYNCHRONOUSLY') >= 0,
+    'and names the asynchronous window as the likelier explanation', r.out);
+  assert(r.out.indexOf('DO NOT: publish again') >= 0,
+    'and refuses the one reaction that would make it worse', r.out);
+  assert(r.out.indexOf('verify:npm') >= 0,
+    'and names the command that answers the question later', r.out);
+
   const port = server.address().port;
   const rel = await run([GATE, '--registry', 'http://127.0.0.1:' + port, '--mode', 'release']);
   assert(rel.code === 0, 'release mode passes the same state instead of crying wolf',

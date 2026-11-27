@@ -488,6 +488,32 @@ async function main() {
     refuseIfWitnessMissing();
     fail('the registry does not publish ' + NAME + '@' + VERSION + ', and post-publish mode requires it');
     console.error('        published versions: ' + (known.join(', ') || 'none'));
+    /* THE FALSE RED THIS PARAGRAPH EXISTS FOR (PND-150, measured on
+       the 2.8.0 publication, 2026-11-27). npm ACCEPTS a publication
+       and then processes it ASYNCHRONOUSLY -- its own output says so:
+       "Your package is being processed and may take a few minutes to
+       become available". This check ran as the package's postpublish
+       with a 40-second window, the registry had not caught up, and it
+       printed a refusal over a publication that had in fact
+       succeeded; minutes later the same command passed with 25 of 25
+       files identical. A lock that refuses the normal path -- at the
+       one moment the operation behind it is irreversible -- is a lock
+       that gets switched off within the week, which is exactly what
+       the header of this file says it must never become. The window
+       itself moved to ten minutes, in runtime/package.json. What is
+       here is the other half: when the window DOES run out, the
+       refusal has to name what it waited, what this probably is, and
+       what must not be done about it. */
+    console.error('');
+    console.error('        WAITED: ' + (RETRIES + 1) + ' request(s) over '
+      + Math.round((RETRIES * RETRY_DELAY_MS) / 1000) + ' s.');
+    console.error('        npm accepts a publication and then processes it ASYNCHRONOUSLY, so a');
+    console.error('        version can be accepted and not served yet. If npm publish reported');
+    console.error('        success, this is far more likely to be that window than a divergence.');
+    console.error('        DO: wait, then run `npm run verify:npm` again -- it compares the tarball');
+    console.error('        the registry serves against this tree, which is the actual question.');
+    console.error('        DO NOT: publish again. npm does not allow republishing a version, and');
+    console.error('        this refusal is not evidence that the publication failed.');
     process.exit(1);
   }
   /* From here on there IS a published artefact to compare against, so

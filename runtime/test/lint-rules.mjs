@@ -659,6 +659,203 @@ if (fs.existsSync(specPath)) {
   }
 }
 
+/* ------------------------------------------------------------------
+   10. A QUOTE IS NOT A CALL (PND-145, 2026-11-27).
+
+       THE DEFECT, found by run-all-demos.mjs on its first run rather
+       than by reading: rule 5b read the file as BYTES, so a page that
+       DOCUMENTED NAC.register_role with a literal example -- inside a
+       <code>, which is the only honest way to document it -- was
+       reported as calling a role it never declares, at the severity
+       that stops a pipeline. The page measured was
+       demos/index.html, the demos showcase: it has no scripts at all.
+       The validator was penalising whoever documents the feature.
+
+       What counts now is the JavaScript the file RUNS: the bodies of
+       its inline <script> elements for markup, the whole content minus
+       comments for a file that is JavaScript. The three mechanisms
+       that implement that -- script extraction, the script TYPE
+       filter and the comment stripper -- each have their own red
+       mutation at the end, because a case that cannot fail is not a
+       receipt.
+   ------------------------------------------------------------------ */
+{
+  const { lintTree } = lintMod;
+  const mk = (root, files) => {
+    for (const [rel, body] of Object.entries(files)) {
+      const abs = path.join(root, rel);
+      fs.mkdirSync(path.dirname(abs), { recursive: true });
+      fs.writeFileSync(abs, body);
+    }
+  };
+  /* No registry anywhere: every case below would be an error if its
+     occurrence counted as a call. That is what makes them decide. */
+  const lintOf = (files) => {
+    const tmp = fs.mkdtempSync(path.join(PKG_DIR, '.lint-quote-'));
+    mk(tmp, files);
+    const out = lintTree(tmp).findings;
+    fs.rmSync(tmp, { recursive: true, force: true });
+    return out;
+  };
+  const undeclared = (out) => out.filter((f) => f.code === 'role_registration_undeclared');
+
+  /* 10a. THE DEFECT ITSELF: the demos showcase shape -- prose inside a
+     <code>, no scripts on the page. */
+  const prose = lintOf({
+    'index.html': '<p>A Gantt widget declares its own word: this page calls '
+      + '<code>NAC.register_role(\'gantt-bar\', ...)</code> at run time.</p>',
+  });
+  check('a <code> that QUOTES register_role on a page with no scripts is not a call',
+    undeclared(prose).length === 0,
+    JSON.stringify(prose.map((f) => f.code + ':' + f.message.slice(0, 60))));
+
+  /* 10b. The same quote inside an HTML comment, which is the other
+     place documentation lives. */
+  const htmlComment = lintOf({
+    'index.html': '<!-- see NAC.register_role(\'gantt-bar\', {...}) in SPEC 1.4 -->'
+      + '<p data-nac-id="x" data-nac-role="region">hi</p>',
+  });
+  check('a quote inside an HTML comment is not a call either',
+    undeclared(htmlComment).length === 0,
+    JSON.stringify(htmlComment.map((f) => f.code)));
+
+  /* 10c. THE CONTROL, and the reason this is not just a way of going
+     quiet: a real call in an inline script with no registry still
+     refuses, at error. */
+  const realCall = lintOf({
+    'index.html': '<p data-nac-id="g.bar" data-nac-role="gantt-bar"></p>'
+      + '<script>NAC.register_role("gantt-bar", { events: ["nac:gantt:bar_moved"] });</script>',
+  });
+  check('a real call in an inline <script> is still an error',
+    undeclared(realCall).length === 1 && undeclared(realCall)[0].severity === 'error',
+    JSON.stringify(realCall.map((f) => f.code)));
+  check('and the message says the JavaScript the file RUNS made the call',
+    undeclared(realCall).length === 1
+      && /the JavaScript this file RUNS/.test(undeclared(realCall)[0].message)
+      && /beside it/.test(undeclared(realCall)[0].message),
+    undeclared(realCall).length ? undeclared(realCall)[0].message.slice(0, 120) : '');
+
+  /* 10d. THE DECLARED LIMIT, measured instead of believed: a call that
+     lives in a file named by <script src> is NOT seen. Writing it down
+     as a passing assertion is what keeps it a known limit rather than
+     a surprise -- and what makes the day it changes visible. */
+  const viaSrc = lintOf({
+    'index.html': '<p data-nac-id="g.bar" data-nac-role="gantt-bar"></p>'
+      + '<script src="plugin.js"></script>',
+    'plugin.js': 'NAC.register_role("gantt-bar", { events: ["nac:gantt:bar_moved"] });',
+  });
+  check('LIMIT: a call inside a <script src> file is not seen by the lint',
+    undeclared(viaSrc).length === 0,
+    JSON.stringify(viaSrc.map((f) => f.code + ':' + f.file)));
+
+  /* 10e. A call commented OUT inside a real script is not a call. */
+  const commentedOut = lintOf({
+    'index.html': '<script>\n// NAC.register_role("gantt-bar", { events: ["nac:g:x"] });\n'
+      + '/* and NAC.register_role("other-bar", {}) too */\nvar x = 1;\n</script>',
+  });
+  check('a call commented out inside a <script> is not a call',
+    undeclared(commentedOut).length === 0,
+    JSON.stringify(commentedOut.map((f) => f.code + ':' + f.message.slice(0, 50))));
+
+  /* 10f. A <script> the browser does not execute -- a JSON island, a
+     template -- is not executed here either. And type="module" IS. */
+  const jsonIsland = lintOf({
+    'index.html': '<script type="application/json">'
+      + '{"example": "NAC.register_role(\'gantt-bar\', {})"}</script>',
+  });
+  check('a call inside a non-JavaScript <script> island is not a call',
+    undeclared(jsonIsland).length === 0,
+    JSON.stringify(jsonIsland.map((f) => f.code)));
+  const moduleScript = lintOf({
+    'index.html': '<script type="module">'
+      + 'NAC.register_role("gantt-bar", { events: ["nac:g:x"] });</script>',
+  });
+  check('a call inside <script type="module"> IS a call',
+    undeclared(moduleScript).length === 1,
+    JSON.stringify(moduleScript.map((f) => f.code)));
+
+  /* 10g. A file that IS JavaScript: .jsx is in the default walk, and
+     there the whole content counts -- minus its comments. */
+  const jsxCall = lintOf({
+    'Widget.jsx': 'export function W() { NAC.register_role("gantt-bar", { events: ["nac:g:x"] }); }',
+  });
+  check('a real call in a .jsx component is an error',
+    undeclared(jsxCall).length === 1,
+    JSON.stringify(jsxCall.map((f) => f.code)));
+  const jsxDoc = lintOf({
+    'Widget.jsx': '/* Declare it with NAC.register_role("gantt-bar", {...}) -- see SPEC 1.4 */\n'
+      + 'export function W() { return null; }',
+  });
+  check('the same call in a .jsx BLOCK COMMENT is not',
+    undeclared(jsxDoc).length === 0,
+    JSON.stringify(jsxDoc.map((f) => f.code + ':' + f.message.slice(0, 50))));
+
+  /* 10h. THE RED MUTATIONS. Each one disables ONE of the three
+     mechanisms in a copy of the SHIPPED artefact, loaded as its own
+     module, and the case that mechanism exists for has to go red. A
+     mutation whose needle is gone makes the assertion FAIL rather
+     than pass quietly, so moving the code cannot silently retire its
+     own red proof. */
+  const DIST = path.join(PKG_DIR, 'dist', 'cli-lint.mjs');
+  const shipped = fs.readFileSync(DIST, 'utf8');
+  async function mutate(name, find, replace) {
+    if (!shipped.includes(find)) {
+      check('MUTATION ' + name + ': the needle still exists in the shipped lint', false,
+        'not found: ' + find.slice(0, 60));
+      return null;
+    }
+    const src = shipped.replace(find, replace);
+    const mod = await import('data:text/javascript;base64,'
+      + Buffer.from(src, 'utf8').toString('base64'));
+    return mod;
+  }
+  const lintWith = (mod, files) => {
+    const tmp = fs.mkdtempSync(path.join(PKG_DIR, '.lint-mut-'));
+    mk(tmp, files);
+    const out = mod.lintTree(tmp).findings
+      .filter((f) => f.code === 'role_registration_undeclared');
+    fs.rmSync(tmp, { recursive: true, force: true });
+    return out;
+  };
+
+  const PROSE_PAGE = {
+    'index.html': '<p>this page calls <code>NAC.register_role(\'gantt-bar\', ...)</code></p>',
+  };
+
+  /* M1: the rule reads the whole file again, as it did until today. */
+  const m1 = await mutate('reads the bytes instead of the script',
+    'for (const m of executableScript(file, content)', 'for (const m of (content + \'\')');
+  if (m1) {
+    check('RED 1: with the rule reading BYTES, the quoted <code> is reported again',
+      lintWith(m1, PROSE_PAGE).length === 1,
+      JSON.stringify(lintWith(m1, PROSE_PAGE).map((f) => f.code)));
+  }
+
+  /* M2: the script TYPE filter removed. */
+  const m2 = await mutate('ignores the script type',
+    'if (type && !EXECUTABLE_SCRIPT_TYPE.test(type.trim())) continue;', 'if (false) continue;');
+  if (m2) {
+    const out = lintWith(m2, {
+      'index.html': '<script type="application/json">'
+        + '{"example": "NAC.register_role(\'gantt-bar\', {})"}</script>',
+    });
+    check('RED 2: without the type filter, a JSON island is read as code',
+      out.length === 1, JSON.stringify(out.map((f) => f.code)));
+  }
+
+  /* M3: the comment stripper returns its input untouched. */
+  const m3 = await mutate('keeps comments',
+    'function stripJsComments(src) {\n  let out = \'\';',
+    'function stripJsComments(src) {\n  if (src) return src;\n  let out = \'\';');
+  if (m3) {
+    const out = lintWith(m3, {
+      'index.html': '<script>\n// NAC.register_role("gantt-bar", {});\nvar x = 1;\n</script>',
+    });
+    check('RED 3: without comment stripping, a commented-out call is reported',
+      out.length === 1, JSON.stringify(out.map((f) => f.code)));
+  }
+}
+
 console.log('');
 if (failures === 0) console.log('LINT-RULES PASS');
 else console.error('LINT-RULES FAIL (' + failures + ')');

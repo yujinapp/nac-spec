@@ -340,6 +340,103 @@ function elementsOf(block) {
   return out;
 }
 
+/* THE JAVASCRIPT A FILE ACTUALLY RUNS (PND-145, measured 2026-11-27
+   while writing the demo card of SPEC 1.4).
+
+   THE DEFECT. Rule 5b read the file as BYTES: any occurrence of
+   register_role('name') counted as a call. So a page that DOCUMENTS
+   the mechanism with a literal example -- inside a <code>, which is
+   the only honest way to document it -- was reported as calling a
+   role it never declares, at severity `error`, which stops a
+   pipeline. Measured: demos/index.html, the demos showcase, which has
+   no scripts at all. The page was penalised for teaching the feature.
+   And it is not a corner: the landing, the manual, the generated
+   pages of the normative text and any adopter's own documentation all
+   want to quote that line.
+
+   WHAT COUNTS NOW. For markup, only the bodies of its inline
+   <script> elements -- which is what "this file calls" means, and it
+   makes prose, <code>, <pre> and HTML comments drop out for free
+   rather than by a list of tags to skip. For a file that IS
+   JavaScript (.jsx and .tsx by default; .js or .mjs when the adopter
+   adds them with --ext) the whole content, minus comments, because a
+   call commented out is not a call either.
+
+   TWO LIMITS, declared rather than discovered later:
+   (1) A call that lives in a SEPARATE file named by <script src>
+       stays invisible -- the lint reads one file at a time and does
+       not follow the reference. demos/v28-register-role/ has it both
+       ways on purpose (its plugin file calls register_role and its
+       page calls it again inline), so its receipt does not depend on
+       this. Registered as its own finding, not papered over here.
+   (2) The scanner that drops comments understands strings, template
+       literals and both comment forms, but not a regular-expression
+       literal containing //. The whole cost of that case is a call
+       on that one line going unseen.
+
+   A <script> whose type is not JavaScript -- a JSON island, an
+   HTML template -- is not executed by the browser, so it is not
+   executed here either. */
+const JS_LIKE_EXTENSIONS = [
+  '.js', '.mjs', '.cjs', '.jsx', '.ts', '.mts', '.cts', '.tsx',
+];
+
+function stripJsComments(src) {
+  let out = '';
+  let i = 0;
+  const n = src.length;
+  while (i < n) {
+    const c = src[i];
+    const d = src[i + 1];
+    if (c === '/' && d === '/') {
+      while (i < n && src[i] !== '\n') i++;
+      continue;
+    }
+    if (c === '/' && d === '*') {
+      i += 2;
+      while (i < n && !(src[i] === '*' && src[i + 1] === '/')) {
+        if (src[i] === '\n') out += '\n';
+        i++;
+      }
+      i += 2;
+      continue;
+    }
+    if (c === '"' || c === "'" || c === '`') {
+      /* The role name of a real call lives INSIDE a string literal,
+         so string contents are kept. Only the quoting is tracked, to
+         stop a // or a /* inside a string from being read as the
+         start of a comment. */
+      const q = c;
+      out += c;
+      i++;
+      while (i < n) {
+        if (src[i] === '\\') { out += src.slice(i, i + 2); i += 2; continue; }
+        out += src[i];
+        if (src[i] === q) { i++; break; }
+        i++;
+      }
+      continue;
+    }
+    out += c;
+    i++;
+  }
+  return out;
+}
+
+const EXECUTABLE_SCRIPT_TYPE = /^(?:text|application)\/(?:java|ecma)script(?:;|$)|^module$/i;
+
+function executableScript(file, content) {
+  const ext = path.extname(file).toLowerCase();
+  if (JS_LIKE_EXTENSIONS.indexOf(ext) >= 0) return stripJsComments(content);
+  let out = '';
+  for (const m of content.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi)) {
+    const type = (/\btype\s*=\s*["']?([^"'\s>]+)/i.exec(m[1] || '') || [])[1];
+    if (type && !EXECUTABLE_SCRIPT_TYPE.test(type.trim())) continue;
+    out += stripJsComments(m[2]) + '\n';
+  }
+  return out;
+}
+
 /* The manifest inventory of a tree: every element every NAC.register
    call declares, with the file it came from.
 
@@ -673,16 +770,19 @@ function lintFiles(dir, files, extensions) {
        the lint cannot see makes every OTHER finding about that
        element unreliable, while a declaration nobody uses yet is
        merely untidy. */
-    for (const m of content.matchAll(/\bregister_role\s*\(\s*['"]([a-z][a-z0-9-]*)['"]/g)) {
+    for (const m of executableScript(file, content)
+      .matchAll(/\bregister_role\s*\(\s*['"]([a-z][a-z0-9-]*)['"]/g)) {
       if (!markUsed(path.dirname(file), m[1])) {
         findings.push({
           severity: 'error',
           code: 'role_registration_undeclared',
           file: rel,
-          message: 'this file calls NAC.register_role("' + m[1] + '") and no nac3.roles.json ' +
-                   'beside it -- or in any directory between it and the linted root -- declares ' +
-                   'it. A static validator cannot see a role declared in JavaScript, so every ' +
-                   'finding about an element carrying that role would be unreliable (SPEC.md 1.4).'
+          message: 'the JavaScript this file RUNS calls NAC.register_role("' + m[1] +
+                   '") and no nac3.roles.json beside it -- or in any directory between it and ' +
+                   'the linted root -- declares it. A static validator cannot see a role declared ' +
+                   'in JavaScript, so every finding about an element carrying that role would be ' +
+                   'unreliable (SPEC.md 1.4). Prose that merely QUOTES the call -- inside a <code>, ' +
+                   'a <pre> or a comment -- is not a call and is not reported (PND-145).'
         });
       }
     }

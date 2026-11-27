@@ -95,7 +95,7 @@ a:hover{text-decoration:underline;}
   <a class="demo" href="v28-register-role/">
     <div class="meta">RFC V28-01 -- SPEC 1.4, layer 2</div>
     <h2>A page declaring a word the protocol does not have</h2>
-    <p>A Gantt widget calls <code style="font-size:.82em">NAC.register_role('gantt-bar', ...)</code> at run time, naming its own completion event -- so <code style="font-size:.82em">click()</code> waits for that event instead of falling back to the action family and timing out. It declares the same fact in <code style="font-size:.82em">nac3.roles.json</code>, which is the half the static validator can read. 32 of 32.</p>
+    <p>A Gantt widget calls <code style="font-size:.82em">NAC.register_role()</code> at run time for a role named <strong>gantt-bar</strong>, naming its own completion event -- so <code style="font-size:.82em">click()</code> waits for that event instead of falling back to the action family and timing out. It declares the same fact in <code style="font-size:.82em">nac3.roles.json</code>, which is the half the static validator can read. 32 of 32.</p>
     <span class="arrow">Open demo &rarr;</span>
   </a>
 

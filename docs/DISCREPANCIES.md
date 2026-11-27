@@ -175,7 +175,16 @@ mantener verde.
 incorporarlas es cero y lo que se gana es que dejen de poder romperse sin que
 nadie se entere. Si alguna resulta frágil, esa de por sí es información.
 
-**Estado:** no traída todavía.
+**Estado: CERRADA el 2026-11-27 por medición, no por decisión.** La
+recomendación ("entran al candado") es lo que ocurrió, y ocurrió sin que esta
+entrada se enterara: las cinco etapas están dentro del `test` de
+`runtime/package.json`, que la cadena corre entera vía
+`npm --prefix runtime test`. Re-medido hoy con `.tmp/verify-d03.mjs`:
+**38 archivos de suite en `runtime/test/` y 38 en el comando**, cero huérfanos
+en las dos direcciones, y las cinco nombradas aquí ---`stage1-audio`,
+`stage3-backend`, `stage4-calls`, `stage6-ack`, `stage6b-longtail`--- las cinco
+dentro. No queda nada que decidir: el estado que la discrepancia describía
+terminó.
 
 ---
 
@@ -226,7 +235,19 @@ ninguna otra página, y lo que está en juego es la credibilidad del argumento
 central del proyecto: un sistema que promete no fallar en silencio tiene una
 página de ejemplo que falla al cargar.
 
-**Estado:** no traída todavía.
+**Estado: CERRADA el 2026-11-27 por medición, no por decisión.** La página
+ya no rompe al cargar, y no porque se la haya tocado: la decisión **D-28**
+(2026-11-25) declaró `textbox` como uno de los **siete alias** de `SPEC.md`
+1.5 ---la ortografía de ARIA para lo que NAC3 llama `field`---, y el runtime
+resuelve el alias ANTES de la validación estricta. Verificado reproduciendo el
+manifiesto de la página letra por letra sobre el runtime 2.8.0 en el arnés sin
+navegador: `register()` devuelve `true` y no tira `manifest_role_unknown`. Lo
+que queda del hallazgo es un **aviso** del lint estático
+(`dom_role_legacy_spelling`) sobre los tres `data-nac-role="textbox"` del
+marcado, que es exactamente lo que 1.5 diseñó: la ortografía vieja sigue
+funcionando y el lint dice a cuál migrar. Un arreglo "de paso" de esas tres
+líneas ya no corrige un defecto; cambia una página publicada para silenciar un
+aviso, que es otra decisión y no esta.
 
 ---
 
@@ -282,7 +303,24 @@ corrida: ponerla en cada push no es sostenible, y una regla que no se cumple es
 peor que una regla más chica que sí. Lo que no puede quedar es la frase
 "ninguna es opcional" al lado de una cadena que no corre dos de las tres.
 
-**Estado:** no traída todavía.
+**Estado: CERRADA el 2026-11-27** bajo la delegación del dueño del 2026-11-26
+("toma tú las decisiones que consideres más apropiadas en cada caso"), con la
+recomendación escrita arriba y una corrección que la medición de hoy impuso:
+la punta que decía "la cadena no llama a **ninguno** de los 16" **ya era falsa**
+---la cadena corre hoy dos ejecutores de demo como pasos propios
+(`run-demo-v26-leaflet-plugin`, `run-demo-v28-register-role`) más cinco
+comprobaciones de navegador. Lo hecho: (a) `PROJECT.md` 3.1 deja de decir
+"ninguna es opcional" y escribe el reparto medido ---capa 1 en cada push (38
+suites), capa 2 con un ejecutor por demo (13, de los cuales los que cuidan una
+superficie publicada están en la cadena), capa 3 con agente real y gasto por
+corrida, o sea evidencia fechada por bloque y no compuerta de push---; (b) el
+ejecutor que esta sección nombraba desde mayo y no existía, `scripts/run-all-demos.mjs`,
+existe: enumera lo que hay en disco, corre las tres capas por familia y dice de
+cada ejecutor si la cadena ya lo corre; (c) de paso quedó corregida una
+afirmación falsa que nadie había nombrado ---el documento prometía que el
+ejecutor falla "si alguna captura se desvía más allá de la tolerancia", y
+**ningún** ejecutor compara capturas contra una base: se capturan como
+evidencia. Lo que hace fallar a un ejecutor es una aserción, nunca un píxel.
 
 ---
 

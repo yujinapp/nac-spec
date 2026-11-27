@@ -136,9 +136,30 @@ These are the non-negotiable rules for any code that lands in NAC3.
 
 ### 3.1 Tests
 
-"100% tests" in NAC3 means THREE layers, all green at every
-`Alpha`-or-later release. None of them is optional. None of them is
-substitutable by another.
+"100% tests" in NAC3 means THREE layers. They are NOT
+interchangeable -- each answers a question the other two cannot --
+but they do NOT cost the same per run, and until 2026-11-27 this
+section said "none of them is optional" next to a chain that ran one
+of the three. That was discrepancy D-07, decided under the owner's
+delegation of 2026-11-26; what follows is the measured reparto, and
+it is the rule:
+
+- **Layer 1 runs on every push.** 38 suites, inside
+  `npm --prefix runtime test`, which `check:release` and the deploy
+  chain both call. A red suite stops a deployment.
+- **Layer 2 has one runner per demo** (13 today,
+  `scripts/run-demo-*.mjs`). The ones that guard a surface the
+  package publishes are IN the chain, named step by named step; the
+  rest are dated evidence per block. `node scripts/run-all-demos.mjs`
+  runs all of them in one command and prints which are which --
+  because a receipt nobody runs stops being a receipt (PND-124: the
+  only receipt for section 15 against a real application sat at 33 of
+  37 for days and nothing said so).
+- **Layer 3 needs a real agent and spends money per run**, so it is
+  dated evidence per block and NOT a per-push gate. That is a
+  decision, not an oversight: a rule that cannot be afforded is
+  weaker than a smaller rule that is kept.
+  `node scripts/run-all-demos.mjs --pilot` is the command.
 
 #### Layer 1 -- Unit tests
 
@@ -162,12 +183,19 @@ substitutable by another.
   not headless-only). Demos live in `demos/<feature>/` with their
   own README, are listed in `README_DEMOS.md`, and are linked from
   the landing.
-- A Playwright runner (`scripts/run-all-demos.mjs` or equivalent)
-  enumerates every demo, drives the documented flow, and asserts
-  the final state matches the expected screenshot. Run output
-  lives in `evidence/<feature>/<run-date>/*.png` + `run-log.txt`.
-  The runner FAILS if any demo does not reach its expected end
-  state, or if any screenshot drifts beyond tolerance.
+- Each demo has its OWN Playwright runner,
+  `scripts/run-demo-<feature>.mjs`, which drives the documented flow
+  and asserts the end state. One runner per demo on purpose: a single
+  enumerator inside the chain would hide WHICH demo broke behind one
+  red step. `scripts/run-all-demos.mjs` enumerates and runs all of
+  them outside the chain, and says for each whether the chain already
+  runs it.
+- Run output lives in `evidence/<feature>/<run-date>/*.png` +
+  `run-log.txt`. The screenshots are CAPTURED AS EVIDENCE; no runner
+  compares them against a baseline, so there is no screenshot-drift
+  detection in this project today. Said plainly because this bullet
+  claimed otherwise until 2026-11-27 (D-07): what a runner fails on
+  is an assertion, never a pixel.
 
 #### Layer 3 -- Pilot-driven visual tests with high-complexity statements
 

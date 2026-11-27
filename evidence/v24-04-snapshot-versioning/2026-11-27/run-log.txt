@@ -1,0 +1,38 @@
+15:57:22.801 V24-04 Layer 2 demo runner
+15:57:22.801   base url    http://localhost:8855
+15:57:22.801   evidence    C:\yujin-nac-spec\evidence\v24-04-snapshot-versioning\2026-11-27
+15:57:23.237 
+15:57:23.238 --- scenario 1: register + markHydrationComplete + snapshot ---
+15:57:23.643 PASS describe() exposes counter plugin
+15:57:23.643 PASS plugin_version present and v_-prefixed
+15:57:23.643 PASS tree_version present and v_-prefixed
+15:57:23.643 PASS element_state_hash present on counter.add
+15:57:23.705 
+15:57:23.705 --- scenario 2: click() with fresh expected_plugin_version ---
+15:57:24.077 PASS click with fresh expected_plugin_version OK
+15:57:24.141 
+15:57:24.141 --- scenario 3: click() with stale expected_plugin_version ---
+15:57:24.490 PASS click with stale expected_plugin_version REJECTED
+15:57:24.490 PASS error code === snapshot_stale
+15:57:24.546 
+15:57:24.547 --- scenario 4: STRICT=true + missing expected_* -> version_required ---
+15:57:24.899 PASS click without expected_* under STRICT rejects
+15:57:24.899 PASS error code === version_required
+15:57:24.962 
+15:57:24.962 --- scenario 5: STRICT=false + missing expected_* -> OK ---
+15:57:25.308 PASS click without expected_* under STRICT=false OK
+15:57:25.380 
+15:57:25.380 --- scenario 6: tree_version OCC ---
+15:57:25.728 PASS click with fresh expected_tree_version OK
+15:57:26.073 PASS click with stale expected_tree_version REJECTED
+15:57:26.206 
+15:57:26.206 --- scenario 7: element_state_hash OCC ---
+15:57:26.578 PASS click with fresh expected_element_state_hash OK
+15:57:27.124 PASS mutated then click with old hash REJECTED snapshot_stale
+15:57:27.231 
+15:57:27.231 --- scenario 8: versionHistory + conformance_tier ---
+15:57:27.682 PASS versionHistory() returned entries
+15:57:27.682 PASS every history entry has tree_version + trigger
+15:57:27.682 PASS conformance_tier exposed
+
+FAILURES: 0

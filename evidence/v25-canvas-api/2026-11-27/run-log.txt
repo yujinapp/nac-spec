@@ -1,0 +1,64 @@
+15:57:40.277 V25-01 Layer 2 demo runner
+15:57:40.277   base url    http://localhost:8855
+15:57:40.277   evidence    C:\yujin-nac-spec\evidence\v25-canvas-api\2026-11-27
+15:57:40.733 
+15:57:40.733 --- scenario 1: initial state ---
+15:57:40.834 PASS plugin registered
+15:57:40.834 PASS iframe ready
+15:57:40.834 PASS no errors yet
+15:57:40.834 
+15:57:40.834 --- scenario 2: postmessage verb counter.increment {by:1} ---
+15:57:40.896 PASS counter.increment +1 reflected via same-origin-window
+15:57:40.962 
+15:57:40.962 --- scenario 3: postmessage verb counter.increment {by:5} ---
+15:57:41.061 PASS counter.increment +5 cumulative -> 6
+15:57:41.061 
+15:57:41.061 --- scenario 4: sdk-call verb counter.reset ---
+15:57:41.101 PASS counter.reset -> 0
+15:57:41.182 
+15:57:41.182 --- scenario 5: sdk-call verb counter.sdk-add 3 (positional) ---
+15:57:41.216 PASS counter.sdk-add +3 -> 3
+15:57:41.216 
+15:57:41.216 --- scenario 6: script-bridge verb counter.fetch-state ---
+15:57:41.669 PASS fetch-state call completed
+15:57:41.752 
+15:57:41.752 --- scenario 7: highlight on + read via same-origin-window ---
+15:57:42.225 PASS counter.highlighted === true after highlight on
+15:57:42.285 
+15:57:42.285 --- scenario 7b: fallback chain for counter.value-fallback ---
+15:57:42.510 PASS fallback chain resolved (1st miss, 2nd succeeds)
+15:57:42.513 PASS fallback provenance reports same-origin-window as the resolver
+15:57:42.584 
+15:57:42.584 --- scenario 8: subscribe to counter.changed (postmessage-listen) ---
+15:57:42.776 PASS postmessage-listen delivered counter.changed
+15:57:42.849 
+15:57:42.849 --- scenario 9: subscribe to counter.derived (synthetic-poll) ---
+15:57:43.646 PASS synthetic-poll delivered counter.derived snapshot
+15:57:43.793 
+15:57:43.793 --- scenario 10: cross-backend transaction (5 verbs / 3 backends / 3 reads) ---
+15:57:43.853 PASS cross-backend tx ok
+15:57:43.853 PASS cross-backend read_value == 3 (reset+2+1)
+15:57:43.853 PASS cross-backend read_highlighted == true
+15:57:43.853 PASS cross-backend bridge_reply.Values.value == 3
+15:57:43.853 PASS cross-backend bridge_reply.Values.highlighted == true
+15:57:44.007 
+15:57:44.007 --- scenario 11: error contract (plugin_not_registered + verb_not_declared + state_unreadable) ---
+15:57:44.470 PASS plugin_not_registered observed
+15:57:44.470 PASS verb_not_declared observed
+15:57:44.470 PASS state_unreadable observed
+15:57:44.643 
+15:57:44.643 --- scenario 12: provenance kind coverage ---
+15:57:44.651 PASS nac:plugin:invoked emitted
+15:57:44.651 PASS nac:plugin:read emitted
+15:57:44.651 PASS nac:plugin:event emitted
+15:57:44.651   backends exercised:  postmessage, postmessage-listen, same-origin-window, script-bridge, sdk-call, synthetic-poll
+15:57:44.651 PASS postmessage exercised
+15:57:44.651 PASS postmessage-listen exercised
+15:57:44.651 PASS sdk-call exercised
+15:57:44.651 PASS script-bridge exercised
+15:57:44.651 PASS same-origin-window exercised
+15:57:44.651 PASS synthetic-poll exercised
+15:57:44.651 
+15:57:44.651 --- final state snapshot ---
+
+FAILURES: 0

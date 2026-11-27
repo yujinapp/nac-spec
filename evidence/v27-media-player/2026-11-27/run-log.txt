@@ -1,0 +1,29 @@
+15:57:53.613 V27-02 Layer 2 demo runner -- SPEC 15.12.2 + 15.12.4, a media player
+15:57:53.613   repo root   C:\yujin-nac-spec
+15:57:53.613   evidence    C:\yujin-nac-spec\evidence\v27-media-player\2026-11-27
+15:57:53.623   serving     http://127.0.0.1:8872
+15:57:53.945 PASS the page runs a runtime with the plugin contract (>= 2.6)
+15:57:53.998 PASS the synthesised WAV decoded and reports a real duration
+15:57:53.998 PASS both subtitle tracks are attached
+15:57:54.001 PASS plugins() finds media.player without the agent registering anything
+15:57:54.001 PASS every verb is listed, sorted
+15:57:54.001 PASS the position declares its UNIT, so an agent never guesses seconds vs milliseconds
+15:57:54.001 PASS the position declares its RANGE, measured from the media itself
+15:57:54.001 PASS the subtitle argument declares the tags it accepts
+15:57:54.118 PASS the seek resolved only AFTER the element own seeked event
+15:57:54.118 PASS the answer names what confirmed it, and the tolerance it used
+15:57:54.118 PASS and the APP really moved: its currentTime is within the tolerance
+15:57:54.122 PASS an instant past the end answers with a code of the plugin own space
+15:57:54.122 PASS and it did not move the media at all
+15:57:54.124 PASS the speed is confirmed by ratechange, and the APP carries it
+15:57:54.125 PASS the German track became the active one in the ELEMENT, not in our books
+15:57:54.127 PASS a language the media does not carry answers plugin.track_not_available
+15:57:54.587 PASS the media really played (the app says it was not paused)
+15:57:54.587 PASS two reads of the same state give two DIFFERENT answers -- rule 3 measured
+15:57:54.905 PASS emitter-listen hears the media element own seeked event
+15:57:54.905 PASS and the payload carries the observed position, not the raw event
+15:57:54.907 PASS the native control bar is painted (the element declares controls)
+15:57:54.907 PASS and it exposes ZERO addressable nodes -- the limit is measured, not claimed
+15:57:54.910 PASS the same effect IS reachable through the element: play then pause
+15:57:54.920 PASS the buttons the page drew are ordinary section-5 elements and work
+15:57:54.982 PASS zero console errors across the whole run

@@ -1,0 +1,27 @@
+15:57:17.176 V24-01 Layer 2 demo runner
+15:57:17.177   base url    http://localhost:8855
+15:57:17.177   evidence    C:\yujin-nac-spec\evidence\v24-01-plugin-id-dedup\2026-11-27
+15:57:17.621 
+15:57:17.621 --- scenario 1: happy path register + validate ---
+15:57:18.080 PASS happy-path register OK
+15:57:18.080 PASS happy-path validate finds 0 dupes
+15:57:18.156 
+15:57:18.156 --- scenario 2: inject 2 violating cart roots, register() throws ---
+15:57:18.526 PASS register after violation THREW
+15:57:18.526 PASS error code is duplicate_plugin_no_instance_id
+15:57:18.595 
+15:57:18.595 --- scenario 3: validate_global surfaces non-fatal finding ---
+15:57:18.777 PASS validate after violation reports dupes
+15:57:18.843 
+15:57:18.843 --- scenario 4: HARD_DEDUP=true (strict mode) ---
+15:57:19.026 PASS HARD_DEDUP flipped to true
+15:57:19.028 PASS register under HARD_DEDUP=true still throws
+15:57:19.100 
+15:57:19.100 --- scenario 5: HARD_DEDUP=false (migration mode) ---
+15:57:19.411 PASS HARD_DEDUP flipped to false
+15:57:19.413 PASS validate under HARD_DEDUP=false still reports dupes
+15:57:19.480 
+15:57:19.480 --- scenario 6: cleanup restores happy path ---
+15:57:19.846 PASS after cleanup, dupes_count back to 0
+
+FAILURES: 0

@@ -1,0 +1,250 @@
+{
+  "demo": "V27-02 media player (SPEC 15.12.2 + 15.12.4)",
+  "run_at": "2026-11-27T15:57:54.982Z",
+  "runtime": {
+    "v": "2.8.0",
+    "s": "2.8"
+  },
+  "url": "http://127.0.0.1:8872/demos/v27-media-player/index.html",
+  "passed": 25,
+  "failed": 0,
+  "total": 25,
+  "results": [
+    {
+      "name": "the page runs a runtime with the plugin contract (>= 2.6)",
+      "ok": true,
+      "detail": {
+        "v": "2.8.0",
+        "s": "2.8"
+      }
+    },
+    {
+      "name": "the synthesised WAV decoded and reports a real duration",
+      "ok": true,
+      "detail": {
+        "duration": 12,
+        "readyState": 4,
+        "tracks": [
+          "en",
+          "de"
+        ]
+      }
+    },
+    {
+      "name": "both subtitle tracks are attached",
+      "ok": true,
+      "detail": [
+        "en",
+        "de"
+      ]
+    },
+    {
+      "name": "plugins() finds media.player without the agent registering anything",
+      "ok": true,
+      "detail": [
+        "media.player"
+      ]
+    },
+    {
+      "name": "every verb is listed, sorted",
+      "ok": true,
+      "detail": [
+        "media.pause",
+        "media.play",
+        "media.rate",
+        "media.seek",
+        "media.text_track"
+      ]
+    },
+    {
+      "name": "the position declares its UNIT, so an agent never guesses seconds vs milliseconds",
+      "ok": true,
+      "detail": {
+        "name": "position",
+        "type": "number",
+        "required": true,
+        "unit": "second",
+        "min": 0,
+        "max": 12,
+        "label": "Position",
+        "hint": "Seconds from the start. 244 would be minute four, second four."
+      }
+    },
+    {
+      "name": "the position declares its RANGE, measured from the media itself",
+      "ok": true,
+      "detail": {
+        "name": "position",
+        "type": "number",
+        "required": true,
+        "unit": "second",
+        "min": 0,
+        "max": 12,
+        "label": "Position",
+        "hint": "Seconds from the start. 244 would be minute four, second four."
+      }
+    },
+    {
+      "name": "the subtitle argument declares the tags it accepts",
+      "ok": true,
+      "detail": {
+        "name": "lang",
+        "type": "string",
+        "required": true,
+        "enum": [
+          "en",
+          "de",
+          "off"
+        ],
+        "label": "Subtitle language",
+        "hint": "BCP 47 tag of the track to show"
+      }
+    },
+    {
+      "name": "the seek resolved only AFTER the element own seeked event",
+      "ok": true,
+      "detail": [
+        "seeked",
+        "resolved"
+      ]
+    },
+    {
+      "name": "the answer names what confirmed it, and the tolerance it used",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "position": 4,
+        "requested": 4,
+        "tolerance_s": 0.25,
+        "confirmed_by": "seeked"
+      }
+    },
+    {
+      "name": "and the APP really moved: its currentTime is within the tolerance",
+      "ok": true,
+      "detail": 4
+    },
+    {
+      "name": "an instant past the end answers with a code of the plugin own space",
+      "ok": true,
+      "detail": {
+        "code": "plugin.position_out_of_range",
+        "message": "seek: 900s is outside the 0..12.00s of this media",
+        "appPosition": 4
+      }
+    },
+    {
+      "name": "and it did not move the media at all",
+      "ok": true,
+      "detail": 4
+    },
+    {
+      "name": "the speed is confirmed by ratechange, and the APP carries it",
+      "ok": true,
+      "detail": {
+        "r": {
+          "ok": true,
+          "rate": 1.5,
+          "confirmed_by": "ratechange"
+        },
+        "appRate": 1.5
+      }
+    },
+    {
+      "name": "the German track became the active one in the ELEMENT, not in our books",
+      "ok": true,
+      "detail": {
+        "r": {
+          "ok": true,
+          "track": "de",
+          "confirmed_by": "observed state"
+        },
+        "showing": [
+          "de"
+        ],
+        "read": "de"
+      }
+    },
+    {
+      "name": "a language the media does not carry answers plugin.track_not_available",
+      "ok": true,
+      "detail": "plugin.track_not_available"
+    },
+    {
+      "name": "the media really played (the app says it was not paused)",
+      "ok": true,
+      "detail": {
+        "a": 0.500244,
+        "b": 0.832777,
+        "playing": true
+      }
+    },
+    {
+      "name": "two reads of the same state give two DIFFERENT answers -- rule 3 measured",
+      "ok": true,
+      "detail": {
+        "a": 0.500244,
+        "b": 0.832777,
+        "playing": true
+      }
+    },
+    {
+      "name": "emitter-listen hears the media element own seeked event",
+      "ok": true,
+      "detail": 1
+    },
+    {
+      "name": "and the payload carries the observed position, not the raw event",
+      "ok": true,
+      "detail": {
+        "media.position": 7
+      }
+    },
+    {
+      "name": "the native control bar is painted (the element declares controls)",
+      "ok": true,
+      "detail": {
+        "nodes": 0,
+        "nacInside": 0,
+        "hasControls": true,
+        "pausedBefore": true
+      }
+    },
+    {
+      "name": "and it exposes ZERO addressable nodes -- the limit is measured, not claimed",
+      "ok": true,
+      "detail": {
+        "nodes": 0,
+        "nacInside": 0,
+        "hasControls": true,
+        "pausedBefore": true
+      }
+    },
+    {
+      "name": "the same effect IS reachable through the element: play then pause",
+      "ok": true,
+      "detail": {
+        "playing": true,
+        "r": {
+          "ok": true,
+          "paused": true
+        },
+        "paused": true
+      }
+    },
+    {
+      "name": "the buttons the page drew are ordinary section-5 elements and work",
+      "ok": true,
+      "detail": {
+        "err": null,
+        "paused": false
+      }
+    },
+    {
+      "name": "zero console errors across the whole run",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "console_errors": []
+}

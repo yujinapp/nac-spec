@@ -1,0 +1,45 @@
+15:57:33.865 V25-02 tree-nav Layer 2 demo runner
+15:57:33.865   base url    http://localhost:8855
+15:57:33.865   evidence    C:\yujin-nac-spec\evidence\v25-02-tree-nav\2026-11-27
+15:57:34.239 
+15:57:34.239 --- scenario 1: tree(editor) returns top-level descendants ---
+15:57:34.398 PASS tree(editor) returns 6 top-level entries
+15:57:34.398 PASS tree(editor) includes menubar
+15:57:34.398 PASS tree(editor) includes all 5 submenus
+15:57:34.432 
+15:57:34.432 --- scenario 2: tree(editor, menubar) ---
+15:57:34.560 PASS tree(menubar) returns 4 menu items
+15:57:34.560 PASS menu-file has opens=submenu-file
+15:57:34.560 PASS menu-help has leaf=true
+15:57:34.560 PASS menu-file label resolved via narrate
+15:57:34.592 
+15:57:34.592 --- scenario 3: tree(editor, submenu-file) ---
+15:57:34.711 PASS tree(submenu-file) returns 4 actions
+15:57:34.711 PASS action-file.export has opens=submenu-file.export
+15:57:34.711 PASS action-file.save label uses aria-label "Save document"
+15:57:34.745 
+15:57:34.745 --- scenario 4: tree(editor, submenu-file.export) ---
+15:57:34.878 PASS tree(submenu-file.export) returns 3 leaves
+15:57:34.878 PASS all 3 are leaf=true
+15:57:34.912 
+15:57:34.912 --- scenario 5: tree of a leaf returns [] ---
+15:57:35.044 PASS tree(action-file.new) returns []
+15:57:35.044 
+15:57:35.044 --- scenario 6: tree of unknown rootId returns [] ---
+15:57:35.161 PASS tree(no-such-id) returns []
+15:57:35.161 
+15:57:35.161 --- scenario 7: context() with no focus inside plugin ---
+15:57:35.277 PASS context with no focus -> empty breadcrumb
+15:57:35.277 
+15:57:35.277 --- scenario 8: context() with deep focus (action-export.pdf) ---
+15:57:35.286 PASS context breadcrumb has at least 1 level
+15:57:35.286 PASS last crumb is action-export.pdf
+15:57:35.286 PASS action-export.pdf label resolved to "PDF"
+15:57:35.343 
+15:57:35.343 --- scenario 9: opens-chain walks via tree() composition ---
+15:57:35.345 PASS opens-chain lvl1 = 4
+15:57:35.345 PASS opens-chain lvl2 = 4
+15:57:35.345 PASS opens-chain lvl3 = 3
+15:57:35.345 PASS opens-chain leaf labels = [PDF, Word document, HTML page]
+
+FAILURES: 0

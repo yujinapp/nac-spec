@@ -1,0 +1,38 @@
+15:57:37.733 V25-04 expect+diff Layer 2 demo runner
+15:57:37.733   base url    http://localhost:8855
+15:57:37.733   evidence    C:\yujin-nac-spec\evidence\v25-04-expect-diff\2026-11-27
+15:57:38.117 
+15:57:38.117 --- scenario 1: expect resolves immediately if state matches ---
+15:57:38.174 PASS expect-7-now resolved ok
+15:57:38.174 PASS expect-7-now value === 7
+15:57:38.174 PASS expect-7-now duration < 200ms
+15:57:38.213 
+15:57:38.213 --- scenario 2: expect resolves after delayed mutation (500ms) ---
+15:57:38.760 PASS expect-7-delayed resolved ok
+15:57:38.760 PASS expect-7-delayed value === 7
+15:57:38.760 PASS expect-7-delayed duration ~ 500-1000ms
+15:57:38.797 
+15:57:38.797 --- scenario 3: expect times out (state stays at 3) ---
+15:57:39.162 PASS expect-7-timeout failed
+15:57:39.162 PASS expect-7-timeout code = timeout
+15:57:39.162 PASS expect-7-timeout duration ~ 300ms
+15:57:39.198 
+15:57:39.198 --- scenario 4: expect(bold, true) after delay ---
+15:57:39.560 PASS expect-bold-true resolved
+15:57:39.560 PASS expect-bold-true value === true
+15:57:39.599 
+15:57:39.599 --- scenario 5: diff captures before/after change ---
+15:57:39.615 PASS diff-set-7 before === 0
+15:57:39.615 PASS diff-set-7 after === 7
+15:57:39.615 PASS diff-set-7 changed === true
+15:57:39.647 
+15:57:39.647 --- scenario 6: diff with no-op action -> changed:false ---
+15:57:39.664 PASS diff-noop before === after
+15:57:39.665 PASS diff-noop changed === false
+15:57:39.697 
+15:57:39.697 --- scenario 7: diff captures only START and END of multi-step ---
+15:57:39.777 PASS diff-multistep before === 0
+15:57:39.777 PASS diff-multistep after === 3 (final state)
+15:57:39.777 PASS diff-multistep changed === true
+
+FAILURES: 0

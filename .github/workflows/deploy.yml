@@ -830,7 +830,7 @@ jobs:
         # Three attempts, because a freshly rsynced tree can take a
         # moment to come out of the host cache. Only the last attempt
         # annotates.
-        run: node scripts/smoke-live-landing.mjs --base https://yujin.app/nac-spec/ --retries 3
+        run: node scripts/smoke-live-landing.mjs --base https://yujin.app/nac-spec/ --retries 6 --retry-wait 20000
 
       - name: Verify the published contract API from outside
         # The producer checked itself before the upload; this checks the

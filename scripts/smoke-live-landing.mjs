@@ -156,15 +156,44 @@ async function verify(base, expect, log) {
   for (const p of expect.problems) pass('the tree being deployed is assertable', false, p);
 
   let body = '';
+  let served = null;
   try {
     const res = await fetch(root, { redirect: 'follow' });
     if (!res.ok) throw new Error('HTTP ' + res.status);
     body = await res.text();
+    served = {
+      status: res.status,
+      type: res.headers.get('content-type') || '(none)',
+      encoding: res.headers.get('content-encoding') || '(none)',
+      modified: res.headers.get('last-modified') || '(none)',
+    };
   } catch (err) {
     pass('the landing page responds', false, root + ' -- ' + err.message);
     return failures;
   }
   pass('the landing page responds', true, root + ' (' + body.length + ' bytes)');
+
+  /* WHAT THE HOST ACTUALLY SERVED, when it is not this page
+     (measured 2026-11-27, deploy run 46045769304). That run refused
+     ten assertions over a body of 7205 bytes -- and then 7236 on the
+     next attempt -- while the site was, and still is, serving the
+     real 111944-byte page: the same command from a laptop passed all
+     thirteen minutes later. So the upload was fine and the host
+     answered 200 with something else for about half a minute.
+     WHAT that something was is unknowable now, and that is the
+     defect being fixed here: the refusal printed the title it
+     expected and never one byte of what it got, so the only thing
+     left to do with it was guess. A verifier that cannot say what it
+     saw turns a transient into a mystery, and a mystery into a lock
+     people re-run until it passes. */
+  if (!body.includes(expect.title)) {
+    const sample = body.replace(/\s+/g, ' ').trim().slice(0, 200);
+    log('      WHAT WAS SERVED: HTTP ' + served.status + ', ' + served.type
+      + ', content-encoding ' + served.encoding + ', last-modified ' + served.modified);
+    log('      FIRST 200 CHARS: ' + sample);
+    failures.push('the host served ' + body.length + ' bytes that are not this page'
+      + ' (' + served.type + '): ' + sample.slice(0, 120));
+  }
 
   pass('the served page is this page', body.includes(expect.title),
     JSON.stringify(expect.title));
@@ -311,6 +340,30 @@ async function selftest() {
     'index.html': html.split(pristine.urazuke).join('https://example.invalid/'),
   });
 
+  /* The shape the live deploy actually hit (run 46045769304): the
+     host answers 200 with a page that is not this one at all -- a
+     maintenance notice, a parking page, an error body. Two things
+     have to happen, and only the first one used to: it is refused,
+     AND the refusal carries what was served, so the next occurrence
+     is diagnosable instead of a guess. */
+  await run('a host serving a different page entirely is refused, and says what it served', true, {
+    'index.html': '<!DOCTYPE html><html><head><title>Website temporarily unavailable</title>'
+      + '</head><body><h1>This site is being updated</h1><p>Request id 7f3a9c21</p>'
+      + '</body></html>',
+  });
+  {
+    const r = results[results.length - 1];
+    const named = r.failures.some((f) => /bytes that are not this page/.test(f)
+      && /Website temporarily unavailable|being updated/.test(f));
+    results.push({
+      label: 'and the refusal quotes the body it got, not only the title it wanted',
+      good: named, red: !named, failures: named ? [] : r.failures.slice(0, 1),
+    });
+    console.log((named ? 'RED-OK   ' : 'BROKEN   ')
+      + 'and the refusal quotes the body it got, not only the title it wanted'
+      + (named ? '' : '  [the refusal named nothing of what was served]'));
+  }
+
   /* The trap a derived check brings with it: derive nothing, assert
      nothing, pass. Here the TREE is what is tampered with, not the host,
      so the refusal has to come out of derive() itself. */
@@ -387,7 +440,16 @@ if (argv.includes('--selftest')) {
     if (i >= 0 && argv[i + 1]) return Math.max(1, parseInt(argv[i + 1], 10) || 1);
     return 1;
   })();
-  const waitMs = 10000;
+  /* The window, not a constant any more (deploy run 46045769304).
+     Three attempts ten seconds apart is twenty seconds, and this
+     host took longer than that to settle after an rsync at least
+     once. The deploy declares its own window in the workflow; the
+     default stays what it was so nothing else changes. */
+  const waitMs = (() => {
+    const i = argv.indexOf('--retry-wait');
+    if (i >= 0 && argv[i + 1]) return Math.max(1000, parseInt(argv[i + 1], 10) || 10000);
+    return 10000;
+  })();
 
   let failures = [];
   for (let attempt = 1; attempt <= retries; attempt += 1) {

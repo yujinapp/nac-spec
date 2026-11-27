@@ -43,6 +43,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import url from 'node:url';
+import { extractRoles } from './spec-levels.mjs';
 
 const __dirname = path.dirname(url.fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, '..');
@@ -176,8 +177,17 @@ async function main() {
     vocab.registered.length === 1 && vocab.registered[0].role === 'gantt-bar'
       && vocab.registered[0].source === 'registered' && vocab.canonical_has_gantt === false,
     { registered: vocab.registered, canonical_has_gantt: vocab.canonical_has_gantt });
-  assert('and the closed vocabulary is untouched: 65 canonical roles, 7 aliases',
-    vocab.canonical === 65 && vocab.aliases === 7, vocab);
+  /* READ, not typed: the count moved from 65 to 70 with v2.9.0 and this
+     assertion went red over a correct tree. What it is really for is
+     that register_role does NOT grow the closed set, so the expected
+     number comes from the normative table itself -- the same source
+     scripts/check-role-registries.mjs reads. */
+  const specRoleCount = extractRoles(
+    fs.readFileSync(path.join(REPO_ROOT, 'SPEC.md'), 'utf8')).length;
+  assert('and the closed vocabulary is untouched: ' + specRoleCount
+    + ' canonical roles (read from the SPEC.md section 1 table), 7 aliases',
+    vocab.canonical === specRoleCount && vocab.aliases === 7,
+    Object.assign({ expected_canonical: specRoleCount }, vocab));
   /* WHERE an agent reads the events of a registered role, measured
      rather than assumed: they travel on the registry entry, and
      roles().click_events carries the CANONICAL half only. That split

@@ -1,6 +1,6 @@
 # NAC3 -- Native Agent Contract
 
-**Version:** 2.8.0 (stable -- the v2.5 surface, the v2.6 plugin extension hooks (discovery, self-description, emitter-listen), the v2.7 authenticity surface (HMAC-verified manifests, dispatch provenance, the probing validator, the surface doors of 15.12, the headless profile) and the v2.8 vocabulary: 45 surface roles, 7 declared aliases, the complete event table of 6.4, and `register_role`)
+**Version:** 2.9.0 (stable -- the v2.5 surface, the v2.6 plugin extension hooks (discovery, self-description, emitter-listen), the v2.7 authenticity surface (HMAC-verified manifests, dispatch provenance, the probing validator, the surface doors of 15.12, the headless profile), the v2.8 vocabulary (45 surface roles, 7 declared aliases, the complete event table of 6.4, and `register_role`) and the v2.9 document vocabulary: the five roles this project's own generated pages had been painting since before the vocabulary existed)
 **Status:** Stable release. The npm dist-tag `latest` points here; section 9.1 states what that guarantees and what a prerelease does not. This document states its version in exactly one place, the line above. The shipped RFCs and their Layer 2 + Layer 3 evidence are listed in `README.md` and `runtime/CHANGELOG.md`.
 **License:** Apache-2.0
 **Editor:** Yujin (yujin.app)
@@ -239,6 +239,32 @@ verb, and one is the door section 15.12 decided on.
 | `value` | The rendered value of a datum. Read-only, and the reason it exists: a screenless agent (section 19) has no other way to address a number that is only on screen. | `<strong data-nac-role="value">` |
 | `paragraph` | A prose block addressable for reading. Declared for the same reason as `value`: under section 19 reading is a capability, not a side effect of having a screen. | `<p data-nac-role="paragraph">` |
 | `canvas` | A host whose interior is **not in the DOM**. A role is not enough to operate it: its interior is reached through the plugin extension contract of section 15, which is the door section 15.12 assigned to this surface. Declaring `canvas` without that contract would promise what cannot be delivered. | `<div data-nac-role="canvas">` |
+
+**Document (v2.9).** The group that measuring this project's own site
+put in the table. The generator that renders this specification as a
+NAC3 page paints these five on every page it emits -- 45 677 elements
+across 526 pages, measured on 2026-11-27 with the published validator
+-- and until v2.9 the vocabulary did not have them, so the document
+that declares the vocabulary was served marked up in words it did not
+declare. They are **additive** and read-only: section 12 promise 3
+holds, and none of them has a completion event (section 6.4).
+
+They are declared rather than un-painted because document structure is
+a capability, not decoration. Under section 19 reading is not a side
+effect of having a screen: an agent with no screen navigates prose by
+heading, and `code` is the difference between text that may be
+summarised and text that must be reproduced. `list` and `paragraph`
+were already declared, so `list-item` and `heading` being absent was
+half a family -- which is why the measurement came back in the tens of
+thousands rather than in dozens.
+
+| Role | Meaning | Example |
+|------|---------|---------|
+| `heading` | A section title. Its depth travels in `data-nac-level`, so the headings of a document are an outline an agent can walk without parsing prose. | `<h2 data-nac-role="heading" data-nac-level="2">` |
+| `list-item` | One entry of a `list`. Declared because the host was already declared and its entries are what an agent addresses. | `<li data-nac-role="list-item">` |
+| `code` | A block of code, or of any text that must be read **verbatim**. Read-only. The distinction from `paragraph` is normative for a reader: a paraphrase of a code block is wrong. | `<pre data-nac-role="code">` |
+| `code-inline` | The same promise inside a line of prose. Declared separately from `code` because collapsing whitespace is correct for one and wrong for the other. | `<code data-nac-role="code-inline">` |
+| `note` | An aside: a remark that belongs to the page but not to its main flow. Read-only. | `<blockquote data-nac-role="note">` |
 
 ### 1.3 Unknown roles
 
@@ -1389,7 +1415,7 @@ The `tab` row above gained its failure event in v2.8:
 not in this table, so `NAC.click()` on a tab whose activation was
 refused waited out its full timeout instead of rejecting at once.
 
-**The forty-one roles with no completion event of their own.** They are
+**The forty-six roles with no completion event of their own.** They are
 listed because the absence is part of the contract, not an
 oversight: `plugin`, `section`, `region`, `navigation`,
 `data-table`, `confirm-dialog`, `draggable`, `drop-target`, `map`,
@@ -1398,8 +1424,8 @@ oversight: `plugin`, `section`, `region`, `navigation`,
 `toast-region`, `feedback`, `modal`, `drawer`, `bottom-sheet`, `tablist`,
 `tabpanel`, `stepper`, `accordion-section`, `breadcrumb`,
 `pagination-control`, `avatar`, `presence-indicator`, `skeleton`,
-`empty-state`, `list`, `row`, `menu`, `label`, `value`, `paragraph`
-and `canvas`.
+`empty-state`, `list`, `row`, `menu`, `label`, `value`, `paragraph`,
+`canvas`, `heading`, `list-item`, `code`, `code-inline` and `note`.
 
 Four of those are structural hosts, two are driven by
 `NAC.drag_drop()` rather than by a click, and the rest are

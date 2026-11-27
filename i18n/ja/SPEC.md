@@ -1,5 +1,5 @@
 ---
-translation_source_hash: 6909814f10454b8315eacc301c02954f1f5d211816d559d135bac35c1bd93e87
+translation_source_hash: 97703d37683ffc3b794ca7ee774447caa491297977b20e3c393f71be76e0cf2b
 translation_quality: machine_v1
 translation_date: 2026-10-27
 translation_engine: anthropic/claude-opus-5 (Yujin Forge)
@@ -7,18 +7,18 @@ translation_normative: false
 translation_status: complete
 translation_lang: ja
 translation_source: SPEC.md
-translation_source_version: 2.8.0
+translation_source_version: 2.9.0
 translation_source_date: 2026-10-27
 translation_sections: 107
 translation_sections_canonical: 107
-translation_units: 503
-translation_units_canonical: 503
+translation_units: 506
+translation_units_canonical: 506
 translation_canonical_url: /nac-spec/SPEC.html
 ---
 
 <!-- translation-banner: produced by scripts/build-translation-banners.mjs -->
 
-> **機械翻訳であり、規範ではありません。** 2026-10-27 時点の英語版 (NAC3 v2.8.0) を翻訳したもので、現在の原文の 107 / 107 節を収録しています。規範となる本文は英語版です。本翻訳と英語版が食い違う場合は英語版が優先します。
+> **機械翻訳であり、規範ではありません。** 2026-10-27 時点の英語版 (NAC3 v2.9.0) を翻訳したもので、現在の原文の 107 / 107 節を収録しています。規範となる本文は英語版です。本翻訳と英語版が食い違う場合は英語版が優先します。
 >
 > *Non-normative machine translation. The normative text of NAC3 is the English one.*
 >
@@ -28,7 +28,7 @@ translation_canonical_url: /nac-spec/SPEC.html
 
 # NAC3 -- Native Agent Contract
 
-**バージョン:** 2.8.0（安定版 -- v2.5 のサーフェス、v2.6 のプラグイン拡張フック（発見、自己記述、emitter-listen）、v2.7 の真正性サーフェス（HMAC 検証済みマニフェスト、ディスパッチの出所、探査する検証器、15.12 のサーフェスの扉、画面なしプロファイル）、そして v2.8 の語彙: 45 のサーフェスロール、7 の宣言済みエイリアス、6.4 の完全なイベント表、`register_role`）
+**バージョン:** 2.9.0（安定版 -- v2.5 のサーフェス、v2.6 のプラグイン拡張フック（発見、自己記述、emitter-listen）、v2.7 の真正性サーフェス（HMAC 検証済みマニフェスト、ディスパッチの出所、探査する検証器、15.12 のサーフェスの扉、画面なしプロファイル）、v2.8 の語彙（45 のサーフェスロール、7 の宣言済みエイリアス、6.4 の完全なイベント表、`register_role`）、そして v2.9 の文書語彙: 語彙が持つ前からこのプロジェクト自身の生成ページが塗っていた五つのロール）
 **状態:** 安定リリース。npm の配布タグ `latest` はここを指す。それが何を保証し、プレリリースが何を保証しないかは 9.1 節が述べる。この文書は自身のバージョンをちょうど一箇所、上の行で宣言する。公開済みの RFC とその第 2 層 + 第 3 層の証拠は `README.md` と `runtime/CHANGELOG.md` に列挙されている。
 **ライセンス:** Apache-2.0
 **編者:** Yujin (yujin.app)
@@ -261,6 +261,30 @@ NAC3 は、あなたがすでに描画に使っているフレームワークの
 | `value` | データの描画された値。読み取り専用で、存在する理由はこれである: 画面を持たないエージェント（19 節）には、画面にしかない数値をアドレス指定する他の手段がない。 | `<strong data-nac-role="value">` |
 | `paragraph` | 読むためにアドレス指定できる散文のブロック。`value` と同じ理由で宣言される: 19 節のもとでは読むことは能力であり、画面を持つことの副作用ではない。 | `<p data-nac-role="paragraph">` |
 | `canvas` | 内部が **DOM にない**ホスト。操作するにはロールでは足りない: その内部は 15 節のプラグイン拡張契約を通じて到達し、それが 15.12 節がこのサーフェスに割り当てた扉である。その契約なしに `canvas` を宣言することは、届けられないものを約束することになる。 | `<div data-nac-role="canvas">` |
+
+**文書 (v2.9)。** このプロジェクト自身のサイトを測ったことが表に入れた
+グループである。この仕様を NAC3 ページとして描画する生成器は、出力する
+すべてのページにこの五つを塗る -- 526 ページにわたる 45 677 要素、
+2026-11-27 に公開済みの検証器で測定 -- そして v2.9 までこの語彙には
+それらが無かった。つまり語彙を宣言する文書が、自分の宣言していない語で
+マークアップされて配信されていた。これらは**追加的**であり読み取り専用
+である: 12 節の約束 3 は保たれ、どれも完了イベントを持たない (6.4 節)。
+
+塗るのをやめるのではなく宣言するのは、文書の構造が装飾ではなく能力
+だからである。19 節のもとで読むことは画面を持つことの副作用ではない:
+画面のないエージェントは見出しで散文をたどり、`code` は要約してよい
+テキストと再現しなければならないテキストの違いである。`list` と
+`paragraph` はすでに宣言されていたので、`list-item` と `heading` の
+不在は半分の家族だった -- 測定が数十ではなく数万で返ってきた理由は
+それである。
+
+| ロール | 意味 | 例 |
+|------|---------|---------|
+| `heading` | 節の見出し。その深さは `data-nac-level` で運ばれるので、文書の見出しは、エージェントが散文を解析せずにたどれるアウトラインになる。 | `<h2 data-nac-role="heading" data-nac-level="2">` |
+| `list-item` | `list` の一項目。宿主がすでに宣言されており、その項目こそエージェントが指定するものだから宣言された。 | `<li data-nac-role="list-item">` |
+| `code` | コードの塊、または**逐語的に**読まねばならないあらゆるテキストの塊。読み取り専用。`paragraph` との区別は読む側にとって規範的である: コード塊の言い換えは誤りである。 | `<pre data-nac-role="code">` |
+| `code-inline` | 散文の行の中における同じ約束。空白の圧縮が一方では正しく他方では誤りであるため、`code` とは別に宣言される。 | `<code data-nac-role="code-inline">` |
+| `note` | 傍注: ページに属するが本流には属さない注記。読み取り専用。 | `<blockquote data-nac-role="note">` |
 
 ### 1.3 未知のロール
 
@@ -1377,7 +1401,7 @@ document.addEventListener('nac:disambiguation_requested', (e) => {
 この表にはなかったので、活性化を拒否されたタブに対する `NAC.click()`
 は、ただちに拒否する代わりに待ち時間を使い切っていた。
 
-**固有の完了イベントを持たない四十一のロール。** ここに列挙するのは、
+**固有の完了イベントを持たない四十六のロール。** ここに列挙するのは、
 その不在が契約の一部であって見落としではないからである:
 `plugin`、`section`、`region`、`navigation`、`data-table`、
 `confirm-dialog`、`draggable`、`drop-target`、`map`、`chart`、
@@ -1386,7 +1410,8 @@ document.addEventListener('nac:disambiguation_requested', (e) => {
 `feedback`、`modal`、`drawer`、`bottom-sheet`、`tablist`、`tabpanel`、
 `stepper`、`accordion-section`、`breadcrumb`、`pagination-control`、
 `avatar`、`presence-indicator`、`skeleton`、`empty-state`、`list`、
-`row`、`menu`、`label`、`value`、`paragraph`、`canvas`。
+`row`、`menu`、`label`、`value`、`paragraph`、`canvas`、
+`heading`、`list-item`、`code`、`code-inline`、`note`。
 
 そのうち四つは構造的なホスト、二つはクリックではなく
 `NAC.drag_drop()` が動かすもので、残りは読み取り専用か、イベントを

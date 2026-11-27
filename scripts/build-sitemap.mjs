@@ -349,6 +349,43 @@ function main() {
   }
 
   if (checkOnly) {
+    /* AND the file on disk, because the two halves of this thing are a
+       generator and a committed artefact, and until 2026-11-27 --check
+       only read the generator: a page added to PAGES and never
+       regenerated left the PUBLISHED map without it, and nothing saw
+       that. The comparison is on the URL SET and the cluster, NOT on
+       the <lastmod> dates -- those come from git log, so they move with
+       every commit that touches an indexed file, and a gate that
+       demanded them fresh would be red on every push for no reason
+       anyone could act on. */
+    const onDisk = existsSync(join(ROOT, 'sitemap.xml'))
+      ? readFileSync(join(ROOT, 'sitemap.xml'), 'utf8') : null;
+    if (!onDisk) {
+      process.stderr.write('sitemap: refusing -- sitemap.xml does not exist on disk,'
+        + ' so the published map names nothing\n');
+      process.exit(1);
+    }
+    const want = entries.map((e) => urlOf(e.relPath)).sort();
+    const got = [...onDisk.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]).sort();
+    const missing = want.filter((u) => !got.includes(u));
+    const extra = got.filter((u) => !want.includes(u));
+    if (missing.length || extra.length) {
+      process.stderr.write('sitemap: refusing -- the committed sitemap.xml disagrees with this'
+        + ' generator. Run it without --check.\n');
+      for (const u of missing) process.stderr.write('  - declared here and NOT in the file: ' + u + '\n');
+      for (const u of extra) process.stderr.write('  - in the file and NOT declared here: ' + u + '\n');
+      process.exit(1);
+    }
+    const clusterLinks = (onDisk.match(/<xhtml:link /g) || []).length;
+    const wantLinks = alternates.length * (alternates.length + 1);
+    if (clusterLinks !== wantLinks) {
+      process.stderr.write('sitemap: refusing -- the committed map carries ' + clusterLinks
+        + ' hreflang link(s) and the cluster needs ' + wantLinks
+        + ' (' + alternates.length + ' pages x ' + (alternates.length + 1)
+        + ', itself and the x-default included). An hreflang cluster that is not reciprocal'
+        + ' is ignored whole by a crawler, in silence.\n');
+      process.exit(1);
+    }
     process.stdout.write(
       `sitemap check OK: ${entries.length} urls, ${withDate} with lastmod, ` +
         `${entries.length - withDate} without git date, 0 missing, 0 duplicate, ` +

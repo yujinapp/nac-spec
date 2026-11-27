@@ -132,7 +132,7 @@ if (fs.existsSync(specPath)) {
   const emitted = [...new Set(
     [...src.matchAll(/code:\s*'([a-z0-9_]+)'/g)].map((m) => m[1])
   )].sort();
-  /* FIFTEEN since 2026-11-27. Four rules existed; four were added on
+  /* SIXTEEN since 2026-11-27. Four rules existed; four were added on
      2026-11-24 for findings the lint was silent about; six came with
      the v2.8 vocabulary -- two that split a spelling with a canonical
      form away from a word that does not exist (which the old
@@ -164,10 +164,17 @@ if (fs.existsSync(specPath)) {
     'role_registration_undeclared',
     'role_registry_empty',
     'role_registry_unreadable',
+    /* The sixteenth, 2026-11-27 (PND-153): the lint follows a
+       <script src> now, and this is what it says when it did NOT
+       follow one and that could change the verdict on the page -- a
+       remote URL, a root-absolute path, a path outside the linted
+       root. A caveat the reader cannot see is worse than the
+       finding it qualifies. */
+    'script_not_read',
     'tab_id_manifest_role_drift',
     'tab_role_drift',
   ];
-  check('the lint emits exactly the fifteen documented finding codes',
+  check('the lint emits exactly the sixteen documented finding codes',
     JSON.stringify(emitted) === JSON.stringify(expected),
     'emitted ' + JSON.stringify(emitted));
   check('duplicate_nac_id is not claimed anywhere in the shipped lint',
@@ -697,7 +704,20 @@ if (fs.existsSync(specPath)) {
     fs.rmSync(tmp, { recursive: true, force: true });
     return out;
   };
+  /* PND-153: some cases need the linted root to be a SUBDIRECTORY of
+     the fixture tree, which is the only way to build a <script src>
+     that resolves outside the root without writing outside the
+     temporary directory. */
+  const lintOfSub = (files, sub) => {
+    const tmp = fs.mkdtempSync(path.join(PKG_DIR, '.lint-quote-'));
+    mk(tmp, files);
+    const out = lintTree(path.join(tmp, sub)).findings;
+    fs.rmSync(tmp, { recursive: true, force: true });
+    return out;
+  };
   const undeclared = (out) => out.filter((f) => f.code === 'role_registration_undeclared');
+  const notRead = (out) => out.filter((f) => f.code === 'script_not_read');
+  const orphan = (out) => out.filter((f) => f.code === 'role_registration_orphan');
 
   /* 10a. THE DEFECT ITSELF: the demos showcase shape -- prose inside a
      <code>, no scripts on the page. */
@@ -735,18 +755,133 @@ if (fs.existsSync(specPath)) {
       && /beside it/.test(undeclared(realCall)[0].message),
     undeclared(realCall).length ? undeclared(realCall)[0].message.slice(0, 120) : '');
 
-  /* 10d. THE DECLARED LIMIT, measured instead of believed: a call that
-     lives in a file named by <script src> is NOT seen. Writing it down
-     as a passing assertion is what keeps it a known limit rather than
-     a surprise -- and what makes the day it changes visible. */
+  /* 10d. THE LIMIT THAT WAS CLOSED (PND-153, v2.9.0), and this
+     assertion is the same one REWRITTEN rather than deleted, which is
+     what the pending asked for. Until v2.9.0 a call that lived in the
+     file a page names with <script src> was NOT seen: the lint read
+     one file at a time. It was written down here as a passing
+     assertion so it would stay a known limit instead of a surprise --
+     and so the day it changed would be visible. This is that day.
+
+     Putting the plugin in its own file is the NORMAL thing to do, so
+     the adopter who did it had no lock in either direction: the
+     asymmetry rule 5b exists for went unreported, and a legitimate
+     nac3.roles.json was reported as an orphan because the only call
+     using it was in a file nobody read. */
   const viaSrc = lintOf({
     'index.html': '<p data-nac-id="g.bar" data-nac-role="gantt-bar"></p>'
       + '<script src="plugin.js"></script>',
     'plugin.js': 'NAC.register_role("gantt-bar", { events: ["nac:gantt:bar_moved"] });',
   });
-  check('LIMIT: a call inside a <script src> file is not seen by the lint',
-    undeclared(viaSrc).length === 0,
+  check('a call inside a <script src> file IS seen now, with no registry beside it',
+    undeclared(viaSrc).length === 1 && undeclared(viaSrc)[0].severity === 'error',
     JSON.stringify(viaSrc.map((f) => f.code + ':' + f.file)));
+  check('and it is attributed to the file that CONTAINS the call, naming the page that loads it',
+    undeclared(viaSrc).length === 1
+      && undeclared(viaSrc)[0].file === 'plugin.js'
+      && /loaded by index\.html/.test(undeclared(viaSrc)[0].message)
+      && /<script src="plugin\.js">/.test(undeclared(viaSrc)[0].message),
+    undeclared(viaSrc).length ? undeclared(viaSrc)[0].file + ' :: '
+      + undeclared(viaSrc)[0].message.slice(0, 140) : '(nothing)');
+
+  /* 10d2. THE OTHER DIRECTION, and the half that made a correct tree
+     red: with the declaration SPEC 1.4 asks for beside the markup,
+     nothing is reported -- and the declaration is not an orphan,
+     because the call that uses it is now visible. */
+  const viaSrcDeclared = lintOf({
+    'index.html': '<p data-nac-id="g.bar" data-nac-role="gantt-bar"></p>'
+      + '<script src="plugin.js"></script>',
+    'plugin.js': 'NAC.register_role("gantt-bar", { events: ["nac:gantt:bar_moved"] });',
+    /* The shape the lint reads, and the one demos/v28-register-role/
+       ships: roles is an ARRAY of { role, events }. */
+    'nac3.roles.json': JSON.stringify({ roles: [{ role: 'gantt-bar', events: ['nac:gantt:bar_moved'] }] }),
+  });
+  check('with its nac3.roles.json beside it, the same tree reports nothing',
+    undeclared(viaSrcDeclared).length === 0,
+    JSON.stringify(viaSrcDeclared.map((f) => f.code + ':' + f.file)));
+  check('and the declaration is NOT reported as an orphan any more',
+    orphan(viaSrcDeclared).length === 0,
+    JSON.stringify(orphan(viaSrcDeclared).map((f) => f.message.slice(0, 80))));
+
+  /* 10d3..10d6. THE THREE REFERENCES THIS LINT MUST NOT READ, and the
+     fourth that cannot be read. In every one of them the page also
+     paints the undeclared role, because that is the only situation
+     where NOT having read the file changes the verdict -- and that is
+     exactly when the lint has to say so. */
+  const remoteSrc = lintOf({
+    'index.html': '<p data-nac-id="g.bar" data-nac-role="gantt-bar"></p>'
+      + '<script src="https://cdn.example.com/plugin.js"></script>',
+  });
+  check('a remote <script src> is not read, and the lint SAYS it was not',
+    undeclared(remoteSrc).length === 0 && notRead(remoteSrc).length === 1
+      && /remote URL/.test(notRead(remoteSrc)[0].message)
+      && /cdn\.example\.com/.test(notRead(remoteSrc)[0].message),
+    JSON.stringify(remoteSrc.map((f) => f.code)));
+
+  const absoluteSrc = lintOf({
+    'index.html': '<p data-nac-id="g.bar" data-nac-role="gantt-bar"></p>'
+      + '<script src="/nac-spec/js/plugin.js"></script>',
+  });
+  check('a root-absolute <script src> is not read, because the mount is not this tree',
+    undeclared(absoluteSrc).length === 0 && notRead(absoluteSrc).length === 1
+      && /root-absolute/.test(notRead(absoluteSrc)[0].message),
+    JSON.stringify(absoluteSrc.map((f) => f.code + ':' + f.message.slice(0, 60))));
+
+  const outsideSrc = lintOfSub({
+    'app/index.html': '<p data-nac-id="g.bar" data-nac-role="gantt-bar"></p>'
+      + '<script src="../plugin.js"></script>',
+    'plugin.js': 'NAC.register_role("gantt-bar", { events: ["nac:gantt:bar_moved"] });',
+  }, 'app');
+  check('a <script src> that climbs out of the linted root is not read',
+    undeclared(outsideSrc).length === 0 && notRead(outsideSrc).length === 1
+      && /outside the linted root/.test(notRead(outsideSrc)[0].message),
+    JSON.stringify(outsideSrc.map((f) => f.code + ':' + f.message.slice(0, 60))));
+
+  const missingSrc = lintOf({
+    'index.html': '<p data-nac-id="g.bar" data-nac-role="gantt-bar"></p>'
+      + '<script src="plugin.js"></script>',
+  });
+  check('a <script src> that does not resolve is reported as unread, not as a crash',
+    undeclared(missingSrc).length === 0 && notRead(missingSrc).length === 1
+      && /does not resolve to a readable file/.test(notRead(missingSrc)[0].message),
+    JSON.stringify(missingSrc.map((f) => f.code + ':' + f.message.slice(0, 60))));
+
+  /* 10d7. THE NOISE CASE, and it decides whether this code is usable:
+     every one of the 526 generated pages of this project loads the
+     runtime by root-absolute path. If script_not_read fired on that
+     alone it would fire 526 times where it changes nothing, which is
+     how a reader learns to ignore an output. It fires only when the
+     page ALSO has a role nobody declares. */
+  const unreadButClean = lintOf({
+    'index.html': '<p data-nac-id="x" data-nac-role="region"></p>'
+      + '<script src="/nac-spec/js/nac.js"></script>',
+  });
+  check('an unread reference on a page with no unknown role says nothing',
+    notRead(unreadButClean).length === 0,
+    JSON.stringify(unreadButClean.map((f) => f.code)));
+
+  /* 10d8. One asymmetry, one finding: a shared plugin loaded by two
+     pages is not two defects. */
+  const twoPages = lintOf({
+    'a.html': '<script src="plugin.js"></script>',
+    'b.html': '<script src="plugin.js"></script>',
+    'plugin.js': 'NAC.register_role("gantt-bar", { events: ["nac:gantt:bar_moved"] });',
+  });
+  check('a plugin loaded by two pages is reported once, not twice',
+    undeclared(twoPages).length === 1,
+    JSON.stringify(undeclared(twoPages).map((f) => f.file)));
+
+  /* 10d9. A <script src type="application/json"> is not executed by a
+     browser, so it is not followed here either -- and it is not
+     reported as unread, because nothing was skipped: it is not code. */
+  const jsonSrc = lintOf({
+    'index.html': '<p data-nac-id="g.bar" data-nac-role="gantt-bar"></p>'
+      + '<script type="application/json" src="data.json"></script>',
+    'data.json': '{"x": "NAC.register_role(\'gantt-bar\', {})"}',
+  });
+  check('a non-JavaScript <script src> is neither followed nor reported as unread',
+    undeclared(jsonSrc).length === 0 && notRead(jsonSrc).length === 0,
+    JSON.stringify(jsonSrc.map((f) => f.code)));
 
   /* 10e. A call commented OUT inside a real script is not a call. */
   const commentedOut = lintOf({
@@ -832,8 +967,14 @@ if (fs.existsSync(specPath)) {
   }
 
   /* M2: the script TYPE filter removed. */
+  /* The needle had to GROW on 2026-11-27 (PND-153): there are two
+     readers of that attribute now -- the inline-script extractor and
+     the <script src> resolver -- so the short needle hit whichever
+     came first in the file and this case went green over an unmutated
+     extractor. The line that follows it is what makes it unique. */
   const m2 = await mutate('ignores the script type',
-    'if (type && !EXECUTABLE_SCRIPT_TYPE.test(type.trim())) continue;', 'if (false) continue;');
+    'if (type && !EXECUTABLE_SCRIPT_TYPE.test(type.trim())) continue;\n    out += stripJsComments(m[2])',
+    'if (false) continue;\n    out += stripJsComments(m[2])');
   if (m2) {
     const out = lintWith(m2, {
       'index.html': '<script type="application/json">'
@@ -841,6 +982,40 @@ if (fs.existsSync(specPath)) {
     });
     check('RED 2: without the type filter, a JSON island is read as code',
       out.length === 1, JSON.stringify(out.map((f) => f.code)));
+  }
+
+  /* M4 (PND-153): the resolver returns nothing, which is the tree as
+     it stood until v2.9.0. The call in the loaded file has to go
+     invisible again -- that is the regression this mechanism exists
+     for, and the case that proves rule 5c is doing the work rather
+     than some other rule happening to fire. */
+  const m4 = await mutate('does not follow a <script src>',
+    'const loaded = referencedScripts(file, content, dir);', 'const loaded = [];');
+  if (m4) {
+    const out = lintWith(m4, {
+      'index.html': '<script src="plugin.js"></script>',
+      'plugin.js': 'NAC.register_role("gantt-bar", { events: ["nac:g:x"] });',
+    });
+    check('RED 4: without following the reference, the call in plugin.js is invisible again',
+      out.length === 0, JSON.stringify(out.map((f) => f.file)));
+  }
+
+  /* M5 (PND-153): the honesty half. With the condition removed, a page
+     that carries an undeclared role AND loads a script this lint never
+     read stops saying so -- which is the quiet version of the same
+     defect: a finding the reader cannot tell is unreliable. */
+  const m5 = await mutate('stops saying which scripts it did not read',
+    'if (unknownHere) {', 'if (false) {');
+  if (m5) {
+    const tmp = fs.mkdtempSync(path.join(PKG_DIR, '.lint-mut-'));
+    mk(tmp, {
+      'index.html': '<p data-nac-id="g.bar" data-nac-role="gantt-bar"></p>'
+        + '<script src="https://cdn.example.com/plugin.js"></script>',
+    });
+    const out = m5.lintTree(tmp).findings.filter((f) => f.code === 'script_not_read');
+    fs.rmSync(tmp, { recursive: true, force: true });
+    check('RED 5: with the caveat suppressed, the unreliable finding looks reliable',
+      out.length === 0, JSON.stringify(out.map((f) => f.code)));
   }
 
   /* M3: the comment stripper returns its input untouched. */

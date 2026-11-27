@@ -1,13 +1,13 @@
 {
   "demo": "V28-01 register_role (SPEC 1.4)",
-  "run_at": "2026-11-27T17:33:17.552Z",
+  "run_at": "2026-11-27T19:23:20.901Z",
   "runtime": {
-    "v": "2.8.0",
-    "s": "2.8"
+    "v": "2.9.0",
+    "s": "2.9"
   },
   "url": "http://127.0.0.1:8873/demos/v28-register-role/index.html",
   "vocabulary": {
-    "canonical": 65,
+    "canonical": 70,
     "aliases": 7,
     "registered": [
       "gantt-bar"
@@ -21,8 +21,8 @@
       "name": "the page runs a runtime with the role registry (>= 2.8)",
       "ok": true,
       "detail": {
-        "v": "2.8.0",
-        "s": "2.8"
+        "v": "2.9.0",
+        "s": "2.9"
       }
     },
     {
@@ -64,11 +64,12 @@
       }
     },
     {
-      "name": "and the closed vocabulary is untouched: 65 canonical roles, 7 aliases",
+      "name": "and the closed vocabulary is untouched: 70 canonical roles (read from the SPEC.md section 1 table), 7 aliases",
       "ok": true,
       "detail": {
-        "spec_version": "2.8",
-        "canonical": 65,
+        "expected_canonical": 70,
+        "spec_version": "2.9",
+        "canonical": 70,
         "aliases": 7,
         "registered": [
           {
@@ -164,7 +165,7 @@
           "plugin_instance_violations": [],
           "plugin_count": 1,
           "total_ids": 3,
-          "timestamp": 1795800797275,
+          "timestamp": 1795807400604,
           "tolerated": [],
           "has_errors": false
         }
@@ -338,8 +339,8 @@
       "name": "and it says where it looked for the declaration",
       "ok": true,
       "detail": [
-        "this file calls NAC.register_role(\"gantt-bar\") and no nac3.roles.json beside it -- or in a",
-        "this file calls NAC.register_role(\"gantt-bar\") and no nac3.roles.json beside it -- or in a"
+        "the JavaScript this file RUNS calls NAC.register_role(\"gantt-bar\") and no nac3.roles.json ",
+        "this file calls NAC.register_role(\"gantt-bar\") and is loaded by index.html through <script"
       ]
     },
     {

@@ -1,7 +1,7 @@
 <!-- nac3-translation-store
 locale: fr
 source: SPEC.md
-source_version: 2.8.0
+source_version: 2.9.0
 pass_date: 2026-10-27
 engine: anthropic/claude-opus-5 (Yujin Forge)
 -->
@@ -9,8 +9,8 @@ engine: anthropic/claude-opus-5 (Yujin Forge)
 <!-- u 5e3e86e7f989 | 1 NAC3 -- Native Agent Contract | heading -->
 # NAC3 -- Native Agent Contract
 
-<!-- u a32129155002 | 1 NAC3 -- Native Agent Contract | prose -->
-**Version :** 2.8.0 (stable -- la surface v2.5, les points d'extension de plugin de la v2.6 (découverte, autodescription, emitter-listen), la surface d'authenticité de la v2.7 (manifestes vérifiés par HMAC, provenance de la dépêche, le validateur qui sonde, les portes de surface de 15.12, le profil sans écran) et le vocabulaire de la v2.8 : 45 rôles de surface, 7 alias déclarés, la table complète des événements de 6.4, et `register_role`)
+<!-- u 9a62cf4f7cac | 1 NAC3 -- Native Agent Contract | prose -->
+**Version :** 2.9.0 (stable -- la surface v2.5, les points d'extension de plugin de la v2.6 (découverte, autodescription, emitter-listen), la surface d'authenticité de la v2.7 (manifestes vérifiés par HMAC, provenance de la dépêche, le validateur qui sonde, les portes de surface de 15.12, le profil sans écran) le vocabulaire de la v2.8 (45 rôles de surface, 7 alias déclarés, la table complète des événements de 6.4, et `register_role`) et le vocabulaire de document de la v2.9 : les cinq rôles que les pages générées de ce projet peignaient déjà avant que le vocabulaire existe)
 **État :** Version stable. L'étiquette de distribution `latest` de npm pointe ici ; la section 9.1 dit ce que cela garantit et ce qu'une préversion ne garantit pas. Ce document déclare sa version en exactement un endroit, la ligne ci-dessus. Les RFC publiés et leurs preuves de Couche 2 + Couche 3 sont listés dans `README.md` et `runtime/CHANGELOG.md`.
 **Licence :** Apache-2.0
 **Éditeur :** Yujin (yujin.app)
@@ -291,6 +291,36 @@ la section 15.12 a décidée.
 | `value` | La valeur rendue d'une donnée. Lecture seule, et la raison de son existence : un agent sans écran (section 19) n'a aucun autre moyen d'adresser un nombre qui n'est qu'à l'écran. | `<strong data-nac-role="value">` |
 | `paragraph` | Un bloc de prose adressable pour la lecture. Déclaré pour la même raison que `value` : sous la section 19, lire est une capacité, pas un effet secondaire d'avoir un écran. | `<p data-nac-role="paragraph">` |
 | `canvas` | Un hôte dont l'intérieur **n'est pas dans le DOM**. Un rôle ne suffit pas à l'opérer : son intérieur s'atteint par le contrat d'extension de plugin de la section 15, qui est la porte que la section 15.12 a attribuée à cette surface. Déclarer `canvas` sans ce contrat serait promettre ce qui ne peut pas être livré. | `<div data-nac-role="canvas">` |
+
+<!-- u d84bd2aa5c48 | 5 1.2 Surface roles (v2.8) | prose -->
+**Document (v2.9).** Le groupe que mesurer le site de ce projet
+lui-même a mis dans la table. Le générateur qui rend cette
+spécification comme page NAC3 peint ces cinq-là sur chaque page qu'il
+émet -- 45 677 éléments sur 526 pages, mesuré le 2026-11-27 avec le
+validateur publié -- et jusqu'à la v2.9 le vocabulaire ne les avait
+pas, si bien que le document qui déclare le vocabulaire était servi
+balisé avec des mots qu'il ne déclarait pas. Ils sont **additifs** et
+en lecture seule : la promesse 3 de la section 12 tient, et aucun
+d'eux n'a d'événement d'achèvement (section 6.4).
+
+<!-- u fed2b3d641e3 | 5 1.2 Surface roles (v2.8) | prose -->
+Ils sont déclarés plutôt que dé-peints parce que la structure d'un
+document est une capacité, pas une décoration. Sous la section 19,
+lire n'est pas un effet secondaire d'avoir un écran : un agent sans
+écran navigue la prose par titres, et `code` est la différence entre
+un texte qui peut être résumé et un texte qui doit être reproduit.
+`list` et `paragraph` étaient déjà déclarés, donc `list-item` et
+`heading` absents, c'était une demi-famille -- et c'est pourquoi la
+mesure est revenue en dizaines de milliers et non en douzaines.
+
+<!-- u 6f49b176dcd8 | 5 1.2 Surface roles (v2.8) | prose -->
+| Rôle | Signification | Exemple |
+|------|---------|---------|
+| `heading` | Un titre de section. Sa profondeur voyage dans `data-nac-level`, de sorte que les titres d'un document forment un plan qu'un agent peut parcourir sans interpréter la prose. | `<h2 data-nac-role="heading" data-nac-level="2">` |
+| `list-item` | Une entrée d'une `list`. Déclaré parce que l'hôte l'était déjà et que ses entrées sont ce qu'un agent adresse. | `<li data-nac-role="list-item">` |
+| `code` | Un bloc de code, ou de tout texte qui doit être lu **mot pour mot**. Lecture seule. La distinction avec `paragraph` est normative pour un lecteur : une paraphrase d'un bloc de code est fausse. | `<pre data-nac-role="code">` |
+| `code-inline` | La même promesse à l'intérieur d'une ligne de prose. Déclaré séparément de `code` parce que réduire les espaces est correct pour l'un et faux pour l'autre. | `<code data-nac-role="code-inline">` |
+| `note` | Un aparté : une remarque qui appartient à la page mais pas à son flux principal. Lecture seule. | `<blockquote data-nac-role="note">` |
 
 <!-- u 86ae7c840023 | 6 1.3 Unknown roles | heading -->
 ### 1.3 Rôles inconnus
@@ -1382,8 +1412,8 @@ n'était pas dans cette table, donc `NAC.click()` sur un onglet dont
 l'activation était refusée épuisait tout son délai au lieu de refuser
 sur-le-champ.
 
-<!-- u a45b5d8d10c1 | 57 6. Events | prose -->
-**Les quarante et un rôles sans événement d'achèvement propre.** Ils
+<!-- u cb11a2139463 | 57 6. Events | prose -->
+**Les quarante-six rôles sans événement d'achèvement propre.** Ils
 sont listés parce que l'absence fait partie du contrat, ce n'est pas
 un oubli : `plugin`, `section`, `region`, `navigation`, `data-table`,
 `confirm-dialog`, `draggable`, `drop-target`, `map`, `chart`,
@@ -1392,7 +1422,8 @@ un oubli : `plugin`, `section`, `region`, `navigation`, `data-table`,
 `feedback`, `modal`, `drawer`, `bottom-sheet`, `tablist`, `tabpanel`,
 `stepper`, `accordion-section`, `breadcrumb`, `pagination-control`,
 `avatar`, `presence-indicator`, `skeleton`, `empty-state`, `list`,
-`row`, `menu`, `label`, `value`, `paragraph` et `canvas`.
+`row`, `menu`, `label`, `value`, `paragraph`, `canvas`,
+`heading`, `list-item`, `code`, `code-inline` et `note`.
 
 <!-- u 8f6ab6813084 | 57 6. Events | prose -->
 Quatre d'entre eux sont des hôtes structurels, deux sont conduits par

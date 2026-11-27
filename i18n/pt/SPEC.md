@@ -1,5 +1,5 @@
 ---
-translation_source_hash: 6909814f10454b8315eacc301c02954f1f5d211816d559d135bac35c1bd93e87
+translation_source_hash: 97703d37683ffc3b794ca7ee774447caa491297977b20e3c393f71be76e0cf2b
 translation_quality: machine_v1
 translation_date: 2026-10-27
 translation_engine: anthropic/claude-opus-5 (Yujin Forge)
@@ -7,18 +7,18 @@ translation_normative: false
 translation_status: complete
 translation_lang: pt
 translation_source: SPEC.md
-translation_source_version: 2.8.0
+translation_source_version: 2.9.0
 translation_source_date: 2026-10-27
 translation_sections: 107
 translation_sections_canonical: 107
-translation_units: 503
-translation_units_canonical: 503
+translation_units: 506
+translation_units_canonical: 506
 translation_canonical_url: /nac-spec/SPEC.html
 ---
 
 <!-- translation-banner: produced by scripts/build-translation-banners.mjs -->
 
-> **Tradução automática, não normativa.** Traduz a versão em inglês tal como estava em 2026-10-27 (NAC3 v2.8.0) e cobre 107 das 107 seções do original de hoje. O texto normativo é o inglês: se esta tradução e o inglês divergirem, vale o inglês.
+> **Tradução automática, não normativa.** Traduz a versão em inglês tal como estava em 2026-10-27 (NAC3 v2.9.0) e cobre 107 das 107 seções do original de hoje. O texto normativo é o inglês: se esta tradução e o inglês divergirem, vale o inglês.
 >
 > *Non-normative machine translation. The normative text of NAC3 is the English one.*
 >
@@ -28,7 +28,7 @@ translation_canonical_url: /nac-spec/SPEC.html
 
 # NAC3 -- Native Agent Contract
 
-**Versão:** 2.8.0 (estável -- a superfície v2.5, os ganchos de extensão de plugin da v2.6 (descoberta, autodescrição, emitter-listen), a superfície de autenticidade da v2.7 (manifestos verificados com HMAC, procedência do despacho, o validador que sonda, as portas de superfície de 15.12, o perfil sem tela) e o vocabulário da v2.8: 45 papéis de superfície, 7 aliases declarados, a tabela completa de eventos de 6.4, e `register_role`)
+**Versão:** 2.9.0 (estável -- a superfície v2.5, os ganchos de extensão de plugin da v2.6 (descoberta, autodescrição, emitter-listen), a superfície de autenticidade da v2.7 (manifestos verificados com HMAC, procedência do despacho, o validador que sonda, as portas de superfície de 15.12, o perfil sem tela) o vocabulário da v2.8 (45 papéis de superfície, 7 aliases declarados, a tabela completa de eventos de 6.4, e `register_role`) e o vocabulário de documento da v2.9: os cinco papéis que as próprias páginas geradas deste projeto vinham pintando desde antes de o vocabulário existir)
 **Status:** Versão estável. A tag de distribuição `latest` do npm aponta para cá; a seção 9.1 diz o que isso garante e o que uma pré-versão não garante. Este documento declara sua versão em exatamente um lugar, a linha acima. Os RFC publicados e sua evidência de Camada 2 + Camada 3 estão listados em `README.md` e `runtime/CHANGELOG.md`.
 **Licença:** Apache-2.0
 **Editor:** Yujin (yujin.app)
@@ -266,6 +266,32 @@ runtime de referência, um é o hospedeiro de um verbo documentado, e um
 | `value` | O valor renderizado de um dado. Somente leitura, e a razão de existir: um agente sem tela (seção 19) não tem outra forma de endereçar um número que só está na tela. | `<strong data-nac-role="value">` |
 | `paragraph` | Um bloco de prosa endereçável para leitura. Declarado pela mesma razão que `value`: sob a seção 19 ler é uma capacidade, não um efeito colateral de ter tela. | `<p data-nac-role="paragraph">` |
 | `canvas` | Um hospedeiro cujo interior **não está no DOM**. Um papel não basta para operá-lo: seu interior é alcançado pelo contrato de extensão de plugin da seção 15, que é a porta que a seção 15.12 atribuiu a esta superfície. Declarar `canvas` sem esse contrato seria prometer o que não se pode entregar. | `<div data-nac-role="canvas">` |
+
+**Documento (v2.9).** O grupo que medir o próprio site deste projeto
+pôs na tabela. O gerador que renderiza esta especificação como página
+NAC3 pinta estes cinco em cada página que emite -- 45 677 elementos em
+526 páginas, medido em 2026-11-27 com o validador publicado -- e até a
+v2.9 o vocabulário não os tinha, então o documento que declara o
+vocabulário era servido marcado com palavras que ele mesmo não
+declarava. São **aditivos** e somente leitura: a promessa 3 da seção
+12 se mantém, e nenhum deles tem evento de conclusão (seção 6.4).
+
+São declarados em vez de deixar de pintá-los porque a estrutura de um
+documento é uma capacidade, não decoração. Sob a seção 19 ler não é um
+efeito secundário de ter tela: um agente sem tela navega a prosa por
+cabeçalhos, e `code` é a diferença entre um texto que pode ser
+resumido e um que precisa ser reproduzido. `list` e `paragraph` já
+estavam declarados, então `list-item` e `heading` ausentes eram meia
+família -- que é por isso que a medição voltou em dezenas de milhares
+e não em dúzias.
+
+| Papel | Significado | Exemplo |
+|------|---------|---------|
+| `heading` | Um título de seção. Sua profundidade viaja em `data-nac-level`, então os cabeçalhos de um documento são um índice que um agente pode percorrer sem interpretar prosa. | `<h2 data-nac-role="heading" data-nac-level="2">` |
+| `list-item` | Uma entrada de uma `list`. Declarado porque o anfitrião já estava declarado e suas entradas são o que um agente endereça. | `<li data-nac-role="list-item">` |
+| `code` | Um bloco de código, ou de qualquer texto que deva ser lido **literalmente**. Somente leitura. A distinção em relação a `paragraph` é normativa para quem lê: uma paráfrase de um bloco de código está errada. | `<pre data-nac-role="code">` |
+| `code-inline` | A mesma promessa dentro de uma linha de prosa. Declarado separadamente de `code` porque colapsar espaços é correto para um e errado para o outro. | `<code data-nac-role="code-inline">` |
+| `note` | Um aparte: uma observação que pertence à página mas não ao seu fluxo principal. Somente leitura. | `<blockquote data-nac-role="note">` |
 
 ### 1.3 Papéis desconhecidos
 
@@ -1424,7 +1450,7 @@ A linha `tab` acima ganhou seu evento de falha na v2.8:
 estava nesta tabela, então `NAC.click()` sobre uma aba cuja ativação
 era recusada esgotava o prazo inteiro em vez de recusar na hora.
 
-**Os quarenta e um papéis sem evento de conclusão próprio.** Estão
+**Os quarenta e seis papéis sem evento de conclusão próprio.** Estão
 listados porque a ausência é parte do contrato, não um descuido:
 `plugin`, `section`, `region`, `navigation`, `data-table`,
 `confirm-dialog`, `draggable`, `drop-target`, `map`, `chart`,
@@ -1433,7 +1459,8 @@ listados porque a ausência é parte do contrato, não um descuido:
 `feedback`, `modal`, `drawer`, `bottom-sheet`, `tablist`, `tabpanel`,
 `stepper`, `accordion-section`, `breadcrumb`, `pagination-control`,
 `avatar`, `presence-indicator`, `skeleton`, `empty-state`, `list`,
-`row`, `menu`, `label`, `value`, `paragraph` e `canvas`.
+`row`, `menu`, `label`, `value`, `paragraph`, `canvas`,
+`heading`, `list-item`, `code`, `code-inline` e `note`.
 
 Quatro desses são hospedeiros estruturais, dois são conduzidos por
 `NAC.drag_drop()` e não por um clique, e o resto é somente leitura ou

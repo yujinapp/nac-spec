@@ -1792,6 +1792,97 @@ sí son trabajo.
 
 ---
 
+## D-30 -- Las cuatro decisiones de la ronda de consolidación del registro, delegadas en bloque
+
+**Traída al dueño:** no hizo falta traerla. La delegó él, el **2026-11-27**,
+después de que la 2.8.0 quedara entregada por las dos puertas.
+
+**Decisión del dueño, 2026-11-27, textual:**
+
+> Bien, revisa los pendientes de nuevo. Todo lo que tiene que ver con Alignerr
+> y ejecuciones de benchmark cerrar. Los demás verificar y hacer ó preguntarme
+> según lo que puedas decidir autonomamente.
+
+**Qué eligió:** dos cosas distintas en una frase. (1) Que **todo lo de Alignerr
+y de ejecuciones de benchmark salga del registro** --- tres items: el acuerdo de
+contratista con su cesión de IP (`PND-107`), la re-medición de las 600 corridas
+contra la 2.5.0 (`PND-040`) y la mitad del acierto de la comparación con captura
+de pantalla (`PND-127`). Los dos últimos necesitaban claves de proveedor y gasto
+real; ninguno bloqueaba una entrega. (2) Que el resto se **mida** contra el árbol
+--- no que se lea el texto del item --- y que lo que se pueda decidir sin su
+palabra se decida y se haga.
+
+**Las cuatro que decidí bajo esa delegación**, cada una con la salida elegida y
+por qué, porque la delegación no es una excusa para no dejar la huella:
+
+* **`PND-063`, las nueve traducciones del SPEC: salida A, indexarlas.** El mapa
+  publicado decía que no se indexaban *«while they remain partial»*, y eso era
+  verdad cuando se escribió: las nueve eran un pase de mayo congelado en 34 de 83
+  secciones. Lo volvió falso el acto de completarlas (D-05 opción B). Medido ese
+  día por su propio productor: **506/506 unidades y 107/107 secciones** en las
+  nueve. Nueve traducciones completas del texto normativo, publicadas y
+  deliberadamente invisibles para un buscador, es lo contrario de lo que
+  completarlas compró. Entran como **cluster `hreflang` recíproco** con el inglés
+  (`x-default`). Tres sub-decisiones: el `hreflang` se declara en el mapa y no
+  como `<link>` en las diez páginas (las dos formas son válidas y ésta no toca 526
+  páginas generadas para decir algo sobre diez); **no** hay `canonical` cruzado al
+  inglés, porque eso des-indexaría las nueve, que es justo lo que el cambio
+  deshace; y cada `hreflang` se **lee** del `<html lang>` de la página, porque una
+  segunda copia a mano de un hecho que el repositorio ya tiene es exactamente cómo
+  la premisa anterior quedó vieja. **Lo que queda afuera y es suyo:** el mapa de la
+  raíz (`yujin.app/sitemap.xml`) repite la misma premisa falsa en prosa y vive en
+  `pkuschnirof/rpaforce`.
+
+* **`PND-147`, el pin del runner: se le pone fecha, y la fecha es del proyecto.**
+  El 27-nov un deploy murió en su primer paso porque la etiqueta `ubuntu-latest`
+  rotó a 26.04. El ambiente era la única frontera de esta cadena que no estaba
+  enfrentada contra una declaración. Ahora lo está, y la parte que podría mentir
+  queda dicha: la fecha de revisión **2027-05-01** la eligió este proyecto, **no
+  es un anuncio de GitHub** ni la fecha de retiro de la imagen 24.04 --- nadie acá
+  la sabe, e inventarla habría sido peor que no tener candado. Lo que compra la
+  fecha es que la pregunta se haga en una agenda en vez de hacerla un deploy roto.
+
+* **`PND-148`, la batería en las dos plataformas: la mitad *enforced*, no la
+  local.** El item dejaba la elección entre un paso con Docker en la cadena local
+  y una matriz de dos runners en CI. Elegí CI: un defecto de una sola plataforma
+  tiene que **frenar la entrega**, no depender de que alguien se acuerde de correr
+  algo antes de empujar. El deploy ahora **depende** de un job `battery-windows`.
+  La mitad local queda disponible (`npm run test:linux-container`) y a propósito
+  **fuera** de la cadena, para que la cadena nunca dependa de que Docker esté
+  levantado.
+
+* **`PND-152`, los cinco roles de documento: salida (a), declararlos.** Es la
+  única de las cuatro que toca el **texto normativo**, y por eso es la que más
+  merecía una pregunta. La decidí porque D-27 ya había decidido lo que importaba:
+  *«agregar vocabulario no contradice D-28»*. El hecho medido: el validador
+  publicado, corrido sobre el árbol entero por primera vez, encontró **45 677
+  elementos en 526 páginas** con un rol que la sección 1 no declaraba --- y los
+  pintaba **un solo productor**, el generador que renderiza esta especificación
+  como página NAC3. O sea que el documento que declara el vocabulario se servía
+  marcado con palabras que él mismo no declaraba. La salida (b), despintarlos, era
+  más barata y contradecía la decisión del 2026-11-27 sobre la portada. Sección 1
+  pasa a declarar **70 roles**; la 6.4, **46** sin evento de finalización. Y el
+  candado de vocabulario pasa a enfrentar **nueve** registros: el octavo es el
+  marcado que el sitio sirve ---el que faltaba, y el más obvio--- y el noveno es la
+  lista **en prosa** de la 6.4, que está escrita a mano con el número en palabras
+  y tuvo que pasar de «cuarenta y uno» a «cuarenta y seis» en este mismo cambio.
+
+**Lo que NO decidí, y queda para él:** los seis items que viven en **otro
+repositorio** (`PND-064` en `rpaforce`, `PND-065`/`081`/`086`/`089`/`090` en el
+producto Forge y su sitio) --- medidos tres veces cada uno, siempre con la misma
+conclusión: no se pueden trabajar desde acá, y abrir un ticket al proveedor es
+hablarle a un tercero en su nombre. Más `PND-136` (una **discrepancia**, y la
+regla 10 dice que una discrepancia la decide el dueño), `PND-137` (publicar o no
+el puente MCP cambia la superficie pública del paquete), `PND-067` (un
+`NPM_TOKEN` como secreto del repo) y `PND-056` (la passphrase de la clave de
+firma).
+
+**Y lo que esta ronda no puede terminar sin él:** un corte de versión mueve la
+cadena del contrato, así que la **firma del índice** vuelve a ser el único rojo de
+la cadena. Es lo único que un build no puede producir por sí mismo:
+`node scripts/sign-contract-api.mjs --sign`.
+---
+
 ---
 
 *Producido en la estación N2 de la escalera Urazuke. Una entrada de este archivo

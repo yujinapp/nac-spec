@@ -1,5 +1,68 @@
 # Changelog
 
+## 2.9.0 -- 2026-11-27
+
+A MINOR release, additive, and the one this project found by measuring
+**itself**. Two things: the **document vocabulary** (five roles), and a
+static validator that follows a `<script src>` reference.
+
+### The five roles, and why the measurement was in the tens of thousands
+
+The 2.8.0 vocabulary closed the gap between what the normative text
+declared and what this tree USED -- in manifests and in scripts. It did
+not close the one in the **markup the site serves**. Measured with the
+published validator over the whole tree on 2026-11-27:
+
+| What | Before | After |
+|---|---|---|
+| Roles section 1 declares | 65 | **70** |
+| Roles with no completion event (6.4) | 41 | **46** |
+| Elements on served pages carrying an undeclared role | **45 677** | 0 |
+| Pages affected | 526 | 0 |
+| Registries the role gate confronts | 7 | **9** |
+
+Those 45 677 elements were not hand-written markup: a single producer
+emits them -- the generator that renders this specification as a NAC3
+page. So the document that declares the vocabulary was being served
+marked up in words it did not declare, 354 times per page, and the only
+thing that could see it was the published validator at severity `warn`,
+which nobody was running over the whole tree.
+
+The five are `heading`, `list-item`, `code`, `code-inline` and `note`
+(SPEC.md 1.2, **Document**). All read-only; all in the no-completion-event
+list of 6.4, never in the click family map -- putting a read-only role in
+that map would make `click()` promise a completion nobody emits.
+`list` and `paragraph` were already declared, so `list-item` and `heading`
+being absent was half a family, which is why the count was what it was.
+
+Two new registries in `check-role-registries.mjs`: the **markup the site
+serves** (the one nothing was reading) and the **prose list of 6.4** (a
+hand-written count nobody compared with the runtime).
+
+### The lint follows a reference
+
+Until this release a `NAC.register_role()` call living in the file a page
+names with `<script src>` was invisible to the static lint: it reads one
+file at a time and did not follow the reference. An adopter who puts the
+plugin in its own file -- the normal thing to do -- had no lock in either
+direction: a real asymmetry went unreported, and a legitimate
+`nac3.roles.json` was reported as `role_registration_orphan` because the
+only call using it was in a file nobody read.
+
+The lint now reads a reference that is **relative**, resolves **inside**
+the linted root and **exists**. A remote URL, a root-absolute path (whose
+meaning depends on a mount the lint does not know) and a path that climbs
+out of the root are still not read -- and when not reading one could
+change the verdict on a page, the lint now SAYS so (new `script_not_read`,
+severity `warn`) instead of going quiet. The finding is attributed to the
+file that contains the call and names the page that loads it.
+
+### Compatibility
+
+Additive throughout. No canonical role changed meaning, no published event
+was renamed, no spelling that worked stopped working, and a manifest
+written against 2.6.0 registers and runs unmodified.
+
 ## 2.8.0 -- 2026-11-25
 
 A MINOR release, and the largest addition of surface the protocol has

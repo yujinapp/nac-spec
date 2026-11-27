@@ -1,9 +1,9 @@
 {
   "runner": "run-demo-v26-leaflet-plugin.mjs",
   "rfc": "V26-01",
-  "run_at": "2026-11-27T17:33:16.468Z",
-  "runtime_version": "2.8.0",
-  "spec_version": "2.8",
+  "run_at": "2026-11-27T19:22:03.480Z",
+  "runtime_version": "2.9.0",
+  "spec_version": "2.9",
   "third_party": {
     "library": "leaflet",
     "version": "1.9.4",
@@ -20,8 +20,8 @@
       "name": "the page is running a runtime with the v2.6 plugin contract (>= 2.6)",
       "ok": true,
       "detail": {
-        "v": "2.8.0",
-        "s": "2.8"
+        "v": "2.9.0",
+        "s": "2.9"
       }
     },
     {

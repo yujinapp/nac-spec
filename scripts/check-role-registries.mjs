@@ -1,7 +1,23 @@
 #!/usr/bin/env node
-/* check-role-registries.mjs -- the SIX places the role vocabulary
+/* check-role-registries.mjs -- the NINE places the role vocabulary
    lives, confronted against each other. (v2.8.0, C18; sixth added
-   2026-11-27 with PND-135)
+   2026-11-27 with PND-135, seventh the same day with PND-142, and
+   the eighth and ninth with PND-152, v2.9.0)
+
+   THE EIGHTH AND NINTH, and what measured them into existence. On
+   2026-11-27 the published validator was run over this whole tree
+   for the first time: 45 677 elements across 526 pages carried a
+   role section 1 did not declare. Seven registries were green at
+   that moment, because not one of them reads THE MARKUP THIS
+   PROJECT SERVES -- the lint reads markup but nobody ran it over
+   the tree, and the seven read registries and scripts. The ninth
+   is smaller and the same shape: the list of roles with no
+   completion event is written out in PROSE in section 6.4, by
+   hand, with its count spelled out, and nothing compared it with
+   the Set the runtime actually uses. A hand-written count that
+   nobody confronts is a number that goes stale on the next
+   release -- this one had to be moved from forty-one to forty-six
+   by the same change that found it.
 
    WHY THIS GATE EXISTS, measured rather than argued. The protocol
    keeps the same vocabulary in five places and until 2.8.0 nothing
@@ -432,9 +448,179 @@ if (plantScanned.length === 0) {
   }
 }
 
+/* ---- 8. the MARKUP THIS PROJECT SERVES --------------------------
+   THE EIGHTH REGISTRY (PND-152, v2.9.0). The one thing the other
+   seven skip. They read registries and scripts; the static lint
+   reads markup but was never run over the whole tree, so the
+   measurement that found this had to be made by hand:
+
+     node runtime/dist/cli.js validate . --json
+     -> 45 677 dom_role_unknown over 526 files
+
+   and the roles were `heading`, `list-item`, `code`,
+   `code-inline` and `note` -- document structure, emitted by ONE
+   producer (scripts/build-spec-html.mjs) onto every page it
+   renders, including the ten copies of the normative text itself.
+   v2.9.0 declares the five. This is the gate that would have seen
+   it on the push that introduced it, and the one that sees the
+   next word somebody paints by hand.
+
+   One-directional, like the sixth and seventh: every role painted
+   must be declared, and the vocabulary owes nothing to the markup.
+   A page may still add a word of its own (SPEC 1.4), and that is
+   recognised by the same two forms as registry 7 -- a
+   register_role() call or a nac3.roles.json in its own directory.
+
+   NEGATIVE FIXTURES are skipped and COUNTED: a suite proves the
+   validator refuses an invented role by containing one.          */
+const MARKUP_SKIP = new Set(['node_modules', '.git', '.tmp', '.forge', 'coverage',
+  'evidence', 'internal']);
+const MARKUP_EXT = /\.(html|htm|php|cshtml)$/;
+const MARKUP_IS_FIXTURE = (rel) => /(^|\/)(test|tests|__tests__|fixtures)(\/|$)/.test(rel);
+
+function markupFiles(rel, acc) {
+  const abs = rel ? path.join(ROOT, rel) : ROOT;
+  let entries;
+  try { entries = fs.readdirSync(abs, { withFileTypes: true }); } catch { return acc; }
+  for (const e of entries) {
+    if (MARKUP_SKIP.has(e.name)) continue;
+    const next = rel ? path.posix.join(rel, e.name) : e.name;
+    if (e.isDirectory()) markupFiles(next, acc);
+    else if (MARKUP_EXT.test(e.name)) acc.push(next);
+  }
+  return acc;
+}
+
+/* The vocabulary a page is allowed to add on its own: same two
+   forms as registry 7, resolved per directory and cached. */
+const markupLocalCache = new Map();
+function markupLocal(rel) {
+  const dir = rel.indexOf('/') < 0 ? '' : rel.slice(0, rel.lastIndexOf('/'));
+  if (markupLocalCache.has(dir)) return markupLocalCache.get(dir);
+  const words = new Set();
+  let entries = [];
+  try {
+    entries = fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true })
+      .filter((e) => e.isFile()).map((e) => e.name);
+  } catch { /* an unreadable directory declares nothing */ }
+  for (const name of entries) {
+    if (!/\.(js|mjs|cjs|html|htm|php|ts|tsx|jsx)$/.test(name) && name !== 'nac3.roles.json') continue;
+    let body = '';
+    try { body = fs.readFileSync(path.join(ROOT, dir, name), 'utf8'); } catch { continue; }
+    const reg = /register_role\(\s*['"`]([a-z][a-z0-9-]*)['"`]/g;
+    let r;
+    while ((r = reg.exec(body)) !== null) words.add(r[1]);
+    if (name === 'nac3.roles.json') {
+      try {
+        const j = JSON.parse(body);
+        for (const k of Object.keys(j.roles || {})) words.add(k);
+        for (const k of (Array.isArray(j.roles) ? j.roles : [])) {
+          if (typeof k === 'string') words.add(k);
+          else if (k && typeof k.name === 'string') words.add(k.name);
+        }
+      } catch { /* a broken roles file declares nothing */ }
+    }
+  }
+  markupLocalCache.set(dir, words);
+  return words;
+}
+
+{
+  const all = markupFiles('', []);
+  const scanned = all.filter((r) => !MARKUP_IS_FIXTURE(r));
+  const skipped = all.length - scanned.length;
+  if (!scanned.length) {
+    fail('the served-markup role scan read no files at all',
+      'no .html / .php under ' + ROOT + ', so "no undeclared role painted" would be a claim '
+      + 'about a tree this gate never opened (the PND-134 lesson).');
+  } else {
+    const painted = new Map();
+    let elements = 0;
+    for (const rel of scanned) {
+      let body = '';
+      try { body = fs.readFileSync(path.join(ROOT, rel), 'utf8'); } catch { continue; }
+      if (body.indexOf('data-nac-role') < 0) continue;
+      for (const m of body.matchAll(/data-nac-role="([^"]*)"/g)) {
+        elements += 1;
+        const role = m[1];
+        if (specRoles.includes(role) || (role in specAliases)) continue;
+        if (markupLocal(rel).has(role)) continue;
+        if (!painted.has(role)) painted.set(role, { count: 0, files: new Set() });
+        const e = painted.get(role);
+        e.count += 1;
+        e.files.add(rel);
+      }
+    }
+    for (const [role, e] of painted) {
+      fail('the markup this project serves paints a role no registry declares: ' + JSON.stringify(role),
+        e.count + ' element(s) in ' + e.files.size + ' file(s), e.g. ' + [...e.files][0]
+        + '. It is neither in the SPEC.md section 1 table nor an alias of 1.5, and no '
+        + 'register_role() call or nac3.roles.json in its own directory declares it. This is '
+        + 'the registry the other eight skip: on 2026-11-27 it held 45 677 elements across 526 '
+        + 'pages, including the ten copies of the normative text (PND-152).');
+    }
+    if (!painted.size) {
+      ok('every role the served markup paints is declared',
+        scanned.length + ' markup file(s) read (' + skipped + ' fixture(s) skipped by design), '
+        + elements + ' element(s) carrying data-nac-role');
+    }
+  }
+}
+
+/* ---- 9. the PROSE list of section 6.4 ---------------------------
+   THE NINTH REGISTRY (PND-152, v2.9.0). Section 6.4 writes out, by
+   hand and in prose, every role with no completion event of its
+   own -- "listed because the absence is part of the contract, not
+   an oversight" -- and spells the count out in words. Nothing
+   compared that paragraph with _CLICK_NO_EVENT_ROLES. The count
+   had to move from forty-one to forty-six in this release, and
+   the day it does not move with the Set is the day the normative
+   text promises an absence that is no longer there.             */
+function numberWord(n) {
+  const ones = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight',
+    'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen',
+    'seventeen', 'eighteen', 'nineteen'];
+  const tens = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
+  if (n < 20) return ones[n];
+  if (n > 99) return null;
+  const t = tens[Math.floor(n / 10)];
+  const o = n % 10;
+  return o ? t + '-' + ones[o] : t;
+}
+
+{
+  const lead = /\*\*The ([a-z-]+) roles with no completion event of their own\.\*\*([\s\S]*?)\n\n/
+    .exec(SPEC);
+  if (!lead) {
+    fail('section 6.4 no longer states the roles with no completion event',
+      'this gate confronts that prose list with _CLICK_NO_EVENT_ROLES and refuses to guess where it went');
+  } else {
+    const prose = new Set([...lead[2].matchAll(/`([a-z][a-z0-9-]*)`/g)].map((m) => m[1]));
+    const runtime = new Set(noEventRoles);
+    const onlyProse = [...prose].filter((r) => !runtime.has(r));
+    const onlyRuntime = [...runtime].filter((r) => !prose.has(r));
+    if (onlyProse.length || onlyRuntime.length) {
+      fail('the prose list of section 6.4 disagrees with _CLICK_NO_EVENT_ROLES',
+        (onlyProse.length ? 'only in the prose: ' + onlyProse.join(', ') + '. ' : '')
+        + (onlyRuntime.length ? 'only in the runtime: ' + onlyRuntime.join(', ') + '. ' : '')
+        + 'The paragraph is hand-written and the Set is what click() reads: a role the text '
+        + 'promises has no completion event, while the runtime waits for one, is the exact '
+        + 'defect D-28 closed from the other side.');
+    } else if (lead[1] !== numberWord(prose.size)) {
+      fail('section 6.4 spells the wrong count',
+        'the paragraph says "' + lead[1] + '" and lists ' + prose.size + ' roles ("'
+        + numberWord(prose.size) + '"). The count is written out by hand, so it goes stale on '
+        + 'the release that adds a role -- which is what this check is for.');
+    } else {
+      ok('the prose list of section 6.4 agrees with the runtime',
+        prose.size + ' roles with no completion event, spelled "' + lead[1] + '"');
+    }
+  }
+}
+
 /* ---- report ----------------------------------------------------- */
 console.log('');
-console.log('Role registries -- seven places, confronted');
+console.log('Role registries -- nine places, confronted');
 console.log('');
 for (const n of notes) console.log('  OK    ' + n.what + '\n        ' + n.detail);
 if (problems.length) {
@@ -446,4 +632,4 @@ if (problems.length) {
 }
 console.log('');
 console.log('Role registry gate PASSED: ' + specRoles.length + ' canonical roles and ' +
-            Object.keys(specAliases).length + ' declared aliases agree across seven registries.');
+            Object.keys(specAliases).length + ' declared aliases agree across nine registries.');

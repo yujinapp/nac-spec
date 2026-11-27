@@ -1,6 +1,6 @@
 {
   "name": "@nac3/runtime",
-  "version": "2.8.0",
+  "version": "2.9.0",
   "description": "a few HTML attributes that let AI agents, voice runners, RPA bots and screen readers drive any web UI by name instead of by CSS selector",
   "keywords": [
     "nac-spec",

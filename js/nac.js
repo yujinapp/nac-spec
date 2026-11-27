@@ -5,7 +5,7 @@
    =====================================================================
 
    AUTHORITATIVE VERSION CONSTANT: see the global.NAC export at the
-   bottom of this file. `version: '2.8.0', spec_version: '2.8'`
+   bottom of this file. `version: '2.9.0', spec_version: '2.9'`
    is the normative declaration. The dated changelog sections below are
    historical notes; if they ever drift from the export, the export
    wins.
@@ -1789,7 +1789,33 @@
     /* Structure. Every one of these is consumed by something: three
        are queried by this runtime, `list` hosts reorder(), and
        `canvas` is the door section 15.12 assigned to that surface. */
-    'list', 'row', 'menu', 'label', 'value', 'paragraph', 'canvas'
+    'list', 'row', 'menu', 'label', 'value', 'paragraph', 'canvas',
+
+    /* ---- v2.9.0: the document vocabulary (SPEC.md 1.2) ----------
+       THE DEFECT THIS CLOSES, and it was this project's own site.
+       Measured 2026-11-27 with the PUBLISHED validator over the
+       whole tree: 45 677 elements across 526 pages carried a role
+       the specification did not declare, and they were not written
+       by hand -- a single producer emits them,
+       scripts/build-spec-html.mjs, which renders the normative text
+       itself as a NAC3 page. So the document that declares the
+       vocabulary was being served marked up in words it did not
+       declare, 354 times per page.
+
+       Why declaring them is the right half of the fix rather than
+       un-painting them: these are document structure, and under
+       section 19 reading a document is a capability, not a side
+       effect of having a screen. An agent with no screen navigates
+       prose by heading; code says the text inside must be read
+       verbatim rather than paraphrased. list and paragraph were
+       already declared, so list-item and heading missing was half a
+       family, which is why the count was in the tens of thousands.
+
+       All five are read-only: they go in _CLICK_NO_EVENT_ROLES
+       below, never in the click family map, because putting a
+       read-only role in that map would make click() promise a
+       completion nobody emits. */
+    'heading', 'list-item', 'code', 'code-inline', 'note'
   ]);
 
   /* ---- Declared aliases (SPEC.md 1.5) ---------------------------
@@ -3493,7 +3519,7 @@
       }
     }
     return {
-      spec_version:   '2.8',
+      spec_version:   '2.9',
       canonical:      Array.from(_KNOWN_ROLES_V22),
       aliases:        Object.assign({}, _ROLE_ALIASES),
       registered:     registered,
@@ -3793,6 +3819,8 @@
     'breadcrumb', 'pagination-control',
     'avatar', 'presence-indicator', 'skeleton', 'empty-state',
     'list', 'row', 'menu', 'label', 'value', 'paragraph', 'canvas',
+    /* v2.9.0: the five document roles. Read-only, every one. */
+    'heading', 'list-item', 'code', 'code-inline', 'note',
   ]);
 
   /* v1.6.4: field types whose click() act on a value (toggle).
@@ -10213,8 +10241,8 @@
 
   global.NAC = {
     __nac_v1_installed: true,
-    version:      '2.8.0',
-    spec_version: '2.8',
+    version:      '2.9.0',
+    spec_version: '2.9',
     /* v2.2.0 (V22-01) -- strict validation toggle. When true,
        NAC.register throws on findings (manifest_role_unknown,
        tab_id_manifest_role_drift, manifest_dom_role_mismatch).

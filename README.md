@@ -4,13 +4,41 @@
 > agents, voice runners, RPA bots, and accessibility tools --
 > without per-app glue code.
 
-[![Status: stable](https://img.shields.io/badge/status-2.8.0_stable-green)](https://yujin.app/nac-spec/)
-[![Spec: v2.8](https://img.shields.io/badge/spec-v2.8-blue)](SPEC.md)
+[![Status: stable](https://img.shields.io/badge/status-2.9.0_stable-green)](https://yujin.app/nac-spec/)
+[![Spec: v2.9](https://img.shields.io/badge/spec-v2.9-blue)](SPEC.md)
 [![License: Apache 2.0](https://img.shields.io/badge/license-Apache--2.0-green)](LICENSE)
 [![npm: @nac3/runtime](https://img.shields.io/npm/v/@nac3/runtime?label=npm)](https://www.npmjs.com/package/@nac3/runtime)
 [![Tests: passing](https://img.shields.io/badge/tests-1048_passing-success)](runtime/test/)
 
-> **2.8.0 staged** (2026-11-27) -- a MINOR release, and the largest addition
+> **2.9.0 staged** (2026-11-27) -- a MINOR release, additive, and the one the
+> project found by measuring ITSELF. The vocabulary of 2.8.0 closed the gap
+> between what the text declared and what this tree USED -- in manifests and
+> in scripts. It did not close the one in the MARKUP THE SITE SERVES: run the
+> published validator over the whole tree and **45 677 elements across 526
+> pages carried a role section 1 did not declare**, every one of them written
+> by a single producer, the generator that renders this specification as a
+> NAC3 page. The document that declares the vocabulary was being served in
+> words it did not declare, 354 times per page. Section 1.2 now declares the
+> **five document roles** -- `heading`, `list-item`, `code`, `code-inline`,
+> `note` -- so section 1 declares **70 roles** and 6.4 lists **46** with no
+> completion event. They are read-only and nothing changed meaning.
+>
+> **And the lock that would have seen it**: the role gate now confronts NINE
+> registries, not seven. The two new ones are the markup the site serves --
+> which is what nothing was reading -- and the prose list of 6.4, which was a
+> hand-written count nobody compared with the runtime.
+>
+> **The validator also follows a reference now.** Until 2.9.0 a
+> `NAC.register_role()` call living in the file a page names with
+> `<script src>` was invisible to the static lint, which reads one file at a
+> time -- so an adopter who puts their plugin in its own file, the normal
+> thing to do, had no lock in either direction: a real asymmetry went
+> unreported, and a legitimate `nac3.roles.json` was reported as an orphan.
+> The lint now follows a reference that is relative, resolves inside the
+> linted root and exists; when it does NOT read one and that could change the
+> verdict on a page, it says so (`script_not_read`) instead of going quiet.
+>
+> **2.8.0** (2026-11-27) -- a MINOR release, and the largest addition
 > of surface the protocol has had: **the vocabulary**. The normative text
 > declared 20 roles while this tree used 67, so **52 roles were in use and
 > declared nowhere** -- which was not cosmetic. `NAC.click()` picks the event
@@ -21,7 +49,8 @@
 > aliases** (a spelling that once worked still works), 6.4 names the **132
 > events** the runtime emits, and `NAC.register_role()` (1.4) lets a page
 > declare a role of its own without touching the protocol. Two gates hold it:
-> one confronts the **seven** registries where the role vocabulary lives, the
+> one confronts the registries where the role vocabulary lives (seven at that
+> cut, nine since 2.9.0), the
 > other the events in both directions, each with its red proof.
 >
 > **Additive throughout.** No canonical role changed meaning, no published

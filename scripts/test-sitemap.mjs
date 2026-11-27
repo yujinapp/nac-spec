@@ -84,6 +84,11 @@ function sandbox() {
     writeFileSync(join(dir, p),
       '<!doctype html><html lang="' + (LANG_OF[p] || 'xx') + '"><title>stub</title></html>', 'utf8');
   }
+  /* The COMMITTED artefact, seeded: since 2026-11-27 --check compares
+     the generator against the sitemap.xml on disk, so a sandbox
+     without one is not a clean tree -- it is the tree where nobody
+     ever ran the generator, which is its own case below. */
+  spawnSync(process.execPath, [join(dir, GEN)], { encoding: 'utf8', cwd: dir });
   return dir;
 }
 
@@ -226,6 +231,44 @@ red('two cluster members declare the same language',
   }
 }
 
+/* -- 4. the COMMITTED artefact, which --check could not see before -- */
+red('the committed map is missing a url the generator declares',
+  (d) => {
+    const p = join(d, 'sitemap.xml');
+    const xml = readFileSync(p, 'utf8');
+    /* drop one <url> block: the shape of "somebody added a page and
+       never regenerated the map". */
+    const i = xml.indexOf('<url>', xml.indexOf('SECURITY.html') - 200);
+    const j = xml.indexOf('</url>', i) + '</url>'.length;
+    writeFileSync(p, xml.slice(0, i) + xml.slice(j), 'utf8');
+  },
+  ['refusing', 'disagrees with this generator', 'NOT in the file']);
+
+red('the committed map carries a url the generator does not declare',
+  (d) => {
+    const p = join(d, 'sitemap.xml');
+    const xml = readFileSync(p, 'utf8');
+    writeFileSync(p, xml.replace('</urlset>',
+      '  <url><loc>https://yujin.app/nac-spec/ghost.html</loc></url>\n</urlset>'), 'utf8');
+  },
+  ['refusing', 'ghost.html', 'NOT declared here']);
+
+red('nobody ever wrote the map',
+  (d) => rmSync(join(d, 'sitemap.xml')),
+  ['refusing', 'does not exist on disk']);
+
+red('the committed cluster is not reciprocal any more',
+  (d) => {
+    const p = join(d, 'sitemap.xml');
+    const xml = readFileSync(p, 'utf8');
+    /* one alternate link removed: a crawler ignores the whole
+       cluster for that, and in silence. */
+    const i = xml.indexOf('<xhtml:link ');
+    const j = xml.indexOf('\n', i) + 1;
+    writeFileSync(p, xml.slice(0, i) + xml.slice(j), 'utf8');
+  },
+  ['refusing', 'hreflang link', 'ignored whole']);
+
 /* -- summary -------------------------------------------------------- */
 console.log('');
 if (failures.length) {
@@ -233,4 +276,4 @@ if (failures.length) {
   for (const f of failures) console.log('  - ' + f);
   process.exit(1);
 }
-console.log('sitemap generator: ' + passed + ' behaviours verified (5 refusals, 2 assertions on what it emits)');
+console.log('sitemap generator: ' + passed + ' behaviours verified (9 refusals, 2 assertions on what it emits, 1 control)');

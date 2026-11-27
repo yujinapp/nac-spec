@@ -42,8 +42,8 @@ NAC3 es un **protocolo** y su **presentación web**. No es un proyecto nuevo: ya
 publicado, ya tiene adoptantes, y cada cambio sale a producción.
 
 * **La versión se declara una sola vez:** la constante `version:` del export `NAC` al final
-  de `js/nac.js` (en el árbol `2.8.0`, especificación `2.8`; lo último **publicado a npm**
-  sigue siendo `2.6.0`). Todo lo demás la **deriva** o la **declara**, y un gate
+  de `js/nac.js` (en el árbol `2.9.0`, especificación `2.9`; lo último **publicado a npm**
+  es `2.8.0`, publicado el 2026-11-27). Todo lo demás la **deriva** o la **declara**, y un gate
   rechaza el build si alguien discrepa (`npm run check:version`). Subir la versión = editar
   ese archivo y correr los generadores; nunca escribirla a mano en otro lado.
 * **El inglés manda.** `SPEC.md` es el texto normativo. Las nueve traducciones viven en
@@ -105,18 +105,26 @@ publicado, ya tiene adoptantes, y cada cambio sale a producción.
   mutaciones rojas. Un pedido de hacer el perfil automático (inferirlo en vez de
   declararlo) o de traer el reconocimiento de voz adentro de la especificación contradice
   esta decisión.
-* **El vocabulario es cerrado, tiene 65 palabras, y desde la 2.8.0 tiene una puerta ---
-  decisiones D-27 y D-28, 2026-11-25.** Hasta la 2.7 el texto normativo declaraba **20
+* **El vocabulario es cerrado, tiene 70 palabras, y desde la 2.8.0 tiene una puerta ---
+  decisiones D-27 y D-28, 2026-11-25; las cinco últimas son de la 2.9.0.** Hasta la 2.7 el texto normativo declaraba **20
   roles** y el árbol usaba **67**: 52 estaban en uso y declarados en ninguna parte, y eso
   no era cosmético --- `click()` elige el evento que espera según el rol, y un rol
   desconocido caía a la familia `action`, esperaba cinco segundos y reportaba que el
-  widget no había confirmado. Hoy la sección 1 declara **65 roles**, la 1.5 declara
+  widget no había confirmado. Hoy la sección 1 declara **70 roles**, la 1.5 declara
   **7 alias** (una ortografía que alguna vez funcionó sigue funcionando), la 6.4 nombra
-  los **131 eventos** que el runtime emite, y `NAC.register_role()` (sección 1.4) deja a
+  los **131 eventos** que el runtime emite y los **46 roles sin evento de finalización**, y `NAC.register_role()` (sección 1.4) deja a
   una página declarar un rol propio sin tocar el protocolo. Dos candados lo sostienen:
-  `check-role-registries.mjs` enfrenta los **cinco** lugares donde vive el vocabulario de
-  roles ---el quinto apareció midiendo: el contrato publica la lista leyéndola del `Set`
-  del runtime mientras el lint valida contra la tabla del texto--- y
+  `check-role-registries.mjs` enfrenta los **nueve** lugares donde vive el vocabulario de
+  roles ---cada uno apareció midiendo, no razonando: el quinto porque el contrato publica
+  la lista leyéndola del `Set` del runtime mientras el lint valida contra la tabla del
+  texto; el octavo y el noveno llegaron con la **2.9.0** (PND-152), y el octavo es el que
+  más tardó en aparecer porque es el más obvio: **el marcado que el sitio sirve**. Ninguno
+  de los siete anteriores lo leía, y el día que se corrió el validador publicado sobre el
+  árbol entero había **45 677 elementos en 526 páginas** con un rol que la sección 1 no
+  declaraba ---las cinco palabras de documento (`heading`, `list-item`, `code`,
+  `code-inline`, `note`) que un solo productor pintaba en cada página, incluidas las diez
+  copias del texto normativo. El noveno enfrenta la lista **en prosa** de la 6.4, que está
+  escrita a mano y con el número en palabras. Y
   `check-event-vocabulary.mjs` enfrenta los eventos en las dos direcciones. Los dos con
   su rojo. Un pedido de **cambiar** el significado de un rol canónico, renombrar un evento
   publicado o rechazar un alias contradice D-28; **agregar** vocabulario no lo contradice,
@@ -131,10 +139,12 @@ publicado, ya tiene adoptantes, y cada cambio sale a producción.
 
 Un cambio **no está entregado** hasta que las dos puertas coinciden con el árbol:
 
-* **Paquete:** `npm install @nac3/runtime` — se publica desde `runtime/` (publicado hoy
-  `2.6.0`; el árbol está en `2.8.0`, sin publicar: **PND-119**, Apache-2.0). La
-  distancia entre lo publicado y el árbol es hoy de **dos** versiones menores, no
-  de una, y las dos son aditivas. Candado: `scripts/verify-npm-publication.mjs` **trae de vuelta el tarball
+* **Paquete:** `npm install @nac3/runtime` — se publica desde `runtime/` (publicado
+  `2.8.0` el 2026-11-27 y verificado de vuelta desde el registro; el árbol está en
+  `2.9.0`, sin publicar, Apache-2.0). La distancia entre lo publicado y el árbol es hoy de
+  **una** versión menor, aditiva. Lo que falta para cerrarla es del dueño: un corte de
+  versión mueve la cadena del contrato, y el índice firmado es lo único que un build no
+  puede producir por sí mismo (`node scripts/sign-contract-api.mjs --sign`). Candado: `scripts/verify-npm-publication.mjs` **trae de vuelta el tarball
   publicado** desde el registro, verifica sus bytes contra el hash que el registro declara,
   lo desempaqueta y compara todos los archivos en las dos direcciones contra el árbol de
   **esa** versión. Corre en cada push, en `check:release` y en el `postpublish` del paquete.

@@ -45,7 +45,7 @@ import path from 'node:path';
 // hand-typed set of 18 of the 20, missing draggable and drop-target,
 // so the lint reported manifest_role_unknown on pages that follow the
 // specification exactly. Never type this list again.
-const CANONICAL_ROLES = new Set(["plugin","section","region","action","field","option","tab","breadcrumb-item","accordion-toggle","step","pagination-item","confirm-button","sort-control","filter-control","data-table","navigation","confirm-dialog","draggable","drop-target","button","map","map-layer","map-marker","chart","chart-series","chart-point","calendar","calendar-event","tree","tree-node","tree-children","timeline","timeline-item","carousel","carousel-slide","status","log","toast","toast-region","banner","feedback","modal","drawer","bottom-sheet","combobox","listbox","slider","richtext","tablist","tabpanel","stepper","accordion-section","breadcrumb","pagination-control","avatar","presence-indicator","skeleton","empty-state","list","row","menu","label","value","paragraph","canvas"]);
+const CANONICAL_ROLES = new Set(["plugin","section","region","action","field","option","tab","breadcrumb-item","accordion-toggle","step","pagination-item","confirm-button","sort-control","filter-control","data-table","navigation","confirm-dialog","draggable","drop-target","button","map","map-layer","map-marker","chart","chart-series","chart-point","calendar","calendar-event","tree","tree-node","tree-children","timeline","timeline-item","carousel","carousel-slide","status","log","toast","toast-region","banner","feedback","modal","drawer","bottom-sheet","combobox","listbox","slider","richtext","tablist","tabpanel","stepper","accordion-section","breadcrumb","pagination-control","avatar","presence-indicator","skeleton","empty-state","list","row","menu","label","value","paragraph","canvas","heading","list-item","code","code-inline","note"]);
 
 // The declared aliases of SPEC.md section 1.5 (v2.8), DERIVED from
 // that section by the same module. Seven spellings this tree had
@@ -362,17 +362,29 @@ function elementsOf(block) {
    adds them with --ext) the whole content, minus comments, because a
    call commented out is not a call either.
 
-   TWO LIMITS, declared rather than discovered later:
-   (1) A call that lives in a SEPARATE file named by <script src>
-       stays invisible -- the lint reads one file at a time and does
-       not follow the reference. demos/v28-register-role/ has it both
-       ways on purpose (its plugin file calls register_role and its
-       page calls it again inline), so its receipt does not depend on
-       this. Registered as its own finding, not papered over here.
-   (2) The scanner that drops comments understands strings, template
-       literals and both comment forms, but not a regular-expression
-       literal containing //. The whole cost of that case is a call
-       on that one line going unseen.
+   THE LIMIT THAT WAS CLOSED (PND-153, 2026-11-27). Until today a
+   call that lived in a SEPARATE file named by <script src> stayed
+   invisible: the lint read one file at a time and did not follow the
+   reference. That was measured, written down as a passing assertion
+   (case 10d of the suite) rather than believed -- and it mattered,
+   because putting a plugin in its own file is the NORMAL thing to do,
+   so the adopter who does it had no lock at all, in both directions:
+   a real asymmetry went unreported, and a legitimate nac3.roles.json
+   was reported as an orphan because the only call that used it was in
+   a file nobody read. Rule 5c below follows the reference, under
+   three conditions that keep it from becoming "walk every .js in the
+   tree" (which this file rejects, with reason, two paragraphs down):
+   the reference is RELATIVE, it resolves INSIDE the linted root, and
+   the file exists. A remote URL, a root-absolute path (whose meaning
+   depends on a mount this lint does not know) and a path that climbs
+   out of the root are not read -- and when not reading one could
+   change the verdict on a page, the lint SAYS so instead of going
+   quiet (code script_not_read).
+
+   THE LIMIT THAT REMAINS: the scanner that drops comments understands
+   strings, template literals and both comment forms, but not a
+   regular-expression literal containing //. The whole cost of that
+   case is a call on that one line going unseen.
 
    A <script> whose type is not JavaScript -- a JSON island, an
    HTML template -- is not executed by the browser, so it is not
@@ -424,6 +436,59 @@ function stripJsComments(src) {
 }
 
 const EXECUTABLE_SCRIPT_TYPE = /^(?:text|application)\/(?:java|ecma)script(?:;|$)|^module$/i;
+
+/* THE JAVASCRIPT A PAGE LOADS FROM ANOTHER FILE (PND-153).
+
+   Returns one entry per <script src> of a markup file: either
+   { rel, abs, body } for a reference this lint is allowed to read, or
+   { ref, skipped } with the reason it is not. Nothing is thrown and
+   nothing is guessed: a reference that cannot be resolved honestly is
+   reported as unread, because the alternative -- reading a file the
+   page may not even be loading -- would make every finding about it
+   fiction.
+
+   The three conditions, and why each one:
+     RELATIVE    a root-absolute src means whatever the deployment
+                 mounts the tree at (this project serves under
+                 /nac-spec/, decision D-02); the lint does not know
+                 the mount of the tree it is given.
+     INSIDE      a path that climbs out of the linted root is outside
+                 the subject. Reading it would report findings about
+                 a file the caller did not ask about.
+     EXISTS      a src that does not resolve is already rule 6's and
+                 check-tree-links' business, not this rule's. */
+function referencedScripts(file, content, root) {
+  const out = [];
+  if (JS_LIKE_EXTENSIONS.indexOf(path.extname(file).toLowerCase()) >= 0) return out;
+  for (const m of content.matchAll(/<script\b([^>]*?)\ssrc\s*=\s*["']([^"']*)["']([^>]*)>/gi)) {
+    const attrs = (m[1] || '') + ' ' + (m[3] || '');
+    const type = (/\btype\s*=\s*["']?([^"'\s>]+)/i.exec(attrs) || [])[1];
+    if (type && !EXECUTABLE_SCRIPT_TYPE.test(type.trim())) continue;
+    const ref = (m[2] || '').trim();
+    if (!ref) continue;
+    if (/^[a-z][a-z0-9+.-]*:/i.test(ref) || ref.slice(0, 2) === '//') {
+      out.push({ ref, skipped: 'it is a remote URL' });
+      continue;
+    }
+    if (ref[0] === '/') {
+      out.push({ ref, skipped: 'it is root-absolute, so where it points depends on the mount of the deployment and not on this tree' });
+      continue;
+    }
+    const clean = ref.split('#')[0].split('?')[0];
+    if (!clean) continue;
+    const abs = path.resolve(path.dirname(file), clean);
+    const rel = path.relative(root, abs);
+    if (!rel || rel.slice(0, 2) === '..' || path.isAbsolute(rel)) {
+      out.push({ ref, skipped: 'it resolves outside the linted root' });
+      continue;
+    }
+    let body;
+    try { body = fs.readFileSync(abs, 'utf8'); }
+    catch (_) { out.push({ ref, skipped: 'it does not resolve to a readable file in this tree' }); continue; }
+    out.push({ ref, abs, rel: rel.split(path.sep).join('/'), body: stripJsComments(body) });
+  }
+  return out;
+}
 
 function executableScript(file, content) {
   const ext = path.extname(file).toLowerCase();
@@ -610,11 +675,18 @@ function lintFiles(dir, files, extensions) {
     return false;
   }
 
+  /* PND-153: one finding per (script, role), not one per page that
+     loads it. A shared plugin file loaded by nine pages is one
+     asymmetry, and reporting it nine times is how a reader stops
+     reading. */
+  const seenViaSrc = new Set();
+
   for (const file of files) {
     let content;
     try { content = fs.readFileSync(file, 'utf8'); }
     catch (_) { continue; }
     const rel = path.relative(dir, file);
+    const findingsBefore = findings.length;
 
     /* PND-132: the registry that applies to THIS file. */
     const registeredRoles = rolesFor(path.dirname(file));
@@ -783,6 +855,83 @@ function lintFiles(dir, files, extensions) {
                    'in JavaScript, so every finding about an element carrying that role would be ' +
                    'unreliable (SPEC.md 1.4). Prose that merely QUOTES the call -- inside a <code>, ' +
                    'a <pre> or a comment -- is not a call and is not reported (PND-145).'
+        });
+      }
+    }
+
+    /* Rule 5c: the same asymmetry, when the call lives in the file the
+       page LOADS (PND-153).      role_registration_undeclared  error
+                                  script_not_read               warn
+
+       THE DEFECT THIS CLOSES, measured on this tree: the only call of
+       demos/v28-register-role/ that a static reader could reach was
+       the inline one, and the plugin file beside it -- line 111,
+       register_role('gantt-bar') -- was never read. The receipt of
+       that demo did not depend on it only because the page declares
+       the role BOTH ways on purpose. An adopter who puts the plugin
+       in its own file, which is the normal thing to do, had no lock.
+
+       THE ATTRIBUTION, and it is a choice: the finding names the file
+       that CONTAINS the call, and the message names the page that
+       loads it. The call is the defect's location; the page is how
+       anyone finds it.
+
+       The registry chain is tried from the SCRIPT's directory first
+       and then from the PAGE's, because SPEC 1.4 puts the declaration
+       beside the markup and a shared plugin can sit in a directory of
+       its own. Only a role neither chain declares is reported. */
+    const loaded = referencedScripts(file, content, dir);
+    for (const s of loaded) {
+      if (!s.body) continue;
+      for (const m of s.body
+        .matchAll(/\bregister_role\s*\(\s*['"]([a-z][a-z0-9-]*)['"]/g)) {
+        const role = m[1];
+        const declared = markUsed(path.dirname(s.abs), role) || markUsed(path.dirname(file), role);
+        if (declared) continue;
+        const key = s.rel + '\u0000' + role;
+        if (seenViaSrc.has(key)) continue;
+        seenViaSrc.add(key);
+        findings.push({
+          severity: 'error',
+          code: 'role_registration_undeclared',
+          file: s.rel,
+          message: 'this file calls NAC.register_role("' + role + '") and is loaded by ' + rel +
+                   ' through <script src="' + s.ref + '">, and no nac3.roles.json beside either of ' +
+                   'them -- or in any directory between them and the linted root -- declares it. A ' +
+                   'static validator cannot see a role declared in JavaScript, so every finding ' +
+                   'about an element carrying that role would be unreliable (SPEC.md 1.4).'
+        });
+      }
+    }
+
+    /* PND-153, the other half of following a reference: SAYING when it
+       did not follow one. A page can load its vocabulary from a remote
+       URL, from a root-absolute path or from outside the linted root,
+       and this lint reads none of those -- so a role declared there is
+       invisible and rule 5 would report it as unknown.
+
+       Emitted ONLY when the page actually has an unknown-role finding,
+       which is the only case where not having read the file changes
+       the verdict. Unconditionally it would fire on the 526 generated
+       pages of this project alone, every one of them loading the
+       runtime by root-absolute path, and a warning that fires 526
+       times where it changes nothing is how a reader learns to ignore
+       the output. */
+    const unread = loaded.filter((x) => x.skipped);
+    if (unread.length) {
+      const unknownHere = findings.slice(findingsBefore)
+        .some((f) => f.code === 'dom_role_unknown' || f.code === 'manifest_role_unknown');
+      if (unknownHere) {
+        findings.push({
+          severity: 'warn',
+          code: 'script_not_read',
+          file: rel,
+          message: 'this page carries a role the specification does not declare, AND it loads ' +
+                   unread.length + ' script(s) this validator did not read (' +
+                   unread.map((x) => x.ref + ': ' + x.skipped).join('; ') + '). If one of them ' +
+                   'calls NAC.register_role for that role, the finding above is wrong and the ' +
+                   'fix is a nac3.roles.json beside the markup (SPEC.md 1.4), not a change to ' +
+                   'the page.'
         });
       }
     }

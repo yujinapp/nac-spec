@@ -1,7 +1,7 @@
 <!-- nac3-translation-store
 locale: de
 source: SPEC.md
-source_version: 2.8.0
+source_version: 2.9.0
 pass_date: 2026-10-27
 engine: anthropic/claude-opus-5 (Yujin Forge)
 -->
@@ -9,8 +9,8 @@ engine: anthropic/claude-opus-5 (Yujin Forge)
 <!-- u 5e3e86e7f989 | 1 NAC3 -- Native Agent Contract | heading -->
 # NAC3 -- Native Agent Contract
 
-<!-- u a32129155002 | 1 NAC3 -- Native Agent Contract | prose -->
-**Version:** 2.8.0 (stabil -- die v2.5-Oberfläche, die Plugin-Erweiterungshaken der v2.6 (Entdeckung, Selbstbeschreibung, emitter-listen), die Authentizitätsoberfläche der v2.7 (HMAC-verifizierte Manifeste, Herkunft der Zustellung, der sondierende Validator, die Oberflächentüren von 15.12, das bildschirmlose Profil) und das Vokabular der v2.8: 45 Oberflächenrollen, 7 deklarierte Aliase, die vollständige Ereignistabelle von 6.4, und `register_role`)
+<!-- u 9a62cf4f7cac | 1 NAC3 -- Native Agent Contract | prose -->
+**Version:** 2.9.0 (stabil -- die v2.5-Oberfläche, die Plugin-Erweiterungshaken der v2.6 (Entdeckung, Selbstbeschreibung, emitter-listen), die Authentizitätsoberfläche der v2.7 (HMAC-verifizierte Manifeste, Herkunft der Zustellung, der sondierende Validator, die Oberflächentüren von 15.12, das bildschirmlose Profil) das Vokabular der v2.8 (45 Oberflächenrollen, 7 deklarierte Aliase, die vollständige Ereignistabelle von 6.4, und `register_role`) und das Dokumentvokabular der v2.9: die fünf Rollen, die die generierten Seiten dieses Projekts schon malten, bevor das Vokabular sie hatte)
 **Status:** Stabile Version. Das npm-Dist-Tag `latest` zeigt hierher; Abschnitt 9.1 sagt, was das garantiert und was eine Vorabversion nicht garantiert. Dieses Dokument deklariert seine Version an genau einer Stelle, der Zeile oben. Die veröffentlichten RFCs und ihre Belege aus Schicht 2 + Schicht 3 sind in `README.md` und `runtime/CHANGELOG.md` aufgeführt.
 **Lizenz:** Apache-2.0
 **Herausgeber:** Yujin (yujin.app)
@@ -294,6 +294,38 @@ Host eines dokumentierten Verbs, und eine ist die Tür, die Abschnitt
 | `value` | Der gerenderte Wert eines Datenpunkts. Nur lesbar, und der Grund, warum es existiert: ein bildschirmloser Agent (Abschnitt 19) hat keinen anderen Weg, eine Zahl zu adressieren, die nur auf dem Bildschirm steht. | `<strong data-nac-role="value">` |
 | `paragraph` | Ein zum Lesen adressierbarer Prosablock. Aus demselben Grund deklariert wie `value`: unter Abschnitt 19 ist Lesen eine Fähigkeit, keine Nebenwirkung davon, einen Bildschirm zu haben. | `<p data-nac-role="paragraph">` |
 | `canvas` | Ein Host, dessen Inneres **nicht im DOM ist**. Eine Rolle genügt nicht, um es zu bedienen: sein Inneres wird über den Plugin-Erweiterungsvertrag von Abschnitt 15 erreicht, und das ist die Tür, die Abschnitt 15.12 dieser Oberfläche zugewiesen hat. `canvas` ohne diesen Vertrag zu deklarieren hieße zu versprechen, was nicht geliefert werden kann. | `<div data-nac-role="canvas">` |
+
+<!-- u d84bd2aa5c48 | 5 1.2 Surface roles (v2.8) | prose -->
+**Dokument (v2.9).** Die Gruppe, die das Messen der eigenen Website
+dieses Projekts in die Tabelle gebracht hat. Der Generator, der diese
+Spezifikation als NAC3-Seite rendert, malt diese fünf auf jede Seite,
+die er ausgibt -- 45 677 Elemente auf 526 Seiten, gemessen am
+2026-11-27 mit dem veröffentlichten Validator -- und bis v2.9 hatte
+das Vokabular sie nicht, sodass das Dokument, das das Vokabular
+deklariert, mit Wörtern ausgeliefert wurde, die es selbst nicht
+deklarierte. Sie sind **additiv** und nur lesbar: Versprechen 3 aus
+Abschnitt 12 hält, und keine von ihnen hat ein Abschlussereignis
+(Abschnitt 6.4).
+
+<!-- u fed2b3d641e3 | 5 1.2 Surface roles (v2.8) | prose -->
+Sie werden deklariert, statt sie nicht mehr zu malen, weil die
+Struktur eines Dokuments eine Fähigkeit ist und keine Dekoration.
+Unter Abschnitt 19 ist Lesen kein Nebeneffekt davon, einen Bildschirm
+zu haben: ein Agent ohne Bildschirm navigiert Prosa über
+Überschriften, und `code` ist der Unterschied zwischen einem Text,
+den man zusammenfassen darf, und einem, den man wiedergeben muss.
+`list` und `paragraph` waren schon deklariert, also waren fehlende
+`list-item` und `heading` eine halbe Familie -- weshalb die Messung in
+Zehntausenden zurückkam und nicht in Dutzenden.
+
+<!-- u 6f49b176dcd8 | 5 1.2 Surface roles (v2.8) | prose -->
+| Rolle | Bedeutung | Beispiel |
+|------|---------|---------|
+| `heading` | Ein Abschnittstitel. Seine Tiefe reist in `data-nac-level`, sodass die Überschriften eines Dokuments eine Gliederung sind, die ein Agent durchlaufen kann, ohne Prosa zu parsen. | `<h2 data-nac-role="heading" data-nac-level="2">` |
+| `list-item` | Ein Eintrag einer `list`. Deklariert, weil der Wirt schon deklariert war und seine Einträge das sind, was ein Agent adressiert. | `<li data-nac-role="list-item">` |
+| `code` | Ein Block aus Code oder aus jedem Text, der **wörtlich** gelesen werden muss. Nur lesbar. Die Unterscheidung von `paragraph` ist für einen Leser normativ: eine Paraphrase eines Codeblocks ist falsch. | `<pre data-nac-role="code">` |
+| `code-inline` | Dasselbe Versprechen innerhalb einer Zeile Prosa. Getrennt von `code` deklariert, weil das Zusammenfassen von Leerraum für das eine richtig und für das andere falsch ist. | `<code data-nac-role="code-inline">` |
+| `note` | Ein Einschub: eine Bemerkung, die zur Seite gehört, aber nicht zu ihrem Hauptfluss. Nur lesbar. | `<blockquote data-nac-role="note">` |
 
 <!-- u 86ae7c840023 | 6 1.3 Unknown roles | heading -->
 ### 1.3 Unbekannte Rollen
@@ -1399,8 +1431,8 @@ nicht in dieser Tabelle, also erschöpfte `NAC.click()` auf einem Tab,
 dessen Aktivierung verweigert wurde, seine ganze Wartezeit, statt
 sofort abzulehnen.
 
-<!-- u a45b5d8d10c1 | 57 6. Events | prose -->
-**Die einundvierzig Rollen ohne eigenes Abschlussereignis.** Sie sind
+<!-- u cb11a2139463 | 57 6. Events | prose -->
+**Die sechsundvierzig Rollen ohne eigenes Abschlussereignis.** Sie sind
 aufgeführt, weil das Fehlen Teil des Vertrags ist, kein Versehen:
 `plugin`, `section`, `region`, `navigation`, `data-table`,
 `confirm-dialog`, `draggable`, `drop-target`, `map`, `chart`,
@@ -1409,7 +1441,8 @@ aufgeführt, weil das Fehlen Teil des Vertrags ist, kein Versehen:
 `feedback`, `modal`, `drawer`, `bottom-sheet`, `tablist`, `tabpanel`,
 `stepper`, `accordion-section`, `breadcrumb`, `pagination-control`,
 `avatar`, `presence-indicator`, `skeleton`, `empty-state`, `list`,
-`row`, `menu`, `label`, `value`, `paragraph` und `canvas`.
+`row`, `menu`, `label`, `value`, `paragraph`, `canvas`,
+`heading`, `list-item`, `code`, `code-inline` und `note`.
 
 <!-- u 8f6ab6813084 | 57 6. Events | prose -->
 Vier davon sind strukturelle Hosts, zwei werden von

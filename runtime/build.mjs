@@ -793,10 +793,27 @@ function buildCliLint() {
      - role_registry_unreadable  (nac3.roles.json present and unparseable)
      - no_lintable_files        (the walk read ZERO files: reported as a
        refusal, because "zero findings" is what a conforming tree prints)
+     - script_not_read          (a <script src> this lint did not read on a
+       page that also carries an undeclared role, so the finding above it
+       may be wrong -- see PND-153)
 
-     no_lintable_files was added 2026-11-27 (PND-134), and it is the
-     only one of the fifteen that is a finding about the VALIDATOR
-     rather than about the tree. Measured the day before over an ERP
+     script_not_read was added on 2026-11-27 (PND-153), when
+     the lint started FOLLOWING a <script src> that is relative,
+     resolves inside the linted root and exists. It is the other half
+     of that: a remote URL, a root-absolute path (whose meaning
+     depends on a mount this lint does not know) and a path outside
+     the root are still not read, so a role declared in one of them is
+     invisible and rule 5 would call it unknown. The code fires ONLY
+     on a page that also has an undeclared role, because that is the
+     only case where not having read the file changes the verdict --
+     unconditionally it would fire on all 526 generated pages of the
+     repository, every one of them loading the runtime by
+     root-absolute path, and a warning that fires 526 times where it
+     changes nothing teaches its reader to ignore the output.
+
+     no_lintable_files was added 2026-11-27 (PND-134), and it is one
+     of the two findings about the VALIDATOR rather than about the
+     tree -- script_not_read is the other. Measured the day before over an ERP
      whose interface is 983 .cshtml views: the walk accepted three
      extensions, found no file, and printed "Total findings: 0" -- the
      same line a conforming tree prints. The extension list grew with

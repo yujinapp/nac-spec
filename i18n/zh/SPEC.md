@@ -1,5 +1,5 @@
 ---
-translation_source_hash: 6909814f10454b8315eacc301c02954f1f5d211816d559d135bac35c1bd93e87
+translation_source_hash: 97703d37683ffc3b794ca7ee774447caa491297977b20e3c393f71be76e0cf2b
 translation_quality: machine_v1
 translation_date: 2026-10-27
 translation_engine: anthropic/claude-opus-5 (Yujin Forge)
@@ -7,18 +7,18 @@ translation_normative: false
 translation_status: complete
 translation_lang: zh
 translation_source: SPEC.md
-translation_source_version: 2.8.0
+translation_source_version: 2.9.0
 translation_source_date: 2026-10-27
 translation_sections: 107
 translation_sections_canonical: 107
-translation_units: 503
-translation_units_canonical: 503
+translation_units: 506
+translation_units_canonical: 506
 translation_canonical_url: /nac-spec/SPEC.html
 ---
 
 <!-- translation-banner: produced by scripts/build-translation-banners.mjs -->
 
-> **机器翻译，非规范性文本。** 本文翻译的是 2026-10-27 的英文版 (NAC3 v2.8.0)，覆盖当前原文的 107 / 107 节。规范性文本为英文版；本译文与英文版不一致时，以英文版为准。
+> **机器翻译，非规范性文本。** 本文翻译的是 2026-10-27 的英文版 (NAC3 v2.9.0)，覆盖当前原文的 107 / 107 节。规范性文本为英文版；本译文与英文版不一致时，以英文版为准。
 >
 > *Non-normative machine translation. The normative text of NAC3 is the English one.*
 >
@@ -28,7 +28,7 @@ translation_canonical_url: /nac-spec/SPEC.html
 
 # NAC3 -- Native Agent Contract
 
-**版本：** 2.8.0（稳定版 -- v2.5 的表面、v2.6 的插件扩展挂钩（发现、自描述、emitter-listen）、v2.7 的真实性表面（HMAC 校验的清单、派发来源、会探查的校验器、15.12 的表面之门、无屏配置），以及 v2.8 的词汇：45 个表面角色、7 个已声明别名、6.4 的完整事件表，以及 `register_role`）
+**版本：** 2.9.0（稳定版 -- v2.5 的表面、v2.6 的插件扩展挂钩（发现、自描述、emitter-listen）、v2.7 的真实性表面（HMAC 校验的清单、派发来源、会探查的校验器、15.12 的表面之门、无屏配置），v2.8 的词汇（45 个表面角色、7 个已声明别名、6.4 的完整事件表，以及 `register_role`），以及 v2.9 的文档词汇：在词汇拥有它们之前，本项目自己生成的页面就一直在涂的那五个角色）
 **状态：** 稳定发布。npm 的分发标签 `latest` 指向这里；9.1 节说明这保证了什么，以及预发布版不保证什么。本文档只在一个地方声明自己的版本，即上面那一行。已发布的 RFC 及其第 2 层 + 第 3 层证据列在 `README.md` 与 `runtime/CHANGELOG.md`。
 **许可：** Apache-2.0
 **编者：** Yujin (yujin.app)
@@ -238,6 +238,28 @@ React、Vue, 也不替代你的设计系统。
 | `value` | 一个数据的渲染值。只读，而它存在的理由正是：无屏的智能体（19 节）没有别的办法去寻址一个只在屏幕上的数字。 | `<strong data-nac-role="value">` |
 | `paragraph` | 一个可被寻址以供阅读的散文块。与 `value` 出于同一理由而被声明：在 19 节之下，阅读是一种能力，而不是拥有屏幕的副作用。 | `<p data-nac-role="paragraph">` |
 | `canvas` | 内部**不在 DOM 中**的宿主。仅有一个角色不足以操作它：它的内部要通过 15 节的插件扩展契约到达，而那正是 15.12 节分配给这一表面的门。不带那份契约就声明 `canvas`，等于承诺交付不出来的东西。 | `<div data-nac-role="canvas">` |
+
+**文档 (v2.9)。** 这一组是测量本项目自己的站点之后才进入表格的。把本
+规范渲染成 NAC3 页面的那个生成器，在它发出的每一页上都涂这五个 --
+526 个页面上的 45 677 个元素，2026-11-27 用已发布的校验器测得 -- 而
+直到 v2.9 词汇里都没有它们，于是那份声明词汇的文档，本身是用它没有
+声明的词标注之后被服务出去的。它们是**增量的**且只读：第 12 节的承诺
+3 依然成立，而且它们都没有完成事件（6.4 节）。
+
+之所以声明它们而不是不再涂它们，是因为文档的结构是一种能力，不是
+装饰。在第 19 节之下，阅读并不是拥有屏幕的副作用：没有屏幕的智能体
+靠标题在散文中导航，而 `code` 是可以被概括的文本与必须被原样复现的
+文本之间的区别。`list` 和 `paragraph` 早已声明，所以缺少
+`list-item` 与 `heading` 只是半个家族 -- 这也是为什么测量结果回来的
+是几万而不是几十。
+
+| 角色 | 含义 | 示例 |
+|------|---------|---------|
+| `heading` | 一个章节标题。它的深度通过 `data-nac-level` 传递，因此一份文档的各级标题构成一个大纲，智能体可以在不解析散文的情况下走完它。 | `<h2 data-nac-role="heading" data-nac-level="2">` |
+| `list-item` | `list` 的一个条目。之所以声明，是因为宿主早已声明，而它的条目正是智能体所寻址的东西。 | `<li data-nac-role="list-item">` |
+| `code` | 一段代码，或任何必须**逐字**阅读的文本。只读。与 `paragraph` 的区别对阅读者而言是规范性的：对代码块的转述是错的。 | `<pre data-nac-role="code">` |
+| `code-inline` | 同一个承诺，位于一行散文之内。与 `code` 分开声明，因为折叠空白对其中之一是正确的，对另一个是错误的。 | `<code data-nac-role="code-inline">` |
+| `note` | 一段旁注：属于该页面但不属于其主流程的说明。只读。 | `<blockquote data-nac-role="note">` |
 
 ### 1.3 未知角色
 
@@ -1257,7 +1279,7 @@ document.addEventListener('nac:disambiguation_requested', (e) => {
 于是对一个激活被拒绝的标签页调用 `NAC.click()`，会耗尽整个等待时间，而
 不是立即拒绝。
 
-**没有自己的完成事件的四十一个角色。** 之所以列出来，是因为这种缺失
+**没有自己的完成事件的四十六个角色。** 之所以列出来，是因为这种缺失
 属于契约的一部分，而不是疏忽：`plugin`、`section`、`region`、
 `navigation`、`data-table`、`confirm-dialog`、`draggable`、
 `drop-target`、`map`、`chart`、`chart-point`、`calendar`、`tree`、
@@ -1266,7 +1288,8 @@ document.addEventListener('nac:disambiguation_requested', (e) => {
 `tablist`、`tabpanel`、`stepper`、`accordion-section`、`breadcrumb`、
 `pagination-control`、`avatar`、`presence-indicator`、`skeleton`、
 `empty-state`、`list`、`row`、`menu`、`label`、`value`、`paragraph`
-和 `canvas`。
+`canvas`、`heading`、`list-item`、`code`、`code-inline`
+和 `note`。
 
 其中四个是结构性宿主，两个由 `NAC.drag_drop()` 而不是点击来驱动，其余
 的是只读的，或者是由其控件承载事件的容器。`NAC.click()` 对它们的处理没有

@@ -125,7 +125,7 @@
   "hero.t2": "· Neutre vis-à-vis du cadre",
   "hero.t3": "· Dix langues",
   "hero.t4": "· Chemin immuable du runtime, vérifié par empreinte",
-  "hero.version": "v2.8.0 · stable",
+  "hero.version": "v2.9.0 · stable",
   "limits.eyebrow": "Ce qu'il ne couvre pas",
   "limits.gov.link": "À lire dans Gouvernance, plus bas →",
   "surf.eyebrow": "Atteignables, mais pas par le balisage seul",
@@ -291,5 +291,5 @@
   "what.h2": "Un bouton que vous avez déjà livré, avec trois attributs de plus.",
   "what.lede": "C'est tout le coût d'adoption d'un élément. Aucun cadre à adopter, aucune étape de compilation à ajouter, aucun runtime autour duquel réécrire votre application. Et là où il n’y a aucun bouton — une ligne uniquement vocale — le même contrat est déclaré comme manifeste, et rien d’autre ne change.",
   "what.runtime.h": "Ajoutez le runtime une fois, et figez-le",
-  "what.runtime.p": "En production on fige le chemin immuable et on laisse le navigateur vérifier les octets. <code>js/2.8.0/nac.js</code> ne change jamais ; <code>js/nac.js</code> est un alias mobile pour essayer, jamais pour figer."
+  "what.runtime.p": "En production on fige le chemin immuable et on laisse le navigateur vérifier les octets. <code>js/2.9.0/nac.js</code> ne change jamais ; <code>js/nac.js</code> est un alias mobile pour essayer, jamais pour figer."
 }

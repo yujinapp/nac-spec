@@ -65,6 +65,18 @@ const FILES = [
      the wrong case. */
   'demos/v26-leaflet-plugin/leaflet-nac-plugin.js',
   'demos/v28-register-role/gantt-nac-plugin.js',
+  /* The eighth registry (PND-152, v2.9.0): THE MARKUP THIS PROJECT
+     SERVES. Two pages, and each one is load-bearing for a different
+     half. The v28 demo page declares its own word with
+     register_role, so it proves the gate recognises the door SPEC
+     1.4 opens instead of refusing a correct page; the ad demo is
+     ordinary markup with nothing local, so it is where an
+     undeclared word gets planted below. Without any markup in the
+     sandbox the scan would read zero files and refuse -- for the
+     right reason, in the wrong case. */
+  'demos/v28-register-role/index.html',
+  'demos/v28-register-role/nac3.roles.json',
+  'ads-demo/atlas-pro/index.html',
 ];
 
 function sandbox() {
@@ -191,16 +203,26 @@ red('a canonical role is in NEITHER click map',
                                "    'chart', 'chart-point', 'calendar',"),
   ['FAIL', 'NEITHER click map', 'five seconds']);
 
-/* The anchor carries its TRAILING COMMA on purpose. The same role
-   names appear in both _KNOWN_ROLES_V22 and _CLICK_NO_EVENT_ROLES,
-   and only the second list ends that line with a comma -- without it
-   the mutation lands in the first list, where adding a duplicate to a
-   Set changes nothing, and the case passes while testing nothing.
-   That is exactly what happened the first time this file ran. */
+/* The anchor has to be a line that exists in _CLICK_NO_EVENT_ROLES
+   and NOT in _KNOWN_ROLES_V22, because the two lists repeat the same
+   role names: a mutation that lands in the first one adds a duplicate
+   to a Set, changes nothing, and the case passes while testing
+   nothing. That happened the first time this file ran -- and again on
+   2026-11-27 with v2.9.0, when the five document roles made the
+   previous anchor (the `canvas` line, chosen for its trailing comma)
+   appear in BOTH lists. The anchor is now the document line WITH its
+   trailing comma, which only the no-event list has; if a later
+   release makes this ambiguous too, the symptom is this case going
+   green on a tree where the gate was never asked anything.
+
+   It is worth saying what the real lesson is, since it has now cost
+   two debugging sessions: a mutation test whose anchor is not unique
+   is a test that reports on nothing, and the only thing that catches
+   it is the case failing for the wrong reason. */
 red('a role is in BOTH click maps',
   (d) => patch(d, 'js/nac.js',
-    "'list', 'row', 'menu', 'label', 'value', 'paragraph', 'canvas',",
-    "'list', 'row', 'menu', 'label', 'value', 'paragraph', 'canvas', 'slider',"),
+    "'heading', 'list-item', 'code', 'code-inline', 'note',",
+    "'heading', 'list-item', 'code', 'code-inline', 'note', 'slider',"),
   ['FAIL', 'overlap', 'slider']);
 
 red('a click map introduces a role the spec table does not have',
@@ -288,6 +310,54 @@ red('the contract publishes a role flagged as undeclared',
     writeFileSync(p, JSON.stringify(j, null, 2), 'utf8');
   },
   ['FAIL', 'gantt-bar', 'a machine believes it']);
+
+/* -- 8. the markup this project serves (PND-152) ------------------- */
+red('the served markup paints a word no registry declares',
+  (d) => patch(d, 'ads-demo/atlas-pro/index.html', 'data-nac-role="region"',
+    'data-nac-role="lead-form"'),
+  ['FAIL', 'lead-form', 'ads-demo/atlas-pro/index.html', 'the registry the other eight skip']);
+
+red('THE DEFECT OF 2026-11-27: a document role is painted and the table stops declaring it',
+  (d) => {
+    /* The five document roles leave the spec table, exactly as the
+       tree stood before v2.9.0, while the markup keeps painting one.
+       Several registries report it; this asserts the markup one does,
+       by name and with the page. */
+    patch(d, 'ads-demo/atlas-pro/index.html', 'data-nac-role="region"',
+      'data-nac-role="heading"');
+    patch(d, 'SPEC.md',
+      '| `heading` | A section title.', '| `heading-x` | A section title.');
+    patch(d, 'js/nac.js', "'heading', 'list-item', 'code', 'code-inline', 'note'",
+      "'heading-x', 'list-item', 'code', 'code-inline', 'note'");
+  },
+  ['FAIL', 'heading', 'ads-demo/atlas-pro/index.html']);
+
+red('the served markup is emptied, so the scan measures nothing',
+  (d) => {
+    rmSync(join(d, 'ads-demo/atlas-pro/index.html'));
+    rmSync(join(d, 'demos/v28-register-role/index.html'));
+  },
+  ['FAIL', 'read no files at all', 'never opened']);
+
+/* -- 9. the prose list of section 6.4 (PND-152) -------------------- */
+red('the prose list of 6.4 drops a role the runtime declares without an event',
+  (d) => patch(d, 'SPEC.md', '`code-inline` and `note`.', '`code-inline`.'),
+  ['FAIL', 'only in the runtime', 'note']);
+
+red('the prose list of 6.4 names a role the runtime does not have there',
+  (d) => patch(d, 'SPEC.md', '`code-inline` and `note`.',
+    '`code-inline`, `note` and `tab`.'),
+  ['FAIL', 'only in the prose', 'tab']);
+
+red('the spelled count of 6.4 goes stale',
+  (d) => patch(d, 'SPEC.md', '**The forty-six roles with no completion event',
+    '**The forty-one roles with no completion event'),
+  ['FAIL', 'spells the wrong count', 'forty-one', 'forty-six']);
+
+red('the paragraph of 6.4 disappears',
+  (d) => patch(d, 'SPEC.md', '**The forty-six roles with no completion event of their own.**',
+    '**Some roles have no completion event.**'),
+  ['FAIL', 'no longer states the roles with no completion event']);
 
 /* -- report -------------------------------------------------------- */
 console.log('');

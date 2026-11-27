@@ -1,6 +1,6 @@
 {
   "api_schema": 1,
-  "chain_head": "sha384-SXMXI/DYUS5hH9TiPBTSmHxsUcGz+KUtzVGbXTTZR+aatm+ZKdj1vDD2+/8HNab8",
+  "chain_head": "sha384-AyY3pK2yLNSCbsTrcCtmtJdoBa89I2/hCK/SpvaG92DeTX8oFJzFTsSCEHOnCSku",
   "entries": [
     {
       "channel": "prerelease",
@@ -209,9 +209,35 @@
       "published_at": "2026-11-25",
       "runtime_sha384": "sha384-lp+D5g5TvsNUtkemnWRd5uGDBlyvkjabQs0JJySWS1YkauxIvHUuyL3E86n7KVbC",
       "version": "2.8.0"
+    },
+    {
+      "channel": "stable",
+      "entry_sha384": "sha384-AyY3pK2yLNSCbsTrcCtmtJdoBa89I2/hCK/SpvaG92DeTX8oFJzFTsSCEHOnCSku",
+      "files": [
+        {
+          "bytes": 28107,
+          "path": "api/v/2.9.0/contract.json",
+          "sha384": "sha384-1GpDSh14su9jUcF8pqTYX8ZG0RDzp3rzxw+XP8/bfixle1vElyDMo0DgVypTHtoz"
+        },
+        {
+          "bytes": 20738,
+          "path": "api/v/2.9.0/findings.json",
+          "sha384": "sha384-Lbsq9daxvLvqPgKl7PqZ/g1PrPbKM6Fz2NwaZXSF9sIZorvGhmiSHwC3kINxVvmH"
+        },
+        {
+          "bytes": 13796,
+          "path": "api/v/2.9.0/levels.json",
+          "sha384": "sha384-Vulbx4eKTRHXmqZijjv4uNBfO+xcZfuXwLiamsRfQuLOfgI7flyEE+AOoS29LqCI"
+        }
+      ],
+      "generated_at_commit": "6503df984011d6e4d5a56789d8780316e0fe5a40",
+      "prev_entry_sha384": "sha384-SXMXI/DYUS5hH9TiPBTSmHxsUcGz+KUtzVGbXTTZR+aatm+ZKdj1vDD2+/8HNab8",
+      "published_at": "2026-11-27",
+      "runtime_sha384": "sha384-MpNJixC8ncKpoWzT3gFR50duPOfmc7d3qzGeZdBWqlBdDY5KnazLyGmXAUgVgFB6",
+      "version": "2.9.0"
     }
   ],
-  "entry_count": 8,
+  "entry_count": 9,
   "generated_by": "scripts/build-contract-api.mjs",
   "policy": {
     "append_only": true,

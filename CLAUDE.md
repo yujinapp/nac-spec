@@ -175,16 +175,25 @@ entera **antes** del paso que despliega.
   y corre los siete pasos de navegador antes del upload --- eso cerró **PND-049**, y esta
   línea afirmaba lo contrario porque estaba copiada del texto del pendiente en vez de
   medida. (b) Los cinco scripts de etapa que nadie ejecutaba entraron a la batería
-  (TF-C02 / C05 / C06). Hoy `check:release` tiene **46 pasos** y
-  `check-chain-coherence.mjs` **refuse** un árbol donde las dos listas de la batería
-  ---la de `package.json` y la del workflow--- discrepen, así que agregar un candado a una
-  sola de las dos ya no es posible. Re-medido el 2026-11-25 (después de D-24, que agregó
-  dos pasos, y de D-25, que agregó los dos del reparto de superficies; D-26 no agregó
-  ninguno, hizo crecer el de superficies de 71 a 94 comprobaciones): **41 en verde y uno
-  rojo**, la firma del índice del contrato, que es del dueño (**PND-119**). Dato operativo:
-  la cadena está unida por `&&`, así que ese rojo **tapa** a los pasos que vienen detrás
-  --- para medir los 46 hay que correrlos de a uno. (Los cuatro pasos nuevos son los dos
-  candados del vocabulario de la 2.8.0 y sus dos rojos.)
+  (TF-C02 / C05 / C06). Hoy `check:release` tiene **55 pasos** y
+  `check-chain-coherence.mjs` **refuse** un arbol donde las dos listas de la bateria
+  ---la de `package.json` y la del workflow--- discrepen, asi que agregar un candado a una
+  sola de las dos ya no es posible. **Re-medido el 2026-11-27**, despues de publicar la
+  2.8.0 y con la firma del dueno puesta: **51 de 51 en verde, EXIT 0, 4 min 11 s** --- la
+  primera vez que esta cadena no tuvo ningun rojo. Los cuatro pasos que la llevaron de 51
+  a 55 son del mismo dia: el candado del **pin del runner** (PND-147, la primera vez que
+  el ambiente queda enfrentado contra una declaracion) y el del **sitemap** (PND-063),
+  cada uno con su rojo. Dato operativo que no cambia: la cadena esta unida por `&&`, asi
+  que un rojo **tapa** a los pasos que vienen detras --- para contarlos todos con un rojo
+  adentro hay que correrlos de a uno.
+* **La cadena corre en las dos plataformas desde el 2026-11-27** (PND-148). Era el punto
+  ciego que costo un deploy ese mismo dia: la bateria del runtime daba 45/45 en Windows y
+  44/45 en Linux, y la diferencia no era el test sino un defecto real del paquete
+  publicado. El deploy ahora **depende** de un job `battery-windows` que corre
+  `npm --prefix runtime test` en `windows-latest` antes de que el job de Linux arranque,
+  asi que un defecto de una sola plataforma frena la entrega en vez de llegarle a un
+  adoptante. La mitad local sigue disponible y a proposito **fuera** de la cadena, para que
+  la cadena nunca dependa de que Docker este levantado: `npm run test:linux-container`.
 * Y lo que sigue siendo cierto, que es la razón por la que esta viñeta existe: **"la cadena
   está verde" no significa "todo lo que hay está probado"**, y no se dice como si lo fuera.
   Ejemplo medido el mismo 2026-11-25: el demo que es el único recibo de la sección 15 contra

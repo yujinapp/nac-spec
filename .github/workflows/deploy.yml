@@ -31,7 +31,54 @@ on:
   workflow_dispatch:
 
 jobs:
+  # ------------------------------------------------------------------
+  # PND-148. Until 2026-11-27 the battery ran on ONE operating system
+  # at a time -- Linux here, Windows on the owner's machine -- and
+  # nothing confronted the two. That day it cost a deploy:
+  # runtime/test/cli-harness.mjs gave 45/45 on Windows and 44/45 on
+  # Linux, and the difference was not the test. It was a real defect
+  # of the PUBLISHED package: the harness identity belt compared only
+  # the POSIX separator, so on Windows it never fired and a page that
+  # loads another file called nac.js executed it inside the sandbox,
+  # overwriting the registry.
+  #
+  # The package is installed with npm and run with npx on the
+  # adopter's machine, which is as likely to be Windows as Linux, and
+  # the harness mode of the CLI works with PATHS -- it resolves files,
+  # compares file identities, reads <script src>. That family of code
+  # is exactly where a platform defect hides.
+  #
+  # This job is the cheap half of the answer and it is ENFORCED rather
+  # than remembered: the deploy below needs it, so a Windows-only
+  # defect stops a release instead of reaching an adopter. It installs
+  # no browser on purpose -- the browser gates stay on the pinned
+  # Linux image, where they are characterised.
+  #
+  # The other half stays available locally for a pre-push run, and it
+  # is deliberately NOT in the chain, so the chain never depends on
+  # Docker being up:   npm run test:linux-container
+  # ------------------------------------------------------------------
+  battery-windows:
+    name: Runtime battery on Windows
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Runtime battery on the other platform
+        # The same command the Linux job runs. No dependencies: the
+        # runtime battery is pure node by design, which is what makes
+        # this job cost a minute instead of five.
+        run: npm --prefix runtime test
+
   deploy:
+    needs: battery-windows
     name: Rsync to GoDaddy
     # PINNED, on purpose, and the pin is part of the battery.
     #
@@ -48,6 +95,13 @@ jobs:
     # this chain IS the battery, so the environment it runs in is pinned like
     # anything else the battery depends on. Moving this line is a deliberate
     # act: bump Playwright first, then re-run the seven browser steps.
+    #
+    # The pin is confronted by scripts/check-runner-pin.mjs (PND-147), which
+    # carries the review date 2027-05-01: in the sixty days before it the gate
+    # warns on every push, and past it the gate refuses with the recipe. That
+    # date is THIS PROJECT'S checkpoint, not a GitHub announcement -- nobody
+    # here knows when the 24.04 image retires, and inventing that date would
+    # have been worse than having no gate at all.
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -424,6 +478,46 @@ jobs:
 
       - name: Chain coherence gate goes red when it should
         run: node scripts/test-chain-coherence.mjs
+
+      - name: Runner pin gate
+        # PND-147. Every other frontier of this chain works by
+        # confronting two declarations of the same fact; the
+        # ENVIRONMENT was the one frontier confronted against nothing,
+        # and on 2026-11-27 a rolling label moved underneath it and
+        # killed the deploy on its first step. This refuses a browser
+        # job on a rolling label, a pin that moved on its own, a
+        # rolling label nobody declared a reason for, a Playwright
+        # bump the pin was never re-characterised against, and a pin
+        # past its review date. It also WARNS, loudly and on every
+        # push, in the sixty days before that date -- which is the
+        # part the incident was actually missing.
+        run: node scripts/check-runner-pin.mjs
+
+      - name: Runner pin gate goes red when it should
+        # Including the two cases where TIME is the mutation: the
+        # clock cannot be moved in a test, so the review date is moved
+        # instead, in a throwaway copy of the gate.
+        run: node scripts/test-runner-pin.mjs
+
+      - name: Sitemap gate
+        # PND-063. The map was generated and in NEITHER chain, so the
+        # only thing standing between it and a dead URL was whoever
+        # remembered to run the generator. It also carried, for a
+        # month, a premise that had gone false by something going
+        # right: "translations under i18n/ are deliberately not
+        # indexed while they remain partial" -- written when the nine
+        # were a May 2026 pass frozen at 34 of 83 sections, and made
+        # false when D-05 option B completed them. The nine are
+        # indexed from today, as a reciprocal hreflang cluster with
+        # the English. --check validates and writes nothing.
+        run: node scripts/build-sitemap.mjs --check
+
+      - name: Sitemap gate goes red when it should
+        # A cluster that is not reciprocal, or that has two members in
+        # one language, is not half-honoured by a search engine: it is
+        # ignored whole and in silence. Both get a case, plus the
+        # regression for the false premise.
+        run: node scripts/test-sitemap.mjs
 
       - name: Set up Node and the browser the last gates need
         # Added 2026-11-24 for TF-C07. Five gates in this repository

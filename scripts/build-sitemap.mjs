@@ -16,23 +16,60 @@
  *   - benchmark and case studies (the evidence pages)
  *   - every runnable demo: demos/, the reference .php demos, ads-demo
  *   - the guides
+ *   - the nine published translations of the normative text, as an hreflang
+ *     cluster with the English (PND-063, see THE PREMISE THAT WENT FALSE)
  *   - reference docs (accessibility, interop/MCP, test manual, coverage, RFC)
  *
  * EXCLUDED ON PURPOSE (tracked as N-10 in PENDING_AUDITORIA_2026-10.md)
  * --------------------------------------------------------------------
- *   - i18n/**            translations are 30-38% of the canonical text (N-19);
- *                        indexing thin duplicates costs more than it earns
+ *   - i18n/<loc>/docs/**  the SECONDARY translated documents. Frozen as they
+ *                        are by owner decision D-04 (2026-11-27): 59 of 90
+ *                        boxes exist and no page OFFERS one that does not,
+ *                        so they are not debt -- but they are not a thing to
+ *                        hand a crawler either.
  *   - operativo/interno  launch plans, launch posts, diffusion kit, gif scripts,
  *                        tester checklists and the tester admin tool
  *   - PENDING_*.md       not deployed at all (excluded by the deploy workflow)
  *
- * Usage:
+ * THE PREMISE THAT WENT FALSE (PND-063, closed 2026-11-27)
+ * -------------------------------------------------------
+ * Until today this file said, and wrote into the published sitemap:
+ * "Translations under i18n/ are deliberately not indexed while they remain
+ * partial". That was TRUE when it was written -- the nine were a May 2026
+ * pass frozen at 34 of 83 sections. It was made false by something going
+ * RIGHT: owner decision D-05 option B completed them and gave them a
+ * producer, and they have been complete and regenerated per release since
+ * 2.5.2. Measured today by their own producer: 503/503 units and 107/107
+ * sections in all nine, no orphans.
+ *
+ * So nine complete translations of the normative document were published
+ * and deliberately invisible to a search engine, which is the opposite of
+ * what completing them bought. They are indexed from here on.
+ *
+ * WHAT IS NOT DONE, and why, because this is the part a comment usually
+ * lies about:
+ *   - hreflang is declared HERE, in the sitemap, and not as <link> tags in
+ *     the ten pages. Both are supported ways to declare it; this one keeps
+ *     the declaration in the single producer that already knows the cluster
+ *     and does not touch 526 generated pages to say something about ten.
+ *   - there is NO cross-language canonical. A canonical pointing at the
+ *     English would de-index the nine, which is the exact outcome this
+ *     change exists to undo. Nine translations are not nine duplicates.
+ *   - each hreflang is READ from the page's own <html lang>, not typed
+ *     again here. A second hand-typed copy of a fact this repository
+ *     already has is how the premise above went stale in the first place.
+ *
+ * The root map at https://yujin.app/sitemap.xml repeats the same false
+ * premise in prose and lives in ANOTHER repository (pkuschnirof/rpaforce).
+ * It is not touched from here and is named in the close of PND-063.
+ *
+Usage:
  *   node scripts/build-sitemap.mjs          # write sitemap.xml
  *   node scripts/build-sitemap.mjs --check  # validate only, write nothing
  */
 
 import { spawnSync } from 'node:child_process';
-import { existsSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -53,6 +90,19 @@ const PAGES = [
   // change, and there will be one more of them per release forever.
   ['core', 'api/index.json', 'weekly', '0.8'],
   ['core', 'api/latest.json', 'weekly', '0.8'],
+  // -- the nine published translations of the normative text ----------
+  // PND-063. Priority below the English on purpose: the English is the
+  // normative text (SPEC.md 4.3.2) and these declare themselves machine
+  // translations in their own banner.
+  ['i18n', 'i18n/ar/SPEC.html', 'weekly', '0.7'],
+  ['i18n', 'i18n/de/SPEC.html', 'weekly', '0.7'],
+  ['i18n', 'i18n/es/SPEC.html', 'weekly', '0.7'],
+  ['i18n', 'i18n/fr/SPEC.html', 'weekly', '0.7'],
+  ['i18n', 'i18n/hi/SPEC.html', 'weekly', '0.7'],
+  ['i18n', 'i18n/it/SPEC.html', 'weekly', '0.7'],
+  ['i18n', 'i18n/ja/SPEC.html', 'weekly', '0.7'],
+  ['i18n', 'i18n/pt/SPEC.html', 'weekly', '0.7'],
+  ['i18n', 'i18n/zh/SPEC.html', 'weekly', '0.7'],
   // -- public site -------------------------------------------------------
   ['site', 'ABOUT.html', 'monthly', '0.6'],
   ['site', 'SECURITY.html', 'monthly', '0.5'],
@@ -126,6 +176,54 @@ const PAGES = [
   ['doc', 'docs/HUMAN_OK_CHECKLIST.html', 'monthly', '0.4'],
 ];
 
+/* The ten pages that are the same document in different languages. An
+   hreflang cluster has to be RECIPROCAL -- every member names every
+   member, itself included -- or a search engine ignores the lot, so it
+   is built once here and emitted into each of the ten entries. */
+const CLUSTER = [
+  'SPEC.html',
+  'i18n/ar/SPEC.html', 'i18n/de/SPEC.html', 'i18n/es/SPEC.html',
+  'i18n/fr/SPEC.html', 'i18n/hi/SPEC.html', 'i18n/it/SPEC.html',
+  'i18n/ja/SPEC.html', 'i18n/pt/SPEC.html', 'i18n/zh/SPEC.html',
+];
+/** The English is what a crawler should serve where no language matches. */
+const X_DEFAULT = 'SPEC.html';
+
+/** The language a page DECLARES, read from the page. Never typed twice. */
+function langOf(relPath) {
+  const html = readFileSync(join(ROOT, relPath), 'utf8').slice(0, 4096);
+  const m = /<html[^>]*\blang\s*=\s*["']([A-Za-z-]+)["']/.exec(html);
+  return m ? m[1] : null;
+}
+
+/** [{ relPath, lang }] for the cluster, or an explained refusal. */
+function clusterAlternates() {
+  const out = [];
+  const seen = new Map();
+  for (const relPath of CLUSTER) {
+    if (!existsSync(join(ROOT, relPath))) {
+      process.stderr.write('sitemap: refusing to emit -- the hreflang cluster names '
+        + relPath + ', which does not exist on disk\n');
+      process.exit(1);
+    }
+    const lang = langOf(relPath);
+    if (!lang) {
+      process.stderr.write('sitemap: refusing to emit -- ' + relPath
+        + ' declares no <html lang>, so its hreflang would have to be invented\n');
+      process.exit(1);
+    }
+    if (seen.has(lang)) {
+      process.stderr.write('sitemap: refusing to emit -- ' + relPath + ' and ' + seen.get(lang)
+        + ' both declare lang="' + lang + '"; an hreflang cluster with two members in one'
+        + ' language is ignored whole by a crawler\n');
+      process.exit(1);
+    }
+    seen.set(lang, relPath);
+    out.push({ relPath, lang });
+  }
+  return out;
+}
+
 /** Last commit date (YYYY-MM-DD) that touched a path, straight from git. */
 function gitDate(relPath) {
   const target = relPath === '' ? 'index.html' : relPath;
@@ -145,6 +243,7 @@ function urlOf(relPath) {
 
 function main() {
   const checkOnly = process.argv.includes('--check');
+  const alternates = clusterAlternates();
   const missing = [];
   const entries = [];
 
@@ -186,13 +285,18 @@ function main() {
   lines.push('  Every <lastmod> below is the last commit date of that file in git, not a');
   lines.push('  guessed date. Paths are curated: the specification, the public pages, the');
   lines.push('  evidence (benchmark + case studies), the demos, the guides and the');
-  lines.push('  reference docs. Translations under i18n/ are deliberately not indexed');
-  lines.push('  while they remain partial.');
+  lines.push('  reference docs, and the nine published translations of the normative');
+  lines.push('  text. Those nine are complete since 2.5.2 (503 of 503 units, 107 of 107');
+  lines.push('  sections, measured by their own producer) and they form a reciprocal');
+  lines.push('  hreflang cluster with the English, which is the x-default. The SECONDARY');
+  lines.push('  translated documents under i18n/<loc>/docs/ stay out: owner decision');
+  lines.push('  D-04 froze them as they are.');
   lines.push('');
   lines.push('  Regenerate by running that script with node. Its header documents the');
   lines.push('  check mode, which validates without writing.');
   lines.push('-->');
-  lines.push('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">');
+  lines.push('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"');
+  lines.push('        xmlns:xhtml="http://www.w3.org/1999/xhtml">');
 
   let lastGroup = null;
   for (const e of entries) {
@@ -203,6 +307,12 @@ function main() {
     const [, , changefreq, priority] = PAGES.find((p) => p[1] === e.relPath);
     lines.push('  <url>');
     lines.push(`    <loc>${urlOf(e.relPath)}</loc>`);
+    if (alternates.some((a) => a.relPath === e.relPath)) {
+      for (const a of alternates) {
+        lines.push(`    <xhtml:link rel="alternate" hreflang="${a.lang}" href="${urlOf(a.relPath)}"/>`);
+      }
+      lines.push(`    <xhtml:link rel="alternate" hreflang="x-default" href="${urlOf(X_DEFAULT)}"/>`);
+    }
     if (e.lastmod) lines.push(`    <lastmod>${e.lastmod}</lastmod>`);
     lines.push(`    <changefreq>${changefreq}</changefreq>`);
     lines.push(`    <priority>${priority}</priority>`);
@@ -241,7 +351,8 @@ function main() {
   if (checkOnly) {
     process.stdout.write(
       `sitemap check OK: ${entries.length} urls, ${withDate} with lastmod, ` +
-        `${entries.length - withDate} without git date, 0 missing, 0 duplicate\n`,
+        `${entries.length - withDate} without git date, 0 missing, 0 duplicate, ` +
+        `${alternates.length} in the hreflang cluster (${alternates.map((a) => a.lang).join(' ')})\n`,
     );
     return;
   }

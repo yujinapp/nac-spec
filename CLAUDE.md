@@ -300,9 +300,26 @@ lo que parezca urgente en la conversación. Dos reglas que ya costaron tiempo:
 * Lo que aparece de paso —un secreto en el código, un camino muerto, una regla duplicada,
   una consulta sin índice— **se registra con su evidencia**, no se arregla en el momento.
 
-## 6. El método: Urazuke -- **reactivado por decisión del 2026-11-11, interruptor todavía apagado**
+## 6. El método: Urazuke -- **aparcado por decisión del 2026-11-27: sin tareas y con el interruptor apagado**
 
-**Decisión del dueño, 2026-11-11** (*"Justamente me interesa prender la escalera urazuke.
+**Decisión del dueño, 2026-11-27** (*"por ahora cierra todos los pendings de urazuke. Mas
+que cerrarlos, borrales."*, `docs/DECISIONS.md` **D-29**): los **25 peldaños abiertos** de
+`WFL-001` (`PND-004` a `PND-028`) **se borraron del registro** --- borrados, no cerrados:
+ninguno se recorrió, y un cierre habría afirmado que sí. La instancia `WFL-001` quedó
+`closed`. El registro pasó de **44 items abiertos a 20**, medido con `yujin.pending.list`
+antes y después. El texto de los 25 vive en
+`docs/ARCHIVO_URAZUKE_WFL-001_2026-11-27.json` --- **rastreado y no publicado**, que
+es la combinación que hace falta: bajo `docs/internal/` habría quedado fuera de git, y
+desde D-24 un archivo bajo `docs/` está versionado y retenido a la vez. Es su único
+respaldo: el registro de Forge no versiona. **No se tocaron** los tres peldaños ya cerrados como
+entregados (`PND-002` N0, `PND-003` N1, `PND-073` D-02): registran trabajo que existe y
+que este archivo cita.
+
+**El método no quedó derogado: quedó sin tareas.** D-08 sigue en pie y el *"por ahora"* de
+D-29 es el mismo de D-06. Si el dueño prende el interruptor, los peldaños se instancian de
+nuevo con `yujin.workflow.start`; lo que no vuelve solo es el texto de los 25.
+
+**La decisión que lo había reactivado, 2026-11-11** (*"Justamente me interesa prender la escalera urazuke.
 Es el mayor jugo que le puede servir a alignerr para entrenar sus modelos para hacer
 software."*, `docs/DECISIONS.md` **D-08**): la escalera **vuelve a estar vigente**, y el
 motivo es externo al proyecto --- el recorrido mismo, con su veredicto de máquina por
@@ -332,10 +349,10 @@ propio registro (`sin_recibos_porque`), transcribiendo los comandos y sus result
 que el dueño los pueda correr tal cual --- y cada cierre así queda **contado como
 excepción** en `pending stats`. Eso es la medida de la suspensión y conviene que se vea.
 
-**Lo que NO cambió:** las tareas `[WFL-001]` siguen abiertas en el registro (PND-004 a
-PND-028), el trabajo sigue saliendo del registro y no de la impresión (sección 5), y el
-contrato de convivencia (sección 0) rige entero. Lo que se apagó es la escalera y sus
-recibos.
+**Lo que NO cambió:** el trabajo sigue saliendo del registro y no de la impresión
+(sección 5), y el contrato de convivencia (sección 0) rige entero. Lo que se apagó es la
+escalera y sus recibos; lo que D-29 borró son sus tareas. (Hasta el 2026-11-27 esta línea
+decía que las `[WFL-001]` seguían abiertas en el registro --- hoy no hay ninguna.)
 
 Cómo era, para cuando se vuelva a encender: el proyecto corría la escalera Urazuke para un
 sistema heredado (`WFL-001`), las tareas eran pendientes `[WFL-001]` que se cerraban **en

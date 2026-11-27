@@ -1727,6 +1727,71 @@ lleva ninguna de las garantías de la sección 12.
 
 ---
 
+## D-29 -- La escalera Urazuke queda aparcada, y sus peldaños se borran del registro
+
+**Traída al dueño:** no hizo falta traerla. La pidió él, el **2026-11-27**, al
+final de la tanda que dejó la cadena entera en verde y la 2.8.0 desplegada.
+
+**Decisión del dueño, 2026-11-27, textual:**
+
+> por ahora cierra todos los pendings de urazuke. Mas que cerrarlos, borrales.
+
+**Qué eligió:** que los **25 peldaños abiertos** de `WFL-001` (`PND-004` a
+`PND-028`) **dejen de existir** en el registro de pendientes, no que se cierren
+como entregados. La distinción importa y es suya: un cierre afirma que el
+peldaño se recorrió, y ninguno de los 25 se recorrió --- estaban inertes desde el
+2026-11-07, cuando apagó el interruptor del método (D-06), y la reactivación que
+decidió el 2026-11-11 (D-08) nunca llegó a prenderlo, así que ni
+`yujin.urazuke.*` ni `yujin.evidence.run` contestaban. Veinticinco items que no
+se podían trabajar eran **el 57% del registro** (25 de 44) y escondían los 20 que
+sí son trabajo.
+
+**Consecuencia (lo que la decisión obligó a hacer, el mismo día):**
+
+* Los 25 se **borraron** del registro: 44 items abiertos pasaron a 20, medido con
+  `yujin.pending.list` antes y después. El contador de ids (`next_id`) **no se
+  tocó**, así que ningún número se reusa y una cita vieja de `PND-017` nunca va a
+  resolver a otra cosa.
+* Antes de borrar, el texto completo de los 25 --- con las cuatro notas de
+  historia que tenía `PND-004`, la única que había sido trabajada --- quedó
+  archivado en `docs/ARCHIVO_URAZUKE_WFL-001_2026-11-27.json`. Va **rastreado en
+  git y no publicado**, y la combinación es deliberada: nació bajo
+  `docs/internal/`, que es donde `CLAUDE.md` manda a escribir un documento
+  interno, y ahí habría quedado **fuera de git** (está en `.gitignore` desde el
+  commit `569a57d`) --- o sea, el único respaldo de ese texto habría vivido en un
+  solo disco. Desde D-24, `docs/` **niega por omisión**, así que un archivo ahí
+  queda versionado y afuera del sitio al mismo tiempo. Medido:
+  `node scripts/check-docs-publication.mjs` lo cuenta entre los **122 retenidos**,
+  no entre los 137 que suben. Ese archivo es **el único respaldo** de ese texto:
+  el registro de Forge no versiona.
+* La instancia `WFL-001` ("nac-spec-tooling -- normalización", `urazuke-legacy`,
+  abierta el 2026-10-24) pasó a **`closed`**. Un flujo abierto sin ninguna tarea
+  es un estado que el propio Forge no produce.
+* **Los tres peldaños ya cerrados no se tocaron**, y eso fue decisión del agente
+  bajo la delegación: `PND-002` (N0, elegibilidad), `PND-003` (N1, el contrato de
+  convivencia) y `PND-073` (D-02, la ruta de montaje) registran trabajo que **sí
+  se entregó** y que `CLAUDE.md`, `docs/EVIDENCE_N0.md` y este archivo citan.
+  Borrarlos habría borrado la historia de algo que existe.
+
+**Qué NO resolvió (abierto):**
+
+* **El método no quedó derogado, quedó sin tareas.** El interruptor de *Ajustes >
+  Urazuke* sigue apagado y D-08 --- que declaró la escalera vigente porque el
+  recorrido con veredicto de máquina es lo que un entrenador de modelos puede
+  usar --- **no fue revocada**: el *"por ahora"* de esta frase es el mismo que el
+  de D-06. Si el dueño vuelve a prenderla, los peldaños se instancian de nuevo
+  con `yujin.workflow.start`; lo que no vuelve es el texto de estos 25, que vive
+  en el archivo de respaldo.
+* **La salida escrita sigue siendo el único camino para cerrar con `shipped`.**
+  Sin recibos de `yujin.evidence.run`, un cierre necesita
+  `sin_recibos_porque` y queda **contado como excepción** en `pending stats`.
+  Esta decisión no cambia eso: borrar los peldaños no prende los recibos.
+* `PND-089` y `PND-107` **nombran** Urazuke y **no** se borraron: el primero es un
+  enlace roto del sitio de Forge, el segundo es el acuerdo de Alignerr y su
+  cesión de IP. Ninguno es un peldaño.
+
+---
+
 ---
 
 *Producido en la estación N2 de la escalera Urazuke. Una entrada de este archivo

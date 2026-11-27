@@ -1,0 +1,500 @@
+{
+  "archived_at": "2026-11-27T17:26:09.227Z",
+  "reason": "Decision del dueno 2026-11-27 (D-29): la escalera Urazuke queda aparcada. Los 25 peldanos abiertos se borran del registro de pendientes de Forge. Este archivo es el unico respaldo de su texto.",
+  "owner_phrase": "por ahora cierra todos los pendings de urazuke. Mas que cerrarlos, borrales.",
+  "deleted_count": 25,
+  "deleted": [
+    {
+      "id": "PND-004",
+      "title": "[WFL-001] N2 La lectura del sistema: el mapa recuperado y las discrepancias",
+      "category": "autopilot",
+      "priority": 22,
+      "created_at": 1792855592528,
+      "updated_at": 1795795511216,
+      "body": "Relevamiento, proyecto y arbol desde el codigo con marcas de fuente; la lista de discrepancias. Prompt y verificacion: yujin.urazuke.step {station: 2}.",
+      "workflow": {
+        "code": "WFL-001",
+        "kind": "urazuke-legacy",
+        "stage_id": "u-normalizacion",
+        "order": 2,
+        "urazuke": {
+          "station": 2
+        }
+      },
+      "history": [
+        {
+          "at": 1793360992784,
+          "note": "N2 LEIDO Y ESCRITO. Commit 559e821 (main, empujado 2026-10-30), CI 41050654557 success. Evaluacion mecanica del peldano: VERDE (los cuatro artefactos). NO se cierra: la verificacion del dueno pide 'decidiste cada discrepancia?' y las ocho estan sin decidir.\n\nLEIDO: las cuatro ramas ademas de main (tres estan 0 commits adelante = marcas de historia; docs/audit-refresh-2026-06-28 esta 1 adelante y 80 atras, obsoleta -> PND-070); el export publico completo de js/nac.js (143 claves), su bloque de instalacion y su constante de version; las tres capas de encima (extensions 39 adjuntos + dt_*, mcp-interop 4 + parches, chat-client con su despachador de 8+9 tipos); tester-report.js; el indice del SPEC y sus secciones 1 a 4; la portada (16 secciones, 9 tarjetas de demo, la seccion de limites); i18n.js; .htaccess; api/ (20 roles, 48 atributos, 89 eventos); deploy.yml entero (22 pasos, rsync --delete-after); runtime/package.json; el inventario de scripts y de e2e. NO leido linea por linea y DECLARADO como punto ciego en el mapa: los cuerpos de click/fill/select y el matcher de eventos, js/example.js (7746 lineas), las 13 php salvo donde una pregunta lo exigio, conduit/ benchmark/ migration/ ads-demo/, las 236 copias localizadas. Huecos que no se cierran leyendo: no hay base, no hay logs del host, el intermediario de chat esta fuera del alcance.\n\nARTEFACTOS: SEMANTIC_TREE (7 dominios, 9 actores, 11 procesos con disparador/pasos/resultado/excepciones, 12 entidades, pantallas, 6 integraciones, trabajos programados NINGUNO -- deploy.yml no tiene schedule, cada nodo con su fuente); STATUS (cada numero con su comando y fecha + lo rojo de hoy); DISCREPANCIES (ocho, evidencia de las dos puntas, opciones y recomendacion, sin resolver); INITIAL_SURVEY a v2 en la forma del metodo.\n\nMEDIDO HOY: runtime 386 PASS / 0 FAIL en 14 suites; check:release verde; paquete 2.5.2 identico al arbol de su version (22/22) con 31/31 casos en rojo; nueve traducciones 283/283 unidades y 83/83 secciones; 1036 archivos versionados (914 el 24); 308 html, 236 localizados; 260 paginas cargan el runtime por ruta absoluta; 46 de 80 label_i18n de los demos con dos idiomas donde el SPEC exige diez; cinco suites fuera de npm test; run-all-demos.mjs (que PROJECT.md nombra) no existe; seis documentos citados como obligatorios no existen.\n\nREGLA 14: el primer medidor de idiomas devolvio 0 de 80 -- falso, el escape se rompio al escribir el script por heredoc. Se retiro, se reescribio y se volvio a medir: 34 de 80 con los diez, histograma limpio. El numero publicado es el segundo.\n\nREGLA 9: tres hallazgos de una sola punta no se arreglaron de paso -> PND-069 (tipografias de Google en la portada, integracion ausente del inventario y sin candado), PND-070 (rama muerta), PND-071 (el tester publica contra el sandbox y los nombres de las constantes estan invertidos).\n\nDECISION PROPIA DECLARADA: no se reescribio PROJECT.md. El paso pide ahi un mapa de 300 lineas y el repositorio tiene un manual de normas de 361, revisado por ultima vez el 2026-05-25. Reescribirlo es lo que la regla 7 prohibe: el mapa se escribio al lado y el conflicto se elevo como D-01. La puerta de entrada ya la cubre CLAUDE.md, que ahora nombra los tres documentos nuevos como lectura minima (regla 4).\n\nPUBLICACION: los tres nuevos se excluyen del sitio (discrepancias nombra cada punto flojo con evidencia; estado nombra los hallazgos de seguridad por id). Verificado desde afuera tras el deploy: los tres 404, CLAUDE.md y el contrato 404, INITIAL_SURVEY 200 (sin cambio de exposicion, PND-068), index.html 200.\n\nFALTA PARA CERRAR: la decision del dueno sobre las ocho. Se le traen de a una (su decision del 2026-10-30); la primera llevada es D-01.",
+          "kind": "progress"
+        },
+        {
+          "at": 1793361751261,
+          "note": "N2 fase [2/2], 2026-10-30: primera discrepancia DECIDIDA por el dueno.\n\nD-01 (el rol de PROJECT.md) -- decision textual: \"Se queda como esta\" = opcion 2.\nPROJECT.md sigue siendo el manual de normas; el mapa es docs/SEMANTIC_TREE.md y\nno hay otro; la puerta de entrada de cada sesion es CLAUDE.md.\n\nLo que quedo escrito (commit ab27a8d):\n* docs/DECISIONS.md -- NUEVO. El registro de decisiones del dueno con su frase\n  textual y la fecha, separando consecuencia (lo que obliga) de abierto (lo que\n  no resolvio). Una entrada no se edita despues de escrita.\n* Regla confirmada AL LADO DEL NODO: SEMANTIC_TREE.md seccion 0 + CLAUDE.md\n  seccion 4. Un pedido futuro de mudar el mapa a PROJECT.md contradice una\n  decision del dueno y se le trae antes de ejecutarlo.\n* DISCREPANCIES.md: D-01 pasa a DECIDIDA, encabezado declara 1 de 8.\n* STATUS.md: N2 con 1 de 8 decididas, pendientes abiertos re-medidos: 45.\n* deploy.yml: DECISIONS.md entra a la lista de exclusion del despliegue en el\n  MISMO commit (simetria productor/consumidor), y queda escrito que esa lista se\n  mantiene a mano y nada la verifica.\n\nPROJECT.md NO se toco (regla 3). Lo viejo que arrastra quedo en PND-072.\n\nSegunda iteracion (commit 6acfcda): al re-medir D-02 para traerla, el numero que\nla entrada declaraba esta manana (260 paginas) NO se reprodujo. Se retiro y se\nreemplazo por la medicion de hoy con su comando: 273 paginas con ruta absoluta\n(235 i18n/, 21 docs/, 11 guides/, 6 raiz), las 14 paginas de entrada escritas a\nmano con ruta relativa, y UN SOLO productor de la ruta absoluta\n(scripts/build-spec-html.mjs 344-345). Eso cambia la forma del problema: no son\n273 decisiones, es un generador.\n\nVerificado: check:release en verde completo antes de cada push; cadena verde en\nla nube (run 41052008148, success); y desde afuera los SEIS documentos internos\nresponden 404 (DECISIONS, DISCREPANCIES, SEMANTIC_TREE, STATUS, CLAUDE,\nWORKING_AGREEMENT) mientras el sitio y el runtime responden 200.\n\nFALTA para cerrar PND-004: las siete discrepancias restantes (D-02 ya traida y\nen espera, D-03..D-08 sin traer). Ninguna se toca sin la palabra del dueno.",
+          "kind": "progress"
+        },
+        {
+          "at": 1793364473338,
+          "note": "Chequeo de estado al retomar la sesion (2026-10-30, medido, no leido). Arbol: nada sin commitear salvo la hoja de decision de D-02, que se deja a proposito fuera del repositorio (nombra puntos flojos y la lista de exclusion del deploy se mantiene a mano). main == origin/main (0 adelante, 0 atras). Las tres corridas de la cadena de los tres commits de N2 cerraron success: 41050654557 (559e821, el mapa + estado + 8 discrepancias), 41052008148 (ab27a8d, D-01 decidida), 41052366164 (6acfcda, D-02 con la medicion corregida). Peldano N2: VERDE mecanico (los cuatro artefactos presentes). Lo que falta para cerrarlo es la segunda pregunta de verificacion del dueno: de las 8 discrepancias, 1 decidida (D-01), 1 sobre la mesa esperando su palabra (D-02, hoja reabierta en el pizarron), 6 sin traer. No se avanzo a N3 ni se toco codigo: la decision es del dueno (regla 10).",
+          "kind": "progress"
+        },
+        {
+          "at": 1795795511216,
+          "note": "MEDIDO EL 2026-11-27 al consolidar el registro (PND-144). Este item sigue abierto por UNA sola cosa, no por ocho.\n\nSu verificacion de cierre pide 'decidiste cada discrepancia?' sobre las ocho de la lectura del sistema. Estado medido hoy en docs/DISCREPANCIES.md, no leido del texto de este item:\n  D-01 DECIDIDA (2026-10-30, el rol de PROJECT.md)\n  D-02 DECIDIDA (2026-10-30, el sitio solo bajo /nac-spec/)\n  D-03 CERRADA HOY por medicion -- las cinco etapas estan dentro del test de runtime/package.json y la cadena lo corre entero (38 suites en disco, 38 en el comando, cero huerfanos)\n  D-04 CERRADA HOY bajo delegacion -- el alcance de la regla del 100% queda escrito (texto normativo + guias) y el candado que la recomendacion pedia ya existia en la cadena (check-tree-links.mjs, 333 paginas y 1790 referencias, todas resuelven)\n  D-05 CERRADA HOY por medicion -- la pagina ya no rompe al cargar: D-28 declaro textbox como alias de field y el runtime lo resuelve antes de la validacion estricta (verificado reproduciendo el manifiesto de la pagina sobre el 2.8.0 en el arnes sin navegador: register() devuelve true)\n  D-06 ABIERTA -- los diez idiomas por etiqueta en los demos de referencia\n  D-07 CERRADA HOY bajo delegacion -- PROJECT.md 3.1 escribe el reparto medido de las tres capas y scripts/run-all-demos.mjs existe (13 de 13 verdes en 41 segundos)\n  D-08 CERRADA el 2026-11-27 (los cinco documentos citados y ausentes)\n\nO sea: 7 de 8. Lo unico que falta para cerrar PND-004 es D-06, que es un bloque de trabajo de traduccion sobre paginas publicadas (46 etiquetas label_i18n con dos idiomas donde SPEC 4.3 pide diez, mas su candado) y que la discrepancia misma recomienda que entre como bloque propio y no 'de paso'. Esta ofrecido al dueno en la grilla de PND-144.\n\nNo se avanzo a N3 ni se toco nada de la escalera: Urazuke sigue apagado en esta Forge (sondeado hoy: 'Urazuke is disabled for this Forge').",
+          "kind": "progress"
+        }
+      ]
+    },
+    {
+      "id": "PND-005",
+      "title": "[WFL-001] N3 La auditoria como inventario de la deuda",
+      "category": "autopilot",
+      "priority": 23,
+      "created_at": 1792855592535,
+      "updated_at": 1792855592535,
+      "body": "Toda la deuda, con su marca: bloquea, se paga al tocar, puede esperar. Prompt y verificacion: yujin.urazuke.step {station: 3}.",
+      "workflow": {
+        "code": "WFL-001",
+        "kind": "urazuke-legacy",
+        "stage_id": "u-normalizacion",
+        "order": 3,
+        "urazuke": {
+          "station": 3
+        }
+      }
+    },
+    {
+      "id": "PND-006",
+      "title": "[WFL-001] N4 El cinturon de seguridad",
+      "category": "autopilot",
+      "priority": 24,
+      "created_at": 1792855592539,
+      "updated_at": 1792855592539,
+      "body": "Tests de caracterizacion con su rojo por mutacion, la cadena y los entornos. Compuerta dura. Prompt y verificacion: yujin.urazuke.step {station: 4}.",
+      "workflow": {
+        "code": "WFL-001",
+        "kind": "urazuke-legacy",
+        "stage_id": "u-normalizacion",
+        "order": 4,
+        "urazuke": {
+          "station": 4
+        }
+      }
+    },
+    {
+      "id": "PND-007",
+      "title": "[WFL-001] N5 Candados y mapa productor-consumidor desde el codigo",
+      "category": "autopilot",
+      "priority": 25,
+      "created_at": 1792855592545,
+      "updated_at": 1792855592545,
+      "body": "Las acciones con consecuencia y las estructuras compartidas, leidas del sistema. Prompt y verificacion: yujin.urazuke.step {station: 5}.",
+      "workflow": {
+        "code": "WFL-001",
+        "kind": "urazuke-legacy",
+        "stage_id": "u-normalizacion",
+        "order": 5,
+        "urazuke": {
+          "station": 5
+        }
+      }
+    },
+    {
+      "id": "PND-008",
+      "title": "[WFL-001] N6 Dimensionar con numeros reales",
+      "category": "autopilot",
+      "priority": 26,
+      "created_at": 1792855592550,
+      "updated_at": 1792855592550,
+      "body": "La volumetria medida en la base real, y la persistencia contrastada con su envoltura. Prompt y verificacion: yujin.urazuke.step {station: 6}.",
+      "workflow": {
+        "code": "WFL-001",
+        "kind": "urazuke-legacy",
+        "stage_id": "u-normalizacion",
+        "order": 6,
+        "urazuke": {
+          "station": 6
+        }
+      }
+    },
+    {
+      "id": "PND-009",
+      "title": "[WFL-001] N7 El backlog de normalizacion, emparejado con el pedido del cliente",
+      "category": "autopilot",
+      "priority": 27,
+      "created_at": 1792855592554,
+      "updated_at": 1792855592554,
+      "body": "La deuda que bloquea y el pedido del cliente, en un solo plan ordenado. Prompt y verificacion: yujin.urazuke.step {station: 7}.",
+      "workflow": {
+        "code": "WFL-001",
+        "kind": "urazuke-legacy",
+        "stage_id": "u-normalizacion",
+        "order": 7,
+        "urazuke": {
+          "station": 7
+        }
+      }
+    },
+    {
+      "id": "PND-010",
+      "title": "[WFL-001] 05 El plan son los pendientes",
+      "category": "autopilot",
+      "priority": 28,
+      "created_at": 1792855592559,
+      "updated_at": 1792855592559,
+      "body": "Cada pendiente lleva su especificacion completa: criterios de aceptacion y como se verifica. Prompt y verificacion: yujin.urazuke.step {num: 5}.",
+      "workflow": {
+        "code": "WFL-001",
+        "kind": "urazuke-legacy",
+        "stage_id": "u-bucle",
+        "order": 8,
+        "urazuke": {
+          "step": 5
+        }
+      }
+    },
+    {
+      "id": "PND-011",
+      "title": "[WFL-001] 06 Las decisiones se escriben junto al codigo",
+      "category": "autopilot",
+      "priority": 29,
+      "created_at": 1792855592563,
+      "updated_at": 1792855592563,
+      "body": "Cada decision con dueno, fecha, la frase textual de origen y donde se aplica. Prompt y verificacion: yujin.urazuke.step {num: 6}.",
+      "workflow": {
+        "code": "WFL-001",
+        "kind": "urazuke-legacy",
+        "stage_id": "u-bucle",
+        "order": 9,
+        "urazuke": {
+          "step": 6
+        }
+      }
+    },
+    {
+      "id": "PND-012",
+      "title": "[WFL-001] 07 Medir antes de construir, con un instrumento que tambien se verifica",
+      "category": "autopilot",
+      "priority": 30,
+      "created_at": 1792855592565,
+      "updated_at": 1792855592565,
+      "body": "Un numero que alimenta una decision se mide con un programa que tiene su propio test. Prompt y verificacion: yujin.urazuke.step {num: 7}.",
+      "workflow": {
+        "code": "WFL-001",
+        "kind": "urazuke-legacy",
+        "stage_id": "u-bucle",
+        "order": 10,
+        "urazuke": {
+          "step": 7
+        }
+      }
+    },
+    {
+      "id": "PND-013",
+      "title": "[WFL-001] 08 Tests como candados, probados en rojo",
+      "category": "autopilot",
+      "priority": 31,
+      "created_at": 1792855592569,
+      "updated_at": 1792855592569,
+      "body": "El rojo contra el codigo anterior como recibo, el verde, la regresion y la prueba de punta a punta. Prompt y verificacion: yujin.urazuke.step {num: 8}.",
+      "workflow": {
+        "code": "WFL-001",
+        "kind": "urazuke-legacy",
+        "stage_id": "u-bucle",
+        "order": 11,
+        "urazuke": {
+          "step": 8
+        }
+      }
+    },
+    {
+      "id": "PND-014",
+      "title": "[WFL-001] 09 Calidad del codigo verificada por maquina, con compuerta",
+      "category": "autopilot",
+      "priority": 32,
+      "created_at": 1792855592572,
+      "updated_at": 1792855592572,
+      "body": "Linter, formateador, limites de tamano y complejidad, duplicacion, codigo muerto, cobertura con trinquete. Prompt y verificacion: yujin.urazuke.step {num: 9}.",
+      "workflow": {
+        "code": "WFL-001",
+        "kind": "urazuke-legacy",
+        "stage_id": "u-bucle",
+        "order": 12,
+        "urazuke": {
+          "step": 9
+        }
+      }
+    },
+    {
+      "id": "PND-015",
+      "title": "[WFL-001] 10 Los casos de prueba manual se escriben con la funcionalidad y los ejecutan personas",
+      "category": "autopilot",
+      "priority": 33,
+      "created_at": 1792855592575,
+      "updated_at": 1792855592575,
+      "body": "Cada pendiente deja su caso de prueba manual; cada fallo humano vuelve como pendiente. Prompt y verificacion: yujin.urazuke.step {num: 10}.",
+      "workflow": {
+        "code": "WFL-001",
+        "kind": "urazuke-legacy",
+        "stage_id": "u-bucle",
+        "order": 13,
+        "urazuke": {
+          "step": 10
+        }
+      }
+    },
+    {
+      "id": "PND-016",
+      "title": "[WFL-001] 11 Simetria entre productor y consumidor, y el registro de anti-patrones",
+      "category": "autopilot",
+      "priority": 34,
+      "created_at": 1792855592579,
+      "updated_at": 1792855592579,
+      "body": "Nadie cambia una estructura compartida sin tocar a todos sus consumidores; cada golpe queda escrito. Prompt y verificacion: yujin.urazuke.step {num: 11}.",
+      "workflow": {
+        "code": "WFL-001",
+        "kind": "urazuke-legacy",
+        "stage_id": "u-bucle",
+        "order": 14,
+        "urazuke": {
+          "step": 11
+        }
+      }
+    },
+    {
+      "id": "PND-017",
+      "title": "[WFL-001] 12 Verificacion honesta y reporte proporcional",
+      "category": "autopilot",
+      "priority": 35,
+      "created_at": 1792855592582,
+      "updated_at": 1792855592582,
+      "body": "Cada reporte separa lo verificado, lo creido y el punto ciego, y ocupa lo que la evidencia da. Prompt y verificacion: yujin.urazuke.step {num: 12}.",
+      "workflow": {
+        "code": "WFL-001",
+        "kind": "urazuke-legacy",
+        "stage_id": "u-bucle",
+        "order": 15,
+        "urazuke": {
+          "step": 12
+        }
+      }
+    },
+    {
+      "id": "PND-018",
+      "title": "[WFL-001] 13 La auditoria periodica como insumo del plan",
+      "category": "autopilot",
+      "priority": 36,
+      "created_at": 1792855592585,
+      "updated_at": 1792855592585,
+      "body": "Otra sesion, idealmente otro modelo, revisa todo y sus hallazgos entran al plan como pendientes. Prompt y verificacion: yujin.urazuke.step {num: 13}.",
+      "workflow": {
+        "code": "WFL-001",
+        "kind": "urazuke-legacy",
+        "stage_id": "u-salida",
+        "order": 16,
+        "urazuke": {
+          "step": 13
+        }
+      }
+    },
+    {
+      "id": "PND-019",
+      "title": "[WFL-001] 14 Fail-closed, candados y cero dano silencioso",
+      "category": "autopilot",
+      "priority": 37,
+      "created_at": 1792855592589,
+      "updated_at": 1792855592589,
+      "body": "Cada accion con consecuencia real tiene su candado; ante la duda, el sistema se detiene. Prompt y verificacion: yujin.urazuke.step {num: 14}.",
+      "workflow": {
+        "code": "WFL-001",
+        "kind": "urazuke-legacy",
+        "stage_id": "u-salida",
+        "order": 17,
+        "urazuke": {
+          "step": 14
+        }
+      }
+    },
+    {
+      "id": "PND-020",
+      "title": "[WFL-001] 15 Integracion continua, entornos, secretos y despliegue como parte del producto",
+      "category": "autopilot",
+      "priority": 38,
+      "created_at": 1792855592595,
+      "updated_at": 1792855592595,
+      "body": "Despliegue repetible, configuracion afuera del codigo, secretos en su lugar y vuelta atras probada. Prompt y verificacion: yujin.urazuke.step {num: 15}.",
+      "workflow": {
+        "code": "WFL-001",
+        "kind": "urazuke-legacy",
+        "stage_id": "u-salida",
+        "order": 18,
+        "urazuke": {
+          "step": 15
+        }
+      }
+    },
+    {
+      "id": "PND-021",
+      "title": "[WFL-001] 16 Observabilidad y trazabilidad totales, con nivel configurable",
+      "category": "autopilot",
+      "priority": 39,
+      "created_at": 1792855592600,
+      "updated_at": 1792855592600,
+      "body": "Cada accion deja un registro estructurado con su identificador; el nivel se configura sin tocar codigo. Prompt y verificacion: yujin.urazuke.step {num: 16}.",
+      "workflow": {
+        "code": "WFL-001",
+        "kind": "urazuke-legacy",
+        "stage_id": "u-salida",
+        "order": 19,
+        "urazuke": {
+          "step": 16
+        }
+      }
+    },
+    {
+      "id": "PND-022",
+      "title": "[WFL-001] 17 Optimizacion de la capa de persistencia, medida antes y despues",
+      "category": "autopilot",
+      "priority": 40,
+      "created_at": 1792855592605,
+      "updated_at": 1792855592605,
+      "body": "Indices, fin de los bucles N+1, presupuestos de consultas por camino; todo con numero antes y despues. Prompt y verificacion: yujin.urazuke.step {num: 17}.",
+      "workflow": {
+        "code": "WFL-001",
+        "kind": "urazuke-legacy",
+        "stage_id": "u-salida",
+        "order": 20,
+        "urazuke": {
+          "step": 17
+        }
+      }
+    },
+    {
+      "id": "PND-023",
+      "title": "[WFL-001] 18 Escaneo y solucion de vulnerabilidades, en la cadena y con calendario",
+      "category": "autopilot",
+      "priority": 41,
+      "created_at": 1792855592608,
+      "updated_at": 1792855592608,
+      "body": "Dependencias, secretos, codigo e infraestructura escaneados en cada push y con fecha de repaso. Prompt y verificacion: yujin.urazuke.step {num: 18}.",
+      "workflow": {
+        "code": "WFL-001",
+        "kind": "urazuke-legacy",
+        "stage_id": "u-salida",
+        "order": 21,
+        "urazuke": {
+          "step": 18
+        }
+      }
+    },
+    {
+      "id": "PND-024",
+      "title": "[WFL-001] 19 Pruebas de rendimiento en volumen y punto de ruptura",
+      "category": "autopilot",
+      "priority": 42,
+      "created_at": 1792855592611,
+      "updated_at": 1792855592611,
+      "body": "Cargar al volumen esperado y al por diez, y encontrar que se rompe primero. Prompt y verificacion: yujin.urazuke.step {num: 19}.",
+      "workflow": {
+        "code": "WFL-001",
+        "kind": "urazuke-legacy",
+        "stage_id": "u-salida",
+        "order": 22,
+        "urazuke": {
+          "step": 19
+        }
+      }
+    },
+    {
+      "id": "PND-025",
+      "title": "[WFL-001] 20 Documentacion viva y manuales que una persona puede seguir sin IA",
+      "category": "autopilot",
+      "priority": 43,
+      "created_at": 1792855592614,
+      "updated_at": 1792855592614,
+      "body": "Manual de usuario, de mantenimiento y de infraestructura y recuperacion; el registro de cambios al dia. Prompt y verificacion: yujin.urazuke.step {num: 20}.",
+      "workflow": {
+        "code": "WFL-001",
+        "kind": "urazuke-legacy",
+        "stage_id": "u-salida",
+        "order": 23,
+        "urazuke": {
+          "step": 20
+        }
+      }
+    },
+    {
+      "id": "PND-026",
+      "title": "[WFL-001] 21 Monitoreo de recursos, funciones y consultas fuera de rango, con reporte ciclico",
+      "category": "autopilot",
+      "priority": 44,
+      "created_at": 1792855592619,
+      "updated_at": 1792855592619,
+      "body": "Umbrales por recurso y por funcion, alertas, y un reporte que llega solo cada ciclo. Prompt y verificacion: yujin.urazuke.step {num: 21}.",
+      "workflow": {
+        "code": "WFL-001",
+        "kind": "urazuke-legacy",
+        "stage_id": "u-operacion",
+        "order": 24,
+        "urazuke": {
+          "step": 21
+        }
+      }
+    },
+    {
+      "id": "PND-027",
+      "title": "[WFL-001] 22 Monitoreo de errores y reporte ciclico: ningun error sin pendiente",
+      "category": "autopilot",
+      "priority": 45,
+      "created_at": 1792855592624,
+      "updated_at": 1792855592624,
+      "body": "Captura centralizada de errores, alerta cuando importa, y cada error nuevo con su pendiente. Prompt y verificacion: yujin.urazuke.step {num: 22}.",
+      "workflow": {
+        "code": "WFL-001",
+        "kind": "urazuke-legacy",
+        "stage_id": "u-operacion",
+        "order": 25,
+        "urazuke": {
+          "step": 22
+        }
+      }
+    },
+    {
+      "id": "PND-028",
+      "title": "[WFL-001] 23 El agente adentro del sistema, y la retrospectiva con numero",
+      "category": "autopilot",
+      "priority": 46,
+      "created_at": 1792855592627,
+      "updated_at": 1792855592627,
+      "body": "Un agente residente con alcance escrito, y una retrospectiva que termina en una propuesta al metodo. Prompt y verificacion: yujin.urazuke.step {num: 23}.",
+      "workflow": {
+        "code": "WFL-001",
+        "kind": "urazuke-legacy",
+        "stage_id": "u-operacion",
+        "order": 26,
+        "urazuke": {
+          "step": 23
+        }
+      }
+    }
+  ],
+  "kept_closed": [
+    {
+      "id": "PND-002",
+      "title": "[WFL-001] N0 Elegibilidad de un sistema existente: los prerrequisitos que un modelo puede verificar haciendo",
+      "closed_at": 1793191348674,
+      "closed_reason": "shipped"
+    },
+    {
+      "id": "PND-003",
+      "title": "[WFL-001] N1 El contrato de convivencia para un legado",
+      "closed_at": 1793359805652,
+      "closed_reason": "shipped"
+    },
+    {
+      "id": "PND-073",
+      "title": "[WFL-001] D-02 decidida (A): se escribe que el sistema se sirve bajo /nac-spec/ y se le pone candado",
+      "closed_at": 1793366608947,
+      "closed_reason": "shipped"
+    }
+  ]
+}

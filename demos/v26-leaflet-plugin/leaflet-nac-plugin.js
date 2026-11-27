@@ -128,7 +128,11 @@
             existing.className = 'marker-row';
             existing.setAttribute('data-marker-row', city.slug);
             existing.setAttribute('data-nac-id', 'map.marker.' + city.slug);
-            existing.setAttribute('data-nac-role', 'list_item');
+            /* `row` is the canonical role for one row of a collection
+               (SPEC.md section 1). This line used to say 'list_item', a
+               word no registry declares and which the role grammar
+               forbids outright -- it carries an underscore. PND-142. */
+            existing.setAttribute('data-nac-role', 'row');
             existing.setAttribute('data-nac-label', city.label);
             rowsContainer.appendChild(existing);
           }

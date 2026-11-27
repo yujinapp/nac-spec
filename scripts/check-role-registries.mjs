@@ -295,9 +295,146 @@ if (!problems.some((p) => p.what.includes('alias'))) {
   ok('the alias table agrees in all three places', Object.keys(specAliases).length + ' aliases');
 }
 
+/* ---- 7. the roles a script PLANTS at run time -------------------
+   THE SEVENTH REGISTRY (2026-11-27, PND-142), and the measurement
+   that found it. The demo plugin for Leaflet -- the only receipt
+   this project has against a third-party library, so the example
+   an adopter copies -- wrote `data-nac-role="list_item"` from
+   renderRows(). That word is in NO registry: it is not in the
+   section 1 table, not one of the 1.5 aliases, and it does not
+   even have the SHAPE of a role (the vocabulary is
+   /^[a-z][a-z0-9-]*\$/ and it carries an underscore). The static
+   lint could not see it and neither could the six checks above:
+   the lint reads MARKUP and the six read registries, while this
+   role only exists once a browser has run the script. The
+   canonical word for a row is `row`.
+
+   So this check reads the one thing all of the above skip: the
+   string literals a script hands to setAttribute. It is
+   one-directional like the sixth -- every literal planted must be
+   a declared role or alias; the vocabulary owes nothing to this
+   scan. A role built from a variable is out of reach here ON
+   PURPOSE: that is the harness mode's job (PND-141), which mounts
+   the page and reads the live DOM. What this gate closes is the
+   cheap half, which is also the half that actually happened.      */
+const PLANT_ROOTS = ['js', 'demos', 'packages', 'e2e', 'scripts', 'runtime'];
+const PLANT_SKIP = new Set(['node_modules', '.git', '.tmp', 'evidence', 'i18n', '.forge', 'coverage']);
+const PLANT_EXT = /\.(js|mjs|cjs|php|html|ts|tsx|jsx)$/;
+
+function plantFiles(rel, acc) {
+  const abs = path.join(ROOT, rel);
+  let st;
+  try { st = fs.statSync(abs); } catch { return acc; }
+  if (st.isFile()) { if (PLANT_EXT.test(rel)) acc.push(rel); return acc; }
+  for (const e of fs.readdirSync(abs, { withFileTypes: true })) {
+    if (PLANT_SKIP.has(e.name)) continue;
+    plantFiles(path.posix.join(rel, e.name), acc);
+  }
+  return acc;
+}
+
+/* A NEGATIVE FIXTURE has to be able to plant an invalid role: that
+   is how the suites prove the runtime refuses one. Those files are
+   skipped, and the count is PRINTED rather than quietly dropped --
+   an exclusion nobody can see is how the six checks above lost
+   two words for four minor versions. */
+const PLANT_IS_TEST = (rel) => /(^|\/)(test|tests|__tests__)\//.test(rel)
+  || /(^|\/)test-[^/]*\.mjs$/.test(rel)
+  || /\.(test|spec)\.[a-z]+$/.test(rel);
+
+const plantAll = [];
+for (const r of PLANT_ROOTS) plantFiles(r, plantAll);
+for (const f of fs.readdirSync(ROOT, { withFileTypes: true })) {
+  if (f.isFile() && PLANT_EXT.test(f.name)) plantAll.push(f.name);
+}
+const plantScanned = plantAll.filter((r) => !PLANT_IS_TEST(r));
+const plantSkipped = plantAll.length - plantScanned.length;
+
+if (plantScanned.length === 0) {
+  /* The PND-134 lesson: a scan that read nothing must not report a
+     clean result. Zero files is the same output as a clean tree. */
+  fail('the run-time role scan read no files at all',
+    'none of ' + PLANT_ROOTS.join(' / ') + ' exists under ' + ROOT + ', so "no undeclared '
+    + 'role planted" would be a claim about a tree this gate never opened.');
+} else {
+  /* PLANT_LOCAL -- the vocabulary a PAGE is allowed to add on its
+     own. SPEC 1.4 gives a page NAC.register_role(), so a word that
+     is undeclared protocol-wide can still be correct in the tree
+     that declares it. Two forms count, and both have to be in the
+     same directory as the file doing the planting: a
+     register_role('<name>') call, and a nac3.roles.json -- the half
+     the static validator can read. */
+  const plantLocal = new Map();
+  const localFor = (rel) => {
+    const dir = rel.indexOf('/') < 0 ? '' : rel.slice(0, rel.lastIndexOf('/'));
+    if (plantLocal.has(dir)) return plantLocal.get(dir);
+    const words = new Set();
+    let entries = [];
+    try {
+      entries = fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true })
+        .filter((e) => e.isFile()).map((e) => e.name);
+    } catch { /* an unreadable directory declares nothing */ }
+    for (const name of entries) {
+      if (!PLANT_EXT.test(name) && name !== 'nac3.roles.json') continue;
+      let body = '';
+      try { body = fs.readFileSync(path.join(ROOT, dir, name), 'utf8'); } catch { continue; }
+      const reg = /register_role\(\s*['"`]([a-z][a-z0-9-]*)['"`]/g;
+      let r;
+      while ((r = reg.exec(body)) !== null) words.add(r[1]);
+      if (name === 'nac3.roles.json') {
+        try {
+          const j = JSON.parse(body);
+          for (const k of Object.keys(j.roles || {})) words.add(k);
+          for (const k of (Array.isArray(j.roles) ? j.roles : [])) {
+            if (typeof k === 'string') words.add(k);
+            else if (k && typeof k.name === 'string') words.add(k.name);
+          }
+        } catch { /* a broken roles file declares nothing */ }
+      }
+    }
+    plantLocal.set(dir, words);
+    return words;
+  };
+
+  const PLANT_RE = /setAttribute\(\s*['"`]data-nac-role['"`]\s*,\s*['"`]([^'"`]*)['"`]\s*\)/g;
+  const planted = [];
+  for (const rel of plantScanned) {
+    const body = fs.readFileSync(path.join(ROOT, rel), 'utf8');
+    if (body.indexOf('data-nac-role') < 0) continue;
+    PLANT_RE.lastIndex = 0;
+    let m;
+    while ((m = PLANT_RE.exec(body)) !== null) {
+      const line = body.slice(0, m.index).split('\n').length;
+      planted.push({ rel, line, role: m[1] });
+    }
+  }
+  const bad = planted.filter((p) => !specRoles.includes(p.role)
+    && !(p.role in specAliases) && !localFor(p.rel).has(p.role));
+  const localUsed = planted.filter((p) => !specRoles.includes(p.role)
+    && !(p.role in specAliases) && localFor(p.rel).has(p.role));
+  for (const p of bad) {
+    fail('a script plants a role no registry declares: ' + JSON.stringify(p.role),
+      p.rel + ':' + p.line + ' hands "' + p.role + '" to setAttribute(\'data-nac-role\', ...). '
+      + 'It is neither in the SPEC.md section 1 table nor an alias of 1.5'
+      + (/_/.test(p.role) ? ', and it carries an underscore, which the role grammar forbids' : '')
+      + ', and no register_role() call or nac3.roles.json in its own directory declares it either. '
+      + 'The static lint cannot see this -- the role only exists once the script runs -- '
+      + 'so this is the only gate between it and an adopter who copies the example.');
+  }
+  if (!bad.length) {
+    ok('every role a script plants at run time is declared',
+      plantScanned.length + ' source file(s) read (' + plantSkipped
+      + ' negative fixture(s) skipped by design), ' + planted.length
+      + ' literal setAttribute(data-nac-role) call(s)'
+      + (planted.length ? ': ' + [...new Set(planted.map((p) => p.role))].sort().join(', ') : '')
+      + (localUsed.length ? '. ' + localUsed.length + ' of them declared locally by SPEC 1.4: '
+         + [...new Set(localUsed.map((p) => p.role))].sort().join(', ') : ''));
+  }
+}
+
 /* ---- report ----------------------------------------------------- */
 console.log('');
-console.log('Role registries -- six places, confronted');
+console.log('Role registries -- seven places, confronted');
 console.log('');
 for (const n of notes) console.log('  OK    ' + n.what + '\n        ' + n.detail);
 if (problems.length) {
@@ -309,4 +446,4 @@ if (problems.length) {
 }
 console.log('');
 console.log('Role registry gate PASSED: ' + specRoles.length + ' canonical roles and ' +
-            Object.keys(specAliases).length + ' declared aliases agree across six registries.');
+            Object.keys(specAliases).length + ' declared aliases agree across seven registries.');

@@ -56,6 +56,15 @@ const FILES = [
      sandbox the gate throws instead of answering, and every case
      below would be red for the wrong reason. */
   'js/nac-v2-extensions.js',
+  /* The seventh registry (2026-11-27, PND-142): the roles a SCRIPT
+     plants at run time. Two demo plugins are in the sandbox because
+     the check reads sources, not registries -- one that plants a
+     canonical role, and one that plants a role the page declares
+     for itself with register_role (SPEC 1.4). Without them the
+     scan would read zero files and refuse for the right reason in
+     the wrong case. */
+  'demos/v26-leaflet-plugin/leaflet-nac-plugin.js',
+  'demos/v28-register-role/gantt-nac-plugin.js',
 ];
 
 function sandbox() {
@@ -134,6 +143,27 @@ red('the runtime accepts a role the spec table does not declare',
   (d) => patch(d, 'js/nac.js', "    'map', 'map-layer', 'map-marker',",
                                "    'map', 'map-layer', 'map-marker', 'gantt-bar',"),
   ['FAIL', 'gantt-bar', 'declared NOWHERE in the spec table']);
+
+/* -- 1b. the seventh registry: roles planted at run time ----------
+   The measured defect, planted back. The Leaflet demo plugin wrote
+   data-nac-role="list_item" for four weeks: a word in no registry,
+   with an underscore the role grammar forbids, invisible to the
+   static lint because it only exists once the script has run. */
+red('a demo plugin plants an undeclared role at run time',
+  (d) => patch(d, 'demos/v26-leaflet-plugin/leaflet-nac-plugin.js',
+    "existing.setAttribute('data-nac-role', 'row');",
+    "existing.setAttribute('data-nac-role', 'list_item');"),
+  ['FAIL', 'list_item', 'leaflet-nac-plugin.js', 'underscore']);
+
+/* And the half that proves the allowance is not a blanket one: a
+   page MAY plant a word the protocol does not have, but only the
+   one it declared with register_role. Take the declaration away and
+   the same line has to be refused. */
+red('a page plants a word register_role never declared',
+  (d) => patch(d, 'demos/v28-register-role/gantt-nac-plugin.js',
+    "bar.setAttribute('data-nac-role', 'gantt-bar');",
+    "bar.setAttribute('data-nac-role', 'gantt-bar-2');"),
+  ['FAIL', 'gantt-bar-2', 'gantt-nac-plugin.js', 'register_role']);
 
 /* -- 2. the derivation going stale --------------------------------- */
 red('the emitted lint carries a stale role list',

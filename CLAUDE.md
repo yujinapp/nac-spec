@@ -43,8 +43,9 @@ publicado, ya tiene adoptantes, y cada cambio sale a producción.
 
 * **La versión se declara una sola vez:** la constante `version:` del export `NAC` al final
   de `js/nac.js` (en el árbol `2.9.1`, especificación `2.9`; lo último **publicado a npm**
-  es `2.9.0`, publicado el 2026-11-28 00:45 UTC y verificado de vuelta desde el registro:
-  29 de 29 archivos idénticos al árbol, 0 líneas distintas). Todo lo demás la **deriva** o la
+  es `2.9.1`, publicado el 2026-11-28 23:08 UTC con la etiqueta `latest` y verificado de
+  vuelta desde el registro: 29 de 29 archivos idénticos al árbol, 0 líneas distintas,
+  bytes del tarball coincidiendo con la integridad que el registro declara (704402 bytes)). Todo lo demás la **deriva** o la
   **declara**, y un gate
   rechaza el build si alguien discrepa (`npm run check:version`). Subir la versión = editar
   ese archivo y correr los generadores; nunca escribirla a mano en otro lado.
@@ -187,9 +188,14 @@ publicado, ya tiene adoptantes, y cada cambio sale a producción.
 Un cambio **no está entregado** hasta que las dos puertas coinciden con el árbol:
 
 * **Paquete:** `npm install @nac3/runtime` — se publica desde `runtime/` (publicado
-  `2.9.0` el 2026-11-28 00:45 UTC, Apache-2.0). **La distancia entre lo publicado y el
-  árbol es cero**, y las dos puertas coinciden: el dueño firmó el índice del contrato esa
-  noche (clave ya cifrada con passphrase, D-33) y la 2.9.0 salió por las dos. Dato operativo
+  `2.9.1` el 2026-11-28 23:08 UTC, Apache-2.0; antes `2.9.0` esa misma madrugada).
+  **La distancia entre lo publicado y el árbol es cero**, y las dos puertas coinciden: el
+  dueño firmó el índice del contrato las dos veces (clave cifrada con passphrase, D-33) y
+  la 2.9.1 salió por las dos, verificada desde afuera la misma noche --- el registro sirve
+  29 de 29 archivos idénticos al árbol y el sitio sirve `v2.9.1 · stable` con la firma
+  del índice verificando sobre los bytes que el servidor manda (10 entradas). **La 2.9.1
+  también se publicó a mano**, por la misma razón que la 2.9.0 y con otro diagnóstico:
+  ver `PND-067` abajo. Dato operativo
   que conviene no perder: npm **acepta** una publicación y la procesa de forma asincrónica,
   y esa vez tardó **21 minutos** en servirla --- el candado de post-publicación esperó 10,
   se puso rojo y dijo exactamente eso (*"si npm publish reportó éxito, esto es mucho más

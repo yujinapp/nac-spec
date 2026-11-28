@@ -179,6 +179,16 @@ Un cambio **no está entregado** hasta que las dos puertas coinciden con el árb
   este caso, el dueño rehizo el token el 2026-11-28 y desde ese día el job **sondea la
   credencial en cada push** (`npm whoami`), así que un token que dejó de servir se descubre
   el mismo día y no en el próximo release ---que es el momento en que se descubrió este---.
+  **Y en su primera oportunidad real hizo exactamente eso, con un diagnóstico distinto**
+  (run 46174342122, 2026-11-28 18:15 UTC): el token que el dueño guardó ese día a las
+  16:00 UTC **tampoco sirve**, y esta vez el registro contesta `401 Unauthorized` sobre
+  `whoami` ---no acepta el token en absoluto, antes de cualquier pregunta de permisos---,
+  mientras el de la madrugada contestaba `404` sobre el `PUT`, que es un token válido sin
+  escritura. La diferencia dice dónde mirar: lo más probable es un token granular con un
+  rango de IP permitido (anda desde la máquina del dueño y no desde el runner), o un texto
+  pegado truncado. La credencial local está sana ---`npm whoami` contesta `yujin.app`---,
+  así que lo único en duda es el valor guardado como secreto, y el rojo de ese job **no
+  toca el deploy del sitio**: corre después. Queda abierto en **PND-067**.
   Lo que ese sondeo **no** prueba está dicho en el propio paso: que el token pueda
   *escribir*. npm no ofrece ninguna sonda de sólo lectura del permiso de publicación, y eso
   está **medido**, no supuesto: las dos candidatas se probaron el 2026-11-28 desde una
@@ -236,7 +246,7 @@ Un cambio **no está entregado** hasta que las dos puertas coinciden con el árb
   movió**: una línea ilegible en stdout sigue refusando. El rojo encontró además un defecto
   propio: sin `-v`, un árbol idéntico no imprime **nada** en stdout, así que *"no hay
   diferencias"* era indistinguible de *"la comparación nunca ocurrió"*; hoy pide el listado
-  y refusa cuando no está. **Lo que esa pasada no dice,
+  y refusa cuando no está. **Con el arreglo puesto el paso pasó en producción** (run 46174342122, 18:15:04 UTC): imprimió la línea del shell remoto nombrada como tal y dio su veredicto ---el servidor tiene byte a byte el árbol que se subió---, y esa misma corrida el host **sí** le contestó al runner, así que el lado del visitante quedó verificado también. **Lo que esa pasada no dice,
   y lo dice ella misma en su veredicto:** no es lo que recibe un visitante ---no ve
   `.htaccess`, ni el prefijo de montaje, ni el cache del host---. Verifica la **entrega**,
   no el **servicio**. Así que el punto ciego cambió de forma y conviene nombrarlo con

@@ -1,36 +1,36 @@
-18:08:38.767 V28-01 Layer 2 demo runner -- SPEC 1.4, a page declaring its own role
-18:08:38.767   repo root   C:\yujin-nac-spec
-18:08:38.767   evidence    C:\yujin-nac-spec\evidence\v28-register-role\2026-11-28
-18:08:38.773   serving     http://127.0.0.1:8873
-18:08:39.074 PASS the page runs a runtime with the role registry (>= 2.8)
-18:08:39.116 PASS the registration answered ok and said it was new
-18:08:39.116 PASS an identical re-registration is idempotent, not a failure
-18:08:39.116 PASS NAC.roles() reports the role with its provenance: registered, not canonical
-18:08:39.117 PASS and the closed vocabulary is untouched: 70 canonical roles (read from the SPEC.md section 1 table), 7 aliases
-18:08:39.117 PASS the completion events of the registered role are published on its entry
-18:08:39.117 PASS and click_events keeps carrying the canonical half only, so provenance is readable
-18:08:39.117 PASS describes() travels with it, so an agent can read what the role IS
-18:08:39.120 PASS a manifest declaring the registered role REGISTERS instead of being refused
-18:08:39.120 PASS and validate_global() reports no error about the unknown role it used to
-18:08:39.127 PASS click() on an element with a registered role resolves
-18:08:39.127 PASS and it resolved on THIS role completion event
-18:08:39.127 PASS fast, not after the action-family timeout: the fallback is gone
-18:08:39.127 PASS and the APPLICATION state really changed -- the bar moved one day
-18:08:39.164 PASS driving gantt.bar.design confirms and moves it
-18:08:39.164 PASS driving gantt.bar.build confirms and moves it
-18:08:39.164 PASS driving gantt.bar.ship confirms and moves it
-18:08:39.167 PASS a canonical role cannot be redefined
-18:08:39.167 PASS a declared alias cannot be redefined either
-18:08:39.167 PASS an illegal role name is refused
-18:08:39.167 PASS a completion event outside this protocol is refused
-18:08:39.167 PASS a SECOND definition of one role is refused
-18:08:39.167 PASS and the refusals name the specification section
-18:08:39.168 PASS the registered role is intact after five refusals
-18:08:39.231 PASS the static validator reads the demo directory
-18:08:39.231 PASS and reports NO role_registration_undeclared: the two declarations agree
-18:08:39.231 PASS nor dom_role_unknown for the registered role
-18:08:39.231 PASS and nothing in the demo fails the default severity
-18:08:39.314 PASS without nac3.roles.json the validator REFUSES the same page
-18:08:39.314 PASS and it says where it looked for the declaration
-18:08:39.474 PASS linting the PARENT directory still reads the registry beside the page
-18:08:39.474 PASS zero console errors across the whole run
+18:24:06.262 V28-01 Layer 2 demo runner -- SPEC 1.4, a page declaring its own role
+18:24:06.262   repo root   C:\yujin-nac-spec
+18:24:06.262   evidence    C:\yujin-nac-spec\evidence\v28-register-role\2026-11-28
+18:24:06.273   serving     http://127.0.0.1:8873
+18:24:06.660 PASS the page runs a runtime with the role registry (>= 2.8)
+18:24:06.699 PASS the registration answered ok and said it was new
+18:24:06.699 PASS an identical re-registration is idempotent, not a failure
+18:24:06.699 PASS NAC.roles() reports the role with its provenance: registered, not canonical
+18:24:06.701 PASS and the closed vocabulary is untouched: 70 canonical roles (read from the SPEC.md section 1 table), 7 aliases
+18:24:06.701 PASS the completion events of the registered role are published on its entry
+18:24:06.701 PASS and click_events keeps carrying the canonical half only, so provenance is readable
+18:24:06.701 PASS describes() travels with it, so an agent can read what the role IS
+18:24:06.704 PASS a manifest declaring the registered role REGISTERS instead of being refused
+18:24:06.704 PASS and validate_global() reports no error about the unknown role it used to
+18:24:06.710 PASS click() on an element with a registered role resolves
+18:24:06.710 PASS and it resolved on THIS role completion event
+18:24:06.710 PASS fast, not after the action-family timeout: the fallback is gone
+18:24:06.710 PASS and the APPLICATION state really changed -- the bar moved one day
+18:24:06.764 PASS driving gantt.bar.design confirms and moves it
+18:24:06.764 PASS driving gantt.bar.build confirms and moves it
+18:24:06.764 PASS driving gantt.bar.ship confirms and moves it
+18:24:06.767 PASS a canonical role cannot be redefined
+18:24:06.767 PASS a declared alias cannot be redefined either
+18:24:06.767 PASS an illegal role name is refused
+18:24:06.767 PASS a completion event outside this protocol is refused
+18:24:06.767 PASS a SECOND definition of one role is refused
+18:24:06.767 PASS and the refusals name the specification section
+18:24:06.769 PASS the registered role is intact after five refusals
+18:24:06.843 PASS the static validator reads the demo directory
+18:24:06.843 PASS and reports NO role_registration_undeclared: the two declarations agree
+18:24:06.843 PASS nor dom_role_unknown for the registered role
+18:24:06.843 PASS and nothing in the demo fails the default severity
+18:24:06.919 PASS without nac3.roles.json the validator REFUSES the same page
+18:24:06.919 PASS and it says where it looked for the declaration
+18:24:07.102 PASS linting the PARENT directory still reads the registry beside the page
+18:24:07.102 PASS zero console errors across the whole run

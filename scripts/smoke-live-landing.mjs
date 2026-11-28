@@ -37,7 +37,7 @@
  *
  * ASCII-only.
  */
-import { readFileSync, existsSync, statSync } from 'node:fs';
+import { readFileSync, existsSync, statSync, appendFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
@@ -174,25 +174,56 @@ function derive(indexHtmlOverride) {
    worst outcome of the three. PND-154. */
 async function verifyPinnedBytes(root, expect, log) {
   const failures = [];
+  const withheld = [];
+  const verified = [];
   for (const tag of expect.sri) {
     try {
       const res = await fetch(root + tag.src, { redirect: 'follow', headers: PROBE_HEADERS });
       if (!res.ok) throw new Error('HTTP ' + res.status);
       const buf = Buffer.from(await res.arrayBuffer());
       const got = 'sha384-' + createHash('sha384').update(buf).digest('base64');
-      const ok = got === tag.integrity;
-      log((ok ? '      OK   ' : '      FAIL ') + 'the host serves ' + tag.src
-        + ' with the bytes this tree pins  (' + buf.length + ' bytes, ' + got.slice(0, 20) + '...)');
-      if (!ok) {
-        failures.push('the host serves ' + tag.src + ' with DIFFERENT bytes than this tree pins:'
-          + ' expected ' + tag.integrity.slice(0, 24) + '... got ' + got.slice(0, 24) + '...');
+      if (got === tag.integrity) {
+        verified.push(tag.src);
+        log('      OK   the host serves ' + tag.src
+          + ' with the bytes this tree pins  (' + buf.length + ' bytes, ' + got.slice(0, 20) + '...)');
+        continue;
       }
+      /* WITHHELD IS NOT DIVERGENT, and this fallback is the second
+         consumer that had to learn it (deploy run 46084830967,
+         2026-11-27 23:57 UTC). The hypothesis this fallback was built
+         on -- "the host challenges the HTML document and serves the
+         .js assets normally", measured true at 18:21 -- was false six
+         hours later: all three pinned URLs came back as ~7.2 KB
+         interstitials, a DIFFERENT size on each of the six attempts,
+         which is the signature of a generated body and not of a file.
+         The code hashed those and refused with "the host serves X
+         with DIFFERENT bytes than this tree pins" -- a claim about
+         the site, made over a body that was never the file, while the
+         site was serving the right one (measured from a laptop two
+         minutes later: byte-identical). The producer says it in one
+         line, and this was the place not honouring it: a challenge is
+         "could not verify", never "the wrong tree". PND-157. */
+      const treeBytes = (() => {
+        try { return statSync(join(ROOT, tag.src)).size; } catch (e) { return null; }
+      })();
+      if (looksLikeBotChallenge(buf.toString('utf8'), res.headers.get('last-modified'), 20000)) {
+        withheld.push(tag.src);
+        log('      ---- the host WITHHELD ' + tag.src + ' as well: ' + buf.length
+          + ' bytes with a per-request nonce and no last-modified, where this tree has '
+          + (treeBytes === null ? 'another file' : treeBytes + ' bytes')
+          + '. Nothing was read, so nothing is claimed about it.');
+        continue;
+      }
+      log('      FAIL the host serves ' + tag.src
+        + ' with the bytes this tree pins  (' + buf.length + ' bytes, ' + got.slice(0, 20) + '...)');
+      failures.push('the host serves ' + tag.src + ' with DIFFERENT bytes than this tree pins:'
+        + ' expected ' + tag.integrity.slice(0, 24) + '... got ' + got.slice(0, 24) + '...');
     } catch (err) {
       log('      FAIL ' + 'the host serves ' + tag.src + ' -- ' + err.message);
       failures.push('the host did not serve ' + tag.src + ': ' + err.message);
     }
   }
-  return failures;
+  return { failures, withheld, verified };
 }
 
 /* ---------- assert it against a base URL ---------- */
@@ -254,11 +285,33 @@ async function verify(base, expect, log) {
         + ' per-request nonce and no last-modified. Waiting longer will never pass it.');
       log('      The HTML was withheld. Verifying the bytes the page PINS instead:');
       const pinned = await verifyPinnedBytes(root, expect, log);
-      if (pinned.length) {
-        for (const f of pinned) { failures.push(f); annotate(f); }
+      if (pinned.failures.length) {
+        for (const f of pinned.failures) { failures.push(f); annotate(f); }
         return failures;
       }
-      PARTIAL = 'the host answered the HTML with a bot challenge, so the page itself could not be read. The ' + expect.sri.length + ' script URLs it pins were fetched and hashed instead, and every one matches this tree byte for byte. NOT verified, because it lives in the HTML: the version badge, the ' + expect.ids.length + ' limits ids, the two licences and the link back to the method.';
+      /* NOTHING READABLE AT ALL -- the state of run 46084830967. Zero
+         bytes verified and zero contradicted, which is neither a pass
+         nor a refusal. Saying it out loud is the whole fix: a refusal
+         here is a red on every push over a host rule nobody in this
+         tree controls, and it blocked a delivery whose site was
+         correct; a green here would be a check that quietly stopped
+         checking. What remains verifiable, and from where, is named. */
+      if (!pinned.verified.length) {
+        PARTIAL = 'the host answered the HTML with a bot challenge AND withheld all '
+          + expect.sri.length + ' script URLs the page pins, so NOTHING was read from this'
+          + ' vantage: zero bytes verified, zero contradicted. This is not evidence that the'
+          + ' host serves this tree, and not evidence that it does not. What landed on the'
+          + ' server is what the upload step before this one reports; what a visitor receives'
+          + ' can only be read from an address this host does not challenge -- the same'
+          + ' command, from one: node scripts/smoke-live-landing.mjs --base ' + root;
+        return failures;
+      }
+      PARTIAL = 'the host answered the HTML with a bot challenge, so the page itself could not be read. The '
+        + pinned.verified.length + ' of ' + expect.sri.length + ' script URLs it pins that the host did serve'
+        + ' were fetched and hashed instead, and every one matches this tree byte for byte'
+        + (pinned.withheld.length ? ' (withheld as well: ' + pinned.withheld.join(', ') + ')' : '')
+        + '. NOT verified, because it lives in the HTML: the version badge, the ' + expect.ids.length
+        + ' limits ids, the two licences and the link back to the method.';
       return failures;
     }
     failures.push('the host served ' + body.length + ' bytes that are not this page'
@@ -466,6 +519,49 @@ async function selftest() {
       + 'and the refusal names the file whose bytes differ, not the page it could not read'
       + (named ? '' : '  [' + (r.failures[0] || 'no refusal at all') + ']'));
   }
+  /* THE SHAPE THE DEPLOY HIT AT 23:57 (run 46084830967), which the
+     two cases above cannot catch because they assume the assets are
+     served: the host withheld the HTML AND all three pinned URLs.
+     Nothing is readable, so the verdict must be neither a refusal nor
+     a plain green -- and the case right after it is what keeps that
+     from becoming a way of not looking: one readable asset with the
+     wrong bytes still refuses. */
+  PARTIAL = null;
+  const CHALLENGE = '<!DOCTYPE html><html lang="en"><head><meta charset="utf8">'
+    + '<script nonce="lKBza9zvxsDJedgE4thQAQ==">(function(){setTimeout(function(){'
+    + 'location.reload();},2000);})();</script></head><body></body></html>';
+  const allWithheld = { 'index.html': CHALLENGE };
+  for (const tag of pristine.sri) allWithheld[tag.src] = CHALLENGE;
+  await run('a host that withholds the HTML AND every pinned asset is not refused', false, allWithheld);
+  {
+    const said = typeof PARTIAL === 'string'
+      && /NOTHING was read/.test(PARTIAL)
+      && /zero bytes verified/.test(PARTIAL)
+      && /smoke-live-landing[.]mjs --base/.test(PARTIAL);
+    results.push({
+      label: 'and the verdict says nothing was read, instead of claiming the bytes differ',
+      good: said, red: !said, failures: said ? [] : [String(PARTIAL)],
+    });
+    console.log((said ? 'RED-OK   ' : 'BROKEN   ')
+      + 'and the verdict says nothing was read, instead of claiming the bytes differ'
+      + (said ? '' : '  [PARTIAL was ' + JSON.stringify(PARTIAL) + ']'));
+  }
+
+  PARTIAL = null;
+  await run('a host that withholds the page and serves ONE asset with other bytes IS refused', true,
+    { ...allWithheld, [receipt.immutable_path]: '/* not the runtime this tree pins */' });
+  {
+    const r = results[results.length - 1];
+    const named = r.failures.some((f) => /DIFFERENT bytes than this tree pins/.test(f));
+    results.push({
+      label: 'and the refusal is about the asset that WAS read, not about the ones withheld',
+      good: named, red: !named, failures: named ? [] : r.failures.slice(0, 1),
+    });
+    console.log((named ? 'RED-OK   ' : 'BROKEN   ')
+      + 'and the refusal is about the asset that WAS read, not about the ones withheld'
+      + (named ? '' : '  [' + (r.failures[0] || 'no refusal at all') + ']'));
+  }
+
   PARTIAL = null;
   await run('a host serving a different page entirely is refused, and says what it served', true, {
     'index.html': '<!DOCTYPE html><html><head><title>Website temporarily unavailable</title>'
@@ -602,6 +698,17 @@ if (argv.includes('--selftest')) {
   if (PARTIAL) {
     console.log('PARTIAL VERIFICATION -- ' + PARTIAL);
     if (process.env.GITHUB_ACTIONS) console.log('::warning::partial live verification: ' + PARTIAL);
+    /* And in the run summary. A warning buried in a two-thousand-line
+       log is not where anyone reads what was NOT verified, and this
+       verdict exists to be read. */
+    if (process.env.GITHUB_STEP_SUMMARY) {
+      try {
+        appendFileSync(process.env.GITHUB_STEP_SUMMARY,
+          '### Live smoke: PARTIAL VERIFICATION\n\n' + PARTIAL + '\n');
+      } catch (e) {
+        console.log('(the run summary could not be written: ' + e.message + ')');
+      }
+    }
   } else {
     console.log('The host is serving this tree.');
   }

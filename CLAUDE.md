@@ -174,7 +174,22 @@ Un cambio **no está entregado** hasta que las dos puertas coinciden con el árb
 * **Sitio:** el `<script>` de `https://yujin.app/nac-spec/`, desplegado por
   `.github/workflows/deploy.yml` en cada push a `main`. Después del deploy,
   `smoke-live-landing.mjs` y `verify-contract-api.mjs` verifican **desde afuera** que lo que
-  el servidor entrega es este árbol.
+  el servidor entrega es este árbol --- **cuando el host los deja leer**, y eso no se asuma
+  por ver el deploy en verde. El host contesta a veces con un desafío de bots: HTTP 200 con
+  un interstitial de ~7 KB, nonce por pedido y sin `last-modified`, donde debería estar el
+  archivo. Desde el 2026-11-27 (PND-157) los dos verificadores lo **clasifican** en vez de
+  acusar: un cuerpo retenido es *"no pude leer"* y nunca *"el sitio sirve otro árbol"* ---la
+  regla la escribe su productor único, `scripts/probe-identity.mjs`--- y cuando no se pudo
+  leer nada el paso **no** queda rojo y el **resumen del run** declara que no se verificó
+  nada desde afuera. Las dos reacciones son opuestas y la diferencia ya costó una entrega:
+  el deploy del run 46084830967 se puso rojo seis veces sobre un sitio que estaba correcto
+  (medido por hash desde la máquina del dueño dos minutos después), y como el job que
+  publica a npm depende del deploy, la 2.9.0 no se publicó esa vez. Lo que **queda sin
+  candado** de este lado, y conviene saberlo: con el host desafiando al runner, un push
+  puede terminar verde sin que nada se haya verificado desde afuera. Lo único que lo
+  verifica en ese estado es correr el mismo comando desde una dirección que el host no
+  desafíe ---la máquina del dueño--- y lo que cerraría el hueco sin depender de eso está
+  nombrado en el registro.
 
 **Regla confirmada por el dueño el 2026-10-30** (*"se escribe que este sistema se sirve
 bajo /nac-spec/ y no en otra raíz, y se le pone un candado que lo verifique"*,

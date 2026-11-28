@@ -46,10 +46,10 @@
    ===================================================================== */
 
 import { createHash, createPublicKey, verify as edVerify } from 'node:crypto';
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, existsSync, appendFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { PROBE_HEADERS } from './probe-identity.mjs';
+import { PROBE_HEADERS, looksLikeBotChallenge } from './probe-identity.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -115,6 +115,30 @@ function entryHash(entry) {
   return sha384(Buffer.from(canonical(copy), 'utf8'));
 }
 
+/* A RESPONSE THE HOST WITHHELD IS NOT A DIVERGENT PUBLICATION, and
+   this file used to have no way of telling the two apart: a bot
+   challenge arrives as HTTP 200 with a small HTML body, so the checks
+   below would have reported it as "served as 7205 bytes and the chain
+   records 1266" or "is not valid JSON" -- a claim about the
+   publication, made over a body that was never the artefact. The
+   sibling prober learned this at 23:57 on 2026-11-27 (deploy run
+   46084830967) over the .js assets; the comment in get() already said
+   fixing one prober and not the other would just move the red one
+   step down the chain, and this is that step. PND-157.
+
+   The reaction is to STOP, not to check a subset: if the host is
+   challenging this prober there is no conversation to have, and a
+   partial verification of a publication is not a verification of it.
+   Thrown from the one door every fetch here goes through, so a fetch
+   added later cannot forget it. */
+class Withheld extends Error {
+  constructor(path, bytes) {
+    super('the host withheld ' + path);
+    this.path = path;
+    this.bytes = bytes;
+  }
+}
+
 async function get(path) {
   const url = BASE + path;
   const ctrl = new AbortController();
@@ -138,6 +162,10 @@ async function get(path) {
       },
     });
     const buf = Buffer.from(await res.arrayBuffer());
+    if (res.status === 200
+      && looksLikeBotChallenge(buf.toString('utf8'), res.headers.get('last-modified'), 20000)) {
+      throw new Withheld(path, buf.length);
+    }
     return { url, status: res.status, headers: res.headers, buf };
   } finally {
     clearTimeout(t);
@@ -404,6 +432,33 @@ async function main() {
 }
 
 main().catch((e) => {
+  if (e instanceof Withheld) {
+    console.log('');
+    console.log('WITHHELD  ' + e.path + ' came back as a ' + e.bytes + '-byte body carrying a');
+    console.log('          per-request nonce and no last-modified: this host answered the prober');
+    console.log('          with a bot challenge instead of the file.');
+    console.log('');
+    console.log('          That is "could not read", NOT "the host publishes a different');
+    console.log('          contract". The two call for opposite reactions, so nothing here is');
+    console.log('          verified and nothing is contradicted.');
+    console.log('          From an address this host does not challenge, the same command is the');
+    console.log('          verification that remains:');
+    console.log('            node scripts/verify-contract-api.mjs --base ' + BASE + ' --expect-head-from-repo');
+    const note = 'the published contract API could not be READ from this vantage: '
+      + e.path + ' was withheld by a bot challenge. Nothing verified, nothing contradicted.';
+    if (process.env.GITHUB_ACTIONS) console.log('::warning::' + note);
+    if (process.env.GITHUB_STEP_SUMMARY) {
+      try {
+        appendFileSync(process.env.GITHUB_STEP_SUMMARY,
+          '### Contract API: NOT VERIFIED (withheld)\n\n' + note + '\n');
+      } catch (err) {
+        console.log('          (the run summary could not be written: ' + err.message + ')');
+      }
+    }
+    /* A refusal already found does not become a non-event because the
+       NEXT fetch was withheld. */
+    process.exit(failed ? 1 : 0);
+  }
   console.error('FAIL  ' + e.message);
   process.exit(1);
 });

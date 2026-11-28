@@ -73,11 +73,29 @@ const entryHash = (entry) => {
    for the same reason -- including the CORS header, whose absence was
    the measured defect of 2026-10-24. */
 
-function startHost(dir, { cors = true } = {}) {
+/* The two bodies a host can put where an artefact should be, measured
+   on the real one: a bot challenge (nonced, no last-modified, HTTP
+   200) and a plain interstitial with neither. The verifier has to tell
+   them apart -- the first is "could not read", the second is a host
+   serving something else -- and the two cases at the bottom of this
+   file are what hold that apart. PND-157. */
+const CHALLENGE_BODY = '<!DOCTYPE html><html lang="en"><head><meta charset="utf8">'
+  + '<script nonce="lKBza9zvxsDJedgE4thQAQ==">(function(){setTimeout(function(){'
+  + 'location.reload();},2000);})();</script></head><body></body></html>';
+const PARKED_BODY = '<!DOCTYPE html><html><head><title>Account suspended</title></head>'
+  + '<body><h1>This account has been suspended</h1></body></html>';
+
+function startHost(dir, { cors = true, challenge = false, parked = false } = {}) {
   return new Promise((resolve) => {
     const server = createServer((req, res) => {
       const rel = normalize(decodeURIComponent(req.url.split('?')[0])).replace(/^[\\/]+/, '');
       const path = join(dir, rel);
+      if (challenge || parked) {
+        /* No last-modified on purpose: nothing on disk produced this. */
+        res.writeHead(200, { 'Content-Type': 'text/html; charset=UTF-8' });
+        res.end(challenge ? CHALLENGE_BODY : PARKED_BODY);
+        return;
+      }
       const headers = { 'Content-Type': 'application/json; charset=UTF-8', 'X-Content-Type-Options': 'nosniff' };
       if (cors) {
         headers['Access-Control-Allow-Origin'] = '*';
@@ -243,7 +261,7 @@ async function expectRed(name, prepare, args, expectText) {
   }
 }
 
-async function expectGreen(name, prepare, args) {
+async function expectGreen(name, prepare, args, expectText) {
   const dir = publication();
   let host = null;
   try {
@@ -254,6 +272,13 @@ async function expectGreen(name, prepare, args) {
       failed += 1;
       console.log('GREEN-FAIL ' + name);
       console.log(out.split('\n').map((l) => '            ' + l).join('\n'));
+      return;
+    }
+    if (expectText && out.indexOf(expectText) < 0) {
+      failed += 1;
+      console.log('GREEN-FAIL ' + name);
+      console.log('          it accepted, but never said what it could not do.');
+      console.log('          expected to see: ' + expectText);
       return;
     }
     passed += 1;
@@ -379,6 +404,39 @@ await expectRed(
   },
   (e) => ['--expect-head', e.head, '--expect-key', e.fingerprint],
   'without Access-Control-Allow-Origin'
+);
+
+/* 9. THE SHAPE THAT BLOCKED A DELIVERY (deploy run 46084830967,
+      2026-11-27): the host answers this prober with a bot challenge
+      instead of the files. Every byte-level check in the verifier
+      would have reported it as a divergent publication -- a claim
+      about the contract, over a body that was never the contract. It
+      is "could not read": no refusal, and the output has to say so,
+      because a silent acceptance here is a verifier that stopped
+      verifying. */
+await expectGreen(
+  'a host that answers with a bot challenge is reported as unread, not as divergent',
+  (dir) => {
+    const e = sign(dir);
+    return { ...e, hostOptions: { challenge: true } };
+  },
+  (e) => ['--expect-head', e.head, '--expect-key', e.fingerprint],
+  'WITHHELD'
+);
+
+/* 10. And the case that keeps case 9 narrow. The same shape -- HTTP
+       200, text/html, where JSON was asked for -- WITHOUT the nonce is
+       a host serving something else, and it is still refused. If this
+       one ever stops refusing, the branch above has become a way of
+       accepting anything. */
+await expectRed(
+  'a host serving a parked page instead of the contract is still refused',
+  (dir) => {
+    const e = sign(dir);
+    return { ...e, hostOptions: { parked: true } };
+  },
+  (e) => ['--expect-head', e.head, '--expect-key', e.fingerprint],
+  'instead of application/json'
 );
 
 console.log('');

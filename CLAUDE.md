@@ -175,8 +175,17 @@ Un cambio **no está entregado** hasta que las dos puertas coinciden con el árb
   `npm run verify:npm`. NO HACER: publicar de nuevo"*), que es la forma correcta de estar
   rojo. Y el job de CI que debía publicarla **no pudo**: el registro contestó
   `404 Not Found - PUT`, que es lo que npm contesta cuando el token no tiene escritura
-  sobre ese paquete (PND-067 queda abierto por eso, con el token y no con una decisión).
-  Se publicó por el camino a mano que el propio instructivo guarda para este caso. Candado: `scripts/verify-npm-publication.mjs` **trae de vuelta el tarball
+  sobre ese paquete. Se publicó por el camino a mano que el propio instructivo guarda para
+  este caso, el dueño rehizo el token el 2026-11-28 y desde ese día el job **sondea la
+  credencial en cada push** (`npm whoami`), así que un token que dejó de servir se descubre
+  el mismo día y no en el próximo release ---que es el momento en que se descubrió este---.
+  Lo que ese sondeo **no** prueba está dicho en el propio paso: que el token pueda
+  *escribir*. npm no ofrece ninguna sonda de sólo lectura del permiso de publicación, y eso
+  está **medido**, no supuesto: las dos candidatas se probaron el 2026-11-28 desde una
+  máquina cuya credencial había publicado horas antes, y las dos mienten
+  ---`npm access set status=public` contesta 403 (falso negativo) y `npm dist-tag add` sale
+  0 sin llamar al registro cuando la etiqueta ya apunta ahí (falso positivo)---. El permiso
+  de escritura lo prueba una publicación y nada más. Candado: `scripts/verify-npm-publication.mjs` **trae de vuelta el tarball
   publicado** desde el registro, verifica sus bytes contra el hash que el registro declara,
   lo desempaqueta y compara todos los archivos en las dos direcciones contra el árbol de
   **esa** versión. Corre en cada push, en `check:release` y en el `postpublish` del paquete.
@@ -201,12 +210,25 @@ Un cambio **no está entregado** hasta que las dos puertas coinciden con el árb
   no llega hasta acá, porque el smoke corre antes y se cae en *"the landing page responds"*. Las dos reacciones son opuestas y la diferencia ya costó una entrega:
   el deploy del run 46084830967 se puso rojo seis veces sobre un sitio que estaba correcto
   (medido por hash desde la máquina del dueño dos minutos después), y como el job que
-  publica a npm depende del deploy, la 2.9.0 no se publicó esa vez. Lo que **queda sin
-  candado** de este lado, y conviene saberlo: con el host desafiando al runner, un push
-  puede terminar verde sin que nada se haya verificado desde afuera. Lo único que lo
-  verifica en ese estado es correr el mismo comando desde una dirección que el host no
-  desafíe ---la máquina del dueño--- y lo que cerraría el hueco sin depender de eso está
-  nombrado en el registro.
+  publica a npm depende del deploy, la 2.9.0 no se publicó esa vez. **Y el hueco que esa
+  clasificación dejaba abierto se cerró el 2026-11-28** (PND-158): clasificar bien el
+  desafío es correcto, pero dejaba un estado nuevo ---con el host desafiando *todo*, un
+  push terminaba verde sin que nada se hubiera verificado desde afuera---, así que la
+  verificación externa de una entrega dependía de que el host tuviera ganas de contestarle
+  a una dirección de datacenter. Hoy hay un canal que el desafío **no puede retener**:
+  `scripts/verify-deploy-mirror.mjs` corre una **segunda pasada de rsync** sobre la misma
+  conexión SSH que usó la subida, en modo seco y **por checksum**, y una pasada que no
+  reporta nada significa que el servidor tiene byte a byte lo que se subió. El checksum no
+  es opcional ahí: la subida corre `--no-times`, así que comparar por fecha reportaría
+  todos los archivos y comparar por tamaño se perdería un byte cambiado ---eso es
+  exactamente lo que fija el caso 5 de su rojo (`scripts/test-deploy-mirror.mjs`, 30
+  aserciones, seis mutaciones medidas, rsync real por WSL)---. **Lo que esa pasada no dice,
+  y lo dice ella misma en su veredicto:** no es lo que recibe un visitante ---no ve
+  `.htaccess`, ni el prefijo de montaje, ni el cache del host---. Verifica la **entrega**,
+  no el **servicio**. Así que el punto ciego cambió de forma y conviene nombrarlo con
+  precisión: con el host desafiando al runner, lo verificado es que el servidor recibió
+  este árbol, y lo que queda sin verificar es qué le entrega a un lector; el resumen del
+  run ahora dice las dos cosas por separado en vez de una sola frase que no distinguía.
 
 **Regla confirmada por el dueño el 2026-10-30** (*"se escribe que este sistema se sirve
 bajo /nac-spec/ y no en otra raíz, y se le pone un candado que lo verifique"*,
@@ -231,10 +253,11 @@ que va adelante del árbol, la falta del commit `release(<version>)` (el testigo
 el candado posterior compara el tarball) y la falta del token, nombrando el secreto. Rojo:
 `scripts/test-npm-publish-ci.mjs`, 23 aserciones contra un registro local.
 
-Lo que falta de este lado, y es del dueño: **guardar el `NPM_TOKEN`** (granular, de sólo
-publicación) como secreto del repositorio --- `gh secret set NPM_TOKEN`. Mientras no exista,
-el job avisa y no publica, y **no se pone rojo**: un secreto que falta es una decisión, no
-un defecto del árbol. Y una distinción que conviene no perder: **la clave que firma el
+El `NPM_TOKEN` ya está guardado (el dueño lo puso el 2026-11-27 y lo rehizo el 2026-11-28
+cuando el registro le negó la escritura al primero). Si alguna vez falta, el job **avisa y
+no publica, y no se pone rojo**: un secreto que falta es una decisión, no un defecto del
+árbol. Si está pero el registro no lo acepta, **sí** se pone rojo y nombra el comando que
+lo reemplaza. Y una distinción que conviene no perder: **la clave que firma el
 contrato sigue offline y sigue sin ser un secreto de CI** (PND-034 opción A, y D-33 le puso
 passphrase). CI puede publicar un paquete; no puede firmar un contrato.
 
@@ -253,7 +276,7 @@ entera **antes** del paso que despliega.
   y corre los siete pasos de navegador antes del upload --- eso cerró **PND-049**, y esta
   línea afirmaba lo contrario porque estaba copiada del texto del pendiente en vez de
   medida. (b) Los cinco scripts de etapa que nadie ejecutaba entraron a la batería
-  (TF-C02 / C05 / C06). Hoy `check:release` tiene **58 pasos** y
+  (TF-C02 / C05 / C06). Hoy `check:release` tiene **61 pasos** y
   `check-chain-coherence.mjs` **refuse** un arbol donde las dos listas de la bateria
   ---la de `package.json` y la del workflow--- discrepen, asi que agregar un candado a una
   sola de las dos ya no es posible. **Re-medido el 2026-11-27**, despues de publicar la
@@ -269,7 +292,10 @@ entera **antes** del paso que despliega.
   entrada de la cadena del contrato, y una firma es lo unico que un build no puede
   producir por si mismo. Dato operativo que no cambia: la cadena esta unida por `&&`, asi
   que un rojo **tapa** a los pasos que vienen detras --- para contarlos todos con un rojo
-  adentro hay que correrlos de a uno.
+  adentro hay que correrlos de a uno. Los tres que la llevaron de 58 a **61** son del
+  2026-11-28: el **testigo del release** y su rojo (PND-159) y el rojo del **verificador
+  del espejo** (PND-158, cuya mitad verde corre despues de la subida y por eso esta
+  declarada en `POST_DEPLOY_ONLY` --- los pasos posteriores al upload pasaron de 3 a 4).
 * **La cadena corre en las dos plataformas desde el 2026-11-27** (PND-148). Era el punto
   ciego que costo un deploy ese mismo dia: la bateria del runtime daba 45/45 en Windows y
   44/45 en Linux, y la diferencia no era el test sino un defecto real del paquete

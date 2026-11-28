@@ -59,6 +59,8 @@ export const POST_DEPLOY_ONLY = {
     'asserts what the SERVER returns for the tree just uploaded; before the upload the same script runs as --selftest, and that half IS in check:release',
   'scripts/verify-contract-api.mjs':
     'fetches the published contract chain from the host and witnesses its head against this repository; there is no host to ask before the upload',
+  'scripts/verify-deploy-mirror.mjs':
+    'compares what the SERVER holds against the tree that was just uploaded, over the same SSH connection the upload used (PND-158). There is no server mirroring anything before the upload; the half that CAN be measured beforehand is scripts/test-deploy-mirror.mjs, with local directories and no SSH, and that half IS in check:release',
   'scripts/npm-publish-if-new.mjs':
     'PUBLISHES the package (PND-067 criterion 1, D-32): it is the second door of the delivery contract and it runs after the first, so a failed deploy publishes nothing. It cannot be part of a pre-push gate for the obvious reason -- a local run would publish from a laptop, which is the very thing this job replaced',
 };

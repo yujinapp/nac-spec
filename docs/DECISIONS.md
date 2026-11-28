@@ -1792,7 +1792,19 @@ sí son trabajo.
 
 ---
 
-## D-30 -- Las cuatro decisiones de la ronda de consolidación del registro, delegadas en bloque
+## D-29b -- Las cuatro decisiones de la ronda de consolidación del registro, delegadas en bloque
+
+> **Nota de numeración, 2026-11-28.** Esta entrada se escribió como `D-30` y la
+> entrada siguiente ---la colección virtualizada--- también, así que durante un
+> día hubo **dos D-30** y una cita por número era ambigua. Ya había costado una
+> cita cruzada: `docs/STATUS.md` atribuía la batería en dos plataformas
+> (`PND-148`) a «owner decision D-30», que es *esta* entrada y no la que todo lo
+> demás llama D-30. Se renumeró **ésta** porque es la que nadie más citaba, y
+> queda `D-29b` en vez de un número nuevo al final para no romper el orden
+> cronológico (D-29 es del mismo día). No se cambió ni una palabra de lo que el
+> dueño decidió: la regla de este archivo es que una entrada no se edita después
+> de escrita, y eso es sobre su CONTENIDO, no sobre un identificador duplicado
+> que hace imposible citarla.
 
 **Traída al dueño:** no hizo falta traerla. La delegó él, el **2026-11-27**,
 después de que la 2.8.0 quedara entregada por las dos puertas.

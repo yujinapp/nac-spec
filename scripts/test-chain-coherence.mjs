@@ -70,6 +70,11 @@ const DECLARED_POST = [
      exactly like a stale one. That rule is the reason this line exists,
      and it is also what caught its absence. */
   'node scripts/npm-publish-if-new.mjs',
+  /* The mirror verifier (PND-158). Same rule 4, and it caught this one
+     the same way: declaring it in POST_DEPLOY_ONLY without adding it
+     here turned the two AGREEING fixtures red with "declared
+     post-deploy-only but runs nowhere". */
+  'node scripts/verify-deploy-mirror.mjs --src _deploy_stage/ --dst user@host:/path/',
 ];
 /* The shape that agrees: same scripts both sides, the battery in both,
    the --selftest half locally, the live half after the upload. */

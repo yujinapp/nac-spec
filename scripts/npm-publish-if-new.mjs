@@ -39,6 +39,16 @@
        That means somebody published by hand from a tree this commit
        does not contain, and continuing would be guessing which one is
        the truth.
+     - the release(<version>) commit exists but is STALE -- work that
+       changes what the tarball contains landed after it: refuse.
+       Added 2026-11-28 (PND-159) after the 2.9.0 went out with a
+       witness cut three hours before the tree that actually got
+       published. Nothing was wrong with what shipped that night, but
+       the post-publish gate could only say so AFTER the irreversible
+       act. The judgement lives in scripts/check-release-witness.mjs,
+       which is also a chain step of its own; it is imported here
+       rather than re-implemented, so there is one definition of "the
+       witness is stale".
 
    The publish itself runs runtime/package.json prepublishOnly (build +
    version coherence + the whole battery) and postpublish (the gate
@@ -59,6 +69,7 @@ import { readFileSync } from 'node:fs';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { staleWitness, report } from './check-release-witness.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PKG_DIR = join(ROOT, 'runtime');
@@ -197,6 +208,17 @@ async function main() {
         'Cut the release commit first (its subject must start with "release(' + VERSION + ')").');
   }
   console.log('witness     ' + rel.sha.slice(0, 7) + ' "' + rel.subject + '"');
+
+  /* ---- 2b. and that witness has to still BE the tree (PND-159) ---- */
+  const drift = staleWitness({ witnessRef: rel.sha });
+  if (drift.stale) {
+    const lines = [];
+    report(drift, VERSION, rel, (s) => lines.push(s));
+    for (const l of lines) console.error(l);
+    die('the release witness is stale, so nothing was published',
+        'the refusal above is scripts/check-release-witness.mjs, which is also a chain step',
+        'of its own and would have said this before the push.');
+  }
 
   /* ---- 3. the credential ---- */
   const token = process.env.NODE_AUTH_TOKEN || process.env.NPM_TOKEN || '';

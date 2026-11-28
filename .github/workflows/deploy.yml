@@ -258,6 +258,62 @@ jobs:
         # publish, which is most pushes. Local registry, no network.
         run: node scripts/test-npm-publish-ci.mjs
 
+      - name: The release witness is still the tree that would be published
+        # PND-159, measured on 2026-11-28 right after the 2.9.0 went
+        # out. The post-publish gate came back with seven FAIL lines and
+        # what was published was NOT wrong: it was exactly what the
+        # owner decided that afternoon. What was stale was the WITNESS --
+        # the release(2.9.0) commit was cut three hours before the tree
+        # that really published, and runtime/ moved in between. The gate
+        # could only say so AFTER the irreversible act.
+        #
+        # This says it BEFORE the push. It compares the release commit
+        # against HEAD on every path that decides the tarball -- what
+        # ships (the files[] expansion at BOTH refs) and what REGENERATES
+        # what ships (js/, SPEC.md, the build itself: prepublishOnly
+        # rebuilds dist/ at publish time, so a commit touching js/ alone
+        # still changes the published bytes).
+        #
+        # And it stays quiet in the two states where it has no business
+        # talking: a version already on the registry (the tree advances
+        # legitimately after a release -- that is the very defect
+        # --witness-release fixed in October) and a tree with no release
+        # commit (that refusal belongs to the publisher). An unreachable
+        # registry is a refusal, never a green light.
+        run: node scripts/check-release-witness.mjs
+
+      - name: The release witness gate goes red when it should
+        # Measured against real data instead of a fixture: the suite
+        # replays e1f7910 -> cf2e55e, the actual pair of that night, and
+        # requires the gate to name the same files the post-publish gate
+        # named too late. The other half matters as much: between the
+        # re-cut and HEAD fourteen files moved and none of them decides
+        # the tarball, so the gate must stay quiet there.
+        #
+        # It also CONFRONTS the declared build-input list against
+        # runtime/build.mjs, so an input added to the build and not
+        # declared to the gate turns this red and names it. Five
+        # mutations measured when it was written; two of them found the
+        # suite itself too weak (a mutation that deleted the early
+        # return still passed because exit code plus prose was not
+        # enough), and the assertions that caught them are in there now.
+        run: node scripts/test-release-witness.mjs
+
+      - name: The deploy mirror verifier goes red when it should
+        # PND-158. Its green half runs AFTER the upload (there is no
+        # server to ask before it); this is the half that can be
+        # measured here, with local directories and no SSH: a changed
+        # byte, a file the tree does not have, a missing file, an empty
+        # destination -- each named -- plus the case that keeps the
+        # whole pass trustworthy. The upload runs --no-times, so the
+        # server's modification times are NOT the tree's: same bytes
+        # with a different time must be GREEN, or the step would be red
+        # on every deploy and switched off in a week.
+        #
+        # Six mutations measured when it was written, including dropping
+        # --checksum and turning an rsync that cannot run into a green.
+        run: node scripts/test-deploy-mirror.mjs
+
       - name: Landing i18n guard
         # The landing ships in ten locales and the switcher only serves a
         # catalogue that declares itself complete. This refuses the ways that
@@ -929,6 +985,38 @@ jobs:
             "${{ secrets.GODADDY_USER }}@${{ secrets.GODADDY_HOST }}:/home/${{ secrets.GODADDY_USER }}/public_html/yujin.app/nac-spec/" \
             2>&1 | tail -40
 
+      - name: The server holds the tree that was just uploaded
+        # PND-158, and the reason it exists is the hole PND-157 left
+        # open. The host answers this runner with a bot challenge, so
+        # the two steps below -- which read the site the way a visitor
+        # does -- now correctly report "I could not read" instead of
+        # accusing the host of serving another tree. That is right, and
+        # it means a push can finish green with nothing verified from
+        # outside at all. The external verification of a delivery was
+        # depending on the host feeling like answering a datacenter
+        # address.
+        #
+        # This is the channel the challenge cannot withhold: a SECOND
+        # rsync pass over the same SSH connection the upload used, in
+        # dry-run and CHECKSUM mode. Nothing to do means the server
+        # holds byte for byte what was staged. Checksum is not optional
+        # here: the upload runs --no-times, so a comparison by time
+        # would report every file and one by size alone would miss a
+        # changed byte.
+        #
+        # What it deliberately does NOT claim, and says so in its own
+        # verdict: this is not what a visitor receives. No .htaccess, no
+        # mount prefix, no host cache. It verifies the DELIVERY, not the
+        # service. Overclaiming here would be the same mistake PND-157
+        # removed.
+        env:
+          TERM: dumb
+        run: |
+          node scripts/verify-deploy-mirror.mjs \
+            --src _deploy_stage/ \
+            --dst "${{ secrets.GODADDY_USER }}@${{ secrets.GODADDY_HOST }}:/home/${{ secrets.GODADDY_USER }}/public_html/yujin.app/nac-spec/" \
+            --rsh "ssh -i ~/.ssh/godaddy_key -p 22 -o StrictHostKeyChecking=accept-new -o LogLevel=ERROR -o SendEnv=TERM"
+
       - name: Smoke check the live site is serving this tree
         # Everything asserted here is READ from the tree being deployed:
         # the title, the version badge, each SRI src/hash pair, the
@@ -1036,6 +1124,57 @@ jobs:
           echo "        Set it with:  gh secret set NPM_TOKEN"
           echo "        The deploy above already succeeded: this job publishes nothing and"
           echo "        is deliberately NOT red, because a missing secret is a decision."
+
+      - name: The registry accepts the token that is stored here
+        if: env.HAS_NPM_TOKEN == 'true'
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        # PND-067, added 2026-11-28 after the first real run of this job.
+        # Everything of ours worked -- it asked the registry, resolved the
+        # witness, ran the whole battery, built the 29-file tarball -- and
+        # then the registry answered `404 Not Found - PUT`, which is what
+        # npm answers when the token cannot WRITE that package (it does
+        # not say 403, deliberately, so as not to reveal that the package
+        # exists). The job had never run before, so that was discovered at
+        # the worst possible moment: the one push that had something to
+        # publish.
+        #
+        # This step runs on EVERY push, including the overwhelming
+        # majority that have nothing to publish, so a credential that
+        # stopped working is found the same day instead of at the next
+        # release.
+        #
+        # WHAT IT PROVES AND WHAT IT DOES NOT, said precisely because the
+        # difference is the whole point: `npm whoami` proves the registry
+        # accepts the token and names the account it reads it as. It does
+        # NOT prove the token may publish @nac3/runtime. npm exposes no
+        # read-only probe of publish permission, and that is MEASURED, not
+        # assumed -- on 2026-11-28 both candidates were tried from a
+        # machine whose credential had published hours earlier:
+        #   npm access set status=public @nac3/runtime  -> 403, so it is a
+        #       false-NEGATIVE generator: it refuses a credential that can
+        #       publish.
+        #   npm dist-tag add <pkg>@<version> latest     -> exit 0 without
+        #       ever contacting the registry when the tag already points
+        #       there, so it is a false-POSITIVE generator.
+        # Neither is used. Write permission is proven by a publication and
+        # by nothing else; this step closes the half that CAN be closed.
+        run: |
+          if who=$(npm whoami 2>&1); then
+            echo "the registry accepts the stored token and reads it as: $who"
+            echo "NOTE  this proves the token is VALID, not that it may publish @nac3/runtime."
+            echo "      npm has no read-only probe of publish permission (both candidates were"
+            echo "      measured and both lie -- see this step's comment). Write permission is"
+            echo "      proven by a publication."
+          else
+            echo "FAIL  the registry does not accept the NPM_TOKEN secret of this repository."
+            echo "      It answered: $who"
+            echo "      The deploy above already succeeded, so the site is fine; what is broken"
+            echo "      is the second door of the delivery contract. Create a GRANULAR token with"
+            echo "      READ AND WRITE on @nac3/runtime at npmjs.com > Access Tokens and store it"
+            echo "      again:   gh secret set NPM_TOKEN --repo yujinapp/nac-spec"
+            exit 1
+          fi
 
       - name: Publish if the registry does not have this version yet
         if: env.HAS_NPM_TOKEN == 'true'

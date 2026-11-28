@@ -108,6 +108,31 @@ To see what it would decide, without publishing:
 npm run publish:npm -- --dry-run
 ```
 
+### If anything lands between step 3 and step 4
+
+**Cut the release commit again.** Steps 3 and 4 are written as if they
+were consecutive, and when they are not, the witness goes stale: the
+post-publish gate compares the published tarball against the tree **at
+the release commit**, so work that touches what the package contains
+after the cut makes the gate report a divergence that is not one. That
+happened on 2026-11-28 with the 2.9.0 -- the cut was three hours older
+than the tree that really got published, and the gate could only say so
+*after* the irreversible act (PND-159).
+
+Since that day it is a lock rather than a habit:
+`scripts/check-release-witness.mjs` runs in `check:release` and in CI
+before the upload, and `scripts/npm-publish-if-new.mjs` refuses to
+publish with a stale witness. It compares the release commit against
+HEAD on everything that decides the tarball -- what ships, and what
+regenerates what ships (`js/`, `SPEC.md`, the build itself: the publish
+rebuilds `dist/`, so a commit touching `js/` alone still changes the
+published bytes). It stays silent for a version that is already out, and
+for a tree with no release commit.
+
+```bash
+npm run check:witness           # what it would say right now
+```
+
 ## Publishing by hand
 
 For the day the token is expired, the registry refused the automated

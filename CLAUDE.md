@@ -190,7 +190,15 @@ Un cambio **no está entregado** hasta que las dos puertas coinciden con el árb
   acusar: un cuerpo retenido es *"no pude leer"* y nunca *"el sitio sirve otro árbol"* ---la
   regla la escribe su productor único, `scripts/probe-identity.mjs`--- y cuando no se pudo
   leer nada el paso **no** queda rojo y el **resumen del run** declara que no se verificó
-  nada desde afuera. Las dos reacciones son opuestas y la diferencia ya costó una entrega:
+  nada desde afuera. El desafío tiene **dos caras** y las dos se midieron la misma noche: el
+  interstitial, y un **403 liso** (el host bloqueó al runner un segundo después de que el
+  smoke le hiciera cinco pedidos). La segunda no se puede dejar pasar sin más, porque un 403
+  es también la cara de un defecto real ---una subida que dejó mal los permisos de `api/` le
+  da 403 a cualquiera---, así que la diferencia la decide un **pedido de control** contra la
+  base del mismo host: refusado el contrato **y** la base, es el prober; refusado el contrato
+  **y** la base contestando, es el sitio, y se rechaza nombrando los permisos. Esa rama es
+  segura por una razón que conviene no perder: un host que niega **todo** es un sitio roto y
+  no llega hasta acá, porque el smoke corre antes y se cae en *"the landing page responds"*. Las dos reacciones son opuestas y la diferencia ya costó una entrega:
   el deploy del run 46084830967 se puso rojo seis veces sobre un sitio que estaba correcto
   (medido por hash desde la máquina del dueño dos minutos después), y como el job que
   publica a npm depende del deploy, la 2.9.0 no se publicó esa vez. Lo que **queda sin

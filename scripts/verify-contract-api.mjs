@@ -139,6 +139,61 @@ class Withheld extends Error {
   }
 }
 
+/* THE OTHER SHAPE OF "COULD NOT READ": A FLAT REFUSAL.
+   Measured on deploy run 46090510278, 2026-11-28 01:00:49 UTC, one
+   second after the smoke step had made five requests to the same host
+   from the same runner: api/index.json came back HTTP 403. This file
+   reported it as "there is no published contract API at this base" --
+   which is, again, a claim about the publication made over a response
+   that was a refusal to serve. The site was fine: the same endpoint
+   answered 200 with CORS from the owner machine minutes earlier and
+   minutes later.
+
+   But 403 cannot be waved through, because it is ALSO the shape of a
+   real deploy defect: an upload that leaves the wrong permissions on
+   api/ gives every visitor a 403, and that is exactly what this gate
+   exists to catch. The two are told apart by a CONTROL REQUEST, and
+   there is a good one at hand -- the base itself, served by the same
+   host from the same upload, which the step before this one has just
+   read:
+
+     the contract is refused AND the base is refused  -> this prober is
+       being refused: nothing read, nothing claimed.
+     the contract is refused AND the base answers     -> the host
+       serves the site and not the contract: that is the defect, and
+       it is reported as one.
+
+   Why the first branch is safe, said out loud: a host that refuses
+   EVERYTHING is a broken site, and it does not get past this step --
+   the live-landing smoke runs before it and fails on "the landing page
+   responds". PND-157. */
+const REFUSAL_STATUS = new Set([401, 403, 429]);
+
+class Refused extends Error {
+  constructor(path, status) {
+    super('the host refused ' + path + ' with HTTP ' + status);
+    this.path = path;
+    this.status = status;
+  }
+}
+
+/* The control. Deliberately NOT through get(): get() is what throws. */
+async function controlProbe() {
+  try {
+    const res = await fetch(BASE, { headers: { ...PROBE_HEADERS }, redirect: 'follow' });
+    const body = Buffer.from(await res.arrayBuffer());
+    return {
+      status: res.status,
+      refused: REFUSAL_STATUS.has(res.status),
+      challenged: res.status === 200
+        && looksLikeBotChallenge(body.toString('utf8'), res.headers.get('last-modified'), 20000),
+      bytes: body.length,
+    };
+  } catch (e) {
+    return { status: 0, refused: true, challenged: false, bytes: 0, error: e.message };
+  }
+}
+
 async function get(path) {
   const url = BASE + path;
   const ctrl = new AbortController();
@@ -166,6 +221,7 @@ async function get(path) {
       && looksLikeBotChallenge(buf.toString('utf8'), res.headers.get('last-modified'), 20000)) {
       throw new Withheld(path, buf.length);
     }
+    if (REFUSAL_STATUS.has(res.status)) throw new Refused(path, res.status);
     return { url, status: res.status, headers: res.headers, buf };
   } finally {
     clearTimeout(t);
@@ -431,7 +487,44 @@ async function main() {
   console.log('The published contract API verifies.');
 }
 
-main().catch((e) => {
+main().catch(async (e) => {
+  if (e instanceof Refused) {
+    const control = await controlProbe();
+    const blocked = control.refused || control.challenged;
+    console.log('');
+    console.log('          CONTROL REQUEST  ' + BASE + ' -> HTTP ' + control.status
+      + ' (' + control.bytes + ' bytes)'
+      + (control.challenged ? ', and that one is a bot challenge' : '')
+      + (control.error ? ', ' + control.error : ''));
+    if (!blocked) {
+      console.error('FAIL  ' + e.path + ' returned HTTP ' + e.status
+        + ' and the base of the same host answers normally');
+      console.error('        so this is not a prober being refused: the host serves the site and');
+      console.error('        does NOT serve the contract. Check the permissions the upload left on');
+      console.error('        api/ -- a 403 there is a 403 for every agent that tries to read it.');
+      process.exit(1);
+    }
+    console.log('');
+    console.log('WITHHELD  ' + e.path + ' returned HTTP ' + e.status + ', and so does the base of');
+    console.log('          the same host: this prober is being refused, which is "could not');
+    console.log('          read" and NOT "the host publishes a different contract".');
+    console.log('          Nothing here is verified and nothing is contradicted.');
+    console.log('          From an address this host does not refuse, the same command is the');
+    console.log('          verification that remains:');
+    console.log('            node scripts/verify-contract-api.mjs --base ' + BASE + ' --expect-head-from-repo');
+    const note = 'the published contract API could not be READ from this vantage: ' + e.path
+      + ' returned HTTP ' + e.status + ' and so did the base. Nothing verified, nothing contradicted.';
+    if (process.env.GITHUB_ACTIONS) console.log('::warning::' + note);
+    if (process.env.GITHUB_STEP_SUMMARY) {
+      try {
+        appendFileSync(process.env.GITHUB_STEP_SUMMARY,
+          '### Contract API: NOT VERIFIED (refused)\n\n' + note + '\n');
+      } catch (err) {
+        console.log('          (the run summary could not be written: ' + err.message + ')');
+      }
+    }
+    process.exit(failed ? 1 : 0);
+  }
   if (e instanceof Withheld) {
     console.log('');
     console.log('WITHHELD  ' + e.path + ' came back as a ' + e.bytes + '-byte body carrying a');

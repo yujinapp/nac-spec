@@ -85,11 +85,27 @@ const CHALLENGE_BODY = '<!DOCTYPE html><html lang="en"><head><meta charset="utf8
 const PARKED_BODY = '<!DOCTYPE html><html><head><title>Account suspended</title></head>'
   + '<body><h1>This account has been suspended</h1></body></html>';
 
-function startHost(dir, { cors = true, challenge = false, parked = false } = {}) {
+function startHost(dir, { cors = true, challenge = false, parked = false, forbid = null } = {}) {
   return new Promise((resolve) => {
     const server = createServer((req, res) => {
       const rel = normalize(decodeURIComponent(req.url.split('?')[0])).replace(/^[\\/]+/, '');
       const path = join(dir, rel);
+      /* forbid: 'all' refuses everything, which is a host refusing the
+         prober; forbid: 'api' refuses the contract and keeps serving
+         the base, which is a host whose upload left the wrong
+         permissions on api/. Those two look identical from the
+         contract URL alone and opposite from the base. PND-157. */
+      if (forbid === 'all' || (forbid === 'api' && rel.indexOf('api') === 0)) {
+        res.writeHead(403, { 'Content-Type': 'text/html; charset=UTF-8' });
+        res.end('<!DOCTYPE html><html><body><h1>403 Forbidden</h1></body></html>');
+        return;
+      }
+      if (forbid === 'api' && (rel === '' || rel === 'index.html')) {
+        res.writeHead(200, { 'Content-Type': 'text/html; charset=UTF-8', 'Last-Modified': new Date().toUTCString() });
+        res.end('<!DOCTYPE html><html><head><title>the site</title></head><body>'
+          + '<p>served normally, which is what makes it a control</p></body></html>');
+        return;
+      }
       if (challenge || parked) {
         /* No last-modified on purpose: nothing on disk produced this. */
         res.writeHead(200, { 'Content-Type': 'text/html; charset=UTF-8' });
@@ -437,6 +453,38 @@ await expectRed(
   },
   (e) => ['--expect-head', e.head, '--expect-key', e.fingerprint],
   'instead of application/json'
+);
+
+/* 11. THE SHAPE THAT BLOCKED THE NEXT DELIVERY (deploy run
+       46090510278, one second after the smoke had made five requests
+       to the same host): a flat HTTP 403 where the contract should be.
+       The base of the same host is refused too, so it is this prober
+       being refused -- not a contract that is not published. */
+await expectGreen(
+  'a host that refuses this prober outright is reported as unread, not as missing',
+  (dir) => {
+    const e = sign(dir);
+    return { ...e, hostOptions: { forbid: 'all' } };
+  },
+  (e) => ['--expect-head', e.head, '--expect-key', e.fingerprint],
+  'WITHHELD'
+);
+
+/* 12. And the case that keeps case 11 narrow, which is the one that
+       matters most: the SAME 403 on the contract while the base of the
+       host answers normally is an upload that left the wrong
+       permissions on api/, and every agent that tries to read the
+       contract gets that 403. It is refused, and the refusal says so.
+       If this one ever stops refusing, the branch above has become a
+       way of accepting a site that does not publish its contract. */
+await expectRed(
+  'the same 403 with the base answering normally IS refused, and names the cause',
+  (dir) => {
+    const e = sign(dir);
+    return { ...e, hostOptions: { forbid: 'api' } };
+  },
+  (e) => ['--expect-head', e.head, '--expect-key', e.fingerprint],
+  'the host serves the site and'
 );
 
 console.log('');

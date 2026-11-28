@@ -43,7 +43,9 @@ publicado, ya tiene adoptantes, y cada cambio sale a producción.
 
 * **La versión se declara una sola vez:** la constante `version:` del export `NAC` al final
   de `js/nac.js` (en el árbol `2.9.0`, especificación `2.9`; lo último **publicado a npm**
-  es `2.8.0`, publicado el 2026-11-27). Todo lo demás la **deriva** o la **declara**, y un gate
+  es `2.9.0`, publicado el 2026-11-28 00:45 UTC y verificado de vuelta desde el registro:
+  29 de 29 archivos idénticos al árbol, 0 líneas distintas). Todo lo demás la **deriva** o la
+  **declara**, y un gate
   rechaza el build si alguien discrepa (`npm run check:version`). Subir la versión = editar
   ese archivo y correr los generadores; nunca escribirla a mano en otro lado.
 * **El inglés manda.** `SPEC.md` es el texto normativo. Las nueve traducciones viven en
@@ -163,11 +165,18 @@ publicado, ya tiene adoptantes, y cada cambio sale a producción.
 Un cambio **no está entregado** hasta que las dos puertas coinciden con el árbol:
 
 * **Paquete:** `npm install @nac3/runtime` — se publica desde `runtime/` (publicado
-  `2.8.0` el 2026-11-27 y verificado de vuelta desde el registro; el árbol está en
-  `2.9.0`, sin publicar, Apache-2.0). La distancia entre lo publicado y el árbol es hoy de
-  **una** versión menor, aditiva. Lo que falta para cerrarla es del dueño: un corte de
-  versión mueve la cadena del contrato, y el índice firmado es lo único que un build no
-  puede producir por sí mismo (`node scripts/sign-contract-api.mjs --sign`). Candado: `scripts/verify-npm-publication.mjs` **trae de vuelta el tarball
+  `2.9.0` el 2026-11-28 00:45 UTC, Apache-2.0). **La distancia entre lo publicado y el
+  árbol es cero**, y las dos puertas coinciden: el dueño firmó el índice del contrato esa
+  noche (clave ya cifrada con passphrase, D-33) y la 2.9.0 salió por las dos. Dato operativo
+  que conviene no perder: npm **acepta** una publicación y la procesa de forma asincrónica,
+  y esa vez tardó **21 minutos** en servirla --- el candado de post-publicación esperó 10,
+  se puso rojo y dijo exactamente eso (*"si npm publish reportó éxito, esto es mucho más
+  probablemente esa ventana que una divergencia. HACER: esperar y volver a correr
+  `npm run verify:npm`. NO HACER: publicar de nuevo"*), que es la forma correcta de estar
+  rojo. Y el job de CI que debía publicarla **no pudo**: el registro contestó
+  `404 Not Found - PUT`, que es lo que npm contesta cuando el token no tiene escritura
+  sobre ese paquete (PND-067 queda abierto por eso, con el token y no con una decisión).
+  Se publicó por el camino a mano que el propio instructivo guarda para este caso. Candado: `scripts/verify-npm-publication.mjs` **trae de vuelta el tarball
   publicado** desde el registro, verifica sus bytes contra el hash que el registro declara,
   lo desempaqueta y compara todos los archivos en las dos direcciones contra el árbol de
   **esa** versión. Corre en cada push, en `check:release` y en el `postpublish` del paquete.

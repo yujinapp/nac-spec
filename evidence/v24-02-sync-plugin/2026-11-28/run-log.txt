@@ -1,0 +1,24 @@
+19:49:24.310 V24-02 Layer 2 demo runner
+19:49:24.310   base url    http://localhost:8855
+19:49:24.310   evidence    C:\yujin-nac-spec\evidence\v24-02-sync-plugin\2026-11-28
+19:49:24.916 
+19:49:24.916 --- scenario 1: register(v1) -- 1 verb ---
+19:49:25.177 PASS after register v1, verb_count === 1
+19:49:25.246 
+19:49:25.246 --- scenario 2: register(v2) on existing slug -- contrast behaviour ---
+19:49:25.695 
+19:49:25.695 --- scenario 3: syncPlugin(v3) replaces manifest ---
+19:49:25.893 PASS syncPlugin(v3) replaced=true (manifest was present)
+19:49:25.893 PASS syncPlugin(v3) returned a plugin_version
+19:49:25.897 PASS after sync v3, verb_count === 2 (renamed verbs)
+19:49:25.953 
+19:49:25.953 --- scenario 4: syncPlugin(v3) idempotent -- replace bumps version ---
+19:49:26.156 PASS syncPlugin(v3 again) replaced=true
+19:49:26.158 PASS tree_version monotonic across idempotent sync (v2.5 / V24-02 contract)
+19:49:26.198 
+19:49:26.198 --- scenario 5: subscribe invalidated + syncPlugin(v4) ---
+19:49:26.523 PASS nac:plugin:invalidated fired at least once
+19:49:26.524 PASS syncPlugin(v4) replaced=true
+19:49:26.526 PASS after sync v4, verb_count === 3
+
+FAILURES: 0

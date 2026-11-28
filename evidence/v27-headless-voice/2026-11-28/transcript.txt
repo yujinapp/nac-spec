@@ -1,0 +1,8 @@
+caller: hello, what times do you have on tuesday
+line  : The slots on offer: tuesday 9 am, tuesday 11 30 am, wednesday 4 pm, thursday 8 15 am.
+caller: i will take the eleven thirty one
+line  : Holding tuesday 11 30 am. Who is it for?
+caller: my name is Ada Lovelace
+line  : Thank you, Ada Lovelace. Say confirm when you are ready.
+caller: go ahead and confirm
+line  : Booked: tuesday 11 30 am for Ada Lovelace.

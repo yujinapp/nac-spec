@@ -1,0 +1,39 @@
+19:49:45.534 V25-03 narrate Layer 2 demo runner
+19:49:45.534   base url    http://localhost:8855
+19:49:45.534   evidence    C:\yujin-nac-spec\evidence\v25-03-narrate\2026-11-28
+19:49:46.320 
+19:49:46.320 --- scenario 1: page loaded + plugin present ---
+19:49:46.442 
+19:49:46.442 --- scenario 2: aria-label highest priority ---
+19:49:46.566 PASS btn-save -> aria-label "Save document"
+19:49:46.566 
+19:49:46.566 --- scenario 3: visible text fallback ---
+19:49:46.661 PASS btn-print -> visible text "Print"
+19:49:46.661 
+19:49:46.661 --- scenario 4: data-nac-label override ---
+19:49:46.746 PASS btn-export -> visible text wins over data-nac-label (textContent includes hidden span)
+19:49:46.746 
+19:49:46.746 --- scenario 5: nac_id fallback (no labels) ---
+19:49:46.827 PASS btn-9 -> fallback to nac_id
+19:49:46.827 
+19:49:46.827 --- scenario 6: nested addressable child excluded ---
+19:49:46.911 PASS menu-format -> "Format" only (nested Bold excluded)
+19:49:46.911 
+19:49:46.911 --- scenario 7: whitespace aria-label falls through ---
+19:49:46.996 PASS btn-clear -> "Clear" (whitespace aria ignored)
+19:49:46.996 
+19:49:46.996 --- scenario 8: icon + text -> text wins ---
+19:49:47.081 PASS btn-undo -> "Undo" (icon excluded from text)
+19:49:47.081 
+19:49:47.081 --- scenario 9: unknown nac_id returns null ---
+19:49:47.161 PASS unknown nac_id returns null
+19:49:47.161 
+19:49:47.161 --- scenario 10: unknown plugin returns null ---
+19:49:47.245 PASS unknown plugin returns null
+19:49:47.245 
+19:49:47.245 --- scenario 11: batch narrate every button ---
+19:49:47.379 PASS batch returned 8 entries
+19:49:47.379 PASS batch btn-save = "Save document"
+19:49:47.379 PASS batch menu-format.bold = "Bold"
+
+FAILURES: 0

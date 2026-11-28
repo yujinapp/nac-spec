@@ -1,0 +1,408 @@
+[
+  {
+    "type": "nac:plugin:read",
+    "detail": {
+      "plugin": "clinic",
+      "backend": "sdk-call",
+      "request_id": "pr_mx0trbgd_2",
+      "source": "agent",
+      "trusted": false,
+      "duration_ms": 1,
+      "ok": true,
+      "error": null,
+      "state_path": "appointment.confirmed"
+    }
+  },
+  {
+    "type": "nac:plugin:read",
+    "detail": {
+      "plugin": "clinic",
+      "backend": "sdk-call",
+      "request_id": "pr_mx0trbge_3",
+      "source": "agent",
+      "trusted": false,
+      "duration_ms": 0,
+      "ok": true,
+      "error": null,
+      "state_path": "appointment.held"
+    }
+  },
+  {
+    "type": "nac:plugin:read",
+    "detail": {
+      "plugin": "clinic",
+      "backend": "sdk-call",
+      "request_id": "pr_mx0trbge_4",
+      "source": "agent",
+      "trusted": false,
+      "duration_ms": 0,
+      "ok": true,
+      "error": null,
+      "state_path": "appointment.open_slots"
+    }
+  },
+  {
+    "type": "nac:plugin:read",
+    "detail": {
+      "plugin": "clinic",
+      "backend": "sdk-call",
+      "request_id": "pr_mx0trbge_5",
+      "source": "agent",
+      "trusted": false,
+      "duration_ms": 0,
+      "ok": true,
+      "error": null,
+      "state_path": "patient.name"
+    }
+  },
+  {
+    "type": "nac:plugin:read",
+    "detail": {
+      "plugin": "clinic",
+      "backend": "sdk-call",
+      "request_id": "pr_mx0trbgf_6",
+      "source": "agent",
+      "trusted": false,
+      "duration_ms": 0,
+      "ok": true,
+      "error": null,
+      "state_path": "appointment.confirmed"
+    }
+  },
+  {
+    "type": "nac:plugin:read",
+    "detail": {
+      "plugin": "clinic",
+      "backend": "sdk-call",
+      "request_id": "pr_mx0trbgf_7",
+      "source": "agent",
+      "trusted": false,
+      "duration_ms": 0,
+      "ok": true,
+      "error": null,
+      "state_path": "appointment.held"
+    }
+  },
+  {
+    "type": "nac:plugin:read",
+    "detail": {
+      "plugin": "clinic",
+      "backend": "sdk-call",
+      "request_id": "pr_mx0trbgf_8",
+      "source": "agent",
+      "trusted": false,
+      "duration_ms": 0,
+      "ok": true,
+      "error": null,
+      "state_path": "appointment.open_slots"
+    }
+  },
+  {
+    "type": "nac:plugin:read",
+    "detail": {
+      "plugin": "clinic",
+      "backend": "sdk-call",
+      "request_id": "pr_mx0trbgf_9",
+      "source": "agent",
+      "trusted": false,
+      "duration_ms": 0,
+      "ok": true,
+      "error": null,
+      "state_path": "patient.name"
+    }
+  },
+  {
+    "type": "nac:plugin:invoked",
+    "detail": {
+      "plugin": "clinic",
+      "backend": "sdk-call",
+      "request_id": "pi_mx0trbgf_a",
+      "source": "agent",
+      "trusted": false,
+      "duration_ms": 6,
+      "ok": true,
+      "error": null,
+      "verb_path": "appointment.hold"
+    }
+  },
+  {
+    "type": "nac:plugin:read",
+    "detail": {
+      "plugin": "clinic",
+      "backend": "sdk-call",
+      "request_id": "pr_mx0trbgl_b",
+      "source": "agent",
+      "trusted": false,
+      "duration_ms": 0,
+      "ok": true,
+      "error": null,
+      "state_path": "appointment.held"
+    }
+  },
+  {
+    "type": "nac:plugin:read",
+    "detail": {
+      "plugin": "clinic",
+      "backend": "sdk-call",
+      "request_id": "pr_mx0trbgm_c",
+      "source": "agent",
+      "trusted": false,
+      "duration_ms": 0,
+      "ok": true,
+      "error": null,
+      "state_path": "appointment.confirmed"
+    }
+  },
+  {
+    "type": "nac:plugin:read",
+    "detail": {
+      "plugin": "clinic",
+      "backend": "sdk-call",
+      "request_id": "pr_mx0trbgm_d",
+      "source": "agent",
+      "trusted": false,
+      "duration_ms": 0,
+      "ok": true,
+      "error": null,
+      "state_path": "appointment.held"
+    }
+  },
+  {
+    "type": "nac:plugin:read",
+    "detail": {
+      "plugin": "clinic",
+      "backend": "sdk-call",
+      "request_id": "pr_mx0trbgm_e",
+      "source": "agent",
+      "trusted": false,
+      "duration_ms": 0,
+      "ok": true,
+      "error": null,
+      "state_path": "appointment.open_slots"
+    }
+  },
+  {
+    "type": "nac:plugin:read",
+    "detail": {
+      "plugin": "clinic",
+      "backend": "sdk-call",
+      "request_id": "pr_mx0trbgm_f",
+      "source": "agent",
+      "trusted": false,
+      "duration_ms": 0,
+      "ok": true,
+      "error": null,
+      "state_path": "patient.name"
+    }
+  },
+  {
+    "type": "nac:plugin:invoked",
+    "detail": {
+      "plugin": "clinic",
+      "backend": "sdk-call",
+      "request_id": "pi_mx0trbgm_g",
+      "source": "agent",
+      "trusted": false,
+      "duration_ms": 15,
+      "ok": true,
+      "error": null,
+      "verb_path": "patient.set_name"
+    }
+  },
+  {
+    "type": "nac:plugin:read",
+    "detail": {
+      "plugin": "clinic",
+      "backend": "sdk-call",
+      "request_id": "pr_mx0trbh1_h",
+      "source": "agent",
+      "trusted": false,
+      "duration_ms": 1,
+      "ok": true,
+      "error": null,
+      "state_path": "patient.name"
+    }
+  },
+  {
+    "type": "nac:plugin:read",
+    "detail": {
+      "plugin": "clinic",
+      "backend": "sdk-call",
+      "request_id": "pr_mx0trbh2_i",
+      "source": "agent",
+      "trusted": false,
+      "duration_ms": 0,
+      "ok": true,
+      "error": null,
+      "state_path": "appointment.confirmed"
+    }
+  },
+  {
+    "type": "nac:plugin:read",
+    "detail": {
+      "plugin": "clinic",
+      "backend": "sdk-call",
+      "request_id": "pr_mx0trbh2_j",
+      "source": "agent",
+      "trusted": false,
+      "duration_ms": 0,
+      "ok": true,
+      "error": null,
+      "state_path": "appointment.held"
+    }
+  },
+  {
+    "type": "nac:plugin:read",
+    "detail": {
+      "plugin": "clinic",
+      "backend": "sdk-call",
+      "request_id": "pr_mx0trbh2_k",
+      "source": "agent",
+      "trusted": false,
+      "duration_ms": 0,
+      "ok": true,
+      "error": null,
+      "state_path": "appointment.open_slots"
+    }
+  },
+  {
+    "type": "nac:plugin:read",
+    "detail": {
+      "plugin": "clinic",
+      "backend": "sdk-call",
+      "request_id": "pr_mx0trbh2_l",
+      "source": "agent",
+      "trusted": false,
+      "duration_ms": 0,
+      "ok": true,
+      "error": null,
+      "state_path": "patient.name"
+    }
+  },
+  {
+    "type": "nac:plugin:event",
+    "detail": {
+      "plugin": "clinic",
+      "backend": "emitter-listen",
+      "request_id": "pe_mx0trbhh_n",
+      "source": "agent",
+      "trusted": false,
+      "duration_ms": 0,
+      "ok": true,
+      "error": null,
+      "event_path": "appointment.confirmed"
+    }
+  },
+  {
+    "type": "nac:plugin:invoked",
+    "detail": {
+      "plugin": "clinic",
+      "backend": "sdk-call",
+      "request_id": "pi_mx0trbh2_m",
+      "source": "agent",
+      "trusted": false,
+      "duration_ms": 15,
+      "ok": true,
+      "error": null,
+      "verb_path": "appointment.confirm"
+    }
+  },
+  {
+    "type": "nac:plugin:read",
+    "detail": {
+      "plugin": "clinic",
+      "backend": "sdk-call",
+      "request_id": "pr_mx0trbhh_o",
+      "source": "agent",
+      "trusted": false,
+      "duration_ms": 0,
+      "ok": true,
+      "error": null,
+      "state_path": "appointment.confirmed"
+    }
+  },
+  {
+    "type": "nac:plugin:read",
+    "detail": {
+      "plugin": "clinic",
+      "backend": "sdk-call",
+      "request_id": "pr_mx0trbhh_p",
+      "source": "agent",
+      "trusted": false,
+      "duration_ms": 1,
+      "ok": true,
+      "error": null,
+      "state_path": "appointment.confirmed"
+    }
+  },
+  {
+    "type": "nac:plugin:read",
+    "detail": {
+      "plugin": "clinic",
+      "backend": "sdk-call",
+      "request_id": "pr_mx0trbhi_q",
+      "source": "agent",
+      "trusted": false,
+      "duration_ms": 0,
+      "ok": true,
+      "error": null,
+      "state_path": "appointment.held"
+    }
+  },
+  {
+    "type": "nac:plugin:read",
+    "detail": {
+      "plugin": "clinic",
+      "backend": "sdk-call",
+      "request_id": "pr_mx0trbhi_r",
+      "source": "agent",
+      "trusted": false,
+      "duration_ms": 0,
+      "ok": true,
+      "error": null,
+      "state_path": "appointment.open_slots"
+    }
+  },
+  {
+    "type": "nac:plugin:read",
+    "detail": {
+      "plugin": "clinic",
+      "backend": "sdk-call",
+      "request_id": "pr_mx0trbhi_s",
+      "source": "agent",
+      "trusted": false,
+      "duration_ms": 0,
+      "ok": true,
+      "error": null,
+      "state_path": "patient.name"
+    }
+  },
+  {
+    "type": "nac:plugin:invoked",
+    "detail": {
+      "plugin": "clinic",
+      "backend": "sdk-call",
+      "request_id": "pi_mx0trbhi_t",
+      "source": "agent",
+      "trusted": false,
+      "duration_ms": 0,
+      "ok": false,
+      "error": "slot \"sat-03:00\" is not on offer",
+      "verb_path": "appointment.hold"
+    }
+  },
+  {
+    "type": "nac:plugin:invoked",
+    "detail": {
+      "plugin": "clinic",
+      "backend": "sdk-call",
+      "request_id": "pi_mx0trbhi_u",
+      "source": "agent",
+      "trusted": false,
+      "duration_ms": 0,
+      "ok": false,
+      "error": "nothing is being held, so there is nothing to confirm",
+      "verb_path": "appointment.confirm"
+    }
+  }
+]

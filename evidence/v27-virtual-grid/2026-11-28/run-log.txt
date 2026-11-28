@@ -1,0 +1,33 @@
+19:50:14.789 V27-01 Layer 2 demo runner -- SPEC 15.12.1, a virtualised collection
+19:50:14.789   repo root   C:\yujin-nac-spec
+19:50:14.789   evidence    C:\yujin-nac-spec\evidence\v27-virtual-grid\2026-11-28
+19:50:14.807   serving     http://127.0.0.1:8871
+19:50:15.438 PASS the page runs a runtime with the plugin contract (>= 2.6)
+19:50:15.572 PASS plugins() finds grid.invoices without the agent registering anything
+19:50:15.572 PASS the descriptor carries the surface label
+19:50:15.572 PASS every verb is listed, sorted
+19:50:15.573 PASS materialisation declares its argument, so an agent can compose the call
+19:50:15.580 PASS the collection has 10,000 rows, read through the protocol
+19:50:15.580 PASS only a handful of them exist as nodes
+19:50:15.580 PASS no painted id names two rows
+19:50:15.580 PASS the first row is named after the invoice, not after the position
+19:50:15.607 PASS NAC.click works on a mounted row and the APP selected it
+19:50:15.621 PASS NAC.click on an unmounted row fails closed instead of guessing
+19:50:15.621 PASS the failed lookup did NOT scroll the page on the user behalf
+19:50:15.621 PASS and it did not change what the app had selected
+19:50:15.628 PASS a row that exists and is not painted answers plugin.row_not_materialized
+19:50:15.628 PASS a row that does not exist answers plugin.row_not_found
+19:50:15.628 PASS the two answers are DIFFERENT -- the rule 15.12.1(3) exists for this
+19:50:15.639 PASS rows.materialize brings the row into the DOM
+19:50:15.639 PASS and then the same call that failed succeeds, with the effect in the APP
+19:50:15.643 PASS materialising a row already on screen moves nothing (idempotent)
+19:50:15.759 PASS while the row is away the name is unreachable by DOM and named by the plugin
+19:50:15.759 PASS the SAME name works again once the row is back, and the app acted on it
+19:50:15.765 PASS an observer with nothing to observe is REFUSED, not handed back
+19:50:15.765 PASS and the refusal names the selector that did not resolve
+19:50:16.187 PASS the same observer WITH a root is accepted while the row is absent
+19:50:16.187 PASS and it fires when the row mounts (unknown -> known is the change)
+19:50:16.604 PASS emitter-listen hears the real scroll event of the real container
+19:50:16.604 PASS and the payload carries the observed state, not the raw event
+19:50:16.608 PASS state reads answer through the SDK and the DOM mirror alike
+19:50:16.663 PASS zero console errors across the whole run

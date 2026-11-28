@@ -1,0 +1,34 @@
+19:49:35.339 V24-05 Layer 2 demo runner
+19:49:35.339   base url    http://localhost:8855
+19:49:35.339   evidence    C:\yujin-nac-spec\evidence\v24-05-authority-sudo\2026-11-28
+19:49:36.219 
+19:49:36.219 --- scenario 1: confirm_action without handler installed ---
+19:49:36.228 PASS confirm_action with no handler rejects with no_confirm_handler
+19:49:36.335 
+19:49:36.335 --- scenario 2: auto-approve handler ---
+19:49:36.694 PASS confirm_action(low) approved via auto-approve handler
+19:49:36.695 PASS nac:action:confirmed fired (sudo=false)
+19:49:36.750 
+19:49:36.750 --- scenario 3: auto-reject handler ---
+19:49:37.077 PASS confirm_action(medium) rejected via auto-reject handler
+19:49:37.078 PASS nac:action:rejected fired
+19:49:37.175 
+19:49:37.176 --- scenario 4: sudo bypass (high grant satisfies low+medium+high) ---
+19:49:37.532 PASS sudo-bypass: all 3 confirms approved
+19:49:37.532 PASS sudo-bypass: every emitted confirmed event has sudo=true
+19:49:37.637 
+19:49:37.638 --- scenario 5: rank rule (low grant does NOT satisfy high check) ---
+19:49:37.997 PASS rank-rule: low-act approved (sudo bypass via low grant)
+19:49:37.998 PASS rank-rule: high-act REJECTED (low grant does not satisfy high)
+19:49:38.083 
+19:49:38.083 --- scenario 6: TTL expiry ---
+19:49:40.148 PASS ttl-expiry: within-ttl confirm approved (sudo bypass)
+19:49:40.148 PASS ttl-expiry: after-ttl confirm rejected (handler said no)
+19:49:40.148 PASS ttl-expiry: nac:authority:expired fired
+19:49:40.211 
+19:49:40.212 --- scenario 7: revoke_authority idempotency ---
+19:49:40.572 PASS after grant medium 5s, has(medium) === true
+19:49:40.572 PASS after grant medium, has(low) === true (rank rule)
+19:49:40.843 PASS after revoke, has(medium) === false
+
+FAILURES: 0

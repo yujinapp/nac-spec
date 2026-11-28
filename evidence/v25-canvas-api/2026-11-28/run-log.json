@@ -1,0 +1,394 @@
+{
+  "base_url": "http://localhost:8855",
+  "demo_url": "http://localhost:8855/demos/v25-canvas-api/index.html",
+  "run_date": "2026-11-28",
+  "failures": 0,
+  "final_state": {
+    "plugin_slug": "counter-canvas",
+    "iframe_ready": true,
+    "last_read": {
+      "counter.highlighted": true,
+      "counter.value-fallback": 3,
+      "counter.value": 3
+    },
+    "last_event_keys": [
+      "counter.changed",
+      "counter.derived"
+    ],
+    "provenance_count": 35,
+    "errors_seen": [
+      {
+        "code": "plugin_not_registered",
+        "where": "scenario:plugin_not_registered"
+      },
+      {
+        "code": "verb_not_declared",
+        "where": "scenario:verb_not_declared"
+      },
+      {
+        "code": "state_unreadable",
+        "where": "scenario:state_unreadable"
+      }
+    ],
+    "backends": [
+      "postmessage",
+      "same-origin-window",
+      "sdk-call",
+      "script-bridge",
+      "postmessage-listen",
+      "synthetic-poll"
+    ]
+  },
+  "provenance": [
+    {
+      "kind": "invoked",
+      "plugin": "counter-canvas",
+      "path": "counter.increment",
+      "backend": "postmessage",
+      "ok": true,
+      "error": null,
+      "ms": 4,
+      "ts": 1795895395691
+    },
+    {
+      "kind": "read",
+      "plugin": "counter-canvas",
+      "path": "counter.value",
+      "backend": "same-origin-window",
+      "ok": true,
+      "error": null,
+      "ms": 1,
+      "ts": 1795895395705
+    },
+    {
+      "kind": "read",
+      "plugin": "counter-canvas",
+      "path": "counter.value",
+      "backend": "same-origin-window",
+      "ok": true,
+      "error": null,
+      "ms": 0,
+      "ts": 1795895395709
+    },
+    {
+      "kind": "invoked",
+      "plugin": "counter-canvas",
+      "path": "counter.increment",
+      "backend": "postmessage",
+      "ok": true,
+      "error": null,
+      "ms": 0,
+      "ts": 1795895395903
+    },
+    {
+      "kind": "read",
+      "plugin": "counter-canvas",
+      "path": "counter.value",
+      "backend": "same-origin-window",
+      "ok": true,
+      "error": null,
+      "ms": 0,
+      "ts": 1795895395912
+    },
+    {
+      "kind": "read",
+      "plugin": "counter-canvas",
+      "path": "counter.value",
+      "backend": "same-origin-window",
+      "ok": true,
+      "error": null,
+      "ms": 0,
+      "ts": 1795895395915
+    },
+    {
+      "kind": "invoked",
+      "plugin": "counter-canvas",
+      "path": "counter.reset",
+      "backend": "sdk-call",
+      "ok": true,
+      "error": null,
+      "ms": 1,
+      "ts": 1795895395974
+    },
+    {
+      "kind": "read",
+      "plugin": "counter-canvas",
+      "path": "counter.value",
+      "backend": "same-origin-window",
+      "ok": true,
+      "error": null,
+      "ms": 0,
+      "ts": 1795895395985
+    },
+    {
+      "kind": "read",
+      "plugin": "counter-canvas",
+      "path": "counter.value",
+      "backend": "same-origin-window",
+      "ok": true,
+      "error": null,
+      "ms": 0,
+      "ts": 1795895395988
+    },
+    {
+      "kind": "invoked",
+      "plugin": "counter-canvas",
+      "path": "counter.sdk-add",
+      "backend": "sdk-call",
+      "ok": true,
+      "error": null,
+      "ms": 0,
+      "ts": 1795895396202
+    },
+    {
+      "kind": "read",
+      "plugin": "counter-canvas",
+      "path": "counter.value",
+      "backend": "same-origin-window",
+      "ok": true,
+      "error": null,
+      "ms": 0,
+      "ts": 1795895396211
+    },
+    {
+      "kind": "read",
+      "plugin": "counter-canvas",
+      "path": "counter.value",
+      "backend": "same-origin-window",
+      "ok": true,
+      "error": null,
+      "ms": 0,
+      "ts": 1795895396214
+    },
+    {
+      "kind": "invoked",
+      "plugin": "counter-canvas",
+      "path": "counter.fetch-state",
+      "backend": "script-bridge",
+      "ok": true,
+      "error": null,
+      "ms": 7,
+      "ts": 1795895396260
+    },
+    {
+      "kind": "invoked",
+      "plugin": "counter-canvas",
+      "path": "counter.highlight",
+      "backend": "postmessage",
+      "ok": true,
+      "error": null,
+      "ms": 1,
+      "ts": 1795895396836
+    },
+    {
+      "kind": "read",
+      "plugin": "counter-canvas",
+      "path": "counter.highlighted",
+      "backend": "same-origin-window",
+      "ok": true,
+      "error": null,
+      "ms": 0,
+      "ts": 1795895397085
+    },
+    {
+      "kind": "read",
+      "plugin": "counter-canvas",
+      "path": "counter.value-fallback",
+      "backend": "same-origin-window",
+      "ok": true,
+      "error": null,
+      "ms": 1,
+      "ts": 1795895397417
+    },
+    {
+      "kind": "invoked",
+      "plugin": "counter-canvas",
+      "path": "counter.increment",
+      "backend": "postmessage",
+      "ok": true,
+      "error": null,
+      "ms": 0,
+      "ts": 1795895397935
+    },
+    {
+      "kind": "event",
+      "plugin": "counter-canvas",
+      "path": "counter.changed",
+      "backend": "postmessage-listen",
+      "ok": true,
+      "error": null,
+      "ms": 0,
+      "ts": 1795895397946
+    },
+    {
+      "kind": "read",
+      "plugin": "counter-canvas",
+      "path": "counter.value",
+      "backend": "same-origin-window",
+      "ok": true,
+      "error": null,
+      "ms": 0,
+      "ts": 1795895398118
+    },
+    {
+      "kind": "read",
+      "plugin": "counter-canvas",
+      "path": "counter.value",
+      "backend": "same-origin-window",
+      "ok": true,
+      "error": null,
+      "ms": 0,
+      "ts": 1795895398373
+    },
+    {
+      "kind": "read",
+      "plugin": "counter-canvas",
+      "path": "counter.value",
+      "backend": "same-origin-window",
+      "ok": true,
+      "error": null,
+      "ms": 0,
+      "ts": 1795895398633
+    },
+    {
+      "kind": "invoked",
+      "plugin": "counter-canvas",
+      "path": "counter.increment",
+      "backend": "postmessage",
+      "ok": true,
+      "error": null,
+      "ms": 0,
+      "ts": 1795895398664
+    },
+    {
+      "kind": "event",
+      "plugin": "counter-canvas",
+      "path": "counter.changed",
+      "backend": "postmessage-listen",
+      "ok": true,
+      "error": null,
+      "ms": 0,
+      "ts": 1795895398678
+    },
+    {
+      "kind": "read",
+      "plugin": "counter-canvas",
+      "path": "counter.value",
+      "backend": "same-origin-window",
+      "ok": true,
+      "error": null,
+      "ms": 0,
+      "ts": 1795895398874
+    },
+    {
+      "kind": "event",
+      "plugin": "counter-canvas",
+      "path": "counter.derived",
+      "backend": "synthetic-poll",
+      "ok": true,
+      "error": null,
+      "ms": 0,
+      "ts": 1795895398874
+    },
+    {
+      "kind": "invoked",
+      "plugin": "counter-canvas",
+      "path": "counter.reset",
+      "backend": "sdk-call",
+      "ok": true,
+      "error": null,
+      "ms": 0,
+      "ts": 1795895399065
+    },
+    {
+      "kind": "invoked",
+      "plugin": "counter-canvas",
+      "path": "counter.increment",
+      "backend": "postmessage",
+      "ok": true,
+      "error": null,
+      "ms": 0,
+      "ts": 1795895399065
+    },
+    {
+      "kind": "invoked",
+      "plugin": "counter-canvas",
+      "path": "counter.sdk-add",
+      "backend": "sdk-call",
+      "ok": true,
+      "error": null,
+      "ms": 0,
+      "ts": 1795895399065
+    },
+    {
+      "kind": "invoked",
+      "plugin": "counter-canvas",
+      "path": "counter.highlight",
+      "backend": "postmessage",
+      "ok": true,
+      "error": null,
+      "ms": 0,
+      "ts": 1795895399066
+    },
+    {
+      "kind": "invoked",
+      "plugin": "counter-canvas",
+      "path": "counter.fetch-state",
+      "backend": "script-bridge",
+      "ok": true,
+      "error": null,
+      "ms": 12,
+      "ts": 1795895399078
+    },
+    {
+      "kind": "read",
+      "plugin": "counter-canvas",
+      "path": "counter.value",
+      "backend": "same-origin-window",
+      "ok": true,
+      "error": null,
+      "ms": 0,
+      "ts": 1795895399079
+    },
+    {
+      "kind": "read",
+      "plugin": "counter-canvas",
+      "path": "counter.highlighted",
+      "backend": "same-origin-window",
+      "ok": true,
+      "error": null,
+      "ms": 0,
+      "ts": 1795895399079
+    },
+    {
+      "kind": "invoked",
+      "plugin": "does-not-exist",
+      "path": "whatever",
+      "backend": null,
+      "ok": false,
+      "error": "NAC.call: plugin \"does-not-exist\" not registered",
+      "ms": 0,
+      "ts": 1795895399232
+    },
+    {
+      "kind": "invoked",
+      "plugin": "counter-canvas",
+      "path": "no.such.verb",
+      "backend": null,
+      "ok": false,
+      "error": "NAC.call: plugin \"counter-canvas\" has no verb \"no.such.verb\"",
+      "ms": 0,
+      "ts": 1795895399232
+    },
+    {
+      "kind": "read",
+      "plugin": "counter-canvas",
+      "path": "counter.does-not-exist",
+      "backend": null,
+      "ok": false,
+      "error": "NAC.read: every binding in chain for \"counter.does-not-exist\" failed",
+      "ms": 0,
+      "ts": 1795895399233
+    }
+  ]
+}

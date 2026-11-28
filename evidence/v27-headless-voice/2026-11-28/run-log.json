@@ -1,0 +1,203 @@
+{
+  "demo": "V27-03 headless voice (SPEC 19 + 11.1 + 15.12.7)",
+  "run_at": "2026-11-28T19:50:10.666Z",
+  "runtime": "2.9.1",
+  "runtime_entry": "runtime/dist/nac.mjs",
+  "document_present": false,
+  "passed": 35,
+  "failed": 0,
+  "total": 35,
+  "results": [
+    {
+      "name": "this process has no document at all",
+      "ok": true
+    },
+    {
+      "name": "the PUBLISHED package entry loads with no document",
+      "ok": true
+    },
+    {
+      "name": "and it is the version this tree declares",
+      "ok": true
+    },
+    {
+      "name": "the v2.7 headless surface is on the published artifact",
+      "ok": true
+    },
+    {
+      "name": "the manifest is pure JSON -- no callback, no closure",
+      "ok": true
+    },
+    {
+      "name": "profile() measures the manifest as headless, with nothing needing a page",
+      "ok": true
+    },
+    {
+      "name": "a declared-headless manifest with a DOM binding is refused on the bench",
+      "ok": true
+    },
+    {
+      "name": "provenance starts unobservable: no document and no sink",
+      "ok": true
+    },
+    {
+      "name": "a call on a headless plugin with nobody auditing is refused",
+      "ok": true
+    },
+    {
+      "name": "and the refusal landed before the effect: the clinic was not touched",
+      "ok": true
+    },
+    {
+      "name": "installing a sink makes provenance observable with no document",
+      "ok": true
+    },
+    {
+      "name": "the agent discovers the capability from the manifest, not from a page",
+      "ok": true
+    },
+    {
+      "name": "and the words it will speak come from the declaration",
+      "ok": true
+    },
+    {
+      "name": "the appointment is really booked in the application state",
+      "ok": true
+    },
+    {
+      "name": "the slot left the offer, so the next caller cannot take it twice",
+      "ok": true
+    },
+    {
+      "name": "the confirmation came through the APPLICATION event, not a DOM event",
+      "ok": true
+    },
+    {
+      "name": "what the caller heard names the slot and the patient",
+      "ok": true
+    },
+    {
+      "name": "the clinic was driven only through declared verbs, in order",
+      "ok": true
+    },
+    {
+      "name": "an utterance naming no offered slot is not dispatched at all",
+      "ok": true
+    },
+    {
+      "name": "a slot the application does not offer answers with the plugin own code",
+      "ok": true
+    },
+    {
+      "name": "confirming with nothing held is refused by code, not by silence",
+      "ok": true
+    },
+    {
+      "name": "and none of the three refusals changed the application",
+      "ok": true
+    },
+    {
+      "name": "NAC.find refuses with no_document instead of a ReferenceError",
+      "ok": true
+    },
+    {
+      "name": "NAC.describe refuses with no_document instead of a ReferenceError",
+      "ok": true
+    },
+    {
+      "name": "NAC.validate_global refuses with no_document instead of a ReferenceError",
+      "ok": true
+    },
+    {
+      "name": "NAC.narrate refuses with no_document instead of a ReferenceError",
+      "ok": true
+    },
+    {
+      "name": "NAC.tree refuses with no_document instead of a ReferenceError",
+      "ok": true
+    },
+    {
+      "name": "NAC.context refuses with no_document instead of a ReferenceError",
+      "ok": true
+    },
+    {
+      "name": "NAC.click rejects with no_document",
+      "ok": true
+    },
+    {
+      "name": "every dispatched verb left a provenance row on the non-DOM bus",
+      "ok": true
+    },
+    {
+      "name": "every row carries the 15.7 shape -- request id, source, outcome",
+      "ok": true
+    },
+    {
+      "name": "the failures are in the trail too, with their message",
+      "ok": true
+    },
+    {
+      "name": "not one row was dropped once the sink was installed",
+      "ok": true
+    },
+    {
+      "name": "no file of this demo touches a document or a window",
+      "ok": true
+    },
+    {
+      "name": "and the broker reaches the surface only through call / read / subscribe",
+      "ok": true
+    }
+  ],
+  "transcript": [
+    "The slots on offer: tuesday 9 am, tuesday 11 30 am, wednesday 4 pm, thursday 8 15 am.",
+    "Holding tuesday 11 30 am. Who is it for?",
+    "Thank you, Ada Lovelace. Say confirm when you are ready.",
+    "Booked: tuesday 11 30 am for Ada Lovelace.",
+    "Sorry, I did not catch that. I can: Confirm the appointment, Hold a slot, Let the held slot go, Record the patient name."
+  ],
+  "application_final_state": {
+    "confirmed": {
+      "slot": "tue-11:30",
+      "patient": "Ada Lovelace"
+    },
+    "held": null,
+    "patient": "Ada Lovelace",
+    "open_slots": [
+      "tue-09:00",
+      "wed-16:00",
+      "thu-08:15"
+    ],
+    "calls": [
+      {
+        "verb": "hold",
+        "slot": "tue-11:30"
+      },
+      {
+        "verb": "set_patient",
+        "name": "Ada Lovelace"
+      },
+      {
+        "verb": "confirm",
+        "slot": "tue-11:30"
+      },
+      {
+        "verb": "hold",
+        "slot": "sat-03:00"
+      },
+      {
+        "verb": "confirm",
+        "slot": null
+      }
+    ]
+  },
+  "provenance_status": {
+    "document": false,
+    "sink": true,
+    "observable": true,
+    "to_document": 0,
+    "to_sink": 29,
+    "dropped": 0,
+    "sink_errors": 0
+  }
+}

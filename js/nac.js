@@ -5,7 +5,7 @@
    =====================================================================
 
    AUTHORITATIVE VERSION CONSTANT: see the global.NAC export at the
-   bottom of this file. `version: '2.9.0', spec_version: '2.9'`
+   bottom of this file. `version: '2.9.1', spec_version: '2.9'`
    is the normative declaration. The dated changelog sections below are
    historical notes; if they ever drift from the export, the export
    wins.
@@ -342,14 +342,54 @@
      So they refuse by name. The headless profile (sec 19) is the other
      half of the same rule: a surface with no document is reached
      through the extension contract (sec 15), never through these. */
-  function _nac_requireDocument(where) {
-    if (typeof document !== 'undefined' && document) return;
-    throw NacError('no_document',
+  /* ONE producer of the refusal. Two consumers: the primitives that
+     call the guard inline since 2.7.0, and the install-time pass at the
+     bottom of this file that applies it to the rest of the family
+     (2.9.1). A second copy of this message would be a second answer to
+     "what does the contract say when there is no document". */
+  function _nac_noDocumentError(where) {
+    return NacError('no_document',
       'NAC.' + where + ': no document in this context, so there is no node to resolve. ' +
       'Reach a declared surface through the extension contract -- NAC.call / NAC.read / ' +
       'NAC.subscribe (SPEC sec 15) -- and see the headless profile (SPEC sec 19).',
       { primitive: where });
   }
+  function _nac_requireDocument(where) {
+    if (typeof document !== 'undefined' && document) return;
+    throw _nac_noDocumentError(where);
+  }
+
+  /* 2.9.1 -- escape a value that is about to be interpolated into a
+     QUOTED attribute selector: [data-nac-id="<value>"].
+
+     WHY. Every id the runtime resolves arrives from outside -- the
+     adopter's markup or the agent's call -- and went straight into the
+     selector string. A nac_id carrying a double quote closed the string
+     and the browser answered with a raw DOMException ("is not a valid
+     selector") where the contract promises not_found; a comma could
+     continue the selector LIST and resolve a different element. Neither
+     is XSS -- a selector does not execute -- but both are an unsanitised
+     value reaching a sink, and one of them is a crash where a code was
+     promised.
+
+     Inside a quoted CSS string only two characters can break out, the
+     backslash and the quote itself, so those two are escaped and
+     nothing else is touched: a dot stays a dot, which matters because
+     every NAC id has them. A raw newline is invalid inside a CSS string,
+     so it travels as a numeric escape (the trailing space ends it).
+
+     Deliberately NOT CSS.escape(): that one escapes a value for use as
+     an IDENTIFIER, so it backslashes every dot in every id. The only
+     escaper this tree had (cssEscape in js/tester-report.js) does the
+     same, which is why the runtime could not borrow it. */
+  function _nac_attrValue(value) {
+    return String(value)
+      .replace(/[\\"]/g, function (c) { return '\\' + c; })
+      .replace(/[\n\r\f]/g, function (c) {
+        return '\\' + c.charCodeAt(0).toString(16) + ' ';
+      });
+  }
+
 
   /* ================================================================
      v2.5 / RFC V24-01: Plugin slug uniqueness gate (spec sec 7.4)
@@ -1936,7 +1976,7 @@
          data-nac-role MUST match. Skip when DOM is not yet ready
          (a deferred check runs on DOMContentLoaded). */
       if (typeof document !== 'undefined' && document.body) {
-        const domEl = document.querySelector('[data-nac-id="' + id + '"]');
+        const domEl = document.querySelector('[data-nac-id="' + _nac_attrValue(id) + '"]');
         if (domEl) {
           const domRole = domEl.getAttribute('data-nac-role');
           if (domRole && role && domRole !== role) {
@@ -2297,7 +2337,7 @@
 
   function edit_field(field_nac_id) {
     if (!field_nac_id) throw NacError('invalid', 'edit_field requires a nac_id');
-    const sourceEl = document.querySelector('[data-nac-id="' + field_nac_id + '"]');
+    const sourceEl = document.querySelector('[data-nac-id="' + _nac_attrValue(field_nac_id) + '"]');
     if (!sourceEl) throw NacError('not_found', 'edit_field: ' + field_nac_id + ' not in DOM');
     if (sourceEl.tagName !== 'INPUT' && sourceEl.tagName !== 'TEXTAREA' && !sourceEl.isContentEditable) {
       throw NacError('invalid', 'edit_field: ' + field_nac_id + ' is not an editable widget');
@@ -2321,7 +2361,18 @@
 
     const head = document.createElement('div');
     head.className = 'nac-editor-head';
-    head.innerHTML = '<span class="title">Editing ' + field_nac_id + '</span>';
+    /* 2.9.1 -- the title carries the nac_id, and a nac_id is adopter
+       data: ids built from user-supplied text ("row." + title) are the
+       pattern the spec asks for. Through innerHTML that made the EDITOR
+       the one primitive that executed its own argument -- a stored XSS
+       reachable by the contract's happy path. The two other dialog
+       builders in this file never did: toast() writes textContent and
+       confirm_dialog() escapes. Same node, same class, text instead of
+       markup. */
+    const headTitle = document.createElement('span');
+    headTitle.className = 'title';
+    headTitle.textContent = 'Editing ' + field_nac_id;
+    head.appendChild(headTitle);
     modal.appendChild(head);
 
     const toolbar = document.createElement('div');
@@ -2726,7 +2777,7 @@
     /* Wait for the plugin root to mount, then apply.
        Some plugins register before their DOM is mounted. */
     function apply() {
-      const root = document.querySelector('[data-nac-plugin="' + slug + '"]');
+      const root = document.querySelector('[data-nac-plugin="' + _nac_attrValue(slug) + '"]');
       if (!root) {
         /* Try once after DOMContentLoaded if root is not yet in DOM. */
         if (document.readyState === 'loading') {
@@ -3240,8 +3291,8 @@
       action:     el.getAttribute('data-nac-action') || null,
       error:      el.getAttribute('data-nac-error') || null,
       label:      el.getAttribute('aria-label')
-                || (el.id && document.querySelector('label[for="' + el.id + '"]')
-                       ? document.querySelector('label[for="' + el.id + '"]').textContent.trim()
+                || (el.id && document.querySelector('label[for="' + _nac_attrValue(el.id) + '"]')
+                       ? document.querySelector('label[for="' + _nac_attrValue(el.id) + '"]').textContent.trim()
                        : null)
                 /* Fallback for KPI/feedback/static elements: look for an
                    inner labeled child by convention. Resolves the case
@@ -4150,13 +4201,13 @@
     /* Field-change events fire on the parent field when an option
        is clicked; resolve those too. */
     if (e.type === 'nac:field:changed' && d && d.nac_id) {
-      var parentField = el.closest('[data-nac-id="' + d.nac_id + '"]');
+      var parentField = el.closest('[data-nac-id="' + _nac_attrValue(d.nac_id) + '"]');
       if (parentField) return true;
       /* Or: the element is a descendant of an element whose nac_id
          matches the field that fired. */
       var fieldHost = document.querySelector(
-        '[data-nac-role="field"][data-nac-id="' + d.nac_id + '"], ' +
-        '[data-nac-role="combobox"][data-nac-id="' + d.nac_id + '"]');
+        '[data-nac-role="field"][data-nac-id="' + _nac_attrValue(d.nac_id) + '"], ' +
+        '[data-nac-role="combobox"][data-nac-id="' + _nac_attrValue(d.nac_id) + '"]');
       if (fieldHost && fieldHost.contains(el)) return true;
       /* v1.6.4-v1.6.5: combobox option click. The host's option
          click handler emits nac:field:changed on the parent field
@@ -4180,7 +4231,7 @@
             ? optPluginNode.getAttribute('data-nac-plugin') : null;
         }
         var fieldElForPlugin = document.querySelector(
-          '[data-nac-id="' + d.nac_id + '"]');
+          '[data-nac-id="' + _nac_attrValue(d.nac_id) + '"]');
         var fieldPluginNode = fieldElForPlugin
           ? fieldElForPlugin.closest('[data-nac-plugin]') : null;
         var fieldPluginSlug = fieldPluginNode
@@ -4355,8 +4406,8 @@
     }
     /* Non-native select widget: try clicking the option element. */
     const root = el.closest('[data-nac-plugin]') || document;
-    const opt = root.querySelector('[data-nac-id="' + nac_id + '.' + option + '"]')
-             || root.querySelector('[data-nac-id="' + option + '"]');
+    const opt = root.querySelector('[data-nac-id="' + _nac_attrValue(nac_id) + '.' + _nac_attrValue(option) + '"]')
+             || root.querySelector('[data-nac-id="' + _nac_attrValue(option) + '"]');
     if (opt) { _focusElement(opt); opt.click(); return { ok: true }; }
     throw NacError('not_found', 'option ' + option + ' not present in ' + nac_id);
   }
@@ -4385,7 +4436,7 @@
     if (tab_key === undefined && typeof plugin === 'string' && plugin.indexOf('.') >= 0) {
       const bareId = plugin;
       let tabEl = document.querySelector(
-        '[data-nac-role="tab"][data-nac-id="' + bareId + '"]'
+        '[data-nac-role="tab"][data-nac-id="' + _nac_attrValue(bareId) + '"]'
       );
       /* H1.v7 (2026-05-21): strict resolution. If the bare id is not
          in DOM, try the qualified-instance fallback ONLY when the
@@ -4462,10 +4513,10 @@
       try { await wait_for('nac:tab:changed', 1500); } catch (e) { /* tolerated */ }
       return { ok: true };
     }
-    const root = document.querySelector('[data-nac-plugin="' + plugin + '"]');
+    const root = document.querySelector('[data-nac-plugin="' + _nac_attrValue(plugin) + '"]');
     if (!root) throw NacError('not_found', 'plugin ' + plugin + ' not mounted');
     const tabEl = root.querySelector(
-      '[data-nac-role="tab"][data-nac-id="' + tab_key + '"]'
+      '[data-nac-role="tab"][data-nac-id="' + _nac_attrValue(tab_key) + '"]'
     );
     if (!tabEl) throw NacError('not_found', 'tab ' + tab_key + ' missing');
     /* v2.5 V24-04 OCC gate (two-arg path). */
@@ -4535,14 +4586,14 @@
        Fall through to the DOM scan so we pick whichever qualified
        instance is actually mounted. */
     if (matched && matched.nac_id) {
-      const probe = document.querySelector('[data-nac-id="' + matched.nac_id + '"]');
+      const probe = document.querySelector('[data-nac-id="' + _nac_attrValue(matched.nac_id) + '"]');
       if (!probe) matched = null;
     }
 
     if (!matched) {
       /* Fallback: scan DOM within plugin scope for [data-nac-action]. */
       const root = targetPlugin
-        ? document.querySelector('[data-nac-plugin="' + targetPlugin + '"]')
+        ? document.querySelector('[data-nac-plugin="' + _nac_attrValue(targetPlugin) + '"]')
         : document;
       if (root) {
         if (qualifier) {
@@ -4557,7 +4608,7 @@
              SUFFIX after the "__" separator counts. Zero matches
              throws no_matching_instance; multiple matches throw
              ambiguous_qualifier. No silent resolution. */
-          const cands = root.querySelectorAll('[data-nac-action="' + verb + '"]');
+          const cands = root.querySelectorAll('[data-nac-action="' + _nac_attrValue(verb) + '"]');
           const exact = [];
           for (let i = 0; i < cands.length; i++) {
             const id = cands[i].getAttribute('data-nac-id') || '';
@@ -4610,14 +4661,14 @@
           }
           matched = { nac_id: exact[0].getAttribute('data-nac-id'), verb: verb };
         } else if (qualifierOrdinal !== null) {
-          const cands = root.querySelectorAll('[data-nac-action="' + verb + '"]');
+          const cands = root.querySelectorAll('[data-nac-action="' + _nac_attrValue(verb) + '"]');
           const el = cands[qualifierOrdinal];
           if (el && el.getAttribute('data-nac-id')) {
             matched = { nac_id: el.getAttribute('data-nac-id'), verb: verb };
           }
         } else {
           /* Default: first match in DOM order. */
-          const el = root.querySelector('[data-nac-action="' + verb + '"]');
+          const el = root.querySelector('[data-nac-action="' + _nac_attrValue(verb) + '"]');
           if (el && el.getAttribute('data-nac-id')) {
             matched = { nac_id: el.getAttribute('data-nac-id'), verb: verb };
           }
@@ -4938,7 +4989,7 @@
        that humans wouldn't say aloud). Same two-tier strict logic. */
     if (!matched) {
       const root = document.querySelector(
-        '[data-nac-plugin="' + targetPlugin + '"]');
+        '[data-nac-plugin="' + _nac_attrValue(targetPlugin) + '"]');
       if (root) {
         const tabs = Array.prototype.slice.call(
           root.querySelectorAll('[data-nac-role="tab"]'));
@@ -5027,7 +5078,7 @@
     /* Best-effort: serialize the active plugin DOM to data URL.
        For real screenshots, the runner uses Playwright's screenshot
        primitive; this is a fallback for in-page operators. */
-    const root = document.querySelector('[data-nac-plugin="' + _activePlugin() + '"]')
+    const root = document.querySelector('[data-nac-plugin="' + _nac_attrValue(_activePlugin()) + '"]')
               || document.body;
     const xml = new XMLSerializer().serializeToString(root);
     return 'data:image/svg+xml;base64,' +
@@ -5055,7 +5106,7 @@
   function validate(plugin_slug) {
     const m = _manifests[plugin_slug];
     if (!m) return { ok: false, code: 'no_manifest' };
-    const root = document.querySelector('[data-nac-plugin="' + plugin_slug + '"]');
+    const root = document.querySelector('[data-nac-plugin="' + _nac_attrValue(plugin_slug) + '"]');
     if (!root) return { ok: false, code: 'plugin_not_mounted' };
     const found = {};
     const elemByNacId = {};
@@ -5246,8 +5297,8 @@
         m.rows.cells.forEach(function (col) {
           if (!col || !col.nac_id) return;
           const cell = sampleRow.querySelector(
-            '[data-nac-id$="' + col.nac_id + '"], '
-            + '[data-nac-cell="' + col.nac_id + '"]');
+            '[data-nac-id$="' + _nac_attrValue(col.nac_id) + '"], '
+            + '[data-nac-cell="' + _nac_attrValue(col.nac_id) + '"]');
           if (!cell) {
             pushErr('error', 'row_cell_missing', col.nac_id,
               'manifest declares row cell "' + col.nac_id
@@ -5264,7 +5315,7 @@
       b.items.forEach(function (item) {
         if (!item || !item.nac_id) return;
         const el = root.querySelector(
-          '[data-nac-role="breadcrumb-item"][data-nac-id="' + item.nac_id + '"]');
+          '[data-nac-role="breadcrumb-item"][data-nac-id="' + _nac_attrValue(item.nac_id) + '"]');
         if (!el) {
           pushErr('error', 'breadcrumb_item_missing', item.nac_id,
             'breadcrumb item "' + item.nac_id
@@ -5333,7 +5384,7 @@
     {
       const sameSlug = Array.prototype.slice.call(
         document.querySelectorAll(
-          '[data-nac-plugin="' + plugin_slug + '"]'));
+          '[data-nac-plugin="' + _nac_attrValue(plugin_slug) + '"]'));
       if (sameSlug.length > 1) {
         const ids = sameSlug.map(function (r) {
           return r.getAttribute('data-nac-plugin-id') || '';
@@ -5927,8 +5978,8 @@
   /* ---------- v1.2: window chrome (min/max/restore) --------------- */
 
   function _findPluginRoot(plugin) {
-    return document.querySelector('[data-nac-plugin="' + plugin + '"]')
-        || document.querySelector('[data-nac-id="' + plugin + '"]');
+    return document.querySelector('[data-nac-plugin="' + _nac_attrValue(plugin) + '"]')
+        || document.querySelector('[data-nac-id="' + _nac_attrValue(plugin) + '"]');
   }
 
   function _setPluginState(plugin, newState) {
@@ -6106,7 +6157,7 @@
 
   function _genericReset(plugin_slug) {
     const root = plugin_slug
-      ? document.querySelector('[data-nac-plugin="' + plugin_slug + '"]')
+      ? document.querySelector('[data-nac-plugin="' + _nac_attrValue(plugin_slug) + '"]')
       : document;
     if (!root) return false;
     /* Clear every NAC-instrumented field. Honours
@@ -6186,7 +6237,7 @@
 
   function _findSection(sectionId) {
     return document.querySelector(
-      '[data-nac-role="section"][data-nac-id="' + sectionId + '"]');
+      '[data-nac-role="section"][data-nac-id="' + _nac_attrValue(sectionId) + '"]');
   }
 
   function list_sections() {
@@ -6297,7 +6348,7 @@
     }
     if (detail.plugin && detail.plugin_instance_id === undefined) {
       const root = document.querySelector(
-        '[data-nac-plugin="' + detail.plugin + '"]');
+        '[data-nac-plugin="' + _nac_attrValue(detail.plugin) + '"]');
       detail.plugin_instance_id = root
         ? (root.getAttribute('data-nac-plugin-id') || null)
         : null;
@@ -6324,9 +6375,9 @@
        payload filtering. */
     if (detail.plugin) {
       const root = document.querySelector(
-        '[data-nac-plugin="' + detail.plugin + '"]'
+        '[data-nac-plugin="' + _nac_attrValue(detail.plugin) + '"]'
         + (detail.plugin_instance_id
-            ? '[data-nac-plugin-id="' + detail.plugin_instance_id + '"]'
+            ? '[data-nac-plugin-id="' + _nac_attrValue(detail.plugin_instance_id) + '"]'
             : ''));
       if (root && root.getAttribute('data-nac-plugin-bus') === 'enabled') {
         root.dispatchEvent(new CustomEvent(name, {
@@ -6389,9 +6440,9 @@
        exposure API. Falls back to document.querySelector when
        the deep helper is unavailable (defensive). */
     if (typeof _deepQuery === 'function') {
-      return _deepQuery('[data-nac-id="' + id + '"]', document);
+      return _deepQuery('[data-nac-id="' + _nac_attrValue(id) + '"]', document);
     }
-    return document.querySelector('[data-nac-id="' + id + '"]');
+    return document.querySelector('[data-nac-id="' + _nac_attrValue(id) + '"]');
   }
 
   /* ---------- v1.3: toast / banner / confirm --------------------- */
@@ -6512,8 +6563,8 @@
         _emit(answer ? 'nac:confirm:confirmed' : 'nac:confirm:cancelled', { id: id });
         resolve(!!answer);
       }
-      card.querySelector('[data-nac-id="' + id + '.confirm"]').addEventListener('click', function () { done(true); });
-      card.querySelector('[data-nac-id="' + id + '.cancel"]').addEventListener('click', function () { done(false); });
+      card.querySelector('[data-nac-id="' + _nac_attrValue(id) + '.confirm"]').addEventListener('click', function () { done(true); });
+      card.querySelector('[data-nac-id="' + _nac_attrValue(id) + '.cancel"]').addEventListener('click', function () { done(false); });
     });
   }
   function list_pending_confirms() {
@@ -6586,7 +6637,7 @@
 
   function _stepperRoot(stepper_id) {
     return document.querySelector(
-      '[data-nac-role="stepper"][data-nac-id="' + stepper_id + '"]');
+      '[data-nac-role="stepper"][data-nac-id="' + _nac_attrValue(stepper_id) + '"]');
   }
   function _stepperSteps(stepper_id) {
     const root = _stepperRoot(stepper_id);
@@ -6642,7 +6693,7 @@
 
   function _treeNode(node_id) {
     return document.querySelector(
-      '[data-nac-role="treenode"][data-nac-id="' + node_id + '"]');
+      '[data-nac-role="treenode"][data-nac-id="' + _nac_attrValue(node_id) + '"]');
   }
   function tree_expand(node_id) {
     const n = _treeNode(node_id);
@@ -6701,7 +6752,7 @@
 
   function _tagFieldRoot(field_id) {
     const el = document.querySelector(
-      '[data-nac-role="field"][data-nac-field-type="tag-input"][data-nac-id="' + field_id + '"]');
+      '[data-nac-role="field"][data-nac-field-type="tag-input"][data-nac-id="' + _nac_attrValue(field_id) + '"]');
     return el;
   }
   function add_tag(field_id, value) {
@@ -6731,8 +6782,8 @@
 
   function _drawer(id) {
     return document.querySelector(
-      '[data-nac-role="drawer"][data-nac-id="' + id + '"], ' +
-      '[data-nac-role="bottom-sheet"][data-nac-id="' + id + '"]');
+      '[data-nac-role="drawer"][data-nac-id="' + _nac_attrValue(id) + '"], ' +
+      '[data-nac-role="bottom-sheet"][data-nac-id="' + _nac_attrValue(id) + '"]');
   }
   function open_drawer(id, position) {
     const d = _drawer(id);
@@ -6759,14 +6810,14 @@
 
   function calendar_view(cal_id, view) {
     const c = document.querySelector(
-      '[data-nac-role="calendar"][data-nac-id="' + cal_id + '"]');
+      '[data-nac-role="calendar"][data-nac-id="' + _nac_attrValue(cal_id) + '"]');
     if (!c) throw NacError('calendar_not_found', cal_id);
     c.setAttribute('data-nac-view', view);
     _emit('nac:calendar:view_changed', { calendar_id: cal_id, view: view });
   }
   function calendar_go_to(cal_id, date) {
     const c = document.querySelector(
-      '[data-nac-role="calendar"][data-nac-id="' + cal_id + '"]');
+      '[data-nac-role="calendar"][data-nac-id="' + _nac_attrValue(cal_id) + '"]');
     if (!c) throw NacError('calendar_not_found', cal_id);
     c.setAttribute('data-nac-date', date);
     _emit('nac:calendar:date_selected', { calendar_id: cal_id, date: date });
@@ -6783,7 +6834,7 @@
   }
   function calendar_list_events(cal_id /*, from, to */) {
     const c = document.querySelector(
-      '[data-nac-role="calendar"][data-nac-id="' + cal_id + '"]');
+      '[data-nac-role="calendar"][data-nac-id="' + _nac_attrValue(cal_id) + '"]');
     if (!c) return [];
     const out = [];
     c.querySelectorAll('[data-nac-role="calendar-event"]').forEach(function (e) {
@@ -6802,7 +6853,7 @@
 
   function chart_data(chart_id) {
     const c = document.querySelector(
-      '[data-nac-role="chart"][data-nac-id="' + chart_id + '"]');
+      '[data-nac-role="chart"][data-nac-id="' + _nac_attrValue(chart_id) + '"]');
     if (!c) throw NacError('chart_not_found', chart_id);
     const series = [];
     c.querySelectorAll('[data-nac-role="chart-series"]').forEach(function (s) {
@@ -6826,7 +6877,7 @@
   }
   function chart_toggle_series(chart_id, series_id, on) {
     const s = document.querySelector(
-      '[data-nac-role="chart-series"][data-nac-id="' + series_id + '"]');
+      '[data-nac-role="chart-series"][data-nac-id="' + _nac_attrValue(series_id) + '"]');
     if (!s) throw NacError('chart_series_not_found', series_id);
     const target = (typeof on === 'boolean') ? on : (s.getAttribute('data-nac-state') === 'hidden');
     s.setAttribute('data-nac-state', target ? 'visible' : 'hidden');
@@ -6840,7 +6891,7 @@
 
   function map_focus(map_id, lat, lng, zoom) {
     const m = document.querySelector(
-      '[data-nac-role="map"][data-nac-id="' + map_id + '"]');
+      '[data-nac-role="map"][data-nac-id="' + _nac_attrValue(map_id) + '"]');
     if (!m) throw NacError('map_not_found', map_id);
     m.setAttribute('data-nac-lat',  String(lat));
     m.setAttribute('data-nac-lng',  String(lng));
@@ -6852,7 +6903,7 @@
   }
   function map_select_marker(marker_id) {
     const mk = document.querySelector(
-      '[data-nac-role="map-marker"][data-nac-id="' + marker_id + '"]');
+      '[data-nac-role="map-marker"][data-nac-id="' + _nac_attrValue(marker_id) + '"]');
     if (!mk) throw NacError('map_marker_not_found', marker_id);
     mk.setAttribute('data-nac-state', 'selected');
     const map_id = (mk.closest('[data-nac-role="map"]') || {}).getAttribute
@@ -6868,7 +6919,7 @@
   }
   function map_toggle_layer(map_id, layer_id, on) {
     const ly = document.querySelector(
-      '[data-nac-role="map-layer"][data-nac-id="' + layer_id + '"]');
+      '[data-nac-role="map-layer"][data-nac-id="' + _nac_attrValue(layer_id) + '"]');
     if (!ly) throw NacError('map_layer_not_found', layer_id);
     const target = (typeof on === 'boolean') ? on : (ly.getAttribute('data-nac-state') === 'hidden');
     ly.setAttribute('data-nac-state', target ? 'visible' : 'hidden');
@@ -6876,7 +6927,7 @@
   }
   function list_markers(map_id) {
     const m = document.querySelector(
-      '[data-nac-role="map"][data-nac-id="' + map_id + '"]');
+      '[data-nac-role="map"][data-nac-id="' + _nac_attrValue(map_id) + '"]');
     if (!m) return [];
     const out = [];
     m.querySelectorAll('[data-nac-role="map-marker"]').forEach(function (mk) {
@@ -6910,7 +6961,7 @@
 
   function _breadcrumbContainer(crumb_id) {
     return document.querySelector(
-      '[data-nac-role="breadcrumb"][data-nac-id="' + crumb_id + '"]');
+      '[data-nac-role="breadcrumb"][data-nac-id="' + _nac_attrValue(crumb_id) + '"]');
   }
   function _breadcrumbItems(rootEl) {
     if (!rootEl) return [];
@@ -6945,7 +6996,7 @@
         + item_id + '"]');
     if (!el) {
       // fallback: any anchor whose label matches
-      el = document.querySelector('a[data-nac-id="' + item_id + '"]');
+      el = document.querySelector('a[data-nac-id="' + _nac_attrValue(item_id) + '"]');
     }
     if (!el) {
       return Promise.reject(new NacError('not_found',
@@ -6971,7 +7022,7 @@
 
   function _carousel(carousel_id) {
     return document.querySelector(
-      '[data-nac-role="carousel"][data-nac-id="' + carousel_id + '"]');
+      '[data-nac-role="carousel"][data-nac-id="' + _nac_attrValue(carousel_id) + '"]');
   }
   function _carouselSlides(rootEl) {
     if (!rootEl) return [];
@@ -7072,7 +7123,7 @@
 
   function _timeline(timeline_id) {
     return document.querySelector(
-      '[data-nac-role="timeline"][data-nac-id="' + timeline_id + '"]');
+      '[data-nac-role="timeline"][data-nac-id="' + _nac_attrValue(timeline_id) + '"]');
   }
   function _timelineItems(rootEl) {
     if (!rootEl) return [];
@@ -7150,7 +7201,7 @@
         'list not found: ' + list_id));
     }
     var item = list.querySelector(
-      '[data-nac-role="draggable"][data-nac-id="' + item_id + '"]')
+      '[data-nac-role="draggable"][data-nac-id="' + _nac_attrValue(item_id) + '"]')
       || _byId(item_id);
     if (!item) {
       return Promise.reject(new NacError('not_found',
@@ -8686,6 +8737,53 @@
     }
   }
 
+  /* 2.9.1 (PND-168) -- WHO IS ALLOWED TO READ AN OUTGOING MESSAGE.
+
+     Both postMessage backends sent `binding.target_origin || '*'`, so a
+     manifest that did not declare an origin broadcast the action's
+     arguments to whatever origin happened to occupy that iframe. The
+     INCOMING half was already right (both listeners filter on
+     ev.source === iframe.contentWindow), which is what made the
+     outgoing default stand out rather than look like the house style.
+
+     The default is now the origin of the iframe the adopter pointed at,
+     read from its src. '*' survives exactly where it is the only thing
+     that can work -- srcdoc, about:blank, a blob or no src at all,
+     which all resolve to an opaque origin -- and it survives where the
+     adopter asks for it by declaring target_origin: '*'.
+
+     The derivation is announced once per message id. An adopter whose
+     iframe has navigated cross-origin since it was mounted would
+     otherwise see the message silently dropped by the browser, and a
+     silent drop is the one outcome this project does not accept: the
+     line names the origin it chose and how to pin it. */
+  const _v25_origin_notices = Object.create(null);
+  function _v25_targetOrigin(binding, iframe, backend) {
+    if (binding && binding.target_origin) return binding.target_origin;
+    let origin = null;
+    try {
+      const raw = iframe && typeof iframe.getAttribute === 'function'
+        ? iframe.getAttribute('src') : null;
+      if (raw && typeof URL === 'function') {
+        const base = typeof location !== 'undefined' ? location.href : undefined;
+        const resolved = new URL(String(raw), base).origin;
+        if (resolved && resolved !== 'null') origin = resolved;
+      }
+    } catch (e) { origin = null; }
+    if (!origin) return '*';
+    const key = backend + ':' + (binding && binding.message) + ':' + origin;
+    if (!_v25_origin_notices[key]) {
+      _v25_origin_notices[key] = true;
+      if (typeof console !== 'undefined' && console.warn) {
+        console.warn('[nac] ' + backend + ': no target_origin declared for message "'
+          + (binding && binding.message) + '", so it is posted to ' + origin
+          + ', the origin of the target iframe. Declare target_origin in the manifest '
+          + "to pin it (target_origin: '*' restores the pre-2.9.1 broadcast).");
+      }
+    }
+    return origin;
+  }
+
   /* postmessage (verb): post a structured message to the iframe.contentWindow
      of the target. `values` literal + `values_from_args` forward keys. */
   function _v25_backend_postmessage(binding, args) {
@@ -8714,7 +8812,7 @@
       }
     }
     try {
-      iframe.contentWindow.postMessage(msg, binding.target_origin || '*');
+      iframe.contentWindow.postMessage(msg, _v25_targetOrigin(binding, iframe, 'postmessage'));
       return Promise.resolve({ ok: true });
     } catch (e) {
       return Promise.reject(e);
@@ -8820,7 +8918,7 @@
         MessageId: binding.message,
         SendTime:  Date.now(),
         Values:    wantValues,
-      }, binding.target_origin || '*');
+      }, _v25_targetOrigin(binding, iframe, 'script-bridge'));
     });
   }
 
@@ -9987,7 +10085,7 @@
        subtree. If plugin is omitted, fall back to global search. */
     let root = document;
     if (plugin) {
-      const pluginRoot = document.querySelector('[data-nac-plugin="' + plugin + '"]');
+      const pluginRoot = document.querySelector('[data-nac-plugin="' + _nac_attrValue(plugin) + '"]');
       if (!pluginRoot) return null;
       root = pluginRoot;
     }
@@ -10049,7 +10147,7 @@
 
   function _v25b_pluginRoot(plugin) {
     if (!plugin) return null;
-    return document.querySelector('[data-nac-plugin="' + plugin + '"]');
+    return document.querySelector('[data-nac-plugin="' + _nac_attrValue(plugin) + '"]');
   }
 
   function context(plugin) {
@@ -10241,7 +10339,7 @@
 
   global.NAC = {
     __nac_v1_installed: true,
-    version:      '2.9.0',
+    version:      '2.9.1',
     spec_version: '2.9',
     /* v2.2.0 (V22-01) -- strict validation toggle. When true,
        NAC.register throws on findings (manifest_role_unknown,
@@ -10613,6 +10711,115 @@
     expect:          expect,
     diff:            diff,
   };
+
+  /* ================================================================
+     2.9.1 -- SPEC 19.3 for the whole family (PND-162, PND-163)
+     ================================================================
+
+     19.3 names eight primitives and then says "and any other that
+     resolves a name by querying the document". Since 2.7.0 the eight
+     called _nac_requireDocument inline and the OTHERS did not: measured
+     on 2026-11-28 by calling all 151 exports in a sandbox with no
+     document, 69 of them still died with a raw
+     "ReferenceError: document is not defined" -- the same defect D-26
+     closed one layer up, and the suite that guarded it only ever tested
+     the eight, so it asserted more than it measured.
+
+     Worst of them was wait_for: it scheduled a setTimeout BEFORE
+     touching the document, so the ReferenceError came out of the timer
+     -- outside every try/catch the caller could write -- and killed the
+     Node process. A promise .catch() could not reach it.
+
+     WHY HERE, at install, and not inline in 69 bodies. Fail closed
+     before the primitive does any work (which is what kills the timer
+     path), one place to read, and the list is a DECLARATION a gate can
+     enforce. Inline guards would be 69 edits to a published runtime for
+     the same effect, and the next primitive would forget the line.
+
+     WHY TWO LISTS. The channel the refusal arrives through is part of
+     the published surface: an adopter who wrote
+     NAC.confirm(...).catch(h) must keep getting a rejection, not a
+     synchronous throw. So each name carries the channel its failure
+     ALREADY used, measured rather than guessed -- the async ones return
+     a promise (three of them are not declared async: they return
+     new Promise, and the executor's throw rejected). The suite checks
+     this against an independent oracle: it calls the same primitive
+     WITH a document and asks whether the return value is a thenable.
+
+     NOT in these lists, on purpose: the eight that guard inline (their
+     call sites read better where they are), and everything that works
+     with no document at all -- the extension contract (call / read /
+     subscribe), the manifest surface, profile(), the provenance sink.
+     Those are the headless profile, and guarding them would break
+     section 19 instead of serving it. */
+  const _NAC_DOM_PRIMITIVES_SYNC = [
+    'add_tag', 'calendar_go_to', 'calendar_list_events',
+    'calendar_select_event', 'calendar_view', 'carousel_state',
+    'chart_data', 'chart_filter', 'chart_toggle_series',
+    'close_drawer', 'dismiss_banner', 'dismiss_toast', 'edit_field',
+    'emit_dual', 'invalidate_options', 'is_blocked', 'list_banners',
+    'list_breadcrumbs', 'list_carousels', 'list_markers',
+    'list_pending_confirms', 'list_sections', 'list_tags',
+    'list_timelines', 'list_toasts', 'map_focus', 'map_select_marker',
+    'map_toggle_layer', 'open_drawer', 'peek_drawer', 'remove_tag',
+    'richtext_format', 'richtext_insert_link',
+    'richtext_insert_mention', 'set_a11y_hint_localizer', 'step_back',
+    'step_next', 'step_state', 'step_to', 'timeline_state', 'toast',
+    'tree_collapse', 'tree_expand', 'tree_path', 'tree_select',
+  ];
+  const _NAC_DOM_PRIMITIVES_ASYNC = [
+    'assert_event_count', 'assert_event_fired', 'carousel_advance',
+    'carousel_autoplay', 'carousel_to', 'click_by_verb', 'confirm',
+    'drag_drop', 'fullscreen', 'go_to_section', 'maximize', 'minimize',
+    'navigate_breadcrumb', 'perf_probe', 'reorder', 'reset', 'restore',
+    'screenshot', 'tab', 'tab_by_label', 'timeline_load_newer',
+    'timeline_load_older', 'validate_event_conformance', 'wait_for',
+  ];
+  function _nac_guardDomPrimitive(api, name, isAsync) {
+    const fn = api[name];
+    /* No silent no-op: a name in the table that is not exported means
+       the table and the surface drifted, and the gate says so. */
+    if (typeof fn !== 'function') return false;
+    function guarded() {
+      if (typeof document === 'undefined' || !document) {
+        const err = _nac_noDocumentError(name);
+        if (isAsync) return Promise.reject(err);
+        throw err;
+      }
+      return fn.apply(this, arguments);
+    }
+    /* The published shape of a function is its name and its arity;
+       both are read by adopters and by this tree's own gates. */
+    try { Object.defineProperty(guarded, 'name', { value: name, configurable: true }); } catch (e) { /* older engines */ }
+    try { Object.defineProperty(guarded, 'length', { value: fn.length, configurable: true }); } catch (e) { /* idem */ }
+    guarded.__nac_requires_document = true;
+    api[name] = guarded;
+    return true;
+  }
+  (function _nac_installDocumentGuards(api) {
+    const missing = [];
+    for (let i = 0; i < _NAC_DOM_PRIMITIVES_SYNC.length; i++) {
+      if (!_nac_guardDomPrimitive(api, _NAC_DOM_PRIMITIVES_SYNC[i], false)) {
+        missing.push(_NAC_DOM_PRIMITIVES_SYNC[i]);
+      }
+    }
+    for (let i = 0; i < _NAC_DOM_PRIMITIVES_ASYNC.length; i++) {
+      if (!_nac_guardDomPrimitive(api, _NAC_DOM_PRIMITIVES_ASYNC[i], true)) {
+        missing.push(_NAC_DOM_PRIMITIVES_ASYNC[i]);
+      }
+    }
+    /* Readable from outside so a gate can enforce the declaration
+       instead of re-deriving it, and so an adopter can ask whether a
+       primitive needs a document before calling it. */
+    api.documentPrimitives = function () {
+      return {
+        sync:  _NAC_DOM_PRIMITIVES_SYNC.slice(),
+        async: _NAC_DOM_PRIMITIVES_ASYNC.slice(),
+        missing: missing.slice(),
+      };
+    };
+  })(global.NAC);
+
 
   /* v2.2.1: guard browser-only init so this module is importable in
      Node / SSR / test contexts without crashing. */

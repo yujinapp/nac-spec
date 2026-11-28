@@ -279,6 +279,20 @@ check('and the observer too, not a copy of it',
   const help = runCli('--help');
   check('the help names --harness and --requirements',
     /--harness/.test(help.out) && /--requirements/.test(help.out), help.out.slice(0, 400));
+  /* PND-167: the mode runs the page inside a Node vm, and the file that
+     implements it has said so in capitals since the day it was written.
+     What was missing was the warning in the two places an adopter reads
+     -- and "sandbox with no network" on its own reads as containment,
+     which a vm does not provide. */
+  check('and it warns that a vm is not a security boundary',
+    /not a security boundary/i.test(help.out) && /do not trust/i.test(help.out),
+    help.out.slice(0, 600));
+  const readme = fs.readFileSync(
+    path.join(path.dirname(new URL(import.meta.url).pathname.replace(/^\/(\w:)/, '$1')), '..', 'README.md'),
+    'utf8');
+  check('and the published README carries the same warning',
+    /not a[\s\S]{0,40}security boundary/i.test(readme) && /HTML you trust/i.test(readme),
+    readme.slice(0, 200));
   check('and warns that the mode EXECUTES the page',
     /RUN THE PAGE SCRIPTS/i.test(help.out) || /executes the page/i.test(help.out),
     help.out.slice(0, 1200));

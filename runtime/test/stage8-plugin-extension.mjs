@@ -558,6 +558,68 @@ await (async () => {
     () => NAC.call('collabora_a', 'noframe'),
     'backend_target_missing');
 
+  /* ===== 2.9.1 (PND-168) -- WHO may read an outgoing message =====
+
+     Both postMessage backends sent `binding.target_origin || '*'`, so
+     a manifest with no declared origin broadcast the action's
+     arguments to whatever origin happened to occupy that iframe. The
+     incoming half was already right -- both listeners filter on
+     ev.source === iframe.contentWindow -- which is what made the
+     outgoing default stand out rather than look like the house style.
+
+     The default is now the origin of the iframe the adopter pointed
+     at. '*' survives where it is the only thing that can work (an
+     opaque origin: srcdoc, about:blank, no src) and where the adopter
+     asks for it. The iframes above have no src, which is why every
+     assertion before this one is unaffected. */
+
+  const framed = makeIframe(
+    { 'data-origin-frame': '1', src: 'https://peer.example/doc/editor.html' },
+    { app: {} });
+  body.appendChild(framed);
+  const srcless = makeIframe({ 'data-origin-frame': 'blank' }, { app: {} });
+  body.appendChild(srcless);
+
+  NAC.registerPlugin('origins', {
+    slug: 'origins',
+    verbs: {
+      'derived': { backend: 'postmessage', target: 'iframe[data-origin-frame="1"]',
+                   message: 'Derived' },
+      'declared': { backend: 'postmessage', target: 'iframe[data-origin-frame="1"]',
+                    message: 'Declared', target_origin: 'https://other.example' },
+      'wildcard': { backend: 'postmessage', target: 'iframe[data-origin-frame="1"]',
+                    message: 'Wildcard', target_origin: '*' },
+      'opaque': { backend: 'postmessage', target: 'iframe[data-origin-frame="blank"]',
+                  message: 'Opaque' },
+    },
+    state: {},
+    events: {},
+  });
+
+  await NAC.call('origins', 'derived');
+  const lastDerived = framed.contentWindow.postedMessages.slice(-1)[0];
+  assert('PND-168 an undeclared target_origin posts to the origin of the iframe src',
+    lastDerived && lastDerived.targetOrigin === 'https://peer.example',
+    lastDerived && lastDerived.targetOrigin);
+  assert('PND-168 and it is not the wildcard any more',
+    lastDerived && lastDerived.targetOrigin !== '*');
+
+  await NAC.call('origins', 'declared');
+  const lastDeclared = framed.contentWindow.postedMessages.slice(-1)[0];
+  assert('PND-168 a declared target_origin still wins over the derivation',
+    lastDeclared && lastDeclared.targetOrigin === 'https://other.example',
+    lastDeclared && lastDeclared.targetOrigin);
+
+  await NAC.call('origins', 'wildcard');
+  const lastWild = framed.contentWindow.postedMessages.slice(-1)[0];
+  assert("PND-168 and an adopter who declares '*' still gets it",
+    lastWild && lastWild.targetOrigin === '*', lastWild && lastWild.targetOrigin);
+
+  await NAC.call('origins', 'opaque');
+  const lastOpaque = srcless.contentWindow.postedMessages.slice(-1)[0];
+  assert("PND-168 an iframe with no src keeps '*', which is the only thing that reaches it",
+    lastOpaque && lastOpaque.targetOrigin === '*', lastOpaque && lastOpaque.targetOrigin);
+
   /* ============== Sec 15.4 -- same-origin-window backend (state) ============== */
 
   const soVal = await NAC.read('collabora_a', 'selection.isBold.so');

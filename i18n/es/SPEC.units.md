@@ -1,7 +1,7 @@
 <!-- nac3-translation-store
 locale: es
 source: SPEC.md
-source_version: 2.9.0
+source_version: 2.9.1
 pass_date: 2026-10-27
 engine: anthropic/claude-opus-5 (Yujin Forge)
 -->
@@ -9,8 +9,8 @@ engine: anthropic/claude-opus-5 (Yujin Forge)
 <!-- u 5e3e86e7f989 | 1 NAC3 -- Native Agent Contract | heading -->
 # NAC3 -- Native Agent Contract
 
-<!-- u 9a62cf4f7cac | 1 NAC3 -- Native Agent Contract | prose -->
-**Versión:** 2.9.0 (estable -- la superficie v2.5, los enganches de extensión de plugin de la v2.6 (descubrimiento, autodescripción, emitter-listen), la superficie de autenticidad de la v2.7 (manifiestos verificados con HMAC, procedencia del despacho, el validador que sondea, las puertas de superficie de 15.12, el perfil sin pantalla) el vocabulario de la v2.8 (45 roles de superficie, 7 alias declarados, la tabla completa de eventos de 6.4, y `register_role`) y el vocabulario de documento de la v2.9: los cinco roles que las propias paginas generadas de este proyecto venian pintando desde antes de que el vocabulario existiera)
+<!-- u ff23ea1e0517 | 1 NAC3 -- Native Agent Contract | prose -->
+**Versión:** 2.9.1 (estable -- la superficie v2.5, los enganches de extensión de plugin de la v2.6 (descubrimiento, autodescripción, emitter-listen), la superficie de autenticidad de la v2.7 (manifiestos verificados con HMAC, procedencia del despacho, el validador que sondea, las puertas de superficie de 15.12, el perfil sin pantalla) el vocabulario de la v2.8 (45 roles de superficie, 7 alias declarados, la tabla completa de eventos de 6.4, y `register_role`) y el vocabulario de documento de la v2.9: los cinco roles que las propias paginas generadas de este proyecto venian pintando desde antes de que el vocabulario existiera)
 **Estado:** Versión estable. La etiqueta de distribución `latest` de npm apunta aquí; la sección 9.1 dice qué garantiza eso y qué no garantiza una preversión. Este documento declara su versión en exactamente un lugar, la línea de arriba. Los RFC publicados y su evidencia de Capa 2 + Capa 3 están listados en `README.md` y `runtime/CHANGELOG.md`.
 **Licencia:** Apache-2.0
 **Editor:** Yujin (yujin.app)

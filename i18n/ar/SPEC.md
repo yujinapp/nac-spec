@@ -1,5 +1,5 @@
 ---
-translation_source_hash: ba2e09c09d150702069b9ef42927e943e56b78bac038f2d1f90f2d83d82a6672
+translation_source_hash: 86d9b41b32621432ad9fb9fcd8708a2e852cd887220cd4d445885732ebbef3d0
 translation_quality: machine_v1
 translation_date: 2026-10-27
 translation_engine: anthropic/claude-opus-5 (Yujin Forge)
@@ -7,7 +7,7 @@ translation_normative: false
 translation_status: complete
 translation_lang: ar
 translation_source: SPEC.md
-translation_source_version: 2.9.0
+translation_source_version: 2.9.1
 translation_source_date: 2026-10-27
 translation_sections: 107
 translation_sections_canonical: 107
@@ -18,7 +18,7 @@ translation_canonical_url: /nac-spec/SPEC.html
 
 <!-- translation-banner: produced by scripts/build-translation-banners.mjs -->
 
-> **ترجمة آلية وغير معيارية.** تُترجم النسخة الإنجليزية كما كانت في 2026-10-27 (NAC3 v2.9.0)، وتغطي 107 من 107 قسما في النص الأصلي الحالي. النص المعياري هو الإنجليزي؛ وعند أي اختلاف يُعتمد النص الإنجليزي.
+> **ترجمة آلية وغير معيارية.** تُترجم النسخة الإنجليزية كما كانت في 2026-10-27 (NAC3 v2.9.1)، وتغطي 107 من 107 قسما في النص الأصلي الحالي. النص المعياري هو الإنجليزي؛ وعند أي اختلاف يُعتمد النص الإنجليزي.
 >
 > *Non-normative machine translation. The normative text of NAC3 is the English one.*
 >
@@ -28,7 +28,7 @@ translation_canonical_url: /nac-spec/SPEC.html
 
 # NAC3 -- Native Agent Contract
 
-**الإصدار:** 2.9.0 (مستقر -- سطح v2.5، ومشابك توسعة الإضافات في v2.6 (الاكتشاف، والوصف الذاتي، وemitter-listen)، وسطح الأصالة في v2.7 (بيانات تعريف موقّعة بـ HMAC، ومصدر الإرسال، والمدقّق الذي يسبر، وأبواب الأسطح في 15.12، والسمة بلا شاشة)، ومعجم v2.8 (45 دورًا للأسطح، و7 أسماء بديلة معلَنة، وجدول الأحداث الكامل في 6.4، و`register_role`)، ومعجم المستندات في v2.9: الأدوار الخمسة التي كانت صفحات هذا المشروع المولَّدة ترسمها قبل أن يملكها المعجم)
+**الإصدار:** 2.9.1 (مستقر -- سطح v2.5، ومشابك توسعة الإضافات في v2.6 (الاكتشاف، والوصف الذاتي، وemitter-listen)، وسطح الأصالة في v2.7 (بيانات تعريف موقّعة بـ HMAC، ومصدر الإرسال، والمدقّق الذي يسبر، وأبواب الأسطح في 15.12، والسمة بلا شاشة)، ومعجم v2.8 (45 دورًا للأسطح، و7 أسماء بديلة معلَنة، وجدول الأحداث الكامل في 6.4، و`register_role`)، ومعجم المستندات في v2.9: الأدوار الخمسة التي كانت صفحات هذا المشروع المولَّدة ترسمها قبل أن يملكها المعجم)
 **الحالة:** إصدار مستقر. وسم التوزيع `latest` في npm يشير إلى هنا؛ والقسم 9.1 يبيّن ما يضمنه ذلك وما لا تضمنه نسخة ما قبل الإصدار. يعلن هذا المستند إصداره في موضع واحد بالضبط، وهو السطر أعلاه. وRFC المنشورة وأدلتها من الطبقة 2 + الطبقة 3 مُدرجة في `README.md` و`runtime/CHANGELOG.md`.
 **الترخيص:** Apache-2.0
 **المحرّر:** Yujin (yujin.app)

@@ -1,5 +1,5 @@
 ---
-translation_source_hash: ba2e09c09d150702069b9ef42927e943e56b78bac038f2d1f90f2d83d82a6672
+translation_source_hash: 86d9b41b32621432ad9fb9fcd8708a2e852cd887220cd4d445885732ebbef3d0
 translation_quality: machine_v1
 translation_date: 2026-10-27
 translation_engine: anthropic/claude-opus-5 (Yujin Forge)
@@ -7,7 +7,7 @@ translation_normative: false
 translation_status: complete
 translation_lang: de
 translation_source: SPEC.md
-translation_source_version: 2.9.0
+translation_source_version: 2.9.1
 translation_source_date: 2026-10-27
 translation_sections: 107
 translation_sections_canonical: 107
@@ -18,7 +18,7 @@ translation_canonical_url: /nac-spec/SPEC.html
 
 <!-- translation-banner: produced by scripts/build-translation-banners.mjs -->
 
-> **Maschinelle Übersetzung, nicht normativ.** Sie übersetzt die englische Fassung vom 2026-10-27 (NAC3 v2.9.0) und deckt 107 von 107 Abschnitten des heutigen Originals ab. Der normative Text ist der englische: bei Abweichungen gilt der englische Text.
+> **Maschinelle Übersetzung, nicht normativ.** Sie übersetzt die englische Fassung vom 2026-10-27 (NAC3 v2.9.1) und deckt 107 von 107 Abschnitten des heutigen Originals ab. Der normative Text ist der englische: bei Abweichungen gilt der englische Text.
 >
 > *Non-normative machine translation. The normative text of NAC3 is the English one.*
 >
@@ -28,7 +28,7 @@ translation_canonical_url: /nac-spec/SPEC.html
 
 # NAC3 -- Native Agent Contract
 
-**Version:** 2.9.0 (stabil -- die v2.5-Oberfläche, die Plugin-Erweiterungshaken der v2.6 (Entdeckung, Selbstbeschreibung, emitter-listen), die Authentizitätsoberfläche der v2.7 (HMAC-verifizierte Manifeste, Herkunft der Zustellung, der sondierende Validator, die Oberflächentüren von 15.12, das bildschirmlose Profil) das Vokabular der v2.8 (45 Oberflächenrollen, 7 deklarierte Aliase, die vollständige Ereignistabelle von 6.4, und `register_role`) und das Dokumentvokabular der v2.9: die fünf Rollen, die die generierten Seiten dieses Projekts schon malten, bevor das Vokabular sie hatte)
+**Version:** 2.9.1 (stabil -- die v2.5-Oberfläche, die Plugin-Erweiterungshaken der v2.6 (Entdeckung, Selbstbeschreibung, emitter-listen), die Authentizitätsoberfläche der v2.7 (HMAC-verifizierte Manifeste, Herkunft der Zustellung, der sondierende Validator, die Oberflächentüren von 15.12, das bildschirmlose Profil) das Vokabular der v2.8 (45 Oberflächenrollen, 7 deklarierte Aliase, die vollständige Ereignistabelle von 6.4, und `register_role`) und das Dokumentvokabular der v2.9: die fünf Rollen, die die generierten Seiten dieses Projekts schon malten, bevor das Vokabular sie hatte)
 **Status:** Stabile Version. Das npm-Dist-Tag `latest` zeigt hierher; Abschnitt 9.1 sagt, was das garantiert und was eine Vorabversion nicht garantiert. Dieses Dokument deklariert seine Version an genau einer Stelle, der Zeile oben. Die veröffentlichten RFCs und ihre Belege aus Schicht 2 + Schicht 3 sind in `README.md` und `runtime/CHANGELOG.md` aufgeführt.
 **Lizenz:** Apache-2.0
 **Herausgeber:** Yujin (yujin.app)

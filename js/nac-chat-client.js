@@ -197,6 +197,19 @@
   }
 
   /* ---------- DOM helpers ---------- */
+  /* 2.9.1 -- a nac_id arrives here from the intermediary's answer, so
+     it is outside data on its way into a quoted attribute selector. A
+     double quote closed the selector and the browser answered with a
+     raw DOMException. Escapes the only two characters that can break
+     out of a CSS string; see _nac_attrValue in js/nac.js for the long
+     form of why it is not CSS.escape(). */
+  function _nacAttrValue(value) {
+    return String(value)
+      .replace(/[\\"]/g, function (c) { return '\\' + c; })
+      .replace(/[\n\r\f]/g, function (c) {
+        return '\\' + c.charCodeAt(0).toString(16) + ' ';
+      });
+  }
   function $(sel, root) { return (root || document).querySelector(sel); }
   function _bubble(role, text) {
     if (!NacChat._chatLog) return;
@@ -348,7 +361,7 @@
      effect; we just don't wait for the conformance ack. */
   function _directClick(nacId) {
     if (!nacId) throw new Error('click: nac_id required');
-    var el = document.querySelector('[data-nac-id="' + nacId + '"]');
+    var el = document.querySelector('[data-nac-id="' + _nacAttrValue(nacId) + '"]');
     if (!el) throw new Error('click: element not found ' + nacId);
     try { el.click(); return { ok: true, dispatched: 'direct' }; }
     catch (e) { throw new Error('click threw: ' + (e && e.message)); }
@@ -367,9 +380,9 @@
       /* Fallback: walk the DOM looking for an element under this
          plugin whose data-nac-action matches the verb. */
       var root = plugin
-        ? document.querySelector('[data-nac-plugin="' + plugin + '"]')
+        ? document.querySelector('[data-nac-plugin="' + _nacAttrValue(plugin) + '"]')
         : document;
-      var hit = root && root.querySelector('[data-nac-action="' + verb + '"][data-nac-id]');
+      var hit = root && root.querySelector('[data-nac-action="' + _nacAttrValue(verb) + '"][data-nac-id]');
       if (!hit) throw new Error('click_by_verb: no nac_id for verb=' + verb + ' plugin=' + plugin);
       try { hit.click(); return { ok: true, dispatched: 'direct_dom_walk' }; }
       catch (e) { throw new Error('click_by_verb threw: ' + e.message); }
@@ -378,7 +391,7 @@
   }
   function _directFill(nacId, value) {
     if (!nacId) throw new Error('fill: nac_id required');
-    var el = document.querySelector('[data-nac-id="' + nacId + '"]');
+    var el = document.querySelector('[data-nac-id="' + _nacAttrValue(nacId) + '"]');
     if (!el) throw new Error('fill: element not found ' + nacId);
     try {
       el.focus();
@@ -390,7 +403,7 @@
   }
   function _directSelect(nacId, value) {
     if (!nacId) throw new Error('select: nac_id required');
-    var el = document.querySelector('[data-nac-id="' + nacId + '"]');
+    var el = document.querySelector('[data-nac-id="' + _nacAttrValue(nacId) + '"]');
     if (!el) throw new Error('select: element not found ' + nacId);
     try {
       if (el.tagName === 'SELECT') {
@@ -398,7 +411,7 @@
         el.dispatchEvent(new Event('change', { bubbles: true }));
       } else {
         /* radio/checkbox: find the option with matching value */
-        var opt = el.querySelector('[value="' + value + '"]');
+        var opt = el.querySelector('[value="' + _nacAttrValue(value) + '"]');
         if (opt) {
           opt.checked = true;
           opt.dispatchEvent(new Event('change', { bubbles: true }));

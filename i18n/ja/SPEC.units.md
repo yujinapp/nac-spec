@@ -1,7 +1,7 @@
 <!-- nac3-translation-store
 locale: ja
 source: SPEC.md
-source_version: 2.9.0
+source_version: 2.9.1
 pass_date: 2026-10-27
 engine: anthropic/claude-opus-5 (Yujin Forge)
 -->
@@ -9,8 +9,8 @@ engine: anthropic/claude-opus-5 (Yujin Forge)
 <!-- u 5e3e86e7f989 | 1 NAC3 -- Native Agent Contract | heading -->
 # NAC3 -- Native Agent Contract
 
-<!-- u 9a62cf4f7cac | 1 NAC3 -- Native Agent Contract | prose -->
-**バージョン:** 2.9.0（安定版 -- v2.5 のサーフェス、v2.6 のプラグイン拡張フック（発見、自己記述、emitter-listen）、v2.7 の真正性サーフェス（HMAC 検証済みマニフェスト、ディスパッチの出所、探査する検証器、15.12 のサーフェスの扉、画面なしプロファイル）、v2.8 の語彙（45 のサーフェスロール、7 の宣言済みエイリアス、6.4 の完全なイベント表、`register_role`）、そして v2.9 の文書語彙: 語彙が持つ前からこのプロジェクト自身の生成ページが塗っていた五つのロール）
+<!-- u ff23ea1e0517 | 1 NAC3 -- Native Agent Contract | prose -->
+**バージョン:** 2.9.1（安定版 -- v2.5 のサーフェス、v2.6 のプラグイン拡張フック（発見、自己記述、emitter-listen）、v2.7 の真正性サーフェス（HMAC 検証済みマニフェスト、ディスパッチの出所、探査する検証器、15.12 のサーフェスの扉、画面なしプロファイル）、v2.8 の語彙（45 のサーフェスロール、7 の宣言済みエイリアス、6.4 の完全なイベント表、`register_role`）、そして v2.9 の文書語彙: 語彙が持つ前からこのプロジェクト自身の生成ページが塗っていた五つのロール）
 **状態:** 安定リリース。npm の配布タグ `latest` はここを指す。それが何を保証し、プレリリースが何を保証しないかは 9.1 節が述べる。この文書は自身のバージョンをちょうど一箇所、上の行で宣言する。公開済みの RFC とその第 2 層 + 第 3 層の証拠は `README.md` と `runtime/CHANGELOG.md` に列挙されている。
 **ライセンス:** Apache-2.0
 **編者:** Yujin (yujin.app)

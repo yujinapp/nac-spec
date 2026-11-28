@@ -1,5 +1,5 @@
 ---
-translation_source_hash: ba2e09c09d150702069b9ef42927e943e56b78bac038f2d1f90f2d83d82a6672
+translation_source_hash: 86d9b41b32621432ad9fb9fcd8708a2e852cd887220cd4d445885732ebbef3d0
 translation_quality: machine_v1
 translation_date: 2026-10-27
 translation_engine: anthropic/claude-opus-5 (Yujin Forge)
@@ -7,7 +7,7 @@ translation_normative: false
 translation_status: complete
 translation_lang: pt
 translation_source: SPEC.md
-translation_source_version: 2.9.0
+translation_source_version: 2.9.1
 translation_source_date: 2026-10-27
 translation_sections: 107
 translation_sections_canonical: 107
@@ -18,7 +18,7 @@ translation_canonical_url: /nac-spec/SPEC.html
 
 <!-- translation-banner: produced by scripts/build-translation-banners.mjs -->
 
-> **Tradução automática, não normativa.** Traduz a versão em inglês tal como estava em 2026-10-27 (NAC3 v2.9.0) e cobre 107 das 107 seções do original de hoje. O texto normativo é o inglês: se esta tradução e o inglês divergirem, vale o inglês.
+> **Tradução automática, não normativa.** Traduz a versão em inglês tal como estava em 2026-10-27 (NAC3 v2.9.1) e cobre 107 das 107 seções do original de hoje. O texto normativo é o inglês: se esta tradução e o inglês divergirem, vale o inglês.
 >
 > *Non-normative machine translation. The normative text of NAC3 is the English one.*
 >
@@ -28,7 +28,7 @@ translation_canonical_url: /nac-spec/SPEC.html
 
 # NAC3 -- Native Agent Contract
 
-**Versão:** 2.9.0 (estável -- a superfície v2.5, os ganchos de extensão de plugin da v2.6 (descoberta, autodescrição, emitter-listen), a superfície de autenticidade da v2.7 (manifestos verificados com HMAC, procedência do despacho, o validador que sonda, as portas de superfície de 15.12, o perfil sem tela) o vocabulário da v2.8 (45 papéis de superfície, 7 aliases declarados, a tabela completa de eventos de 6.4, e `register_role`) e o vocabulário de documento da v2.9: os cinco papéis que as próprias páginas geradas deste projeto vinham pintando desde antes de o vocabulário existir)
+**Versão:** 2.9.1 (estável -- a superfície v2.5, os ganchos de extensão de plugin da v2.6 (descoberta, autodescrição, emitter-listen), a superfície de autenticidade da v2.7 (manifestos verificados com HMAC, procedência do despacho, o validador que sonda, as portas de superfície de 15.12, o perfil sem tela) o vocabulário da v2.8 (45 papéis de superfície, 7 aliases declarados, a tabela completa de eventos de 6.4, e `register_role`) e o vocabulário de documento da v2.9: os cinco papéis que as próprias páginas geradas deste projeto vinham pintando desde antes de o vocabulário existir)
 **Status:** Versão estável. A tag de distribuição `latest` do npm aponta para cá; a seção 9.1 diz o que isso garante e o que uma pré-versão não garante. Este documento declara sua versão em exatamente um lugar, a linha acima. Os RFC publicados e sua evidência de Camada 2 + Camada 3 estão listados em `README.md` e `runtime/CHANGELOG.md`.
 **Licença:** Apache-2.0
 **Editor:** Yujin (yujin.app)

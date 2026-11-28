@@ -2124,3 +2124,49 @@ error en diez idiomas, los tres apuntando a un repositorio sin acceso).
   repositorio privado y la descarga del escritorio sigue dando 404. Si se
   trabajan, se trabajan en su propio repositorio y con su propio registro --- que
   es exactamente lo que esta decisión reconoce.
+
+## D-35 -- Los nueve hallazgos de la revisión adversarial se arreglan todos, y dos de ellos eran decisión suya
+
+**Traída al dueño:** 2026-11-28, al final de la revisión adversarial que él
+mismo había pedido. Se la traje como dos preguntas al pie del informe: si
+arreglaba el XSS en el momento o lo dejaba para una tanda, y si abría un
+pendiente por hallazgo o los dejaba sólo en el documento.
+
+**Decisión del dueño, 2026-11-28, textual:**
+
+> Abre un pending de cada hallazgo y arreglalos todos y cierra cada uno luego
+> de arreglado y testedado. Luego commitea implementa deploya y publica todo.
+
+**Qué eligió:** los nueve, sin triage. Y eso resolvió de paso **dos** que el
+informe había dejado explícitamente en sus manos, porque la regla 10 del
+contrato de convivencia dice que una diferencia entre el código y el texto
+normativo la decide el dueño y no se arregla en silencio:
+
+* **El alcance de la 19.3** (hallazgo 3, `PND-162`). El texto nombra ocho
+  primitivos y termina con *"y cualquier otro que resuelva un nombre
+  consultando el documento"*. Medido ese día: 69 de los 151 exportados seguían
+  muriendo con un `ReferenceError` crudo. Las dos salidas eran extender la
+  guarda a la familia o **acotar la 19.3 a los ocho que nombra**. Eligió la
+  primera, que es la que deja el código cumpliendo el texto tal como está
+  escrito --- así que **el texto normativo no se tocó**, y no hace falta: hoy
+  el código hace lo que la 19.3 ya decía.
+* **El alcance del candado de higiene** (hallazgo 6, `PND-165`). `scripts/` se
+  publica entero y estaba fuera del escaneo que promete cubrir el código
+  publicado. Las dos salidas eran ampliar el candado o **excluir `scripts/` del
+  despliegue**. Eligió la primera. La segunda pregunta --- si `scripts/` debería
+  publicarse --- **sigue abierta y no la decidió esto**; lo que quedó cerrado es
+  que mientras se publique, se escanea.
+
+**Consecuencia (lo que la decisión obligó a hacer, el mismo día):** la
+`2.9.1`, un PATCH sin capacidad nueva, con los nueve arreglados, cada uno con
+su candado y --- donde el defecto se podía replantar --- con su mutación roja
+corriendo en la cadena. Los dos de seguridad tenían PoC antes del arreglo y lo
+tienen después como rojo: el XSS del editor (`PND-160`) y el bearer del host
+viajando a donde apuntaba el peer (`PND-161`). El único agregado de API es
+`NAC.documentPrimitives()`, que reporta una declaración. Ningún rol, evento,
+atributo ni campo de manifiesto cambió.
+
+**Lo que esta decisión NO decidió:** si `scripts/` se publica (arriba), y la
+pregunta que el informe dejó como punto ciego --- la cadena de firma del
+contrato frente a un atacante con escritura en el hosting, que es un replay de
+una entrada ya firmada. Ésa sigue sin medir y está nombrada como tal.

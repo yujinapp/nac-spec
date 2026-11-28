@@ -204,7 +204,7 @@ body[data-chat-open="1"] .chat{transform:translateX(0)}
   <div class="kanji-big">楽</div>
   <p class="eyebrow"><span class="dot"></span><span data-i18n="hero.eyebrow">Native Agent Contract</span></p>
   <h1 data-i18n-html="hero.h1">Stable names for the things an <em>agent</em> wants to act on.</h1>
-  <p class="vbadge"><span data-i18n="hero.version">v2.9.0 &middot; stable</span></p>
+  <p class="vbadge"><span data-i18n="hero.version">v2.9.1 &middot; stable</span></p>
   <p class="lede" data-i18n="hero.lede">NAC3 is a small, free contract that lets a web UI you already shipped be driven by AI assistants, voice runners, RPA bots, accessibility tools and test runners — by name, not by brittle selectors. Where there is a page, you add a few HTML attributes; where there is none — a voice line with no screen — the manifest alone is the surface. Agents resolve names, click buttons, fill fields and switch tabs the way a person would, and the contract itself is published as data, with a hash you recompute.</p>
   <div class="cta-row">
     <a class="btn btn-p" href="SPEC.md" data-nac-id="nac_landing.cta.spec" data-nac-role="action" data-nac-action="open_spec" data-i18n="hero.cta1">Read the spec →</a>
@@ -238,12 +238,12 @@ body[data-chat-open="1"] .chat{transform:translateX(0)}
 await NAC.click(<span class="string">'invoice.save'</span>);              <span class="comment">// by id</span>
 await NAC.click_by_verb(<span class="string">'invoice'</span>, <span class="string">'save'</span>);  <span class="comment">// by verb</span></code></pre>
   <h3 style="font-size:1rem;margin:1.6rem 0 .5rem" data-i18n="what.runtime.h">Add the runtime once — and pin it</h3>
-  <p class="lede" style="font-size:.93rem" data-i18n-html="what.runtime.p">Production pins the immutable path and lets the browser verify the bytes. <code>js/2.9.0/nac.js</code> never changes; <code>js/nac.js</code> is a moving alias for trying things, never for pinning.</p>
+  <p class="lede" style="font-size:.93rem" data-i18n-html="what.runtime.p">Production pins the immutable path and lets the browser verify the bytes. <code>js/2.9.1/nac.js</code> never changes; <code>js/nac.js</code> is a moving alias for trying things, never for pinning.</p>
 <pre><code>npm install @nac3/runtime
 
 <span class="comment">// or via CDN, pinned and verified:</span>
-&lt;script src=<span class="string">"https://yujin.app/nac-spec/js/2.9.0/nac.js"</span>
-        integrity=<span class="string">"sha384-MpNJixC8ncKpoWzT3gFR50duPOfmc7d3qzGeZdBWqlBdDY5KnazLyGmXAUgVgFB6"</span>
+&lt;script src=<span class="string">"https://yujin.app/nac-spec/js/2.9.1/nac.js"</span>
+        integrity=<span class="string">"sha384-UHs2zL43MWrg9C58mvcij7RwVezMOQsEUQ0+pq25OACU1d3BZ5DqK0eEK3R6NT3d"</span>
         crossorigin=<span class="string">"anonymous"</span>&gt;&lt;/script&gt;
 
 <span class="comment"># do not take that hash on faith — recompute it. One line, no dependencies:</span>
@@ -330,8 +330,8 @@ node -e "const c=require('crypto'),f=require('fs');console.log('sha384-'+c.creat
   <div class="grid g4">
     <div class="card"><span class="tag teal" data-i18n="api.c1.t">directory</span><h4><code>api/index.json</code></h4><p data-i18n="api.c1.p">What exists, with the append-only hash record.</p></div>
     <div class="card"><span class="tag teal" data-i18n="api.c2.t">pointers</span><h4><code>api/latest.json</code></h4><p data-i18n="api.c2.p">Which version is stable and which is preview.</p></div>
-    <div class="card"><span class="tag teal" data-i18n="api.c3.t">contract</span><h4><code>api/v/2.9.0/contract.json</code></h4><p data-i18n="api.c3.p">Roles, attributes, verbs, events.</p></div>
-    <div class="card"><span class="tag teal" data-i18n="api.c4.t">levels</span><h4><code>api/v/2.9.0/levels.json</code></h4><p data-i18n="api.c4.p">Conformance levels and what each one requires. The finding catalogue sits next to it.</p></div>
+    <div class="card"><span class="tag teal" data-i18n="api.c3.t">contract</span><h4><code>api/v/2.9.1/contract.json</code></h4><p data-i18n="api.c3.p">Roles, attributes, verbs, events.</p></div>
+    <div class="card"><span class="tag teal" data-i18n="api.c4.t">levels</span><h4><code>api/v/2.9.1/levels.json</code></h4><p data-i18n="api.c4.p">Conformance levels and what each one requires. The finding catalogue sits next to it.</p></div>
   </div>
 </div></section>
 
@@ -661,9 +661,9 @@ node -e "const c=require('crypto'),f=require('fs');console.log('sha384-'+c.creat
   </div>
 </aside>
 
-<script src="js/2.9.0/nac.js" integrity="sha384-MpNJixC8ncKpoWzT3gFR50duPOfmc7d3qzGeZdBWqlBdDY5KnazLyGmXAUgVgFB6" crossorigin="anonymous"></script>
+<script src="js/2.9.1/nac.js" integrity="sha384-UHs2zL43MWrg9C58mvcij7RwVezMOQsEUQ0+pq25OACU1d3BZ5DqK0eEK3R6NT3d" crossorigin="anonymous"></script>
 <script src="js/nac-v2-extensions.js" integrity="sha384-XbGYc9/EJ57NlYlzQQuIpyzLN+4NPr53iwyi2xL+pGCbUszyGrQwSLlzUFuMyb/w" crossorigin="anonymous"></script>
-<script src="js/nac-chat-client.js" integrity="sha384-kyfXGIR/+ie9XJX7oWH/Qio+/VaTWnpnQh83ZtdHqMNMoiS7FzzRuRYg4MI6M59Z" crossorigin="anonymous"></script>
+<script src="js/nac-chat-client.js" integrity="sha384-6Mr9JY1z+wEtfGDlPMgZYNfC/qIqbk02UEBKfRQLiZoljo3hPVcdWy+pVWhT7OL2" crossorigin="anonymous"></script>
 <script src="i18n.js" defer></script>
 <script>
 /* The landing is itself a NAC3 app: it registers its own manifest, so an agent
@@ -712,7 +712,7 @@ node -e "const c=require('crypto'),f=require('fs');console.log('sha384-'+c.creat
 
     NAC.register({
       plugin_slug: 'nac_landing',
-      version: '2.9.0',
+      version: '2.9.1',
       nac_version: '2.5',
       elements: [
         { id: 'nac_landing.topbar', role: 'region',
@@ -921,7 +921,7 @@ node -e "const c=require('crypto'),f=require('fs');console.log('sha384-'+c.creat
        finding) and makes click() name the gate when it refuses. */
     NAC.register({
       plugin_slug: 'chat',
-      version: '2.9.0',
+      version: '2.9.1',
       nac_version: '2.5',
       elements: [
         { id: 'chat.lang', role: 'field',

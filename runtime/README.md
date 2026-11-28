@@ -131,6 +131,15 @@ asks the runtime the same questions the browser mode asks -- with the
 same observer and the same decider table, so the two modes cannot form
 two opinions about what the contract says.
 
+> **Only point `--harness` at HTML you trust.** The sandbox is a Node
+> `vm` context with no network, no filesystem and no storage beyond a
+> stub, which is a long way from nothing -- but a `vm` is not a
+> security boundary, and a script that reaches a constructor can leave
+> it. Running this mode over a page you did not write is running that
+> page's code. The plain directory mode (`validate <dir>` with no
+> flag) never executes anything and is the one to use on markup from
+> elsewhere.
+
 Of the eleven requirements of SPEC.md section 8 it **decides five** and
 **declares the other six**, each with the reason it cannot:
 

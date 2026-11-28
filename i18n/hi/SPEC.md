@@ -1,5 +1,5 @@
 ---
-translation_source_hash: ba2e09c09d150702069b9ef42927e943e56b78bac038f2d1f90f2d83d82a6672
+translation_source_hash: 86d9b41b32621432ad9fb9fcd8708a2e852cd887220cd4d445885732ebbef3d0
 translation_quality: machine_v1
 translation_date: 2026-10-27
 translation_engine: anthropic/claude-opus-5 (Yujin Forge)
@@ -7,7 +7,7 @@ translation_normative: false
 translation_status: complete
 translation_lang: hi
 translation_source: SPEC.md
-translation_source_version: 2.9.0
+translation_source_version: 2.9.1
 translation_source_date: 2026-10-27
 translation_sections: 107
 translation_sections_canonical: 107
@@ -18,7 +18,7 @@ translation_canonical_url: /nac-spec/SPEC.html
 
 <!-- translation-banner: produced by scripts/build-translation-banners.mjs -->
 
-> **मशीनी अनुवाद, गैर-मानक।** यह 2026-10-27 के अंग्रेज़ी संस्करण (NAC3 v2.9.0) का अनुवाद है और आज के मूल दस्तावेज़ के 107 में से 107 अनुभागों को शामिल करता है। मानक पाठ अंग्रेज़ी है: बेमेल होने पर अंग्रेज़ी पाठ मान्य होगा।
+> **मशीनी अनुवाद, गैर-मानक।** यह 2026-10-27 के अंग्रेज़ी संस्करण (NAC3 v2.9.1) का अनुवाद है और आज के मूल दस्तावेज़ के 107 में से 107 अनुभागों को शामिल करता है। मानक पाठ अंग्रेज़ी है: बेमेल होने पर अंग्रेज़ी पाठ मान्य होगा।
 >
 > *Non-normative machine translation. The normative text of NAC3 is the English one.*
 >
@@ -28,7 +28,7 @@ translation_canonical_url: /nac-spec/SPEC.html
 
 # NAC3 -- Native Agent Contract
 
-**संस्करण:** 2.9.0 (स्थिर -- v2.5 की सतह, v2.6 के प्लगिन विस्तार हुक (खोज, स्व-विवरण, emitter-listen), v2.7 की प्रामाणिकता सतह (HMAC से सत्यापित मैनिफ़ेस्ट, प्रेषण का स्रोत, जाँच करने वाला वैलिडेटर, 15.12 के सतह-द्वार, बिना-स्क्रीन प्रोफ़ाइल) v2.8 की शब्दावली (45 सतह-भूमिकाएँ, 7 घोषित उपनाम, 6.4 की पूरी घटना-तालिका, और `register_role`) और v2.9 की दस्तावेज़-शब्दावली: वे पाँच भूमिकाएँ जिन्हें इस परियोजना के अपने उत्पन्न पृष्ठ शब्दावली के होने से पहले ही रंग रहे थे)
+**संस्करण:** 2.9.1 (स्थिर -- v2.5 की सतह, v2.6 के प्लगिन विस्तार हुक (खोज, स्व-विवरण, emitter-listen), v2.7 की प्रामाणिकता सतह (HMAC से सत्यापित मैनिफ़ेस्ट, प्रेषण का स्रोत, जाँच करने वाला वैलिडेटर, 15.12 के सतह-द्वार, बिना-स्क्रीन प्रोफ़ाइल) v2.8 की शब्दावली (45 सतह-भूमिकाएँ, 7 घोषित उपनाम, 6.4 की पूरी घटना-तालिका, और `register_role`) और v2.9 की दस्तावेज़-शब्दावली: वे पाँच भूमिकाएँ जिन्हें इस परियोजना के अपने उत्पन्न पृष्ठ शब्दावली के होने से पहले ही रंग रहे थे)
 **स्थिति:** स्थिर रिलीज़। npm का वितरण-टैग `latest` यहीं इशारा करता है; खंड 9.1 बताता है कि यह क्या गारंटी देता है और एक प्री-रिलीज़ क्या गारंटी नहीं देती। यह दस्तावेज़ अपना संस्करण ठीक एक जगह घोषित करता है, ऊपर की पंक्ति में। प्रकाशित RFC और उनके परत 2 + परत 3 के प्रमाण `README.md` और `runtime/CHANGELOG.md` में सूचीबद्ध हैं।
 **लाइसेंस:** Apache-2.0
 **संपादक:** Yujin (yujin.app)

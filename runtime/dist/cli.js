@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* =====================================================================
-   NAC CLI v2.9.0 -- the entry point.
+   NAC CLI v2.9.1 -- the entry point.
 
    THREE modes since 2026-11-27, and they do not pretend to be each
    other:
@@ -52,7 +52,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { lintTree, manifestInventory, lintableFiles, LINT_EXTENSIONS } from './cli-lint.mjs';
 
-const VERSION = '2.9.0';
+const VERSION = '2.9.1';
 const SPEC_VERSION = '2.9';
 
 const args = process.argv.slice(2);
@@ -100,6 +100,9 @@ function showHelp() {
   console.log('                              and report a verdict per conformance requirement.');
   console.log('                              It executes the page in a sandbox with no network;');
   console.log('                              the plain directory mode never executes anything.');
+  console.log('                              A Node vm is NOT a security boundary: do not point');
+  console.log('                              --harness at HTML you do not trust. Use the plain');
+  console.log('                              directory mode for that -- it only reads bytes.');
   console.log('  --requirements              with --harness: the full breakdown, all 11 of them,');
   console.log('                              each DECIDED (pass/fail) or NOT-DECIDABLE with why');
   console.log('  --ext=.a,.b                 ALSO read these extensions in directory mode.');

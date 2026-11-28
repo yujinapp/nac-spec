@@ -42,12 +42,34 @@ NAC3 es un **protocolo** y su **presentación web**. No es un proyecto nuevo: ya
 publicado, ya tiene adoptantes, y cada cambio sale a producción.
 
 * **La versión se declara una sola vez:** la constante `version:` del export `NAC` al final
-  de `js/nac.js` (en el árbol `2.9.0`, especificación `2.9`; lo último **publicado a npm**
+  de `js/nac.js` (en el árbol `2.9.1`, especificación `2.9`; lo último **publicado a npm**
   es `2.9.0`, publicado el 2026-11-28 00:45 UTC y verificado de vuelta desde el registro:
   29 de 29 archivos idénticos al árbol, 0 líneas distintas). Todo lo demás la **deriva** o la
   **declara**, y un gate
   rechaza el build si alguien discrepa (`npm run check:version`). Subir la versión = editar
   ese archivo y correr los generadores; nunca escribirla a mano en otro lado.
+* **La `2.9.1` es un PATCH de seguridad y de negaciones, y salió entera de una revisión
+  adversarial de la `2.9.0` --- decisión del dueño, 2026-11-28** (D-35, textual: *"Abre un
+  pending de cada hallazgo y arreglalos todos"*). Nueve hallazgos, nueve arreglos, **ninguna
+  capacidad nueva y ningún cambio de vocabulario**: no se agregó, quitó ni renombró un rol,
+  un evento, un atributo ni un campo de manifiesto. Lo único que suma a la API es
+  `NAC.documentPrimitives()`, que **reporta una declaración**. Los dos de seguridad tenían
+  PoC corrido antes del arreglo y lo tienen después como rojo: `edit_field` armaba su título
+  con `innerHTML` y **ejecutaba el `nac_id`** (XSS almacenado por el camino feliz del
+  contrato, porque un id armado desde datos de usuario es el patrón que el spec pide), y el
+  interop mandaba **el bearer del host a la URL que elegía el peer**. Lo demás son negaciones
+  donde había un crash: la **19.3 se aplica ahora a la familia completa** --- medido, 69 de
+  los 151 exportados seguían muriendo con un `ReferenceError` crudo sin documento, y uno de
+  ellos, `wait_for`, **se llevaba el proceso** desde un timer que ningún `catch` alcanzaba ---
+  y **todo `nac_id` se escapa antes de entrar a un selector** (59 interpolaciones, un solo
+  productor). Dos cosas que conviene no perder: el texto normativo **no se tocó** (hoy el
+  código hace lo que la 19.3 ya decía, así que extenderlo fue cumplirla, no reescribirla), y
+  el candado de higiene **dejó de saltear `scripts/`**, que se publica entero --- si
+  `scripts/` debería publicarse sigue siendo otra pregunta, abierta. Cada arreglo trae su
+  candado, y los dos de seguridad su mutación roja en la cadena
+  (`e2e/injection-surfaces-check.mjs`, Chromium real: el modo de falla del XSS era invisible
+  para la batería porque el shim del DOM **no tiene `innerHTML`**, así que la asignación
+  nunca parseaba marcado y 39 suites verdes no podían verlo).
 * **El inglés manda.** `SPEC.md` es el texto normativo. Las nueve traducciones viven en
   `i18n/<lang>/` y se regeneran en cada versión; los **identificadores no se traducen**
   (nombres de atributos, verbos, números y direcciones son idénticos letra por letra).
@@ -297,10 +319,13 @@ entera **antes** del paso que despliega.
 * **Los dos huecos que este archivo declaraba ya no existen, y decirlo importa tanto como
   haberlos tenido.** (a) Los gates que necesitan navegador **sí corren en CI** desde el
   2026-11-24: el workflow instala Chromium (`npx playwright install --with-deps chromium`)
-  y corre los siete pasos de navegador antes del upload --- eso cerró **PND-049**, y esta
+  y corre los **ocho** pasos de navegador antes del upload --- eso cerró **PND-049**, y esta
   línea afirmaba lo contrario porque estaba copiada del texto del pendiente en vez de
-  medida. (b) Los cinco scripts de etapa que nadie ejecutaba entraron a la batería
-  (TF-C02 / C05 / C06). Hoy `check:release` tiene **61 pasos** y
+  medida. El octavo es del 2026-11-28 (`e2e/injection-surfaces-check.mjs`, D-35): los dos
+  defectos de inyección de la `2.9.1` sólo se pueden ver en un motor real, y cada aserción
+  corre además contra el runtime con **ese** arreglo revertido en memoria, así que una
+  mutación que no cambia nada pone el paso en rojo. (b) Los cinco scripts de etapa que nadie
+  ejecutaba entraron a la batería (TF-C02 / C05 / C06). Hoy `check:release` tiene **62 pasos** y
   `check-chain-coherence.mjs` **refuse** un arbol donde las dos listas de la bateria
   ---la de `package.json` y la del workflow--- discrepen, asi que agregar un candado a una
   sola de las dos ya no es posible. **Re-medido el 2026-11-27**, despues de publicar la

@@ -1,7 +1,7 @@
 <!-- nac3-translation-store
 locale: zh
 source: SPEC.md
-source_version: 2.9.0
+source_version: 2.9.1
 pass_date: 2026-10-27
 engine: anthropic/claude-opus-5 (Yujin Forge)
 -->
@@ -9,8 +9,8 @@ engine: anthropic/claude-opus-5 (Yujin Forge)
 <!-- u 5e3e86e7f989 | 1 NAC3 -- Native Agent Contract | heading -->
 # NAC3 -- Native Agent Contract
 
-<!-- u 9a62cf4f7cac | 1 NAC3 -- Native Agent Contract | prose -->
-**版本：** 2.9.0（稳定版 -- v2.5 的表面、v2.6 的插件扩展挂钩（发现、自描述、emitter-listen）、v2.7 的真实性表面（HMAC 校验的清单、派发来源、会探查的校验器、15.12 的表面之门、无屏配置），v2.8 的词汇（45 个表面角色、7 个已声明别名、6.4 的完整事件表，以及 `register_role`），以及 v2.9 的文档词汇：在词汇拥有它们之前，本项目自己生成的页面就一直在涂的那五个角色）
+<!-- u ff23ea1e0517 | 1 NAC3 -- Native Agent Contract | prose -->
+**版本：** 2.9.1（稳定版 -- v2.5 的表面、v2.6 的插件扩展挂钩（发现、自描述、emitter-listen）、v2.7 的真实性表面（HMAC 校验的清单、派发来源、会探查的校验器、15.12 的表面之门、无屏配置），v2.8 的词汇（45 个表面角色、7 个已声明别名、6.4 的完整事件表，以及 `register_role`），以及 v2.9 的文档词汇：在词汇拥有它们之前，本项目自己生成的页面就一直在涂的那五个角色）
 **状态：** 稳定发布。npm 的分发标签 `latest` 指向这里；9.1 节说明这保证了什么，以及预发布版不保证什么。本文档只在一个地方声明自己的版本，即上面那一行。已发布的 RFC 及其第 2 层 + 第 3 层证据列在 `README.md` 与 `runtime/CHANGELOG.md`。
 **许可：** Apache-2.0
 **编者：** Yujin (yujin.app)

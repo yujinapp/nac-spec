@@ -51,6 +51,14 @@ const GATE = join(ROOT, 'scripts', 'check-release-witness.mjs');
 const WITNESS_STALE = 'e1f7910';   /* the cut that went stale */
 const HEAD_STALE = 'cf2e55e';      /* what landed on top of it */
 const WITNESS_GOOD = '3538412';    /* the re-cut that really published */
+/* The head of the SAME era, pinned 2026-11-28. Case 2 below is about a
+   tree that advanced in files the tarball does not ship, and it used to
+   read the live HEAD -- so the first release after it was written
+   turned it red (the 2.9.1 cut moved 25 deciding paths) while the gate
+   it guards was green and right. A case about an era is pinned at both
+   ends: bb33aaa moved documents, the workflow, scripts and the root
+   package.json, and not one file the package ships. */
+const HEAD_GOOD = 'bb33aaa';
 
 let pass = 0;
 const fails = [];
@@ -118,11 +126,11 @@ async function main() {
   /* ---------------------------------------------------------------- *
    * 2. the asymmetry (case a): the tree advances, the package does not
    * ---------------------------------------------------------------- */
-  const good = staleWitness({ witnessRef: WITNESS_GOOD, headRef: 'HEAD', skipWorkingTree: true });
-  ok('the re-cut witness and HEAD agree on every deciding path', good.stale === false,
+  const good = staleWitness({ witnessRef: WITNESS_GOOD, headRef: HEAD_GOOD, skipWorkingTree: true });
+  ok('the re-cut witness and the head of its era agree on every deciding path', good.stale === false,
     JSON.stringify(good.committed));
   const movedSince = execFileSync('git',
-    ['diff', '--name-only', WITNESS_GOOD, 'HEAD'], { cwd: ROOT }).toString().trim().split('\n').filter(Boolean);
+    ['diff', '--name-only', WITNESS_GOOD, HEAD_GOOD], { cwd: ROOT }).toString().trim().split('\n').filter(Boolean);
   ok('and it stays quiet even though the tree DID move since the cut',
     movedSince.length >= 5, movedSince.length + ' files moved');
   let gtext = '';
@@ -168,7 +176,14 @@ async function main() {
   unpublished.close();
   ok('an unpublished version is compared against its release commit',
     r2.code === 0 && /witness     3538412|witness     [0-9a-f]{7}/.test(r2.out), r2.out.trim());
-  ok('and the run says which witness it used', /release\(2\.9\.0\)/.test(r2.out));
+  /* Derived, not typed: this case runs the LIVE gate, so the subject it
+     prints is the release commit of whatever version the tree declares.
+     Pinning "2.9.0" here made the case red at the first cut after it was
+     written, which is the same defect case 2 had -- an assertion about
+     today's tree must read today's tree. */
+  ok('and the run says which witness it used',
+    new RegExp('release\\(' + version.replace(/\./g, '\\.') + '\\)').test(r2.out),
+    r2.out.trim());
 
   const unknown = await registry(null);
   const r3 = await run(['--registry', unknown.url]);

@@ -23,7 +23,18 @@
           one quoting the owner verbatim;
        5. a project address on the project's own domain;
        6. the reserved .invalid placeholder the demo now sends;
-       7. a file under docs/ or i18n/, which this gate does not read.
+       7. a file under docs/ or i18n/ that the site does NOT publish
+          (D-24 made docs/ default-deny), while a published one IS read
+          -- item 10 below.
+
+     and the scope it gained on 2026-11-28 (PND-165)
+      10. scripts/ and api/ are uploaded WHOLE by the deploy and were
+          being skipped: the largest executable directory the site
+          serves sat outside the scan that claimed to cover published
+          code. These assertions are that defect, kept red.
+      11. the skip list is checked against the two files that know
+          whether a directory reaches the site -- the deploy workflow
+          and .gitignore -- so it cannot drift back.
 
      and its own honesty
        8. an empty scan is a refusal, not a pass;
@@ -34,7 +45,9 @@
    Exit:   0 the gate sees what it must and stays quiet where it must
    ===================================================================== */
 
-import { findingsIn, executablePartOf, ACCEPTED } from './check-published-code-hygiene.mjs';
+import {
+  findingsIn, executablePartOf, ACCEPTED, inScope, assertSkipListMatchesDeploy,
+} from './check-published-code-hygiene.mjs';
 
 let failures = 0;
 function ok(name, cond, detail) {
@@ -73,7 +86,10 @@ console.log('published code hygiene red -- the three shapes of 2026-11-24');
     ['an npm token', 'const t = "npm_' + 'b'.repeat(36) + '";'],
     ['a Slack token', 'const t = "xoxb-' + '1234567890-abcdef' + '";'],
     ['an OpenAI-style key', 'const t = "sk-' + 'c'.repeat(40) + '";'],
-    ['a private key block', '/* -----BEGIN PRIVATE KEY----- */'],
+    /* Split, like the five above it: since PND-165 this file is itself
+       inside the scan (scripts/ is published), and a fixture that spells
+       the marker out would make the gate report its own red test. */
+    ['a private key block', '/* -----BEGIN ' + 'PRIVATE KEY----- */'],
   ];
   for (const [label, src] of cases) {
     const f = findingsIn('js/x.mjs', src);
@@ -128,6 +144,42 @@ console.log('and the things it must stay quiet about');
   const { main } = await import('./check-published-code-hygiene.mjs');
   const code = main();
   ok('positive control: this repository has no finding right now', code === 0);
+}
+
+/* ---- 10: the PND-165 defect, kept red ------------------------------ */
+{
+  /* The deploy uploads these whole (.github/workflows/deploy.yml has no
+     --exclude for either), so a secret typed into one of them is
+     published. Before 2026-11-28 both were in SKIP_DIRS. */
+  ok('a published script IS in scope (PND-165)',
+    inScope('scripts/check-release-witness.mjs') === true);
+  ok('an .mjs under api/ IS in scope (PND-165)',
+    inScope('api/whatever.mjs') === true);
+  ok('and the reds under scripts/ are in scope too, which is why their '
+    + 'fixtures are assembled rather than spelled out',
+    inScope('scripts/test-published-code-hygiene.mjs') === true);
+
+  /* The ones that really are excluded by the deploy stay out. */
+  ok('e2e/ is excluded by the deploy, so it stays out of scope',
+    inScope('e2e/landing-limits-check.mjs') === false);
+  ok('packages/ likewise', inScope('packages/nac-react-demo/src/manifest.ts') === false);
+  ok('and docs/internal/ is not even tracked', inScope('docs/internal/x.html') === false);
+
+  /* docs/ is default-deny (D-24) and the decision has ONE producer. */
+  ok('an unpublished document is not scanned',
+    inScope('docs/HANDOFF_NEXT_SESSION.html') === false);
+  ok('a PUBLISHED document is scanned, inline scripts and all',
+    inScope('docs/ACCESSIBILITY.html') === true);
+
+  /* Not code at all. */
+  ok('a stylesheet is not executable code', inScope('css/nac.css') === false);
+}
+
+/* ---- 11: the skip list cannot drift from the deploy again ---------- */
+{
+  const problems = assertSkipListMatchesDeploy();
+  ok('today every skipped directory can show why it never reaches the site',
+    problems.length === 0, JSON.stringify(problems));
 }
 
 console.log(failures === 0

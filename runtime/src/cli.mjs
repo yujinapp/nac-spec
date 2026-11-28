@@ -100,6 +100,9 @@ function showHelp() {
   console.log('                              and report a verdict per conformance requirement.');
   console.log('                              It executes the page in a sandbox with no network;');
   console.log('                              the plain directory mode never executes anything.');
+  console.log('                              A Node vm is NOT a security boundary: do not point');
+  console.log('                              --harness at HTML you do not trust. Use the plain');
+  console.log('                              directory mode for that -- it only reads bytes.');
   console.log('  --requirements              with --harness: the full breakdown, all 11 of them,');
   console.log('                              each DECIDED (pass/fail) or NOT-DECIDABLE with why');
   console.log('  --ext=.a,.b                 ALSO read these extensions in directory mode.');

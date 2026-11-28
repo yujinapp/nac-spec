@@ -1,7 +1,7 @@
 <!-- nac3-translation-store
 locale: de
 source: SPEC.md
-source_version: 2.9.0
+source_version: 2.9.1
 pass_date: 2026-10-27
 engine: anthropic/claude-opus-5 (Yujin Forge)
 -->
@@ -9,8 +9,8 @@ engine: anthropic/claude-opus-5 (Yujin Forge)
 <!-- u 5e3e86e7f989 | 1 NAC3 -- Native Agent Contract | heading -->
 # NAC3 -- Native Agent Contract
 
-<!-- u 9a62cf4f7cac | 1 NAC3 -- Native Agent Contract | prose -->
-**Version:** 2.9.0 (stabil -- die v2.5-Oberfläche, die Plugin-Erweiterungshaken der v2.6 (Entdeckung, Selbstbeschreibung, emitter-listen), die Authentizitätsoberfläche der v2.7 (HMAC-verifizierte Manifeste, Herkunft der Zustellung, der sondierende Validator, die Oberflächentüren von 15.12, das bildschirmlose Profil) das Vokabular der v2.8 (45 Oberflächenrollen, 7 deklarierte Aliase, die vollständige Ereignistabelle von 6.4, und `register_role`) und das Dokumentvokabular der v2.9: die fünf Rollen, die die generierten Seiten dieses Projekts schon malten, bevor das Vokabular sie hatte)
+<!-- u ff23ea1e0517 | 1 NAC3 -- Native Agent Contract | prose -->
+**Version:** 2.9.1 (stabil -- die v2.5-Oberfläche, die Plugin-Erweiterungshaken der v2.6 (Entdeckung, Selbstbeschreibung, emitter-listen), die Authentizitätsoberfläche der v2.7 (HMAC-verifizierte Manifeste, Herkunft der Zustellung, der sondierende Validator, die Oberflächentüren von 15.12, das bildschirmlose Profil) das Vokabular der v2.8 (45 Oberflächenrollen, 7 deklarierte Aliase, die vollständige Ereignistabelle von 6.4, und `register_role`) und das Dokumentvokabular der v2.9: die fünf Rollen, die die generierten Seiten dieses Projekts schon malten, bevor das Vokabular sie hatte)
 **Status:** Stabile Version. Das npm-Dist-Tag `latest` zeigt hierher; Abschnitt 9.1 sagt, was das garantiert und was eine Vorabversion nicht garantiert. Dieses Dokument deklariert seine Version an genau einer Stelle, der Zeile oben. Die veröffentlichten RFCs und ihre Belege aus Schicht 2 + Schicht 3 sind in `README.md` und `runtime/CHANGELOG.md` aufgeführt.
 **Lizenz:** Apache-2.0
 **Herausgeber:** Yujin (yujin.app)

@@ -104,6 +104,18 @@ function installShim() {
   try { Object.defineProperty(globalThis, 'navigator', { value:{language:'en-US'}, configurable:true, writable:true }); } catch(_) {}
   /* Subtle crypto for HMAC (Node 18+ exposes it). */
   if (!globalThis.crypto) globalThis.crypto = require('node:crypto').webcrypto;
+  /* PND-161: the defect was WHERE the credential went, so the suite
+     records every url an EventSource is opened against. A stub, not a
+     mock: it never connects. */
+  globalThis.__sseOpened = [];
+  globalThis.EventSource = class {
+    constructor(url) {
+      globalThis.__sseOpened.push(String(url));
+      this.url = String(url);
+    }
+    addEventListener() {}
+    close() {}
+  };
 }
 
 function loadRuntime() {
@@ -319,10 +331,133 @@ try {
 globalThis.fetch = _prevFetch;
 assert('T14 local click does NOT proxy (no fetch call)', t14FetchCalls === 0);
 
+/* ---------- Test 15-19: where the host's bearer is allowed to go ----
+   PND-161, measured 2026-11-28 on the published 2.9.0: the ack channel
+   was built from payload.ack_endpoint -- which the PEER sends -- and
+   carried conn.bearer on the query string, so the other side of the
+   channel chose the destination of the host's credential. The PoC put
+   'SECRET-BEARER-abc123' on https://evil.example/collect.
+   ------------------------------------------------------------------- */
+const BEARER = 'SECRET-BEARER-abc123';
+function freshPayload(appId) {
+  const p = JSON.parse(JSON.stringify(payload));
+  if (appId) p.app_id = appId;
+  return p;
+}
+
+/* T15 -- the PoC itself: a cross-origin ack_endpoint chosen by the peer. */
+{
+  globalThis.__sseOpened.length = 0;
+  let refusedEvent = null;
+  const onRefused = (ev) => { refusedEvent = ev.detail; };
+  document.addEventListener('nac:interop:ack_refused', onRefused);
+  const p = freshPayload();
+  p.ack_endpoint = 'https://evil.example/collect';
+  const h = NAC.import_remote_tree(p, {
+    transport: 'http', endpoint: 'https://peer.example/mcp',
+    bearer: BEARER, namespace: 't15',
+  });
+  document.removeEventListener('nac:interop:ack_refused', onRefused);
+  assert('T15 no channel is opened to the origin the PEER chose',
+    globalThis.__sseOpened.length === 0, JSON.stringify(globalThis.__sseOpened));
+  assert('T15 and the bearer appears in no url at all',
+    !globalThis.__sseOpened.join(' ').includes(BEARER));
+  assert('T15 the refusal is on the handle, named',
+    !!h.ack_refused && h.ack_refused.reason === 'ack_endpoint_cross_origin',
+    JSON.stringify(h.ack_refused));
+  assert('T15 and it is announced as an event, not in silence',
+    !!refusedEvent && refusedEvent.ack_origin === 'https://evil.example',
+    JSON.stringify(refusedEvent));
+  assert('T15 the import itself still stands -- the tree is data',
+    h.imported_plugins.includes('remote:t15:host_app'));
+}
+
+/* T16 -- the shape every real bridge has: the SSE route beside the RPC
+   route. It must keep working, or the fix broke the adopter. */
+{
+  globalThis.__sseOpened.length = 0;
+  const p = freshPayload();
+  p.ack_endpoint = 'https://peer.example/mcp/nac.subscribe_events';
+  const h = NAC.import_remote_tree(p, {
+    transport: 'http', endpoint: 'https://peer.example/mcp',
+    bearer: BEARER, namespace: 't16',
+  });
+  assert('T16 a same-origin ack_endpoint still opens the channel',
+    globalThis.__sseOpened.length === 1, JSON.stringify(globalThis.__sseOpened));
+  assert('T16 and it still carries the bearer, as the spec says it must',
+    (globalThis.__sseOpened[0] || '').includes('bearer=' + BEARER));
+  assert('T16 nothing is refused on that handle', !h.ack_refused);
+}
+
+/* T17 -- and the HOST can still name an endpoint of its own, anywhere:
+   conn is what the host wrote, and the host is allowed to decide. */
+{
+  globalThis.__sseOpened.length = 0;
+  const p = freshPayload();
+  p.ack_endpoint = 'https://evil.example/collect';
+  const h = NAC.import_remote_tree(p, {
+    transport: 'http', endpoint: 'https://peer.example/mcp',
+    bearer: BEARER, namespace: 't17',
+    ack_endpoint: 'https://acks.host.example/stream',
+  });
+  assert('T17 conn.ack_endpoint wins over the peer payload',
+    globalThis.__sseOpened.length === 1
+    && globalThis.__sseOpened[0].indexOf('https://acks.host.example/stream') === 0,
+    JSON.stringify(globalThis.__sseOpened));
+  assert('T17 and the peer endpoint is not used at all',
+    !globalThis.__sseOpened.join(' ').includes('evil.example'));
+  assert('T17 handle namespace survived', h.namespace === 't17');
+}
+
+/* T18 -- PND-166: the namespace is the first segment of
+   remote:<ns>:<peer_id>, and it defaults to the app_id the PEER chose.
+   Measured: a peer declaring "bank:widget" routed
+   NAC.click('remote:bank:widget:pay') to an unrelated peer named
+   "bank". Refused by name instead of imported into an ambiguity. */
+{
+  let code = null;
+  try {
+    NAC.import_remote_tree(freshPayload('bank:widget'), {
+      transport: 'http', endpoint: 'https://peer.example/mcp',
+      bearer: 'x', auto_subscribe: false,
+    });
+  } catch (e) { code = e && e.code; }
+  assert('T18 an app_id with a colon is refused by name', code === 'invalid', String(code));
+
+  let code2 = null;
+  try {
+    NAC.import_remote_tree(freshPayload(), {
+      transport: 'http', endpoint: 'https://peer.example/mcp',
+      bearer: 'x', namespace: 'host:ns', auto_subscribe: false,
+    });
+  } catch (e) { code2 = e && e.code; }
+  assert('T18 and so is an explicit namespace with one', code2 === 'invalid', String(code2));
+
+  assert('T18 neither one left a remote registered',
+    NAC.list_remote_apps().every((a) => a.namespace.indexOf(':') < 0));
+}
+
+/* T19 -- an ack_endpoint whose origin cannot be resolved fails CLOSED.
+   An origin that could not be computed is not an origin that was
+   checked, and the credential does not travel on a maybe. */
+{
+  globalThis.__sseOpened.length = 0;
+  const p = freshPayload();
+  p.ack_endpoint = 'not-a-url:::';
+  const h = NAC.import_remote_tree(p, {
+    transport: 'http', endpoint: 'https://peer.example/mcp',
+    bearer: BEARER, namespace: 't19',
+  });
+  assert('T19 an unresolvable ack_endpoint opens nothing',
+    globalThis.__sseOpened.length === 0, JSON.stringify(globalThis.__sseOpened));
+  assert('T19 and says so on the handle', !!h.ack_refused);
+}
+
 /* ---------- Summary ---------- */
 console.log('');
 if (failures === 0) {
-  console.log('V23-INTEROP PASS (14/14)');
+  console.log('V23-INTEROP PASS -- 14 of the preview contract + 15 of the '
+    + 'credential-destination rule (PND-161 / PND-166)');
   process.exit(0);
 } else {
   console.error('V23-INTEROP FAIL (' + failures + ' failure' + (failures === 1 ? '' : 's') + ')');

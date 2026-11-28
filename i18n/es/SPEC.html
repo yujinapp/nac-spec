@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>NAC3 -- Native Agent Contract -- NAC3</title>
 <meta name="nac3-doc-slug" content="spec" />
-<meta name="nac3-spec-version" content="2.9.0" />
+<meta name="nac3-spec-version" content="2.9.1" />
 <style>
   body { font-family: var(--font-sans, -apple-system, sans-serif);
          max-width: 760px; margin: 0 auto; padding: 40px 22px;
@@ -46,7 +46,7 @@
 <body data-nac-plugin="spec" data-nac-doc="true">
 
 <nav class="nac3-doc-toolbar" data-nac-id="spec.toolbar" data-nac-role="region">
-  <span class="badge">NAC3 v2.9.0 &middot; traducción</span>
+  <span class="badge">NAC3 v2.9.1 &middot; traducción</span>
   <a href="/nac-spec/" data-nac-id="spec.toolbar.home"
      data-nac-role="action" data-nac-action="open">Spec home</a>
   <a href="#" onclick="window.scrollTo(0,0); return false;"
@@ -59,12 +59,12 @@
 
 <main data-nac-id="spec.main" data-nac-role="region">
 <aside data-nac-id="spec.translation_notice" data-nac-role="region">
-<p data-nac-id="spec.translation_notice.text" data-nac-role="paragraph"><strong>Traducción automática, no normativa.</strong> Traduce la versión en inglés tal como estaba el 2026-10-27 (NAC3 v2.9.0) y cubre 107 de las 107 secciones del original de hoy. El texto normativo es el inglés: si esta traducción y el inglés no coinciden, manda el inglés.</p>
+<p data-nac-id="spec.translation_notice.text" data-nac-role="paragraph"><strong>Traducción automática, no normativa.</strong> Traduce la versión en inglés tal como estaba el 2026-10-27 (NAC3 v2.9.1) y cubre 107 de las 107 secciones del original de hoy. El texto normativo es el inglés: si esta traducción y el inglés no coinciden, manda el inglés.</p>
 <p data-nac-id="spec.translation_notice.en" data-nac-role="paragraph" lang="en"><em>Non-normative machine translation. The normative text of NAC3 is the English one.</em></p>
 <p data-nac-id="spec.translation_notice.link_row" data-nac-role="paragraph"><a href="/nac-spec/SPEC.html" hreflang="en" data-nac-id="spec.translation_notice.canonical" data-nac-role="action" data-nac-action="open">Leer el texto normativo en inglés</a></p>
 </aside>
 <h1 data-nac-id="spec.h1.nac3-native-agent-contract" data-nac-role="heading" data-nac-level="1" id="nac3-native-agent-contract">NAC3 -- Native Agent Contract</h1>
-<p data-nac-id="spec.p.2" data-nac-role="paragraph"><strong>Versión:</strong> 2.9.0 (estable -- la superficie v2.5, los enganches de extensión de plugin de la v2.6 (descubrimiento, autodescripción, emitter-listen), la superficie de autenticidad de la v2.7 (manifiestos verificados con HMAC, procedencia del despacho, el validador que sondea, las puertas de superficie de 15.12, el perfil sin pantalla) el vocabulario de la v2.8 (45 roles de superficie, 7 alias declarados, la tabla completa de eventos de 6.4, y <code data-nac-role="code-inline">register_role</code>) y el vocabulario de documento de la v2.9: los cinco roles que las propias paginas generadas de este proyecto venian pintando desde antes de que el vocabulario existiera) <strong>Estado:</strong> Versión estable. La etiqueta de distribución <code data-nac-role="code-inline">latest</code> de npm apunta aquí; la sección 9.1 dice qué garantiza eso y qué no garantiza una preversión. Este documento declara su versión en exactamente un lugar, la línea de arriba. Los RFC publicados y su evidencia de Capa 2 + Capa 3 están listados en <code data-nac-role="code-inline">README.md</code> y <code data-nac-role="code-inline">runtime/CHANGELOG.md</code>. <strong>Licencia:</strong> Apache-2.0 <strong>Editor:</strong> Yujin (yujin.app)</p>
+<p data-nac-id="spec.p.2" data-nac-role="paragraph"><strong>Versión:</strong> 2.9.1 (estable -- la superficie v2.5, los enganches de extensión de plugin de la v2.6 (descubrimiento, autodescripción, emitter-listen), la superficie de autenticidad de la v2.7 (manifiestos verificados con HMAC, procedencia del despacho, el validador que sondea, las puertas de superficie de 15.12, el perfil sin pantalla) el vocabulario de la v2.8 (45 roles de superficie, 7 alias declarados, la tabla completa de eventos de 6.4, y <code data-nac-role="code-inline">register_role</code>) y el vocabulario de documento de la v2.9: los cinco roles que las propias paginas generadas de este proyecto venian pintando desde antes de que el vocabulario existiera) <strong>Estado:</strong> Versión estable. La etiqueta de distribución <code data-nac-role="code-inline">latest</code> de npm apunta aquí; la sección 9.1 dice qué garantiza eso y qué no garantiza una preversión. Este documento declara su versión en exactamente un lugar, la línea de arriba. Los RFC publicados y su evidencia de Capa 2 + Capa 3 están listados en <code data-nac-role="code-inline">README.md</code> y <code data-nac-role="code-inline">runtime/CHANGELOG.md</code>. <strong>Licencia:</strong> Apache-2.0 <strong>Editor:</strong> Yujin (yujin.app)</p>
 <hr />
 <h2 data-nac-id="spec.h2.0-propsito" data-nac-role="heading" data-nac-level="2" id="0-propsito">0. Propósito</h2>
 <p data-nac-id="spec.p.5" data-nac-role="paragraph">NAC3 es un contrato entre interfaces web y los agentes que las manejan. Entre los agentes están los ejecutores de voz, los intermediarios LLM, los bots de RPA, las herramientas de accesibilidad y los ejecutores de pruebas end-to-end. El contrato especifica:</p>
@@ -1056,7 +1056,7 @@ interface PluginDescriptor {
   var manifest = {
     plugin_slug: "spec",
     version: "1.0.0",
-    nac_version: "2.9.0",
+    nac_version: "2.9.1",
     elements: [
       { id: "spec.translation_notice", role: "region",
          label_i18n: { es: "Aviso de traducci\u00F3n", en: "Translation notice", pt: "Aviso de tradu\u00E7\u00E3o", fr: "Avis de traduction", it: "Avviso di traduzione", de: "\u00DCbersetzungshinweis", ja: "\u7FFB\u8A33\u306E\u6CE8\u8A18", zh: "\u7FFB\u8BD1\u8BF4\u660E", hi: "\u0905\u0928\u0941\u0935\u093E\u0926 \u0938\u0942\u091A\u0928\u093E", ar: "\u0625\u0634\u0639\u0627\u0631 \u0627\u0644\u062A\u0631\u062C\u0645\u0629" } },

@@ -150,6 +150,10 @@
         "name": "dismiss_toast"
       },
       {
+        "arity": 0,
+        "name": "documentPrimitives"
+      },
+      {
         "arity": 3,
         "name": "drag_drop"
       },
@@ -860,11 +864,11 @@
   ],
   "generated_by": "scripts/build-contract-api.mjs",
   "generated_from": {
-    "runtime_bytes": 465729,
+    "runtime_bytes": 477299,
     "runtime_path": "js/nac.js",
-    "runtime_sha384": "sha384-MpNJixC8ncKpoWzT3gFR50duPOfmc7d3qzGeZdBWqlBdDY5KnazLyGmXAUgVgFB6",
+    "runtime_sha384": "sha384-UHs2zL43MWrg9C58mvcij7RwVezMOQsEUQ0+pq25OACU1d3BZ5DqK0eEK3R6NT3d",
     "spec_path": "SPEC.md",
-    "spec_sha384": "sha384-xHQ5gylFMnpQp3IwTU6FcGtB8BEL61637Ef68O/MDTX4HoRjc13c8DolhoUIWGHJ"
+    "spec_sha384": "sha384-mF9sv+mNLYjFzr6luTBx/LXGZp6rU9DVG5KSxgQ/Zs9wPhFMcShWVTpw7cgHqZP/"
   },
   "locales": {
     "note": "Every label_i18n MUST cover all 10 locales (SPEC.md section 4.3). This is a requirement on the adopter manifest, not on the language of the specification.",
@@ -1289,5 +1293,5 @@
   ],
   "spec_version": "2.9",
   "surface": "contract",
-  "version": "2.9.0"
+  "version": "2.9.1"
 }

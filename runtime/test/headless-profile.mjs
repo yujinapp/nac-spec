@@ -17,6 +17,18 @@
  *         "ReferenceError: document is not defined", and
  *         validate_global returned {ok: true} for a tree that does not
  *         exist -- a false green.
+ *   19.3b EVERY export, not the eight the text happens to list
+ *         (PND-162, 2026-11-28). This suite asserted the rule against
+ *         six names, and 19.3 ends with "and any other that resolves a
+ *         name by querying the document": measured that day, 69 of the
+ *         151 exports still died with the raw ReferenceError. Section 9
+ *         ENUMERATES the surface, so nothing is left to a list somebody
+ *         has to remember to extend. The worst of the 69 was wait_for
+ *         (PND-163): it scheduled a timer BEFORE touching the document,
+ *         so the error came out of the timer -- outside every try/catch
+ *         the caller could write -- and killed the process. Section 10
+ *         runs it in a child and asks whether the child is still alive,
+ *         which is the only honest way to ask.
  *   19.4  provenance survives the absence of a document. Before: the
  *         emit helper dispatched inside a try/catch, so every
  *         nac:plugin:* row vanished with no document and the call still
@@ -34,6 +46,7 @@
  * ASCII only.
  */
 
+import { spawnSync } from 'node:child_process';
 import { loadRuntime, el } from './lib/dom-harness.mjs';
 
 let passed = 0;
@@ -520,8 +533,210 @@ function screenless(opts) {
 }
 
 /* ==================================================================
+   9. 19.3b -- the rule against the WHOLE surface (PND-162)
+   ==================================================================
+
+   Two questions, and the second is the one that makes this a lock and
+   not a wish:
+
+     (a) with no document, does EVERY export either work or refuse by
+         name? A raw ReferenceError is the failure.
+     (b) does the refusal arrive through the channel the primitive
+         already used? An adopter who wrote NAC.confirm(..).catch(h)
+         must keep getting a rejection. The oracle for that is NOT the
+         table inside the runtime -- a test that reads the table
+         compares it with itself -- it is the SAME primitive called
+         WITH a document: if it hands back a thenable there, then its
+         refusal belongs on a promise. */
+{
+  const screened = loadRuntime({ tree: [] });        /* has a document */
+  const blind = loadRuntime({ headless: true });     /* has none */
+
+  /* Plausible arguments: an id, a value, an options object. Calling
+     with none would hit the arity guards first and hide the question. */
+  const ARGS = ['x', 'x', {}];
+  const names = Object.keys(blind.NAC).filter((k) => typeof blind.NAC[k] === 'function').sort();
+
+  /* wait_for is measured in section 10, in its own process, because
+     the defect it carried was a dead process rather than a bad answer. */
+  const enumerated = names.filter((n) => n !== 'wait_for');
+
+  const refErrors = [];
+  const channelDrift = [];
+  const refusals = [];
+
+  for (const name of enumerated) {
+    /* (b) the oracle first: what shape does this primitive have when
+       there IS a document? */
+    let wantsPromise = false;
+    try {
+      const out = screened.NAC[name].apply(screened.NAC, ARGS);
+      wantsPromise = !!(out && typeof out.then === 'function');
+      if (wantsPromise) out.then(() => {}, () => {});
+    } catch (e) { wantsPromise = false; }
+
+    /* (a) and now with none. */
+    let channel = 'returned';
+    let err = null;
+    try {
+      const out = blind.NAC[name].apply(blind.NAC, ARGS);
+      if (out && typeof out.then === 'function') {
+        channel = 'promise';
+        await out.then(() => { channel = 'resolved'; }, (e) => { err = e; });
+      }
+    } catch (e) { channel = 'threw'; err = e; }
+
+    const isRef = err && (err instanceof ReferenceError || err.name === 'ReferenceError'
+      || /is not defined/.test(String(err.message || '')));
+    if (isRef) { refErrors.push(name + ' (' + channel + ')'); continue; }
+
+    if (err && err.code === 'no_document') {
+      refusals.push(name);
+      const arrivedOnPromise = channel === 'promise';
+      if (arrivedOnPromise !== wantsPromise) {
+        channelDrift.push(name + ': refuses on ' + (arrivedOnPromise ? 'a promise' : 'a throw')
+          + ' but with a document it returns ' + (wantsPromise ? 'a promise' : 'a value'));
+      }
+    }
+  }
+
+  check('no export dies with a raw ReferenceError when there is no document',
+    refErrors.length === 0, refErrors.join(', '));
+  check('and the refusal arrives through the channel that primitive already used',
+    channelDrift.length === 0, channelDrift.join(' | '));
+  /* The count is not the point, but a suite that asserted the rule and
+     reached two primitives would also be green. */
+  check('and the rule really reaches the family, not a handful of names',
+    refusals.length >= 69, 'only ' + refusals.length + ' primitives refused by name');
+  check('the enumeration covered the whole surface',
+    enumerated.length >= 150, String(enumerated.length));
+
+  /* The declaration the runtime publishes has to match what it did: a
+     name in the table that is not exported means the table and the
+     surface have drifted, and nothing else in the tree would notice. */
+  const decl = blind.NAC.documentPrimitives();
+  check('every declared DOM primitive is actually exported',
+    Array.isArray(decl.missing) && decl.missing.length === 0, JSON.stringify(decl.missing));
+  check('and the declaration is readable from outside, so a caller can ask first',
+    decl.sync.length + decl.async.length >= 69 && decl.sync.indexOf('toast') >= 0
+    && decl.async.indexOf('wait_for') >= 0,
+    JSON.stringify({ sync: decl.sync.length, async: decl.async.length }));
+
+  /* And two the review named by hand, asserted by name so a reader of
+     this file can see the finding instead of a count. */
+  let eField = null;
+  try { blind.NAC.edit_field('row.x'); } catch (e) { eField = e; }
+  check('edit_field refuses by name instead of dying on document',
+    eField && eField.code === 'no_document' && eField.primitive === 'edit_field',
+    eField ? String(eField.code) : 'it returned');
+  let eToast = null;
+  try { blind.NAC.toast('hi'); } catch (e) { eToast = e; }
+  check('and so does toast, which an assistant calls on every answer',
+    eToast && eToast.code === 'no_document', eToast ? String(eToast.code) : 'it returned');
+}
+
+/* ==================================================================
+   10. 19.3b -- wait_for no longer takes the process with it (PND-163)
+   ==================================================================
+
+   This one cannot be asserted in-process: the whole defect was that
+   the throw came from a TIMER, where no catch of ours runs, so a suite
+   that survived it would be a suite that swallowed it. The exit code
+   of the child IS the assertion. */
+{
+  const harnessUrl = new URL('./lib/dom-harness.mjs', import.meta.url).href;
+  const program = [
+    'import { loadRuntime } from ' + JSON.stringify(harnessUrl) + ';',
+    'const s = loadRuntime({ headless: true });',
+    'let code = null, shape = null;',
+    'try {',
+    '  const r = s.NAC.wait_for("nac:nothing", 40);',
+    '  shape = r && typeof r.then === "function" ? "promise" : "value";',
+    '  if (shape === "promise") await r.catch((e) => { code = (e && e.code) || String(e); });',
+    '} catch (e) { shape = "threw"; code = (e && e.code) || String(e); }',
+    /* Past the timeout the old code had already scheduled: if that
+       timer is still out there, this is where the process dies. */
+    'await new Promise((r) => setTimeout(r, 300));',
+    'console.log(JSON.stringify({ shape: shape, code: code }));',
+  ].join('\n');
+
+  const child = spawnSync(process.execPath, ['--input-type=module', '-e', program],
+    { encoding: 'utf8' });
+  let out = null;
+  try {
+    const lines = String(child.stdout || '').trim().split('\n');
+    out = JSON.parse(lines[lines.length - 1]);
+  } catch (e) { out = null; }
+
+  check('wait_for with no document leaves the process ALIVE (PND-163)',
+    child.status === 0,
+    'exit ' + child.status + ' :: ' + String(child.stderr || '').slice(0, 300));
+  check('and it refuses by name, on the promise it always returned',
+    !!out && out.shape === 'promise' && out.code === 'no_document', JSON.stringify(out));
+}
+
+/* ==================================================================
    RED. Every lock above, seen failing against a mutated runtime.
    ================================================================== */
+
+/* R0. wait_for without its guard: the timer fires into a context with
+       no document and the CHILD DIES. That is the defect of PND-163,
+       replayed. In-process this assertion is impossible, which is
+       exactly why 39 green suites had never seen it. */
+{
+  const harnessUrl = new URL('./lib/dom-harness.mjs', import.meta.url).href;
+  /* The one place the name is DECLARED as needing a document. Taking
+     it out of the table is the whole mutation: a reader can see that
+     this red is about the declaration and nothing else. */
+  const LIST_LINE = " 'wait_for',";
+  const WITHOUT = '';
+  const program = [
+    'import { loadRuntime } from ' + JSON.stringify(harnessUrl) + ';',
+    'const s = loadRuntime({ headless: true, mutate: (src) => src.replace(',
+    '  ' + JSON.stringify(LIST_LINE) + ',',
+    '  ' + JSON.stringify(WITHOUT) + ') });',
+    'try { s.NAC.wait_for("nac:nothing", 40).catch(() => {}); } catch (e) {}',
+    'await new Promise((r) => setTimeout(r, 300));',
+    'console.log("SURVIVED");',
+  ].join('\n');
+  const child = spawnSync(process.execPath, ['--input-type=module', '-e', program],
+    { encoding: 'utf8' });
+  red('a runtime that does not guard wait_for kills the process from a timer',
+    child.status !== 0 && /document is not defined/.test(String(child.stderr || '')),
+    'exit ' + child.status + ' :: ' + String(child.stderr || '').slice(0, 200));
+}
+
+/* R0c. a primitive declared on the WRONG channel. The oracle in
+        section 9 is the same primitive WITH a document, so moving
+        toast into the async list has to be caught -- otherwise that
+        section is comparing the table with itself. */
+{
+  const s = screenless({
+    mutate: (src) => src.replace(
+      '  const _NAC_DOM_PRIMITIVES_ASYNC = [',
+      "  const _NAC_DOM_PRIMITIVES_ASYNC = [\n    'toast',"),
+  });
+  const out = s.NAC.toast('hi');
+  red('a primitive declared async refuses on a promise, which the oracle catches',
+    !!out && typeof out.then === 'function', typeof out);
+  if (out && typeof out.then === 'function') out.catch(() => {});
+}
+
+/* R0b. the guard pass neutralised: the 69 go back to ReferenceError.
+        One mutation at the install loop, because one producer applies
+        the rule to all of them. */
+{
+  const s = screenless({
+    mutate: (src) => src.replace(
+      "    if (typeof fn !== 'function') return false;",
+      '    if (true) return true;'),
+  });
+  let e = null;
+  try { s.NAC.toast('hi'); } catch (err) { e = err; }
+  red('a runtime whose guard pass wraps nothing crashes again on toast',
+    e && e.code !== 'no_document' && /is not defined/.test(String(e.message || '')),
+    e ? (e.name + ':' + String(e.code)) : 'it returned');
+}
 
 /* R1. the sink delivery removed: the headless bus goes quiet. */
 {

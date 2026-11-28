@@ -726,6 +726,18 @@ jobs:
         # Nothing but a browser can tell you whether this still holds.
         run: node e2e/fill-native-setter-check.mjs
 
+      - name: An id that carries markup, and an id that carries a quote
+        # PND-160 / PND-164, the two findings of the adversarial review
+        # of 2026-11-28 where outside data reached a sink. Both need a
+        # real engine: the editor title was built with innerHTML and the
+        # unit shim has no innerHTML at all, so no markup was ever
+        # parsed and 39 green suites could not see a stored XSS in the
+        # one primitive that opens a dialog; and telling a crash from a
+        # refusal needs a real CSS parser. Each assertion is also run
+        # against the runtime with that one fix reverted in memory, so a
+        # mutation that changes nothing fails the step.
+        run: node e2e/injection-surfaces-check.mjs
+
       - name: The nine translations load and declare themselves
         run: node e2e/translations-check.mjs
 

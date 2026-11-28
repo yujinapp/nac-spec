@@ -42,17 +42,80 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+/* The ONE decider of which document the site publishes (D-24). Imported
+   rather than copied: a list of public docs kept in two files is a list
+   that disagrees with itself the first time one of them changes. */
+import { isPublicDocPath } from './check-docs-publication.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
 const SURVEY = process.argv.includes('--survey');
 
-/* Directories that are not published executable code. */
+/* Directories this gate does not scan, because the deploy does not
+   upload them.
+
+   2026-11-28 (PND-165) -- this list used to carry 'scripts' and 'api',
+   and both are uploaded WHOLE: scripts/ is the largest executable
+   directory the site serves. The gate's banner said "published code"
+   while the biggest published code directory was outside its scan,
+   which is the shape of a lock that asserts more than it measures.
+   Nothing was being leaked the day it was found -- that is why it was a
+   latent hole and not an incident -- but the modes of failure in this
+   file's own header (items 1 and 2: someone types a working address
+   during a debugging session and it ships) apply to a script exactly as
+   they apply to a page.
+
+   'docs' came out too. It is only PARTLY published -- nine families
+   since D-24 -- so instead of a yes/no on the directory, each file
+   under docs/ is asked of isPublicDocPath(), the function that already
+   decides the question for the rsync filter. One producer, two
+   consumers; a doc that becomes public becomes scanned on the same day.
+
+   And the list no longer drifts in silence: assertSkipListMatchesDeploy
+   refuses a name here that the deploy does NOT exclude. That is the
+   defect PND-165 was, caught by the gate itself the next time. */
 const SKIP_DIRS = new Set([
+  /* never in the repository / never uploaded */
   'node_modules', '.git', '.tmp', '.translation-parts', '.forge', '.yujin-forge',
-  'test-results', 'playwright-report', '_deploy_stage', 'docs', 'i18n', 'guides',
-  'rfcs', 'scripts', 'e2e', 'api',
+  'test-results', 'playwright-report', '_deploy_stage',
+  /* excluded by name in .github/workflows/deploy.yml */
+  'e2e', 'packages', 'evidence',
 ]);
+
+/* WHY a skipped directory never reaches the site. Every name in
+   SKIP_DIRS has to answer this with evidence from the file that owns
+   the answer -- the deploy workflow or .gitignore -- and a name that
+   answers neither is refused. That is the PND-165 defect caught by the
+   gate itself: 'scripts' could not have answered either. */
+export function assertSkipListMatchesDeploy() {
+  const problems = [];
+  let wf = null;
+  let ignore = null;
+  try { wf = fs.readFileSync(path.join(ROOT, '.github', 'workflows', 'deploy.yml'), 'utf8'); }
+  catch (e) { problems.push('cannot read .github/workflows/deploy.yml: the skip list could not be checked against the deploy, and an unchecked skip list is how PND-165 happened'); }
+  try { ignore = fs.readFileSync(path.join(ROOT, '.gitignore'), 'utf8'); } catch (e) { ignore = ''; }
+
+  const ignored = new Set(
+    String(ignore).split(/\r?\n/)
+      .map((l) => l.trim())
+      .filter((l) => l && !l.startsWith('#'))
+      .map((l) => l.replace(/\/$/, '')));
+
+  for (const dir of SKIP_DIRS) {
+    /* A directory that is not here cannot be uploaded from here. */
+    if (!fs.existsSync(path.join(ROOT, dir))) continue;
+    /* git's own directory is never part of a checkout's content. */
+    if (dir === '.git') continue;
+    const excludedByDeploy = wf !== null
+      && (wf.includes("--exclude='/" + dir + "/'") || wf.includes("--exclude='" + dir + "/'"));
+    if (excludedByDeploy) continue;
+    if (ignored.has(dir)) continue;
+    problems.push("SKIP_DIRS names '" + dir + "', which exists, is tracked by git and is "
+      + 'not excluded by the deploy -- so it IS published and must be scanned '
+      + '(this is exactly the PND-165 defect)');
+  }
+  return problems;
+}
 
 /* Only files a browser executes, or that a consumer installs. */
 const CODE_EXT = new Set(['.js', '.mjs', '.cjs', '.php', '.ts']);
@@ -85,14 +148,35 @@ export const ACCEPTED = {
     'the documented placeholder the atlas-pro demo sends when no ?seller= is given; .invalid is reserved by RFC 2606 and can never be a real mailbox',
 };
 
+/* THE one decider of what this gate reads, by repository-relative
+   path. Exported so the red can interrogate the rule itself: before
+   PND-165 the scope lived only inside walk(), so the only way to test
+   it was to re-state it in the test, and a test that re-states a rule
+   agrees with its own copy forever.
+
+   docs/internal/ is excluded by directory and docs/ is default-deny
+   since D-24, so a file under docs/ is in scope only when the
+   publication decider says the site serves it. */
+export function inScope(rel) {
+  const parts = String(rel).split('/');
+  for (const p of parts.slice(0, -1)) if (SKIP_DIRS.has(p)) return false;
+  const ext = path.extname(parts[parts.length - 1]).toLowerCase();
+  if (!CODE_EXT.has(ext) && !MARKUP_EXT.has(ext)) return false;
+  if (rel.startsWith('docs/') || /^i18n\/[^/]+\/docs\//.test(rel)) {
+    return isPublicDocPath(rel);
+  }
+  return true;
+}
+
 function walk(dir, out = []) {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
     if (e.isDirectory()) {
       if (SKIP_DIRS.has(e.name)) continue;
       walk(path.join(dir, e.name), out);
     } else {
-      const ext = path.extname(e.name).toLowerCase();
-      if (CODE_EXT.has(ext) || MARKUP_EXT.has(ext)) out.push(path.join(dir, e.name));
+      const abs = path.join(dir, e.name);
+      if (!inScope(path.relative(ROOT, abs).split(path.sep).join('/'))) continue;
+      out.push(abs);
     }
   }
   return out;
@@ -142,6 +226,9 @@ function main() {
       problems.push(rel + ': ' + f.what + ' in executable code -- ' + f.value);
     }
   }
+
+  /* The skip list, checked against the deploy instead of trusted. */
+  for (const bad of assertSkipListMatchesDeploy()) problems.push(bad);
 
   /* And an exemption cannot outlive what it was about. */
   const allSrc = files.map((f) => {

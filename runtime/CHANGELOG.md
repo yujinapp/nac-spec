@@ -1,5 +1,92 @@
 # Changelog
 
+## 2.9.1 -- 2026-11-28
+
+A PATCH release, and every line of it came from an adversarial review
+of the published 2.9.0 run on 2026-11-28. Nine findings, nine fixes,
+no new capability and no change to the contract's vocabulary. Two were
+security defects with a proof-of-concept that ran before the fix was
+written.
+
+### The two that were exploitable
+
+**`edit_field` executed its own argument (XSS).** The editor built its
+title with `innerHTML` and concatenated the `nac_id` into it, so an id
+carrying markup ran. The pattern is the one the spec asks adopters for
+-- ids built from data, `"row." + title` -- which makes a user-supplied
+title a stored XSS triggered when an agent opens that row's editor.
+Measured in Chromium: `data-nac-id='row.<img src=x onerror=...>'` plus
+`NAC.edit_field(thatId)` set the flag. The title is now written as
+text, the way `toast()` and `confirm_dialog()` already did -- the same
+`<span class="title">`, same styling.
+
+**The interop sent the host's bearer wherever the peer pointed.**
+`import_remote_tree(payload, conn)` takes the connection from the HOST
+and the payload from the PEER; the ack subscription was built from
+`payload.ack_endpoint` and carried `conn.bearer` on the query string,
+with no same-origin check. A peer could name its own collector and the
+browser delivered the credential. Now the credential travels only to
+the origin of `conn.endpoint`, or to an endpoint the host names itself
+in the new `conn.ack_endpoint`. A same-origin `ack_endpoint` -- the
+shape every real bridge has -- still works. A cross-origin one is
+refused by name on the handle (`handle.ack_refused`) and announced as
+`nac:interop:ack_refused`, never in silence. The bearer still rides the
+query string, because `EventSource` cannot carry headers: that is why
+pinning the origin is the fix.
+
+### SPEC 19.3 now applies to the family, not to eight names
+
+19.3 lists eight primitives and then says *"and any other that
+resolves a name by querying the document"*. Measured: 69 of the 151
+exports still died with a raw `ReferenceError: document is not
+defined` in a process with no document -- the same defect D-26 closed
+one layer up. All of them now refuse by name with `no_document`,
+**through the channel each one already used**: a primitive that returns
+a promise rejects, one that returns a value throws. `NAC.documentPrimitives()`
+publishes the declaration so a caller can ask before calling.
+
+The worst of the 69 was **`wait_for`**, which scheduled its timeout
+BEFORE touching the document: the error came out of the timer, outside
+every `try/catch` the caller could write, and **killed the Node
+process**. A `.catch()` could not reach it. Guarded at entry now, so
+no timer is ever scheduled.
+
+### A `nac_id` is escaped before it reaches a selector
+
+Every id the runtime resolves went straight into a quoted attribute
+selector. An id with a double quote closed the string and the browser
+answered with a raw `DOMException` ("is not a valid selector") where
+the contract promises `not_found`; a comma could continue the selector
+LIST and resolve a different element. 59 interpolations now go through
+one escaper, which escapes the only two characters that can break out
+of a CSS string and leaves the dots in every id alone. Not
+`CSS.escape()`: that one escapes for use as an identifier.
+
+### Smaller, and each measured
+
+* **A colon in a peer's `app_id` made an ambiguous namespace.**
+  `remote:<ns>:<peer_id>` splits at the first colon, and the namespace
+  defaults to the `app_id` the peer chose: a peer declaring
+  `"bank:widget"` routed `remote:bank:widget:pay` to an unrelated peer
+  named `bank`. Refused at import now.
+* **An outgoing `postMessage` with no declared `target_origin` went
+  to `'*'`.** It now goes to the origin of the iframe the adopter
+  pointed at, read from its `src`, and says so once per message.
+  `'*'` survives where it is the only thing that works -- `srcdoc`,
+  `about:blank`, no `src` -- and where an adopter declares it.
+* **`nac validate --harness` runs the page inside a Node `vm`**, and a
+  `vm` is not a security boundary. The implementation has said so since
+  it was written; the CLI help and this package's README now say it
+  too, where an adopter reads.
+
+### No behaviour of the contract changed
+
+No role, event, attribute or manifest field was added, removed or
+renamed. The one API addition is `NAC.documentPrimitives()`, which
+reports a declaration. Everything else is a refusal that used to be a
+crash, or a destination that used to be "anywhere".
+
+
 ## 2.9.0 -- 2026-11-27
 
 A MINOR release, additive, and the one this project found by measuring

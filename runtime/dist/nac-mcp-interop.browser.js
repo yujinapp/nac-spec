@@ -83,6 +83,48 @@
     }
   }
 
+  /* 2.9.1 (PND-161) -- WHERE THE HOST'S CREDENTIAL IS ALLOWED TO GO.
+
+     import_remote_tree takes two arguments with very different
+     standing: `conn`, which the HOST wrote, and `payload`, which is
+     DATA THE PEER SENT. The ack subscription was built from
+     payload.ack_endpoint and carried conn.bearer on the query string,
+     so the other side of the channel chose the destination of the
+     host's credential: a peer that is malicious, or merely
+     compromised, pointed it at its own collector and the browser
+     delivered it.
+
+     The rule now is the one the host can actually reason about: the
+     credential travels only to the origin the HOST already trusted
+     with it -- the origin of conn.endpoint -- or to an endpoint the
+     host named itself in conn.ack_endpoint. A same-origin
+     payload.ack_endpoint still works, which is the shape every real
+     bridge has (the SSE route lives beside the RPC route), so no
+     legitimate deployment changes.
+
+     What this does NOT fix, and is accepted and documented: the bearer
+     still rides the query string, because EventSource cannot carry
+     headers. That is why pinning the origin matters -- a query string
+     ends up in proxy logs and Referer headers, and now at least it is
+     the logs of the host's own bridge. */
+  function _originOf(url, base) {
+    try {
+      if (typeof URL !== 'function') return null;
+      var b = base || (typeof location !== 'undefined' ? location.href : undefined);
+      return new URL(String(url), b).origin;
+    } catch (e) {
+      return null;
+    }
+  }
+  function _ackEndpointAllowed(ackEndpoint, connEndpoint) {
+    var want = _originOf(connEndpoint);
+    var got  = _originOf(ackEndpoint, connEndpoint);
+    /* Fail closed: an origin that cannot be resolved is not an origin
+       that was checked. */
+    if (!want || !got) return false;
+    return want === got;
+  }
+
   function _parseRemote(nac_id) {
     if (typeof nac_id !== 'string') return null;
     if (nac_id.indexOf(REMOTE_PREFIX) !== 0) return null;
@@ -213,6 +255,20 @@
     var transport = conn.transport || 'http';
     var namespace = conn.namespace || payload.app_id;
     if (!namespace) throw _err('invalid', 'import_remote_tree: namespace required (no app_id in payload)');
+    /* 2.9.1 (PND-166) -- the namespace is the first segment of
+       "remote:<ns>:<peer_id>" and _parseRemote splits at the FIRST
+       colon, so a namespace containing one makes every id under it
+       ambiguous. It defaults to payload.app_id, which the PEER chose:
+       measured, a peer declaring app_id "bank:widget" routed
+       NAC.click('remote:bank:widget:pay') to the endpoint and bearer of
+       an unrelated peer named "bank". Refused by name instead of
+       imported into an ambiguity. */
+    if (String(namespace).indexOf(':') >= 0) {
+      throw _err('invalid',
+        'import_remote_tree: namespace "' + namespace + '" contains ":", which is the '
+        + 'separator of remote:<namespace>:<peer_id> -- every id under it would be '
+        + 'ambiguous. Pass conn.namespace with no colon.');
+    }
     if (_remotes[namespace]) {
       throw _err('conflict', 'import_remote_tree: namespace "' + namespace + '" already imported; disconnect first');
     }
@@ -263,9 +319,33 @@
     };
     _remotes[namespace] = handle;
 
-    /* Auto-subscribe to ack events. */
-    if (conn.auto_subscribe !== false && payload.ack_endpoint && transport === 'http') {
-      _subscribeRemote(handle, payload.ack_endpoint);
+    /* Auto-subscribe to ack events -- see _ackEndpointAllowed for why
+       the host's endpoint wins over the peer's. */
+    if (conn.auto_subscribe !== false && transport === 'http') {
+      var hostAck = conn.ack_endpoint || null;
+      var peerAck = payload.ack_endpoint || null;
+      if (hostAck) {
+        _subscribeRemote(handle, hostAck);
+      } else if (peerAck && _ackEndpointAllowed(peerAck, conn.endpoint)) {
+        _subscribeRemote(handle, peerAck);
+      } else if (peerAck) {
+        /* Refused by name, never in silence: the import stands (the
+           tree is data and it is already registered) but the channel
+           that would have carried the bearer does not open, and the
+           host can see exactly that on the handle and on the event. */
+        handle.ack_refused = {
+          reason:        'ack_endpoint_cross_origin',
+          ack_endpoint:  String(peerAck),
+          conn_origin:   _originOf(conn.endpoint),
+          ack_origin:    _originOf(peerAck, conn.endpoint),
+        };
+        console.warn('[nac-interop] refused the peer ack_endpoint: it is not the origin of '
+          + 'conn.endpoint, and the bearer would have travelled to it. Pass conn.ack_endpoint '
+          + 'to name one yourself.', handle.ack_refused);
+        document.dispatchEvent(new CustomEvent('nac:interop:ack_refused', {
+          detail: Object.assign({ namespace: namespace }, handle.ack_refused)
+        }));
+      }
     }
 
     document.dispatchEvent(new CustomEvent('nac:interop:imported', {

@@ -221,8 +221,22 @@ Un cambio **no está entregado** hasta que las dos puertas coinciden con el árb
   reporta nada significa que el servidor tiene byte a byte lo que se subió. El checksum no
   es opcional ahí: la subida corre `--no-times`, así que comparar por fecha reportaría
   todos los archivos y comparar por tamaño se perdería un byte cambiado ---eso es
-  exactamente lo que fija el caso 5 de su rojo (`scripts/test-deploy-mirror.mjs`, 30
-  aserciones, seis mutaciones medidas, rsync real por WSL)---. **Lo que esa pasada no dice,
+  exactamente lo que fija el caso 5 de su rojo (`scripts/test-deploy-mirror.mjs`, 39
+  aserciones, nueve casos medidos, rsync real por WSL)---. **Su primera corrida en
+  producción fue roja, y el rojo era el verificador** (run 46165760696, 2026-11-28): la
+  subida dejó los 29 archivos bien y la segunda pasada no encontró ninguna diferencia, pero
+  el servidor escribió en stderr una línea que no es de rsync ---`tput: No value for $TERM
+  and no -T specified`, el init del shell de cPanel que la cabecera de `deploy.yml`
+  documenta desde el primer deploy; el paso ya pide `-o SendEnv=TERM` y el servidor no lo
+  acepta--- y el verificador la leyó como parte del listado. Era el mismo modo de falla que
+  PND-157 sacó una capa más arriba: confundir *"habló otra cosa"* con *"el árbol está
+  mal"*. Hoy el veredicto se computa de **stdout** (el canal itemizado) y stderr se imprime
+  como el shell remoto hablando ---seguro por una razón y no por preferencia: rsync reporta
+  **sus** fallas por el código de salida, que se chequea antes---, y el fail-closed **no se
+  movió**: una línea ilegible en stdout sigue refusando. El rojo encontró además un defecto
+  propio: sin `-v`, un árbol idéntico no imprime **nada** en stdout, así que *"no hay
+  diferencias"* era indistinguible de *"la comparación nunca ocurrió"*; hoy pide el listado
+  y refusa cuando no está. **Lo que esa pasada no dice,
   y lo dice ella misma en su veredicto:** no es lo que recibe un visitante ---no ve
   `.htaccess`, ni el prefijo de montaje, ni el cache del host---. Verifica la **entrega**,
   no el **servicio**. Así que el punto ciego cambió de forma y conviene nombrarlo con

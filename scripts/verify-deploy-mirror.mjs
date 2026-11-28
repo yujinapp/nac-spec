@@ -47,6 +47,33 @@
    Anything else is UNPARSABLE and refuses: a verifier that cannot read
    its own tool's output must not report success. Fail closed.
 
+   WHICH CHANNEL THE VERDICT READS, and why it is not both. Measured on
+   this verifier's first production run (46165760696, 2026-11-28): the
+   itemized list is rsync's STDOUT, and what arrived on STDERR was one
+   line --
+     "tput: No value for $TERM and no -T specified"
+   -- which is not rsync. It is the server's own login shell. This
+   workflow's header has documented it since the first deploy: the
+   GoDaddy cPanel shell init calls tput on a non-interactive session
+   where TERM is empty. The step already asks for TERM with
+   "-o SendEnv=TERM"; the server does not accept it, and that is not
+   ours to change. The upload step above hides the same line only
+   because it pipes through tail.
+
+   Reading the two channels as one made this refuse a delivery that was
+   correct -- the same failure mode PND-157 removed one layer up: a
+   verifier confusing "something else talked" with "the tree is wrong".
+   So the verdict is computed from STDOUT; STDERR is printed verbatim
+   as the remote shell talking.
+
+   That is safe for a reason, not a preference: rsync reports ITS OWN
+   failures through the exit code, which is checked before any verdict
+   is computed, and a non-zero exit refuses whatever either channel
+   says. And fail-closed does not move -- an unreadable line on the
+   itemized channel still refuses, and so does a run whose stdout
+   carries no file list at all: without the listing there is nothing to
+   find nothing in, and a green would mean nothing.
+
    Usage:
      node scripts/verify-deploy-mirror.mjs --src _deploy_stage/ \
        --dst user@host:/home/user/public_html/yujin.app/nac-spec/ \
@@ -67,7 +94,14 @@ export const MIRROR_FLAGS = [
   '-a', '-z', '--delete-after',
   '--no-times', '--no-perms', '--no-owner', '--no-group',
 ];
-export const VERIFY_FLAGS = ['-n', '-i', '--checksum'];
+/* -v is not cosmetic here and the red found it: without it rsync says
+   NOTHING on stdout for a tree with no differences, which is exactly
+   the answer this pass hopes for -- and an empty stdout is also what a
+   run that never listed anything looks like. With -v the listing is
+   announced, so "nothing to transfer" can be told apart from "nothing
+   happened" (see sawListing). The upload runs -avz, so this is also
+   the same verbosity the upload uses. */
+export const VERIFY_FLAGS = ['-n', '-i', '-v', '--checksum'];
 
 /* Lines rsync prints that are not itemized entries. Matched narrowly on
    purpose: everything not recognised here and not itemized is a reason
@@ -82,6 +116,15 @@ const NOISE = [
   /^created directory/,
   /^\s*$/,
 ];
+
+/* The file-list preamble. Its ABSENCE is a refusal: the verdict here is
+   "nothing would be transferred", and that only means something if the
+   listing actually happened. */
+export const PREAMBLE = /^(sending|receiving) incremental file list$|^building file list/;
+
+export function sawListing(stdout) {
+  return String(stdout).split('\n').some((l) => PREAMBLE.test(l.trim()));
+}
 
 export function classify(line) {
   const raw = String(line).replace(/\r$/, '');
@@ -136,7 +179,9 @@ export function runRsync(opts) {
   return {
     status: r.status,
     error: r.error ? r.error.message : null,
-    out: (r.stdout || '') + (r.stderr || ''),
+    /* Kept apart on purpose: see "WHICH CHANNEL THE VERDICT READS". */
+    out: r.stdout || '',
+    remote: r.stderr || '',
     command: bin[0] + ' ' + args.join(' '),
   };
 }
@@ -181,7 +226,29 @@ function main() {
      in dry-run mode mean the listing itself was incomplete. */
   if (r.status !== 0) {
     console.error('FAIL  rsync exited ' + r.status + ', so the comparison is incomplete');
-    console.error(r.out.split('\n').slice(-12).join('\n'));
+    console.error('      This is rsync failing, which is what the exit code is for, so it refuses');
+    console.error('      whatever either channel says.');
+    console.error(((r.remote || '') + r.out).split('\n').slice(-12).join('\n'));
+    process.exit(1);
+  }
+
+  if (r.remote.trim()) {
+    const lines = r.remote.trim().split('\n');
+    console.log('NOTE  the server login shell wrote ' + lines.length + ' line(s) on stderr:');
+    for (const l of lines.slice(0, 10)) console.log('        ' + JSON.stringify(l));
+    console.log('      This is not rsync and it decides nothing here. rsync reports its own');
+    console.log('      failures through the exit code, checked above. The known one is the cPanel');
+    console.log('      shell init calling tput with no TERM, documented in this workflow since the');
+    console.log('      first deploy; "-o SendEnv=TERM" is already asked for and the server does');
+    console.log('      not accept it.');
+    console.log('');
+  }
+
+  if (!sawListing(r.out)) {
+    console.error('FAIL  rsync exited 0 but printed no file list on stdout, so there is nothing to');
+    console.error('      read a verdict from. Refusing: "no differences" only means something if');
+    console.error('      the listing happened.');
+    console.error('      stdout was ' + JSON.stringify(r.out.slice(0, 200)));
     process.exit(1);
   }
 

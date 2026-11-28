@@ -15,6 +15,14 @@
    switched off in a week. Case 5 holds the line that keeps this pass
    trustworthy: same bytes, different time, GREEN.
 
+   AND THE CASE PRODUCTION FOUND, added after the first real run: the
+   server's login shell writes on stderr ("tput: No value for $TERM"),
+   and reading stderr as part of the itemized list made this verifier
+   refuse a delivery that was correct. Cases 7, 8 and 9 below fix the
+   line in both directions: remote-shell noise is GREEN, and the two
+   fail-closed paths that must NOT move stay red -- an unreadable line
+   on stdout, and a run with no file list at all.
+
    Usage: node scripts/test-deploy-mirror.mjs
    Exit:  0 all assertions pass, 1 otherwise.
    ASCII only. No dependency beyond node core.
@@ -25,11 +33,14 @@ import { spawnSync } from 'node:child_process';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { classify, verdict, buildArgs, MIRROR_FLAGS, VERIFY_FLAGS } from './verify-deploy-mirror.mjs';
+import { classify, verdict, buildArgs, sawListing, MIRROR_FLAGS, VERIFY_FLAGS } from './verify-deploy-mirror.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const GATE = 'scripts/verify-deploy-mirror.mjs';
 const WORK = '.tmp/mirror-test';
+/* A newline, spelled without an escape so the strings below can be
+   embedded in generated source without a second level of quoting. */
+const NEWLINE = String.fromCharCode(10);
 
 let pass = 0;
 const fails = [];
@@ -78,7 +89,19 @@ function parserCases() {
   ok('and a run with one transfer is not',
     verdict('sending incremental file list\n>f..t...... a.txt\n').mirrored === false);
 
-  /* the flags are the upload's flags plus the two this pass adds */
+  ok('the file list preamble is recognised',
+    sawListing('sending incremental file list\n>f+++++++++ a.txt\n'));
+  ok('an empty stdout has NO listing, so there is nothing to find nothing in',
+    sawListing('') === false);
+  ok('and neither does one that carries only a remote shell complaint',
+    sawListing('tput: No value for $TERM and no -T specified\n') === false);
+
+  ok('and it asks rsync to ANNOUNCE the listing, which is what makes the guard mean'
+    + ' something: without -v a tree with no differences prints nothing at all, and so does a'
+    + ' run that never listed anything',
+    VERIFY_FLAGS.indexOf('-v') >= 0);
+
+  /* the flags are the upload's flags plus the three this pass adds */
   ok('the pass compares by checksum, which is the only mode that answers the question',
     VERIFY_FLAGS.indexOf('--checksum') >= 0);
   ok('and it never writes: dry run is one of its own flags',
@@ -101,6 +124,17 @@ function run(args) {
   return { code: r.status, out: (r.stdout || '') + (r.stderr || '') };
 }
 
+/* A stand-in for rsync, so the two fail-closed paths can be measured
+   without a server: it prints what it is told to print and exits 0. */
+function fakeRsync(name, stdout, stderr) {
+  const rel = WORK + '/' + name + '.mjs';
+  mkdirSync(join(ROOT, WORK), { recursive: true });
+  writeFileSync(join(ROOT, rel),
+    'process.stdout.write(' + JSON.stringify(stdout) + ');' + NEWLINE
+    + 'process.stderr.write(' + JSON.stringify(stderr) + ');' + NEWLINE);
+  return 'node ' + rel;
+}
+
 function refusalCases() {
   const noArgs = run([]);
   ok('without a source and a destination it refuses', noArgs.code === 1 && /both required/.test(noArgs.out));
@@ -110,6 +144,24 @@ function refusalCases() {
     noRsync.code === 1 && /could not run rsync/.test(noRsync.out), noRsync.out.trim());
   ok('and it says the check was not made, which is a different thing from finding nothing',
     /was NOT made/.test(noRsync.out));
+
+  /* (8) exit 0 with nothing on stdout: a green here would mean nothing */
+  const noList = run(['--src', 'a/', '--dst', 'b/', '--rsync-bin',
+    fakeRsync('no-listing', '', 'tput: No value for $TERM and no -T specified' + NEWLINE)]);
+  ok('an exit 0 with no file list on stdout REFUSES',
+    noList.code === 1 && /no file list on stdout/.test(noList.out), noList.out.trim());
+  ok('and it does not get talked into a green by the stderr line either',
+    !/byte for byte/.test(noList.out));
+
+  /* (9) fail-closed on the itemized channel has NOT moved */
+  const weird = run(['--src', 'a/', '--dst', 'b/', '--rsync-bin',
+    fakeRsync('unreadable',
+      'sending incremental file list' + NEWLINE + 'rsync: some warning nobody taught this parser' + NEWLINE,
+      '')]);
+  ok('an unreadable line on STDOUT still refuses: fail-closed did not move',
+    weird.code === 1 && /cannot read/.test(weird.out), weird.out.trim());
+
+  rmSync(join(ROOT, WORK), { recursive: true, force: true });
 }
 
 /* ------------------------------------------------------------------ *
@@ -174,6 +226,29 @@ function mirrorCases(rsync) {
     r.code === 0, r.out.trim());
   ok('and nothing is reported as an attribute difference either',
     !/differ only in attributes/.test(r.out), r.out.trim());
+
+  /* (7) THE CASE PRODUCTION FOUND: identical trees, and the server's
+     login shell writes on stderr. This is the real rsync, wrapped. */
+  seed(src, TREE);
+  seed(dst, TREE);
+  const wrapper = WORK + '/noisy-rsync.mjs';
+  writeFileSync(join(ROOT, wrapper), [
+    "import { spawnSync } from 'node:child_process';",
+    "const bin = process.env.NOISY_RSYNC_BIN.split(/[ ]+/);",
+    "const r = spawnSync(bin[0], [...bin.slice(1), ...process.argv.slice(2)], { encoding: 'utf8' });",
+    "process.stdout.write(r.stdout || '');",
+    "process.stderr.write('tput: No value for $TERM and no -T specified' + String.fromCharCode(10));",
+    "process.stderr.write(r.stderr || '');",
+    'process.exit(r.status === null ? 1 : r.status);',
+  ].join(NEWLINE));
+  const noisy = spawnSync(process.execPath,
+    [GATE, '--src', src + '/', '--dst', dst + '/', '--rsync-bin', 'node ' + wrapper],
+    { encoding: 'utf8', cwd: ROOT, env: { ...process.env, NOISY_RSYNC_BIN: rsync.bin } });
+  const noisyOut = (noisy.stdout || '') + (noisy.stderr || '');
+  ok('the server login shell writing on stderr is GREEN: it is not rsync and not the tree',
+    noisy.status === 0 && /byte for byte/.test(noisyOut), noisyOut.trim());
+  ok('and the line is printed rather than hidden, named as the remote shell',
+    /login shell wrote/.test(noisyOut) && /tput/.test(noisyOut), noisyOut.trim());
 
   /* (6) an empty destination: every file is a delta */
   seed(dst, {});

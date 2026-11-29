@@ -677,7 +677,6 @@
     "data-nac-action",
     "data-nac-braille-label",
     "data-nac-cell",
-    "data-nac-confirmation-message",
     "data-nac-date",
     "data-nac-default-hidden",
     "data-nac-default-state",
@@ -690,6 +689,7 @@
     "data-nac-field-type",
     "data-nac-focus-pulse",
     "data-nac-id",
+    "data-nac-irreversible",
     "data-nac-label",
     "data-nac-lat",
     "data-nac-leaf",
@@ -697,6 +697,7 @@
     "data-nac-lng",
     "data-nac-opens",
     "data-nac-ordering",
+    "data-nac-parent",
     "data-nac-peek-pct",
     "data-nac-plugin",
     "data-nac-plugin-bus",
@@ -704,6 +705,7 @@
     "data-nac-plugin-state",
     "data-nac-position",
     "data-nac-role",
+    "data-nac-scope",
     "data-nac-section-visited",
     "data-nac-severity",
     "data-nac-shadow",
@@ -873,7 +875,7 @@
     "runtime_path": "js/nac.js",
     "runtime_sha384": "sha384-8SxExb1vYGUqnrTg4HwZMatlolsHH/u1AxLshnTzBtpIw3hUbO/C6Vgug0nYHcbk",
     "spec_path": "SPEC.md",
-    "spec_sha384": "sha384-ZdKohxtftlGz23RQa5tRwzLMqhIkXoBWq2wWXCaSRE7uDqN9wya1OHB2smrpP/x/"
+    "spec_sha384": "sha384-6xNQHyYbYRs3s0cRZwTxwtQ3K6S2zmfL6H3JOLwjmnbpnD+MRJk3eUlLpPi0/s1d"
   },
   "locales": {
     "note": "Every label_i18n MUST cover all 10 locales (SPEC.md section 4.3). This is a requirement on the adopter manifest, not on the language of the specification.",
@@ -1294,104 +1296,6 @@
       "completion_events": [],
       "declared_in_spec_table": true,
       "role": "note"
-    },
-    {
-      "completion_events": [],
-      "declared_in_spec_table": true,
-      "role": "data-table"
-    },
-    {
-      "completion_events": [],
-      "declared_in_spec_table": true,
-      "role": "row"
-    },
-    {
-      "completion_events": [],
-      "declared_in_spec_table": true,
-      "role": "cell"
-    },
-    {
-      "completion_events": [],
-      "declared_in_spec_table": true,
-      "role": "column-header"
-    },
-    {
-      "completion_events": [],
-      "declared_in_spec_table": true,
-      "role": "menu"
-    },
-    {
-      "completion_events": [
-        "nac:action:succeeded",
-        "nac:action:failed"
-      ],
-      "declared_in_spec_table": true,
-      "role": "menu-item"
-    },
-    {
-      "completion_events": [
-        "nac:field:changed"
-      ],
-      "declared_in_spec_table": true,
-      "role": "option"
-    },
-    {
-      "completion_events": [],
-      "declared_in_spec_table": true,
-      "role": "avatar"
-    },
-    {
-      "completion_events": [],
-      "declared_in_spec_table": true,
-      "role": "list-item"
-    },
-    {
-      "completion_events": [],
-      "declared_in_spec_table": true,
-      "role": "heading"
-    },
-    {
-      "completion_events": [],
-      "declared_in_spec_table": true,
-      "role": "badge"
-    },
-    {
-      "completion_events": [],
-      "declared_in_spec_table": true,
-      "role": "status"
-    },
-    {
-      "completion_events": [],
-      "declared_in_spec_table": true,
-      "role": "form"
-    },
-    {
-      "completion_events": [],
-      "declared_in_spec_table": true,
-      "role": "region"
-    },
-    {
-      "completion_events": [
-        "nac:action:succeeded",
-        "nac:action:failed"
-      ],
-      "declared_in_spec_table": true,
-      "role": "menu-item"
-    },
-    {
-      "completion_events": [
-        "nac:action:succeeded",
-        "nac:action:failed"
-      ],
-      "declared_in_spec_table": true,
-      "role": "button"
-    },
-    {
-      "completion_events": [
-        "nac:field:changed"
-      ],
-      "declared_in_spec_table": true,
-      "role": "option"
     },
     {
       "completion_events": [],

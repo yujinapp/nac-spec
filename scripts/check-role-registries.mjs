@@ -74,6 +74,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { extractRoles, extractRoleAliases } from './spec-levels.mjs';
+import { setLiteral, objectKeys, mapLiteral } from './runtime-literals.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
@@ -83,30 +84,14 @@ const notes = [];
 function fail(what, detail) { problems.push({ what, detail }); }
 function ok(what, detail) { notes.push({ what, detail }); }
 
-/* ---- a Set literal out of a JS source, by name -------------------
-   Anchored to the identifier and brace-matched, so a comment that
-   mentions a role name cannot be mistaken for a member. Throws
-   rather than returning a short list: a SHORT list here is the
-   defect this gate exists to catch, arriving as a pass. */
-function setLiteral(src, name, file) {
-  const m = src.match(new RegExp('const\\s+' + name + '\\s*=\\s*new Set\\(\\[([\\s\\S]*?)\\]\\);'));
-  if (!m) throw new Error('cannot find ' + name + ' in ' + file);
-  const body = m[1].replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
-  const out = [];
-  for (const q of body.matchAll(/'([a-z][a-z0-9-]*)'/g)) out.push(q[1]);
-  if (out.length < 5) throw new Error(name + ' in ' + file + ' yielded only ' + out.length + ' entries');
-  return out;
-}
-
-function objectKeys(src, name, file, rx) {
-  const m = src.match(new RegExp('const\\s+' + name + '\\s*=\\s*\\{([\\s\\S]*?)\\n  \\};'));
-  if (!m) throw new Error('cannot find ' + name + ' in ' + file);
-  const body = m[1].replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
-  const out = {};
-  for (const q of body.matchAll(rx)) out[q[1]] = q[2];
-  if (!Object.keys(out).length) throw new Error(name + ' in ' + file + ' yielded no entries');
-  return out;
-}
+/* ---- the literals of the runtime --------------------------------
+   setLiteral / objectKeys / mapLiteral come from the ONE producer,
+   scripts/runtime-literals.mjs (PND-174). This gate used to carry
+   its own copies; they stripped comments correctly, and the other
+   two parsers of the same literals -- the contract builder and the
+   click suite -- did not. Three parsers of one fact is the defect,
+   and it published 95 members of a 78-member Set into the contract.
+   Imported, not copied: that is the fix. */
 
 const SPEC = read('SPEC.md');
 const NAC  = read('js/nac.js');
@@ -114,7 +99,7 @@ const LINT = read('runtime/dist/cli-lint.mjs');
 
 /* ---- 1 vs 2: the document and the runtime ----------------------- */
 const specRoles = extractRoles(SPEC);
-const runtimeRoles = setLiteral(NAC, '_KNOWN_ROLES_V22', 'js/nac.js');
+const runtimeRoles = setLiteral(NAC, '_KNOWN_ROLES_V22', 'js/nac.js', { floor: 20 });
 
 const onlySpec = specRoles.filter((r) => !runtimeRoles.includes(r));
 const onlyRuntime = runtimeRoles.filter((r) => !specRoles.includes(r));
@@ -145,8 +130,8 @@ if (!lintMatch) {
 
 /* ---- 4: the partition ------------------------------------------- */
 const clickFamilies = objectKeys(NAC, '_CLICK_EVENT_FAMILY', 'js/nac.js',
-  /'([a-z][a-z0-9-]*)'\s*:\s*\[([^\]]*)\]/g);
-const noEventRoles = setLiteral(NAC, '_CLICK_NO_EVENT_ROLES', 'js/nac.js');
+  /'([a-z][a-z0-9-]*)'\s*:\s*\[([^\]]*)\]/g, { floor: 10 });
+const noEventRoles = setLiteral(NAC, '_CLICK_NO_EVENT_ROLES', 'js/nac.js', { floor: 20 });
 const clickable = Object.keys(clickFamilies);
 
 const inBoth = clickable.filter((r) => noEventRoles.includes(r));
@@ -191,6 +176,38 @@ if (undeclared.length) {
   ok('api/latest/contract.json: every published role is declared in the spec table', (contract.roles || []).length + ' roles');
 }
 
+/* ---- 5b: the count, which is the half this gate did not assert ---
+   Added 2026-11-28 with PND-174, and it was red on arrival. The
+   check above asks whether every published role is DECLARED. A role
+   published TWICE is declared, so it passed -- and printed "95
+   roles" next to a normative table of 78 without either number
+   looking at the other. The cause was upstream (the contract builder
+   read the role Set with a regex blind to comments, and every
+   comment in that Set names roles in quotes), but the reason it
+   reached the signed chain is right here: a gate that reports a
+   count it does not compare. */
+{
+  const published = (contract.roles || []).map((r) => r.role);
+  const seen = new Set();
+  const dup = [];
+  for (const r of published) { if (seen.has(r)) dup.push(r); else seen.add(r); }
+  if (dup.length) {
+    fail('api/latest/contract.json publishes the same role more than once',
+      published.length + ' entries for ' + seen.size + ' distinct roles. Repeated: '
+      + [...new Set(dup)].join(', ') + '. The contract is the machine-readable half of '
+      + 'section 1: a consumer enumerating the vocabulary from it gets a list whose '
+      + 'length is not the size of the vocabulary. Rebuild with node scripts/build-contract-api.mjs --write.');
+  } else if (seen.size !== specRoles.length) {
+    fail('api/latest/contract.json publishes a different number of roles than the spec table',
+      seen.size + ' published vs ' + specRoles.length + ' declared in SPEC.md section 1. '
+      + 'The contract is DERIVED from the runtime, so a difference here means the '
+      + 'derivation and the normative table disagree about the size of the vocabulary.');
+  } else {
+    ok('api/latest/contract.json publishes each role exactly once',
+      seen.size + ' roles, matching the normative table');
+  }
+}
+
 /* ---- 6: the brownfield derivation ------------------------------- */
 const EXT = read('js/nac-v2-extensions.js');
 /* The alias table is read here as well as below: check 6 needs to
@@ -198,20 +215,10 @@ const EXT = read('js/nac-v2-extensions.js');
    different messages for the adopter. */
 const specAliasesEarly = extractRoleAliases(SPEC);
 
-/* Both tables, read out of the source by name. Throws rather than
-   returning a short list: a SHORT list is the shape of the defect
-   this check exists for, arriving as a pass. */
-function mapLiteral(src, name, file) {
-  const m = src.match(new RegExp('var\\s+' + name + '\\s*=\\s*\\{([\\s\\S]*?)\\n  \\};'));
-  if (!m) throw new Error('cannot find ' + name + ' in ' + file);
-  const body = m[1].replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
-  const out = {};
-  for (const q of body.matchAll(/'([a-z][a-z0-9:-]*)'\s*:\s*'([a-z][a-z0-9-]*)'/g)) out[q[1]] = q[2];
-  if (Object.keys(out).length < 5) {
-    throw new Error(name + ' in ' + file + ' yielded only ' + Object.keys(out).length + ' entries');
-  }
-  return out;
-}
+/* Both tables, read out of the source by name through the one
+   producer. Throws rather than returning a short list: a SHORT list
+   is the shape of the defect this check exists for, arriving as a
+   pass. */
 
 const ariaToNac = mapLiteral(EXT, '_ARIA_TO_NAC', 'js/nac-v2-extensions.js');
 const tagToNac  = mapLiteral(EXT, '_TAG_TO_NAC', 'js/nac-v2-extensions.js');
@@ -273,7 +280,7 @@ if (!problems.some((p) => p.what.includes('brownfield') || p.what.includes('_ARI
 /* ---- the alias table, in three places --------------------------- */
 const specAliases = extractRoleAliases(SPEC);
 const runtimeAliases = objectKeys(NAC, '_ROLE_ALIASES', 'js/nac.js',
-  /'([a-z][a-z0-9-]*)':\s*'([a-z][a-z0-9-]*)'/g);
+  /'([a-z][a-z0-9-]*)':\s*'([a-z][a-z0-9-]*)'/g, { floor: 3 });
 const lintAliasMatch = LINT.match(/const ROLE_ALIASES = (\{[\s\S]*?\});/);
 
 for (const [from, to] of Object.entries(specAliases)) {

@@ -1,11 +1,49 @@
 # Changelog
 
-## 2.10.0 -- 2026-11-28
+## 2.10.0 -- 2026-11-29
 
 A MINOR release, and additive from end to end: eight roles join the
-closed vocabulary and one verb joins the public API. Nothing is
-renamed, nothing is deprecated, and no default moves. A page written
-against 2.9.1 behaves identically on 2.10.0.
+closed vocabulary, one verb joins the public API, and the ATTRIBUTE
+vocabulary gets declared for the first time. Nothing is renamed,
+nothing is deprecated, and no default moves. A page written against
+2.9.1 behaves identically on 2.10.0.
+
+### The attribute vocabulary (SPEC 2.5) -- and one correction
+
+Section 1 has declared the role vocabulary since v1. The `data-nac-*`
+ATTRIBUTES never had a section: the normative text named eleven of
+them in passing prose while this runtime read **forty-four** and wrote
+seven more. So an adopter who wrote `data-nac-value` -- which
+`click()` reads to decide whether the `nac:field:changed` that follows
+belongs to the element it clicked -- depended on something the
+contract had never promised.
+
+`SPEC.md` **2.5** now declares all fifty-one, split the way the code
+can be checked against: 2.5.1 the forty-four the runtime reads, 2.5.2
+the seven it only writes, reserved. **This declares existing
+behaviour and changes none of it.**
+
+One of the eleven the old prose named was wrong, and it is corrected
+rather than implemented: **`data-nac-hint` has never existed in this
+runtime, in any version.** The attribute is `data-nac-a11y-hint`,
+which the normative text had never named. Section 15.11 says the right
+name now.
+
+Two things changed in the published contract API as a result, both of
+them accuracy rather than capability:
+
+* `roles[]` carried **95 entries for 78 distinct roles** (`option` and
+  `menu-item` three times each, thirteen more twice). The builder read
+  the role Set with a regex that was blind to comments, and every
+  comment in that Set names roles in quotes. It is 78 now.
+* `attributes[]` carried 49 names scanned from one file with the same
+  blindness -- including `data-nac-confirmation-message`, announced in
+  the v1.9.0 notes below and read by nothing in any version since. It
+  is now the 51 that 2.5 declares.
+
+No published API changed shape. A consumer that enumerated the
+vocabulary from the contract was getting a list whose length was not
+the size of the vocabulary; now it is.
 
 ### Eight roles that complete a family (SPEC 1.2)
 

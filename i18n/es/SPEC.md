@@ -1,5 +1,5 @@
 ---
-translation_source_hash: ae60b76135bb3f927ce6fb9e7c726db74d12438b1aca47bd4d67d72c37a1f4b2
+translation_source_hash: aa9a3789ef026fee7e945ba70d1e4ffb8bfbee48405577b235822772849a0a98
 translation_quality: machine_v1
 translation_date: 2026-10-27
 translation_engine: anthropic/claude-opus-5 (Yujin Forge)
@@ -9,16 +9,16 @@ translation_lang: es
 translation_source: SPEC.md
 translation_source_version: 2.10.0
 translation_source_date: 2026-10-27
-translation_sections: 108
-translation_sections_canonical: 108
-translation_units: 524
-translation_units_canonical: 524
+translation_sections: 111
+translation_sections_canonical: 111
+translation_units: 534
+translation_units_canonical: 534
 translation_canonical_url: /nac-spec/SPEC.html
 ---
 
 <!-- translation-banner: produced by scripts/build-translation-banners.mjs -->
 
-> **Traducción automática, no normativa.** Traduce la versión en inglés tal como estaba el 2026-10-27 (NAC3 v2.10.0) y cubre 108 de las 108 secciones del original de hoy. El texto normativo es el inglés: si esta traducción y el inglés no coinciden, manda el inglés.
+> **Traducción automática, no normativa.** Traduce la versión en inglés tal como estaba el 2026-10-27 (NAC3 v2.10.0) y cubre 111 de las 111 secciones del original de hoy. El texto normativo es el inglés: si esta traducción y el inglés no coinciden, manda el inglés.
 >
 > *Non-normative machine translation. The normative text of NAC3 is the English one.*
 >
@@ -572,6 +572,100 @@ Prefijos de id reservados (desde 2.1):
 | `modal.` | Elementos con alcance de modal. El rol es el del widget hoja. |
 | `field.` | Forma abreviada de un campo de formulario. El rol DEBE ser `field` u `option`. |
 | `confirm.` | Diálogos de confirmación. |
+
+---
+
+## 2.5 El vocabulario de atributos (v2.10)
+
+`data-nac-*` está reservado para este protocolo. Las dos tablas de
+abajo declaran todos los atributos que el runtime de referencia lee de
+un documento o escribe sobre uno, y juntas son el vocabulario de
+atributos completo de esta versión -- en el mismo sentido en que la
+sección 1 es el vocabulario de roles completo.
+
+Un atributo que no esté en estas tablas no es parte del contrato: el
+runtime no lo lee, y una versión posterior PUEDE tomar el nombre.
+
+Sólo `data-nac-id` (sección 2) y `data-nac-role` (sección 1) son
+obligatorios en un elemento resoluble por un agente. Todos los demás
+atributos son opcionales y los lee el único primitivo que los
+necesita, nombrado en su fila.
+
+**Por qué existe esta sección, y qué no cambia.** Hasta la 2.10 este
+documento nombraba once atributos `data-nac-*` en prosa de paso
+mientras el runtime leía cuarenta y cuatro, así que un adoptante que
+escribía `data-nac-value` -- que `click()` lee para decidir si el
+`nac:field:changed` que sigue corresponde al elemento que clickeó --
+dependía de algo que el contrato nunca prometió. Declarar lo que el
+runtime ya leía no cambia ninguna conducta: un documento escrito
+contra la 2.9 se comporta idéntico.
+`scripts/check-attribute-registries.mjs` enfrenta estas tablas con la
+fuente del runtime y con el arreglo `attributes` de la API del
+contrato publicada, en las dos direcciones.
+
+### 2.5.1 Atributos que el runtime lee
+
+| Atributo | Qué lleva |
+|---|---|
+| `data-nac-a11y-hint` | Etiquetas de pista separadas por barras que el puente ARIA localiza hacia una región viva (sección 3.1 de las notas del runtime). |
+| `data-nac-a11y-hint-span-id` | El id del span de región viva que lleva la pista de ese elemento. Lo mantiene el runtime: lo crea cuando falta. |
+| `data-nac-action` | El verbo que aplica un elemento `action` (sección 3). |
+| `data-nac-braille-label` | Una etiqueta específica para braille. `describe()` la reporta como `braille_label`. |
+| `data-nac-cell` | En una celda de una `data-table`, el id de la columna a la que pertenece. `dt_set_cell()` resuelve por él. |
+| `data-nac-default-hidden` | Presente en un elemento que una restauración de instantánea DEBE volver a ocultar. |
+| `data-nac-default-state` | El valor de `data-nac-state` al que una restauración de instantánea devuelve el elemento. |
+| `data-nac-default-value` | El valor de campo al que una restauración de instantánea devuelve el elemento. |
+| `data-nac-drag-accept` | Los tipos de arrastre que acepta un destino de soltado: `*`, o una lista separada por comas. |
+| `data-nac-drag-type` | El tipo de arrastre que lleva un elemento `draggable`. |
+| `data-nac-drop-placeholder` | Un selector del marcador de posición que muestra un destino de soltado mientras un arrastre está encima. |
+| `data-nac-end` | El instante final de un `timeline-item`. |
+| `data-nac-error` | El error que un elemento está reportando ahora. `describe()` lo reporta. |
+| `data-nac-field-type` | La clase de entrada de un `field` (`text`, `tag-input`, ...). La leen `fill()` y el validador. |
+| `data-nac-focus-pulse` | Presente mientras el runtime hace pulsar el foco en un elemento; su propia hoja de estilos lo selecciona. Lo mantiene el runtime. |
+| `data-nac-id` | El nombre resoluble por un agente (sección 2). OBLIGATORIO. |
+| `data-nac-label` | La etiqueta explícita del autor (secciones 2 y 17). |
+| `data-nac-lat` | La latitud de un marcador de mapa. |
+| `data-nac-leaf` | Presente cuando un nodo de árbol no tiene hijos (sección 16). |
+| `data-nac-level` | La profundidad de un nodo de árbol o de acordeón. |
+| `data-nac-lng` | La longitud de un marcador de mapa. |
+| `data-nac-opens` | El slug hijo que abre un nodo de árbol (sección 16). |
+| `data-nac-ordering` | El ordenamiento de un feed. Si falta, vale `newest_first`. |
+| `data-nac-plugin` | El ámbito de plugin al que pertenece un elemento (secciones 1 y 2). |
+| `data-nac-plugin-bus` | `enabled` cuando la instancia de plugin acepta eventos entregados por el bus. |
+| `data-nac-plugin-id` | El id de instancia que mantiene distinguibles dos montajes de un mismo plugin (sección 7.4). |
+| `data-nac-plugin-state` | Si una raíz de plugin está lista: `idle` o `ready`. |
+| `data-nac-position` | El borde desde el que se abre un cajón. Si falta, vale `right`. |
+| `data-nac-role` | El rol (sección 1). OBLIGATORIO. |
+| `data-nac-scope` | El ámbito de resolución que declara un ancestro para la derivación brownfield. |
+| `data-nac-severity` | La severidad de un toast o de un elemento de feedback. Si falta, vale `info`. |
+| `data-nac-shadow` | `closed` cuando la raíz shadow del elemento es cerrada (sección 5). |
+| `data-nac-skip-reason` | OBLIGATORIO junto con `data-nac-validate="skip"`: por qué se saltea la validación. |
+| `data-nac-soft` | `true` en un modal que no bloquea la superficie de abajo. |
+| `data-nac-start` | El instante inicial de un `timeline-item`. |
+| `data-nac-state` | El estado actual del elemento (secciones 1 y 6). Lo escribe el autor con su valor inicial y lo mantiene el runtime después. |
+| `data-nac-tab` | El slug de pestaña al que pertenece un panel. |
+| `data-nac-ts` | La marca de tiempo de un ítem de feed. |
+| `data-nac-validate` | `skip` saca a un elemento de la validación, y entonces `data-nac-skip-reason` es obligatorio. |
+| `data-nac-value` | El valor que lleva un elemento. `click()` lo cachea para que el `nac:field:changed` que sigue se pueda emparejar con el elemento clickeado, incluso si el elemento se desprende antes. |
+| `data-nac-verb` | Nombrado en el filtro de atributos del MutationObserver de plugins: un cambio en él vuelve a leer la raíz del plugin. |
+| `data-nac-was-expanded` | Presente en un nodo de acordeón que vuelve a `expanded` después de que una apertura exclusiva cierra los demás. |
+| `data-nac-x` | La coordenada x de un `chart-point`. |
+| `data-nac-y` | La coordenada y de un `chart-point`. |
+
+### 2.5.2 Atributos que el runtime escribe
+
+Reservados. El runtime los registra sobre el documento; un autor NO
+DEBE escribirlos, y ningún primitivo los vuelve a leer.
+
+| Atributo | Qué registra el runtime con él |
+|---|---|
+| `data-nac-date` | La fecha que representa una celda de calendario. |
+| `data-nac-irreversible` | Lo pone la derivación brownfield en una acción que juzgó irreversible. |
+| `data-nac-parent` | La cadena de ancestros que la derivación brownfield registró para un elemento. |
+| `data-nac-peek-pct` | La altura a la que se abrió un cajón asomado. |
+| `data-nac-section-visited` | Se pone por 1500 ms después de `go_to_section()` para que el CSS del anfitrión pueda resaltar una sección incluso cuando el scroll no hace nada. |
+| `data-nac-view` | La vista que está mostrando un calendario. |
+| `data-nac-zoom` | El zoom al que se colocó un marcador de mapa. |
 
 ---
 
@@ -3007,7 +3101,7 @@ que están `call` y `read`.
 ### 15.11 Autodescripción (v2.6)
 
 La mitad DOM de este protocolo lleva un nombre humano y una lista de
-campos tipada desde la v1 (`data-nac-label`, `data-nac-hint`,
+campos tipada desde la v1 (`data-nac-label`, `data-nac-a11y-hint`,
 `fields[]` con un tipo, sección 6). La mitad de plugin no llevaba
 ninguno: un manifiesto declaraba DÓNDE rutea un verbo y nada sobre cómo
 se llama ni qué recibe. En una superficie continua lo accionable ES el

@@ -32,7 +32,10 @@ lo que no coincidió --- eso está en `docs/STATUS.md` sección 2 con su comando
 una cuarta cosa que esa ronda midió salió **verde** y por eso no es una entrada:
 el candado del rol desconocido **sí** tiene su prueba en rojo al lado, en cinco
 lugares distintos, y están nombrados al final de la sección 3. Total hoy:
-**17 entradas, 8 decididas**. Las nuevas se registraron también como pendientes
+**20 entradas, 11 decididas** --- las tres nuevas del 2026-11-29 son **D-18 a
+D-20**, las tres del vocabulario de ATRIBUTOS, que hasta ese día no tenía ningún
+registro enfrentado; dos quedaron decididas el mismo día por **D-37** y la
+tercera (D-20) sigue esperando su palabra. Las nuevas se registraron también como pendientes
 (**PND-169**, **PND-170**, **PND-171**) porque ninguna se tocó.
 
 **Agregada el 2026-11-27:** una más, **D-14** --- las dos puertas de una colección
@@ -744,6 +747,77 @@ otra superficie), y `tooltip` y `progress` se declaran **para las aplicaciones q
 los tienen** --- no existen en este árbol y su fila lo dice. Cada fila de 1.2 lleva
 la medición de este documento. Las nueve traducciones siguen al 100% (524 unidades
 por idioma) con identidades intactas.
+
+---
+
+### D-18 -- `SPEC.md` 15.11 nombra `data-nac-hint` desde la 2.6 y ese atributo **nunca existió** en el runtime
+
+| Punta | Qué dice | Evidencia |
+|---|---|---|
+| El texto normativo | `SPEC.md` 15.11 dice, textual: *"The DOM half of this protocol has carried a human name and a typed field list since v1 (`data-nac-label`, `data-nac-hint`, `fields[]` with a type, section 6)"* | leído el 2026-11-28 |
+| El código publicado | `data-nac-hint` aparece **cero** veces en los cuatro archivos del runtime, y **nunca** apareció: `git log -S'data-nac-hint' -- js/nac.js` no devuelve ningún commit. El atributo que **sí** existe es `data-nac-a11y-hint` --- 4 lecturas y 4 selectores, el puente ARIA lo localiza hacia una región viva --- y el texto normativo **no lo nombraba ni una vez** | `grep -c 'data-nac-hint' js/nac.js` -> 0 · `grep -c 'data-nac-a11y-hint' SPEC.md` -> 0, el 2026-11-28 |
+
+**Por qué no es cosmético.** Es la asimetría productor/consumidor en su forma más
+costosa: un adoptante que sigue el documento al pie de la letra escribe
+`data-nac-hint`, no obtiene nada, y no tiene dónde mirar --- el documento no
+nombra el atributo que funciona. Y apareció sola: ninguno de los siete candados
+de vocabulario leía atributos, porque el vocabulario de atributos no tenía
+registro enfrentado.
+
+**Estado:** CERRADA el 2026-11-29 por la decisión **D-37** del dueño, delegada
+(*"hazlos"* sobre un item que decía *lo decide el dueño*). Por la regla 10 ---el
+comportamiento actual es la especificación--- se corrigió **el documento**, no el
+runtime: 15.11 dice ahora `data-nac-a11y-hint`, y la frase *desde la v1* sigue
+siendo cierta porque el atributo llegó en la v1.8.0. Las nueve traducciones
+siguieron en el mismo commit (la unidad corregida, un cambio de una palabra sobre
+la traducción existente). El candado que impide que vuelva es
+`scripts/check-attribute-registries.mjs`, que refusa las **dos** direcciones: un
+atributo leído y no declarado, y ---éste--- un atributo declarado que nada lee.
+
+---
+
+### D-19 -- El changelog del runtime anuncia `data-nac-confirmation-message` como atributo del anfitrión y **nadie lo lee**
+
+| Punta | Qué dice | Evidencia |
+|---|---|---|
+| El changelog del runtime | la entrada `v1.9.0` lo lista bajo *"New attributes (host-side)"*, junto a `data-nac-skip-reason` y `data-nac-braille-label`, con la referencia *(sec 3.1)* | `js/nac.js:28`, leído el 2026-11-28 |
+| El código | **ninguna** función lo lee. Su única aparición en los cuatro archivos del runtime es esa línea del changelog, y `SPEC.md` no lo nombra nunca. Los otros dos atributos de esa misma lista **sí** se leen (1 y 1 lecturas) | `grep -n 'confirmation.message' js/*.js` -> una sola línea, la 28, el 2026-11-28 |
+
+**Y se estaba publicando.** `api/latest/contract.json` lo traía en `attributes[]`
+--- dato legible por máquina, derivado a la cadena del contrato --- porque el
+barrido que producía esa lista contaba las apariciones en **comentarios**. O sea
+que la única consecuencia real del anuncio era que un consumidor del contrato
+creyera que el atributo existe.
+
+**Estado:** CERRADA EN PARTE el 2026-11-29 por **D-37**. Por la regla 10 lo que
+manda es lo que el código hace: **deja de publicarse** (el barrido ahora clasifica
+cada aparición en vez de contar nombres) y **no se declara** en 2.5 --- declararlo
+sería prometer un atributo sin consumidor, que es exactamente D-18 de nuevo. Lo
+que **sigue siendo decisión del dueño** es si el changelog de la `v1.9.0` debería
+corregir su propio anuncio: es un registro histórico, y el encabezado del archivo
+ya dice que ante una divergencia *gana el export*. No se tocó.
+
+---
+
+### D-20 -- El changelog del runtime cita *"sec 3.1"* doce veces y `SPEC.md` no tiene sección 3.1
+
+| Punta | Qué dice | Evidencia |
+|---|---|---|
+| El changelog del runtime | doce referencias a *(sec 3.1)*, *(sec 6.2.32)*, *(sec 13.10/13.11)* y otras, que apuntan a la numeración de una versión anterior del texto normativo | `grep -c 'sec 3.1' js/nac.js` -> 12, el 2026-11-29 |
+| El texto normativo | la sección 3 es **`## 3. Verbs`** y **no tiene subsecciones**. Lo que el changelog llama *sec 3.1* ---las pistas de accesibilidad, la etiqueta braille, el motivo de salteo--- hoy vive repartido entre la 17 (etiquetas asistivas) y, desde la 2.10, la **2.5** (el vocabulario de atributos) | `grep -n '^#\{2,3\} 3' SPEC.md` -> una sola línea, `## 3. Verbs`, el 2026-11-29 |
+
+**Por qué se registra y no se arregla.** Apareció midiendo D-19 (regla 9) y es
+una sola clase de defecto: una referencia que no resuelve manda al lector a
+buscar una sección que no existe. Pero son **doce** y el changelog es un registro
+histórico --- re-numerarlo es editar hacia atrás, que es lo mismo que la errata de
+D-28 decidió **no** hacer. No hay candado que lo mire: ninguna cadena confronta
+las referencias de sección del changelog contra el índice del documento.
+
+**Qué hay que decidir.** Tres opciones, sin recomendar: (a) re-numerar las doce a
+la numeración de hoy, (b) dejarlas y agregar una línea al encabezado diciendo que
+las referencias son a la numeración vigente al momento de cada entrada, (c) nada.
+
+**Estado:** ABIERTA. Registrada el 2026-11-29. No se tocó nada.
 
 ---
 

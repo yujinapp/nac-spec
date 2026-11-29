@@ -1,5 +1,5 @@
 ---
-translation_source_hash: ae60b76135bb3f927ce6fb9e7c726db74d12438b1aca47bd4d67d72c37a1f4b2
+translation_source_hash: aa9a3789ef026fee7e945ba70d1e4ffb8bfbee48405577b235822772849a0a98
 translation_quality: machine_v1
 translation_date: 2026-10-27
 translation_engine: anthropic/claude-opus-5 (Yujin Forge)
@@ -9,16 +9,16 @@ translation_lang: ja
 translation_source: SPEC.md
 translation_source_version: 2.10.0
 translation_source_date: 2026-10-27
-translation_sections: 108
-translation_sections_canonical: 108
-translation_units: 524
-translation_units_canonical: 524
+translation_sections: 111
+translation_sections_canonical: 111
+translation_units: 534
+translation_units_canonical: 534
 translation_canonical_url: /nac-spec/SPEC.html
 ---
 
 <!-- translation-banner: produced by scripts/build-translation-banners.mjs -->
 
-> **機械翻訳であり、規範ではありません。** 2026-10-27 時点の英語版 (NAC3 v2.10.0) を翻訳したもので、現在の原文の 108 / 108 節を収録しています。規範となる本文は英語版です。本翻訳と英語版が食い違う場合は英語版が優先します。
+> **機械翻訳であり、規範ではありません。** 2026-10-27 時点の英語版 (NAC3 v2.10.0) を翻訳したもので、現在の原文の 111 / 111 節を収録しています。規範となる本文は英語版です。本翻訳と英語版が食い違う場合は英語版が優先します。
 >
 > *Non-normative machine translation. The normative text of NAC3 is the English one.*
 >
@@ -534,6 +534,99 @@ NAC.declare_completion_event('row', ['nac:dt:selection_changed']);
 | `modal.` | モーダルの範囲の要素。役割は末端のウィジェットの役割です。 |
 | `field.` | フォーム項目の略記。役割は `field` または `option` でなければなりません。 |
 | `confirm.` | 確認ダイアログ。 |
+
+---
+
+## 2.5 属性の語彙 (v2.10)
+
+`data-nac-*` はこのプロトコルのために予約されている。以下の二つの表は、
+リファレンス実装のランタイムが文書から読み取る属性と文書へ書き込む属性
+のすべてを宣言するものであり、両者を合わせたものがこのバージョンの完全
+な属性語彙である -- セクション 1 が完全なロール語彙であるのと同じ意味で
+ある。
+
+これらの表に載っていない属性は契約の一部ではない。ランタイムはそれを読
+まず、将来のバージョンがその名前を使うことがある。
+
+エージェントが解決できる要素に必須なのは `data-nac-id` (セクション 2) と
+`data-nac-role` (セクション 1) だけである。他のすべての属性は省略可能で
+あり、それを必要とする唯一のプリミティブが読み取る。そのプリミティブは
+各行に記されている。
+
+**このセクションが存在する理由と、変えないこと。** 2.10 までこの文書は
+`data-nac-*` 属性を通りがかりの散文で十一個しか挙げていなかったが、ラン
+タイムは四十四個を読んでいた。そのため `data-nac-value` を書く採用者 --
+`click()` はこの属性を読んで、続く `nac:field:changed` がクリックした要
+素のものかを判断する -- は、契約が約束していないものに依存していた。ラン
+タイムがすでに読んでいたものを宣言しても挙動は何も変わらない。2.9 に対し
+て書かれた文書はまったく同じように動く。
+`scripts/check-attribute-registries.mjs` がこれらの表をランタイムのソー
+スと、公開されている契約 API の `attributes` 配列とに、双方向で突き合わ
+せる。
+
+### 2.5.1 ランタイムが読む属性
+
+| 属性 | 何を運ぶか |
+|---|---|
+| `data-nac-a11y-hint` | ARIA ブリッジがライブリージョンへローカライズする、縦棒区切りのヒントタグ (ランタイム注記のセクション 3.1)。 |
+| `data-nac-a11y-hint-span-id` | その要素のヒントを運ぶライブリージョン span の id。ランタイムが維持し、無い場合は作成する。 |
+| `data-nac-action` | `action` 要素が適用する動詞 (セクション 3)。 |
+| `data-nac-braille-label` | 点字専用のラベル。`describe()` が `braille_label` として報告する。 |
+| `data-nac-cell` | `data-table` のセルで、そのセルが属する列の id。`dt_set_cell()` がこれで解決する。 |
+| `data-nac-default-hidden` | スナップショットの復元で再び隠さなければならない要素に付く。 |
+| `data-nac-default-state` | スナップショットの復元が要素を戻す `data-nac-state` の値。 |
+| `data-nac-default-value` | スナップショットの復元が要素を戻すフィールド値。 |
+| `data-nac-drag-accept` | ドロップ先が受け取るドラッグ型。`*`、またはカンマ区切りの一覧。 |
+| `data-nac-drag-type` | `draggable` 要素が運ぶドラッグ型。 |
+| `data-nac-drop-placeholder` | ドラッグが上にある間にドロップ先が見せるプレースホルダのセレクタ。 |
+| `data-nac-end` | `timeline-item` の終了時点。 |
+| `data-nac-error` | 要素が現在報告しているエラー。`describe()` が報告する。 |
+| `data-nac-field-type` | `field` の入力種別 (`text`、`tag-input` など)。`fill()` とバリデータの双方が読む。 |
+| `data-nac-focus-pulse` | ランタイムが要素のフォーカスを脈動させている間だけ付く。ランタイム自身のスタイルシートが選択する。ランタイムが維持する。 |
+| `data-nac-id` | エージェントが解決できる名前 (セクション 2)。必須。 |
+| `data-nac-label` | 作者が明示したラベル (セクション 2 と 17)。 |
+| `data-nac-lat` | 地図マーカーの緯度。 |
+| `data-nac-leaf` | ツリーノードに子が無いときに付く (セクション 16)。 |
+| `data-nac-level` | ツリーまたはアコーディオンのノードの深さ。 |
+| `data-nac-lng` | 地図マーカーの経度。 |
+| `data-nac-opens` | ツリーノードが開く子のスラッグ (セクション 16)。 |
+| `data-nac-ordering` | フィードの並び順。無い場合は `newest_first`。 |
+| `data-nac-plugin` | 要素が属するプラグインのスコープ (セクション 1 と 2)。 |
+| `data-nac-plugin-bus` | プラグインインスタンスがバス経由のイベントを受け取るとき `enabled`。 |
+| `data-nac-plugin-id` | 同一プラグインの二つのマウントを区別し続けるインスタンス id (セクション 7.4)。 |
+| `data-nac-plugin-state` | プラグインのルートの準備状態。`idle` または `ready`。 |
+| `data-nac-position` | ドロワーが開く辺。無い場合は `right`。 |
+| `data-nac-role` | ロール (セクション 1)。必須。 |
+| `data-nac-scope` | ブラウンフィールド導出のために祖先が宣言する解決スコープ。 |
+| `data-nac-severity` | トーストやフィードバック要素の重大度。無い場合は `info`。 |
+| `data-nac-shadow` | 要素の shadow ルートが閉じているとき `closed` (セクション 5)。 |
+| `data-nac-skip-reason` | `data-nac-validate="skip"` と併せて必須。検証を飛ばす理由。 |
+| `data-nac-soft` | 下の面を遮らないモーダルで `true`。 |
+| `data-nac-start` | `timeline-item` の開始時点。 |
+| `data-nac-state` | 要素の現在の状態 (セクション 1 と 6)。作者が初期値を書き、その後はランタイムが維持する。 |
+| `data-nac-tab` | パネルが属するタブのスラッグ。 |
+| `data-nac-ts` | フィード項目のタイムスタンプ。 |
+| `data-nac-validate` | `skip` は要素を検証から外す。そのとき `data-nac-skip-reason` が必須になる。 |
+| `data-nac-value` | 要素が運ぶ値。`click()` がこれをキャッシュするので、要素が先に外れても、続く `nac:field:changed` をクリックした要素に対応付けられる。 |
+| `data-nac-verb` | プラグインの MutationObserver の属性フィルタに名前がある。変化するとプラグインのルートを読み直す。 |
+| `data-nac-was-expanded` | 排他的な開閉が他を閉じた後に `expanded` へ戻るアコーディオンノードに付く。 |
+| `data-nac-x` | `chart-point` の x 座標。 |
+| `data-nac-y` | `chart-point` の y 座標。 |
+
+### 2.5.2 ランタイムが書く属性
+
+予約済み。ランタイムがこれらを文書に記録する。作者はこれらを書いてはな
+らず、どのプリミティブも読み返さない。
+
+| 属性 | ランタイムが何を記録するか |
+|---|---|
+| `data-nac-date` | カレンダーのセルが表す日付。 |
+| `data-nac-irreversible` | ブラウンフィールド導出が取り消せないと判断したアクションに付ける。 |
+| `data-nac-parent` | ブラウンフィールド導出が要素について記録した祖先の連鎖。 |
+| `data-nac-peek-pct` | 覗かせたドロワーを開いた高さ。 |
+| `data-nac-section-visited` | `go_to_section()` の後 1500 ms 付ける。スクロールが何もしない場合でもホストの CSS がセクションを強調できるようにするため。 |
+| `data-nac-view` | カレンダーが表示している表示形式。 |
+| `data-nac-zoom` | 地図マーカーを置いたときのズーム。 |
 
 ---
 
@@ -2852,7 +2945,7 @@ interface PluginDescriptor {
 ### 15.11 自己記述 (v2.6)
 
 このプロトコルの DOM 側の半分は、v1 のときから人間向けの名前と型付き
-の項目リストを持っていた (`data-nac-label`、`data-nac-hint`、型を持つ
+の項目リストを持っていた (`data-nac-label`、`data-nac-a11y-hint`、型を持つ
 `fields[]`、6 節)。プラグイン側の半分はどちらも持っていなかった。
 マニフェストは動詞がどこへルーティングされるかを宣言するだけで、それ
 が何と呼ばれるかも、何を受け取るかも述べていなかった。連続的な表面で

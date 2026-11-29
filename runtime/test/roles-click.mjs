@@ -31,6 +31,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import url from 'node:url';
 import { loadRuntime, el, HEvent } from './lib/dom-harness.mjs';
+import { setLiteral, objectKeys } from '../../scripts/runtime-literals.mjs';
 
 const __dirname = path.dirname(url.fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -63,17 +64,26 @@ check('SPEC.md section 1 still declares at least 20 canonical roles',
 /* How each role is expected to behave when clicked. Derived from the
    runtime's own two declarations, not typed: the point is that the two
    together must cover every canonical role. */
+/* Read through scripts/runtime-literals.mjs, the ONE producer
+   (PND-174). This function used to carry its own two regexes, and
+   neither stripped comments. The cost was measured on 2026-11-28:
+   the 2.10.0 comment inside _CLICK_NO_EVENT_ROLES said "The eighth,
+   'menu-item', is in the family map above because it is operated",
+   the quoted word was read as a member, and this suite reported
+   three FAILs -- including "no role is declared both ways --
+   menu-item" -- on a tree where menu-item is in exactly one map. It
+   was unstuck by deleting the quotes from a sentence, which left the
+   defect in place. The same blindness in the contract builder
+   published 95 members of a 78-member Set. */
 function runtimeRoleSets() {
   const src = fs.readFileSync(path.join(ROOT, 'js', 'nac.js'), 'utf8');
-  const famBlock = src.match(/const _CLICK_EVENT_FAMILY = \{([\s\S]*?)\n  \};/);
-  const noneBlock = src.match(/const _CLICK_NO_EVENT_ROLES = new Set\(\[([\s\S]*?)\]\);/);
-  if (!famBlock) throw new Error('cannot find _CLICK_EVENT_FAMILY in js/nac.js');
-  if (!noneBlock) throw new Error('cannot find _CLICK_NO_EVENT_ROLES in js/nac.js');
+  const raw = objectKeys(src, '_CLICK_EVENT_FAMILY', 'js/nac.js',
+    /'([a-z][a-z0-9-]*)'\s*:\s*\[([^\]]*)\]/g, { floor: 10 });
   const family = {};
-  for (const m of famBlock[1].matchAll(/^\s*'([a-z-]+)':\s*\[([^\]]*)\]/gm)) {
-    family[m[1]] = [...m[2].matchAll(/'([^']+)'/g)].map((x) => x[1]);
+  for (const [role, list] of Object.entries(raw)) {
+    family[role] = [...list.matchAll(/'([^']+)'/g)].map((x) => x[1]);
   }
-  const none = [...noneBlock[1].matchAll(/'([a-z-]+)'/g)].map((m) => m[1]);
+  const none = setLiteral(src, '_CLICK_NO_EVENT_ROLES', 'js/nac.js', { floor: 20 });
   return { family, none };
 }
 

@@ -1,5 +1,5 @@
 ---
-translation_source_hash: ae60b76135bb3f927ce6fb9e7c726db74d12438b1aca47bd4d67d72c37a1f4b2
+translation_source_hash: aa9a3789ef026fee7e945ba70d1e4ffb8bfbee48405577b235822772849a0a98
 translation_quality: machine_v1
 translation_date: 2026-10-27
 translation_engine: anthropic/claude-opus-5 (Yujin Forge)
@@ -9,16 +9,16 @@ translation_lang: zh
 translation_source: SPEC.md
 translation_source_version: 2.10.0
 translation_source_date: 2026-10-27
-translation_sections: 108
-translation_sections_canonical: 108
-translation_units: 524
-translation_units_canonical: 524
+translation_sections: 111
+translation_sections_canonical: 111
+translation_units: 534
+translation_units_canonical: 534
 translation_canonical_url: /nac-spec/SPEC.html
 ---
 
 <!-- translation-banner: produced by scripts/build-translation-banners.mjs -->
 
-> **机器翻译，非规范性文本。** 本文翻译的是 2026-10-27 的英文版 (NAC3 v2.10.0)，覆盖当前原文的 108 / 108 节。规范性文本为英文版；本译文与英文版不一致时，以英文版为准。
+> **机器翻译，非规范性文本。** 本文翻译的是 2026-10-27 的英文版 (NAC3 v2.10.0)，覆盖当前原文的 111 / 111 节。规范性文本为英文版；本译文与英文版不一致时，以英文版为准。
 >
 > *Non-normative machine translation. The normative text of NAC3 is the English one.*
 >
@@ -477,6 +477,93 @@ lint 报告 `dom_role_legacy_spelling`（严重度 `warn`），好让一棵树�
 | `modal.` | 模态框范围内的元素。角色是末端控件的角色。 |
 | `field.` | 表单字段的简写。角色必须是 `field` 或 `option`。 |
 | `confirm.` | 确认对话框。 |
+
+---
+
+## 2.5 属性词汇表 (v2.10)
+
+`data-nac-*` 为本协议保留。下面两张表声明了参考运行时从文档读取以及写入
+文档的每一个属性,两者合起来就是本版本完整的属性词汇表 -- 与第 1 节是完
+整的角色词汇表是同一个意义。
+
+不在这两张表里的属性不属于契约:运行时不会读取它,而后续版本可以占用这
+个名字。
+
+在一个可被代理解析的元素上,只有 `data-nac-id` (第 2 节) 和
+`data-nac-role` (第 1 节) 是必需的。其余属性都是可选的,由需要它的那一
+个原语读取,该原语写在它所在的行里。
+
+**本节为何存在,以及它没有改变什么。** 在 2.10 之前,本文档只在零散的叙
+述中提到十一个 `data-nac-*` 属性,而运行时读取四十四个。于是一个写
+`data-nac-value` 的采用者 -- `click()` 读取该属性来判断随后的
+`nac:field:changed` 是否属于它所点击的元素 -- 依赖的是契约从未承诺的东
+西。把运行时本来就读取的内容声明出来不改变任何行为:针对 2.9 写成的文档
+行为完全一致。`scripts/check-attribute-registries.mjs` 将这两张表与运行
+时源码、以及已发布契约 API 的 `attributes` 数组双向对照。
+
+### 2.5.1 运行时读取的属性
+
+| 属性 | 它承载什么 |
+|---|---|
+| `data-nac-a11y-hint` | 以竖线分隔的提示标记,ARIA 桥会把它本地化到一个活动区域 (运行时说明第 3.1 节)。 |
+| `data-nac-a11y-hint-span-id` | 承载该元素提示文本的活动区域 span 的 id。由运行时维护:缺失时会被创建。 |
+| `data-nac-action` | 一个 `action` 元素所施加的动词 (第 3 节)。 |
+| `data-nac-braille-label` | 专供盲文的标签。`describe()` 以 `braille_label` 报告它。 |
+| `data-nac-cell` | 在 `data-table` 的单元格上,它所属列的 id。`dt_set_cell()` 据此解析。 |
+| `data-nac-default-hidden` | 出现在快照恢复必须重新隐藏的元素上。 |
+| `data-nac-default-state` | 快照恢复把元素还原到的 `data-nac-state` 值。 |
+| `data-nac-default-value` | 快照恢复把元素还原到的字段值。 |
+| `data-nac-drag-accept` | 放置目标接受的拖拽类型:`*`,或以逗号分隔的列表。 |
+| `data-nac-drag-type` | 一个 `draggable` 元素所承载的拖拽类型。 |
+| `data-nac-drop-placeholder` | 拖拽悬停时放置目标所显示占位符的选择器。 |
+| `data-nac-end` | 一个 `timeline-item` 的结束时刻。 |
+| `data-nac-error` | 元素当前正在报告的错误。`describe()` 会报告它。 |
+| `data-nac-field-type` | 一个 `field` 的输入种类 (`text`、`tag-input` 等)。`fill()` 和校验器都会读取。 |
+| `data-nac-focus-pulse` | 运行时让元素焦点闪动期间出现;运行时自己的样式表选中它。由运行时维护。 |
+| `data-nac-id` | 可被代理解析的名字 (第 2 节)。必需。 |
+| `data-nac-label` | 作者显式给出的标签 (第 2 节和第 17 节)。 |
+| `data-nac-lat` | 地图标记的纬度。 |
+| `data-nac-leaf` | 树节点没有子节点时出现 (第 16 节)。 |
+| `data-nac-level` | 树节点或手风琴节点的深度。 |
+| `data-nac-lng` | 地图标记的经度。 |
+| `data-nac-opens` | 树节点所打开的子 slug (第 16 节)。 |
+| `data-nac-ordering` | 一个信息流的排序方式。缺失时为 `newest_first`。 |
+| `data-nac-plugin` | 元素所属的插件作用域 (第 1 节和第 2 节)。 |
+| `data-nac-plugin-bus` | 当插件实例接受由总线投递的事件时为 `enabled`。 |
+| `data-nac-plugin-id` | 使同一插件的两次挂载保持可区分的实例 id (第 7.4 节)。 |
+| `data-nac-plugin-state` | 插件根节点的就绪状态:`idle` 或 `ready`。 |
+| `data-nac-position` | 抽屉从哪一边打开。缺失时为 `right`。 |
+| `data-nac-role` | 角色 (第 1 节)。必需。 |
+| `data-nac-scope` | 祖先元素为棕地推导声明的解析作用域。 |
+| `data-nac-severity` | 一个 toast 或反馈元素的严重程度。缺失时为 `info`。 |
+| `data-nac-shadow` | 元素的 shadow 根为关闭式时取 `closed` (第 5 节)。 |
+| `data-nac-skip-reason` | 与 `data-nac-validate="skip"` 一同必需:为何跳过校验。 |
+| `data-nac-soft` | 在不阻挡下层表面的模态上为 `true`。 |
+| `data-nac-start` | 一个 `timeline-item` 的开始时刻。 |
+| `data-nac-state` | 元素的当前状态 (第 1 节和第 6 节)。由作者写入初始值,之后由运行时维护。 |
+| `data-nac-tab` | 面板所属标签页的 slug。 |
+| `data-nac-ts` | 信息流条目的时间戳。 |
+| `data-nac-validate` | `skip` 使元素退出校验,此时 `data-nac-skip-reason` 成为必需。 |
+| `data-nac-value` | 元素所承载的值。`click()` 会把它缓存下来,这样即使元素先被移除,随后的 `nac:field:changed` 也能与被点击的元素对应上。 |
+| `data-nac-verb` | 出现在插件 MutationObserver 的属性过滤器中:它的变化会使插件根节点被重新读取。 |
+| `data-nac-was-expanded` | 出现在手风琴节点上,表示在一次排他展开关闭了其他节点之后它要回到 `expanded`。 |
+| `data-nac-x` | 一个 `chart-point` 的 x 坐标。 |
+| `data-nac-y` | 一个 `chart-point` 的 y 坐标。 |
+
+### 2.5.2 运行时写入的属性
+
+保留。运行时把它们记录在文档上;作者不得写入它们,也没有任何原语会把它
+们读回。
+
+| 属性 | 运行时用它记录什么 |
+|---|---|
+| `data-nac-date` | 一个日历单元格所代表的日期。 |
+| `data-nac-irreversible` | 由棕地推导在它判定为不可逆的动作上设置。 |
+| `data-nac-parent` | 棕地推导为某个元素记录下的祖先链。 |
+| `data-nac-peek-pct` | 一个半开抽屉被打开到的高度。 |
+| `data-nac-section-visited` | 在 `go_to_section()` 之后设置 1500 毫秒,好让宿主的 CSS 在滚动毫无作用时也能突出显示一个区段。 |
+| `data-nac-view` | 日历正在显示的视图。 |
+| `data-nac-zoom` | 放置地图标记时所处的缩放级别。 |
 
 ---
 
@@ -2601,7 +2688,7 @@ interface PluginDescriptor {
 ### 15.11 自我描述 (v2.6)
 
 本协议的 DOM 那一半, 从 v1 起就带着人类可读的名字和一份带类型的字段
-清单 (`data-nac-label`、`data-nac-hint`、带类型的 `fields[]`, 第 6
+清单 (`data-nac-label`、`data-nac-a11y-hint`、带类型的 `fields[]`, 第 6
 节)。插件那一半两者都没有: 一份清单声明了一个动词被路由到哪里, 却
 没有说它叫什么、接受什么。在一个连续表面上, 可操作的东西就是参数本身
 -- 一个坐标与一个缩放级别, 时间轴上的一个瞬间, 一个页码与一个表单

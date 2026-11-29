@@ -113,8 +113,21 @@ ok('every line of SPEC.md lands in exactly one block (round trip)',
                      release reworded (the version line, the families
                      table, the list of roles with no completion event
                      and the lifecycle table) -- translated, with the
-                     four orphans dropped. 524 units per locale. */
-const CANONICAL_SECTIONS = 108;
+                     four orphans dropped. 524 units per locale.
+    111  2026-11-29  v2.10 (PND-175, owner decision D-37). Three new
+                     sections: 2.5 The attribute vocabulary and its two
+                     tables, 2.5.1 Attributes the runtime reads and 2.5.2
+                     Attributes the runtime writes. They declare what the
+                     runtime already read -- 44 attributes it reads and 7
+                     it only writes -- against the ELEVEN the normative
+                     text had named in passing prose, one of which
+                     (data-nac-hint) had never existed in the runtime in
+                     any version. The nine stores followed in the same
+                     commit: 11 new units each -- the three headings, the
+                     five paragraphs, the two tables, and the 15.11
+                     paragraph the correction reworded -- translated, with
+                     the one orphan dropped. 534 units per locale. */
+const CANONICAL_SECTIONS = 111;
 ok('the canonical spec splits into the ' + CANONICAL_SECTIONS + ' sections every other gate counts',
   U.coverage(BLOCKS, new Map()).sectionsTotal === CANONICAL_SECTIONS,
   'got ' + U.coverage(BLOCKS, new Map()).sectionsTotal);

@@ -86,6 +86,8 @@ import { loadRuntimeInFixtureDom } from './fixture-dom.mjs';
    stamps the same level definitions into the CLI validator. See the
    header of spec-levels.mjs for why that is not optional. */
 import { extractLevels, extractLocales, extractTiers } from './spec-levels.mjs';
+import { setLiteral, objectKeys } from './runtime-literals.mjs';
+import { declaredAttributeNames } from './runtime-attributes.mjs';
 
 const ROOT  = join(dirname(fileURLToPath(import.meta.url)), '..');
 const WRITE = process.argv.includes('--write');
@@ -204,29 +206,23 @@ function extractBetween(src, startRx, endToken, label) {
   return src.slice(from, to);
 }
 
+/* Through the one producer (PND-174). This function used to carry its
+   own regex over the Set body, and that regex was blind to comments:
+   every explanatory comment inside _KNOWN_ROLES_V22 names roles in
+   single quotes, so the contract published 95 members for a Set of
+   78 -- `option` and `menu-item` three times each, 13 more twice --
+   and the role gate passed, because a duplicate IS declared. */
 function extractRoles(src) {
-  const body = extractBetween(src, /_KNOWN_ROLES_V22\s*=\s*new Set\(\[/, '])', 'the canonical role set');
-  const roles = [];
-  const rx = /'([a-z][a-z0-9-]*)'/g;
-  let m;
-  while ((m = rx.exec(body))) roles.push(m[1]);
-  if (roles.length < 10) throw new Error('the role set came out suspiciously short (' + roles.length + ')');
-  return roles;
+  return setLiteral(src, '_KNOWN_ROLES_V22', 'js/nac.js', { floor: 20 });
 }
 
 function extractEventFamilies(src) {
-  const body = extractBetween(src, /_CLICK_EVENT_FAMILY\s*=\s*\{/, '\n  };', 'the click event family map');
+  const raw = objectKeys(src, '_CLICK_EVENT_FAMILY', 'js/nac.js',
+    /'([a-z][a-z0-9-]*)'\s*:\s*\[([^\]]*)\]/g, { floor: 10 });
   const families = {};
-  const rx = /'([a-z][a-z0-9-]*)'\s*:\s*\[([^\]]*)\]/g;
-  let m;
-  while ((m = rx.exec(body))) {
-    const events = [];
-    const erx = /'(nac:[a-z0-9_:]+)'/g;
-    let e;
-    while ((e = erx.exec(m[2]))) events.push(e[1]);
-    families[m[1]] = events;
+  for (const [role, list] of Object.entries(raw)) {
+    families[role] = [...list.matchAll(/'(nac:[a-z0-9_:]+)'/g)].map((e) => e[1]);
   }
-  if (Object.keys(families).length < 5) throw new Error('the event family map came out suspiciously short');
   return families;
 }
 
@@ -241,13 +237,19 @@ function extractEventNames(src) {
   return Array.from(names).sort();
 }
 
-/* Every data-nac-* attribute the runtime reads or writes. */
-function extractAttributes(src) {
-  const attrs = new Set();
-  const rx = /data-nac-[a-z0-9-]+/g;
-  let m;
-  while ((m = rx.exec(src))) attrs.add(m[0]);
-  return Array.from(attrs).sort();
+/* Every data-nac-* attribute the runtime reads or writes -- through
+   the one producer, which CLASSIFIES each occurrence instead of
+   counting names (PND-175). The previous version was a whole-file
+   regex over js/nac.js alone, blind to comments and to the
+   difference between a consumer and a sentence: it published
+   `data-nac-confirmation-message`, announced in the v1.9.0 changelog
+   and read by nothing in any version since, as machine-readable
+   contract, and it missed `data-nac-scope`, which the brownfield
+   path in the companion file does read. The list is now exactly the
+   vocabulary SPEC.md 2.5 declares, and
+   scripts/check-attribute-registries.mjs confronts the two. */
+function extractAttributes() {
+  return declaredAttributeNames();
 }
 
 /* ---- finding codes, with the function that emits them -------------
@@ -571,7 +573,7 @@ function buildContract(rt, specSrc, rfcSrc, meta) {
          against, and marks whether the spec table declares it. */
       declared_in_spec_table: specRoles.indexOf(role) >= 0,
     })),
-    attributes: extractAttributes(src),
+    attributes: extractAttributes(),
     events: extractEventNames(src),
     common_verbs: {
       note: 'Verbs are free-form snake_case identifiers agreed between host and agent. This list is conventional, not exhaustive, and not normative.',

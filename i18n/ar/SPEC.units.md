@@ -541,47 +541,134 @@ v2.1، أي أن التطبيق كان يقرأ مفهومًا لا تستطيع
 | `field.` | صيغة مختصرة لحقل استمارة. ويجب أن يكون الدور `field` أو `option`. |
 | `confirm.` | حوارات التأكيد. |
 
-<!-- u 2a54888e0697 | 11 3. Verbs | heading -->
+<!-- u 3a3ce6b9816d | 11 2.5 The attribute vocabulary (v2.10) | heading -->
+## 2.5 مفردات السمات (v2.10)
+<!-- u 904c0d8ca09a | 11 2.5 The attribute vocabulary (v2.10) | prose -->
+`data-nac-*` محجوزة لهذا البروتوكول. الجدولان أدناه يعلنان كل سمة يقرأها
+زمن التشغيل المرجعي من مستند أو يكتبها على مستند، وهما معا مفردات السمات
+الكاملة لهذه النسخة -- بالمعنى نفسه الذي يكون به القسم 1 مفردات الأدوار
+الكاملة.
+<!-- u a9bd535d3def | 11 2.5 The attribute vocabulary (v2.10) | prose -->
+أي سمة خارج هذين الجدولين ليست جزءا من العقد: زمن التشغيل لا يقرأها، ويجوز
+لنسخة لاحقة أن تأخذ الاسم.
+<!-- u a818a8bc19fe | 11 2.5 The attribute vocabulary (v2.10) | prose -->
+على عنصر قابل للحل من قبل وكيل، المطلوب فقط `data-nac-id` (القسم 2) و
+`data-nac-role` (القسم 1). كل سمة أخرى اختيارية ويقرأها البدائي الوحيد
+الذي يحتاجها، وهو مذكور في صفها.
+<!-- u 3d5da5dc2b7f | 11 2.5 The attribute vocabulary (v2.10) | prose -->
+**لماذا يوجد هذا القسم، وما لا يغيره.** حتى النسخة 2.10 كان هذا المستند
+يسمي إحدى عشرة سمة `data-nac-*` في نثر عابر بينما كان زمن التشغيل يقرأ
+أربعا وأربعين، فكان من يتبنى البروتوكول ويكتب `data-nac-value` -- وهي التي
+يقرأها `click()` ليقرر إن كان `nac:field:changed` التالي يخص العنصر الذي
+نقر عليه -- يعتمد على شيء لم يوعد به العقد قط. إعلان ما كان زمن التشغيل
+يقرأه أصلا لا يغير أي سلوك: مستند مكتوب في مقابل 2.9 يتصرف تصرفا مطابقا.
+يقابل `scripts/check-attribute-registries.mjs` هذين الجدولين بمصدر زمن
+التشغيل وبمصفوفة `attributes` في واجهة العقد المنشورة، في الاتجاهين.
+<!-- u 25ff6d91687d | 12 2.5.1 Attributes the runtime reads | heading -->
+### 2.5.1 السمات التي يقرأها زمن التشغيل
+<!-- u b078aed31ba3 | 12 2.5.1 Attributes the runtime reads | prose -->
+| السمة | ما تحمله |
+|---|---|
+| `data-nac-a11y-hint` | وسوم تلميح مفصولة بشرطة رأسية يترجمها جسر ARIA محليا إلى منطقة حية (القسم 3.1 من ملاحظات زمن التشغيل). |
+| `data-nac-a11y-hint-span-id` | معرف عنصر span في المنطقة الحية الذي يحمل تلميح ذلك العنصر. يتولاه زمن التشغيل: ينشئه عند غيابه. |
+| `data-nac-action` | الفعل الذي يطبقه عنصر `action` (القسم 3). |
+| `data-nac-braille-label` | تسمية خاصة ببرايل. يبلغ عنها `describe()` باسم `braille_label`. |
+| `data-nac-cell` | على خلية في `data-table`، معرف العمود الذي تنتمي إليه. يحل `dt_set_cell()` بها. |
+| `data-nac-default-hidden` | موجودة على عنصر يجب أن تعيد استعادة اللقطة إخفاءه. |
+| `data-nac-default-state` | قيمة `data-nac-state` التي تعيد استعادة اللقطة العنصر إليها. |
+| `data-nac-default-value` | قيمة الحقل التي تعيد استعادة اللقطة العنصر إليها. |
+| `data-nac-drag-accept` | أنواع السحب التي يقبلها هدف الإفلات: `*`، أو قائمة مفصولة بفواصل. |
+| `data-nac-drag-type` | نوع السحب الذي يحمله عنصر `draggable`. |
+| `data-nac-drop-placeholder` | محدد لعنصر الإمساك بالمكان الذي يظهره هدف الإفلات أثناء مرور السحب فوقه. |
+| `data-nac-end` | لحظة نهاية `timeline-item`. |
+| `data-nac-error` | الخطأ الذي يبلغ عنه العنصر حاليا. يبلغ عنه `describe()`. |
+| `data-nac-field-type` | نوع إدخال `field` (`text`، `tag-input`، ...). يقرأها كل من `fill()` والمدقق. |
+| `data-nac-focus-pulse` | موجودة أثناء نبض زمن التشغيل للتركيز على عنصر؛ وتحددها ورقة أنماطه الخاصة. يتولاها زمن التشغيل. |
+| `data-nac-id` | الاسم القابل للحل من قبل وكيل (القسم 2). مطلوب. |
+| `data-nac-label` | التسمية الصريحة التي يكتبها المؤلف (القسمان 2 و 17). |
+| `data-nac-lat` | خط عرض علامة خريطة. |
+| `data-nac-leaf` | موجودة حين لا يكون لعقدة شجرة أبناء (القسم 16). |
+| `data-nac-level` | عمق عقدة شجرة أو أكورديون. |
+| `data-nac-lng` | خط طول علامة خريطة. |
+| `data-nac-opens` | معرف الابن الذي تفتحه عقدة شجرة (القسم 16). |
+| `data-nac-ordering` | ترتيب التدفق. عند غيابها تكون `newest_first`. |
+| `data-nac-plugin` | نطاق الملحق الذي ينتمي إليه العنصر (القسمان 1 و 2). |
+| `data-nac-plugin-bus` | `enabled` حين تقبل نسخة الملحق الأحداث الموصلة عبر الناقل. |
+| `data-nac-plugin-id` | معرف النسخة الذي يبقي تركيبين لملحق واحد قابلين للتمييز (القسم 7.4). |
+| `data-nac-plugin-state` | جهوزية جذر الملحق: `idle` أو `ready`. |
+| `data-nac-position` | الحافة التي يفتح منها الدرج. عند غيابها تكون `right`. |
+| `data-nac-role` | الدور (القسم 1). مطلوب. |
+| `data-nac-scope` | نطاق الحل الذي يعلنه سلف من أجل الاشتقاق على نظام قائم. |
+| `data-nac-severity` | شدة إشعار toast أو عنصر تغذية راجعة. عند غيابها تكون `info`. |
+| `data-nac-shadow` | `closed` حين يكون جذر shadow للعنصر مغلقا (القسم 5). |
+| `data-nac-skip-reason` | مطلوبة مع `data-nac-validate="skip"`: لماذا يتم تجاوز التدقيق. |
+| `data-nac-soft` | `true` على نافذة مشروطة لا تحجب السطح الذي تحتها. |
+| `data-nac-start` | لحظة بداية `timeline-item`. |
+| `data-nac-state` | الحالة الراهنة للعنصر (القسمان 1 و 6). يكتبها المؤلف بقيمتها الأولية ثم يتولاها زمن التشغيل بعد ذلك. |
+| `data-nac-tab` | معرف التبويب الذي تنتمي إليه لوحة. |
+| `data-nac-ts` | الطابع الزمني لعنصر في تدفق. |
+| `data-nac-validate` | `skip` تخرج العنصر من التدقيق، وحينها تصبح `data-nac-skip-reason` مطلوبة. |
+| `data-nac-value` | القيمة التي يحملها العنصر. يخزنها `click()` مؤقتا حتى يمكن مطابقة `nac:field:changed` التالي مع العنصر المنقور، ولو انفصل العنصر قبل ذلك. |
+| `data-nac-verb` | مذكورة في مرشح السمات لمراقب التحولات الخاص بالملحقات: تغيرها يعيد قراءة جذر الملحق. |
+| `data-nac-was-expanded` | موجودة على عقدة أكورديون تعود إلى `expanded` بعد أن يغلق فتح حصري بقية العقد. |
+| `data-nac-x` | الإحداثي x لـ `chart-point`. |
+| `data-nac-y` | الإحداثي y لـ `chart-point`. |
+<!-- u 3a526cc98331 | 13 2.5.2 Attributes the runtime writes | heading -->
+### 2.5.2 السمات التي يكتبها زمن التشغيل
+<!-- u cedc1e1884c1 | 13 2.5.2 Attributes the runtime writes | prose -->
+محجوزة. يسجلها زمن التشغيل على المستند؛ ولا يجوز للمؤلف أن يكتبها، ولا
+يقرأها أي بدائي مرة أخرى.
+<!-- u 0d96eb56513a | 13 2.5.2 Attributes the runtime writes | prose -->
+| السمة | ما يسجله بها زمن التشغيل |
+|---|---|
+| `data-nac-date` | التاريخ الذي تمثله خلية تقويم. |
+| `data-nac-irreversible` | يضعها الاشتقاق على نظام قائم على إجراء حكم بأنه غير قابل للعكس. |
+| `data-nac-parent` | سلسلة الأسلاف التي سجلها الاشتقاق على نظام قائم لعنصر. |
+| `data-nac-peek-pct` | الارتفاع الذي فتح عنده درج مطل. |
+| `data-nac-section-visited` | توضع لمدة 1500 ms بعد `go_to_section()` كي يستطيع CSS المضيف إبراز قسم حتى عندما لا يفعل التمرير شيئا. |
+| `data-nac-view` | العرض الذي يظهره تقويم. |
+| `data-nac-zoom` | التكبير الذي وضعت عنده علامة خريطة. |
+<!-- u 2a54888e0697 | 14 3. Verbs | heading -->
 ## 3. الأفعال
 
-<!-- u d70d8aad531c | 11 3. Verbs | prose -->
+<!-- u d70d8aad531c | 14 3. Verbs | prose -->
 يمكن للعنصر الذي يحمل `data-nac-role="action"` أن يحمل
 `data-nac-action="<verb>"` ليسمي ما يفعله. والفعل معرف حر بصيغة
 snake-case يُتفق عليه بين المضيف والوكيل. ومن الأفعال الشائعة:
 
-<!-- u 746c48370f66 | 11 3. Verbs | prose -->
+<!-- u 746c48370f66 | 14 3. Verbs | prose -->
 `save` و `cancel` و `submit` و `delete` و `edit` و `view` و `create`
 و `approve` و `reject` و `send` و `download` و `upload` و `refresh`
 و `expand` و `collapse` و `open` و `close` و `add_row` و `remove_row`.
 
-<!-- u 956edf53a876 | 11 3. Verbs | prose -->
+<!-- u 956edf53a876 | 14 3. Verbs | prose -->
 تحل `NAC.click_by_verb(plugin, verb)` الفعل إلى العنصر الوحيد من نوع
 action تحت ذلك الملحق وتنقره. وأن تتشارك عدة عناصر action الفعل نفسه
 تحت ملحق واحد خطأ في البيان (lint: `duplicate_verb`).
 
-<!-- u 28e680935920 | 12 4. Manifest | heading -->
+<!-- u 28e680935920 | 15 4. Manifest | heading -->
 ## 4. البيان
 
-<!-- u 6b623deee5e0 | 12 4. Manifest | prose -->
+<!-- u 6b623deee5e0 | 15 4. Manifest | prose -->
 يمكن لكل ملحق أن يسجل بيانا عبر:
 
-<!-- u d0d1394734ea | 12 4. Manifest | prose -->
+<!-- u d0d1394734ea | 15 4. Manifest | prose -->
 البيان هو مصدر الحقيقة الموجه إلى الوكيل. فوسيط نماذج لغة يقرر أن
 "المستخدم قال 'guardar'" يراجع بيان الملحق، فيجد الفعل `save`، ثم يصدر
 `NAC.click_by_verb('invoice', 'save')`.
 
-<!-- u a6be4d566708 | 13 4.1 Required fields | heading -->
+<!-- u a6be4d566708 | 16 4.1 Required fields | heading -->
 ### 4.1 الحقول المطلوبة
 
-<!-- u d190057894b0 | 13 4.1 Required fields | prose -->
+<!-- u d190057894b0 | 16 4.1 Required fields | prose -->
 - `plugin_slug` -- يطابق `data-nac-plugin` في العنصر المضيف.
 - `nac_version` -- إصدار NAC3 الذي يدعي هذا البيان مطابقته. ويرفض زمن
   التشغيل البيانات التي تدعي إصدارا أعلى من إصداره.
 
-<!-- u 58cac67a09e6 | 14 4.2 Optional fields | heading -->
+<!-- u 58cac67a09e6 | 17 4.2 Optional fields | heading -->
 ### 4.2 الحقول الاختيارية
 
-<!-- u 87ea0145c2ce | 14 4.2 Optional fields | prose -->
+<!-- u 87ea0145c2ce | 17 4.2 Optional fields | prose -->
 - `elements[]` -- فهرس العناصر المسماة. ويجب أن يحمل كل مدخل `id`
   و `role`.
 - `tabs[]` -- مصفوفة مستقلة في المستوى الأعلى للتبويبات. وهي مكافئة
@@ -590,19 +677,19 @@ action تحت ذلك الملحق وتنقره. وأن تتشارك عدة عن�
   فرعية مصنفة بالنوع؛ ولها معنى `elements[]` نفسه بعد التصفية بالدور.
   وتختار العروض التوضيحية الصيغة الأسهل قراءة على البشر.
 
-<!-- u 861bb13de4fc | 15 `undrivable_until` -- a gated surface, declared (2.7.0) | heading -->
+<!-- u 861bb13de4fc | 18 `undrivable_until` -- a gated surface, declared (2.7.0) | heading -->
 #### `undrivable_until` -- سطح مُبوَّب، مُعلَن (2.7.0)
 
-<!-- u 028323761f17 | 15 `undrivable_until` -- a gated surface, declared (2.7.0) | prose -->
+<!-- u 028323761f17 | 18 `undrivable_until` -- a gated surface, declared (2.7.0) | prose -->
 يجوز أن يحمل مدخل في `elements[]` الحقل
 `undrivable_until: '<nac_id>'`: وهو معرّف العنصر الذي يجب تشغيله قبل
 هذا العنصر. هذا هو الإعلان الصادق عن سطح مرسوم ومُعلَن لكنه يقبع خلف
 لوحة مغلقة، أو درج مطوي، أو خطوة لم يُبلَغ إليها بعد.
 
-<!-- u 3b4fa5a36825 | 15 `undrivable_until` -- a gated surface, declared (2.7.0) | prose -->
+<!-- u 3b4fa5a36825 | 18 `undrivable_until` -- a gated surface, declared (2.7.0) | prose -->
 يتبع ذلك ثلاثة أمور، ولا واحد منها يُرخي شيئًا:
 
-<!-- u f19302d0ce42 | 15 `undrivable_until` -- a gated surface, declared (2.7.0) | prose -->
+<!-- u f19302d0ce42 | 18 `undrivable_until` -- a gated surface, declared (2.7.0) | prose -->
 - يبقى `NAC.click()` **يرفض** العنصر ما دام مخفيًا. فهو حقًا غير
   قابل للوصول، والتظاهر بغير ذلك هو الضرر الصامت الذي وُجد هذا
   البروتوكول لإزالته. الذي يتغيّر هو الرفض نفسه: صار
@@ -621,7 +708,7 @@ action تحت ذلك الملحق وتنقره. وأن تتشارك عدة عن�
   أقسى من التحذير الذي حلّت مكانه. فطريق دخول موعود لا يُفتح أسوأ من
   ألا تَعِد بشيء، لأن الوكيل سينتظره.
 
-<!-- u 0256a2626323 | 15 `undrivable_until` -- a gated surface, declared (2.7.0) | prose -->
+<!-- u 0256a2626323 | 18 `undrivable_until` -- a gated surface, declared (2.7.0) | prose -->
 في غياب هذا الحقل لا يتغيّر شيء، فكل بيان منشور قبل 2.7.0 يحتفظ
 بسلوكه كما كان. وقد أُضيف الحقل لأن صفحة هذا المشروع نفسها لم تكن
 تملك وسيلة للتعبير عنه: أبلغ السَّبر عن سبع ملاحظات صحيحة وغير مفيدة
@@ -629,18 +716,18 @@ action تحت ذلك الملحق وتنقره. وأن تتشارك عدة عن�
 -- وهو أسوأ للوكيل -- أو التوقف عن رسمه حتى يُفتح، وهذا إعادة كتابة
 لودجة منشورة (تدقيق N-39).
 
-<!-- u 3a8b6f4f8129 | 16 4.3 i18n | heading -->
+<!-- u 3a8b6f4f8129 | 19 4.3 i18n | heading -->
 ### 4.3 i18n
 
-<!-- u 6a665e6998c7 | 16 4.3 i18n | prose -->
+<!-- u 6a665e6998c7 | 19 4.3 i18n | prose -->
 يجب أن يغطي كل `label_i18n` كل لغات NAC3 العشر، وهي 10 لغات:
 
-<!-- u fa9df7559758 | 16 4.3 i18n | prose -->
+<!-- u fa9df7559758 | 19 4.3 i18n | prose -->
 القيمة `i18n_strict: 'permissive'` في `NAC.autoRegister.watch()` تسمح
 بتغطية جزئية خلال ترحيل نظام قائم؛ أما بيانات الإنتاج فينبغي أن تقدم
 اللغات العشر كلها، أي 10 لغات.
 
-<!-- u 8e091f9449e8 | 16 4.3 i18n | prose -->
+<!-- u 8e091f9449e8 | 19 4.3 i18n | prose -->
 **سلسلة الاحتياط عندما تكون التغطية جزئية (معيارية منذ 2.7.0).** البيان
 الذي يغطي 10 لغات محلية لا يصل إلى هذه القاعدة أبدًا؛ والذي لا يغطيها
 يصل. وعند طلب تسمية بلغة محلية لا يحملها المخطط، يجيب زمن التشغيل بهذا
@@ -652,24 +739,24 @@ action تحت ذلك الملحق وتنقره. وأن تتشارك عدة عن�
 يتعارض مع القسم 4.3.2: ذلك القسم يتحدث عن لغة «هذا المستند»، لا عن أي
 سلسلة يقدمها فهرس المضيف نفسه.
 
-<!-- u 672b32007192 | 17 4.3.1 What the ten locales are a requirement ON | heading -->
+<!-- u 672b32007192 | 20 4.3.1 What the ten locales are a requirement ON | heading -->
 #### 4.3.1 على من يقع شرط اللغات العشر
 
-<!-- u e01d2e357587 | 17 4.3.1 What the ten locales are a requirement ON | prose -->
+<!-- u e01d2e357587 | 20 4.3.1 What the ten locales are a requirement ON | prose -->
 الشرط أعلاه يقع على **بيان الجهة المتبنية**، أي على جدول
 `label_i18n` الذي يقرأه الوكيل ليسمي عنصرا بلغة المستخدم. وهو **لا**
 يقع على لغة هذا المستند، وليس في NAC3 ما يلزم أي تنفيذ بنشر وثائقه
 بعشر لغات.
 
-<!-- u 6345c3141c02 | 18 4.3.2 Normative language of this specification | heading -->
+<!-- u 6345c3141c02 | 21 4.3.2 Normative language of this specification | heading -->
 #### 4.3.2 اللغة المعيارية لهذه المواصفة
 
-<!-- u 0496b01c0221 | 18 4.3.2 Normative language of this specification | prose -->
+<!-- u 0496b01c0221 | 21 4.3.2 Normative language of this specification | prose -->
 النص المعياري لـ NAC3 هو النص **الإنجليزي**: ملف `SPEC.md` في جذر
 مستودع المواصفة، معروضا في
 `https://yujin.app/nac-spec/SPEC.html`.
 
-<!-- u 5ac523ec3a00 | 18 4.3.2 Normative language of this specification | prose -->
+<!-- u 5ac523ec3a00 | 21 4.3.2 Normative language of this specification | prose -->
 تُنشر المواصفة كذلك على هيئة ترجمات آلية تحت
 `i18n/<locale>/SPEC.md`. وتلك الترجمات **غير معيارية**. وكل واحدة منها
 تعلن، في إشعار يراه القارئ وفي ترويسة مقروءة آليا، أي مراجعة إنجليزية
@@ -677,7 +764,7 @@ action تحت ذلك الملحق وتنقره. وأن تتشارك عدة عن�
 عيب في النشر لا في الترجمة. وحيث تختلف الترجمة عن النص الإنجليزي فالنص
 الإنجليزي هو الحاكم، وأي دعوى مطابقة هي دعوى في مواجهة النص الإنجليزي.
 
-<!-- u 22e3daff7a29 | 18 4.3.2 Normative language of this specification | prose -->
+<!-- u 22e3daff7a29 | 21 4.3.2 Normative language of this specification | prose -->
 والترجمة المتأخرة عن الإنجليزية **لا تمنع نشر الإنجليزية أبدا**. فالنص
 المعياري يصدر حين يكون جاهزا؛ والترجمة القديمة يُبلغ عنها وحدة وحدة،
 ويمضي الإصدار. وتسع مصنوعات آلية لا تملك حق النقض على المستند الذي
@@ -685,16 +772,16 @@ action تحت ذلك الملحق وتنقره. وأن تتشارك عدة عن�
 وهي تُنتج الآن من مخزن لكل لغة، والإجراء في
 `docs/TRANSLATION_PASS.md`.
 
-<!-- u a168e1e445ba | 19 5. Public API | heading -->
+<!-- u a168e1e445ba | 22 5. Public API | heading -->
 ## 5. الواجهة البرمجية العامة
 
-<!-- u e99a6820076b | 20 5.1 Imperative | heading -->
+<!-- u e99a6820076b | 23 5.1 Imperative | heading -->
 ### 5.1 الصيغة الآمرة
 
-<!-- u 935555476ddb | 21 5.1.1 Conformance helper (v2.2) | heading -->
+<!-- u 935555476ddb | 24 5.1.1 Conformance helper (v2.2) | heading -->
 ### 5.1.1 معين المطابقة (v2.2)
 
-<!-- u 61773eab5781 | 21 5.1.1 Conformance helper (v2.2) | prose -->
+<!-- u 61773eab5781 | 24 5.1.1 Conformance helper (v2.2) | prose -->
 الدالة `NAC.bindAction(el, handler, ctx)` هي الطريقة المطابقة
 للمواصفة لتوصيل معالج نقر. وهي تصدر `nac:action:succeeded` (أو
 `:failed`) تلقائيا بعد تنفيذ المعالج (متزامنا أو برمي استثناء أو
@@ -702,18 +789,18 @@ action تحت ذلك الملحق وتنقره. وأن تتشارك عدة عن�
 `addEventListener('click', ...)` المجرد حيثما يدعم المضيف ذلك؛ وما زال
 الكود القائم قادرا على إصدار الحدث يدويا كما كان.
 
-<!-- u f3cb221e90bf | 22 5.1.3 Field editor (v2.3) | heading -->
+<!-- u f3cb221e90bf | 25 5.1.3 Field editor (v2.3) | heading -->
 ### 5.1.3 محرر الحقول (v2.3)
 
-<!-- u d53a2b25eb60 | 22 5.1.3 Field editor (v2.3) | prose -->
+<!-- u d53a2b25eb60 | 25 5.1.3 Field editor (v2.3) | prose -->
 تفتح `NAC.edit_field(nac_id)` نافذة طارئة تتيح لشخص (أو لوكيل ينوب
 عنه) تحرير أي حقل نصي بأدوات على طريقة معالجات النصوص:
 
-<!-- u 7bdd9e99f71e | 22 5.1.3 Field editor (v2.3) | prose -->
+<!-- u 7bdd9e99f71e | 25 5.1.3 Field editor (v2.3) | prose -->
 تسجل هذه النافذة نفسها تحت `plugin_slug='nac_editor'` بالأفعال التالية
 القابلة للنداء من NAC3:
 
-<!-- u 223097f9e322 | 22 5.1.3 Field editor (v2.3) | prose -->
+<!-- u 223097f9e322 | 25 5.1.3 Field editor (v2.3) | prose -->
 | الفعل | الأثر |
 |------|--------|
 | `select_word` | انتقاء الكلمة عند المؤشر |
@@ -725,19 +812,19 @@ action تحت ذلك الملحق وتنقره. وأن تتشارك عدة عن�
 | `save` | الكتابة رجوعا في الحقل الأصلي، وإرسال حدثي input و change، ثم الإغلاق |
 | `cancel` | الإهمال والإغلاق |
 
-<!-- u 9b5784a95c17 | 22 5.1.3 Field editor (v2.3) | prose -->
+<!-- u 9b5784a95c17 | 25 5.1.3 Field editor (v2.3) | prose -->
 مفتاح Esc يغلق (إلغاء). و Ctrl/Cmd+Enter يحفظ. والنقر على خلفية الطبقة
 يلغي.
 
-<!-- u 4a9ebc2b57dd | 22 5.1.3 Field editor (v2.3) | prose -->
+<!-- u 4a9ebc2b57dd | 25 5.1.3 Field editor (v2.3) | prose -->
 سيضبط القسم 13 من المواصفة هذا العقد رسميا في v2.3؛ وزمن تشغيل v2.2
 يقدم تنفيذا مرجعيا عاملا حتى تستطيع الجهات المتبنية توصيله اليوم.
 وهو متاح على أي حقل عبر:
 
-<!-- u 8aff4d81ab57 | 23 5.1.4 Action payload + invoke (v2.3) | heading -->
+<!-- u 8aff4d81ab57 | 26 5.1.4 Action payload + invoke (v2.3) | heading -->
 ### 5.1.4 حمولة الفعل + invoke (v2.3)
 
-<!-- u 8dbd703fb6af | 23 5.1.4 Action payload + invoke (v2.3) | prose -->
+<!-- u 8dbd703fb6af | 26 5.1.4 Action payload + invoke (v2.3) | prose -->
 أفعال NAC v2.2 من نوع انقر وانطلق: يطلق الوكيل `NAC.click(id)` أو
 `NAC.click_by_verb(plugin, verb)` فيفعل المضيف ما يفعله. وهذا يصلح
 لأفعال الفعل والحالة (`save` و `cancel` و `submit` و `delete`) لكنه
@@ -746,38 +833,38 @@ action تحت ذلك الملحق وتنقره. وأن تتشارك عدة عن�
 و `schedule(date)` و `translate(text, target_lang)`. فليس لدى المضيف
 طريقة لاستلام حمولة الوكيل عبر نقرة مصنوعة.
 
-<!-- u 121175aff245 | 23 5.1.4 Action payload + invoke (v2.3) | prose -->
+<!-- u 121175aff245 | 26 5.1.4 Action payload + invoke (v2.3) | prose -->
 الإصدار v2.3 يسد هذه الثغرة. والعقد تراكمي: أفعال النقر تبقى عاملة كما
 هي دون تغيير.
 
-<!-- u 1e70a9ba51ec | 23 5.1.4 Action payload + invoke (v2.3) | prose -->
+<!-- u 1e70a9ba51ec | 26 5.1.4 Action payload + invoke (v2.3) | prose -->
 ترسل `NAC.invoke` حدثا من نوع `CustomEvent` باسم
 `nac:action:requested` على العنصر المضيف (ويصعد حتى document) يحمل:
 
-<!-- u af505024f97e | 23 5.1.4 Action payload + invoke (v2.3) | prose -->
+<!-- u af505024f97e | 26 5.1.4 Action payload + invoke (v2.3) | prose -->
 ينصت المضيف إلى `nac:action:requested`، ويعالج الحمولة، ثم يصدر
 `nac:action:succeeded` (أو `nac:action:failed`) مع `request_id` نفسه
 في التفصيل. ويربط زمن التشغيل بينهما بـ `request_id` ويحل وعد الوكيل.
 
-<!-- u abc54909999b | 23 5.1.4 Action payload + invoke (v2.3) | prose -->
+<!-- u abc54909999b | 26 5.1.4 Action payload + invoke (v2.3) | prose -->
 المهلة الافتراضية **30 ثانية** (مقابل 5 s للنقر). وتُغير بـ
 `opts.timeout`. وعند انتهاء المهلة يُرفض الوعد بـ
 `NacError('timeout', ...)`. وكما في النقر، انتهاء المهلة يعني فشلا
 حقيقيا: ويجب على المنادي أن يعامله كذلك إلا إذا كان لديه دليل على
 الأثر من قناة أخرى.
 
-<!-- u f20ea060f5a1 | 23 5.1.4 Action payload + invoke (v2.3) | prose -->
+<!-- u f20ea060f5a1 | 26 5.1.4 Action payload + invoke (v2.3) | prose -->
 الدالة `NAC.utter(id, opts)` اختصار مريح لأكثر الأفعال الحاملة للحمولة
 شيوعا. وهي تكافئ:
 
-<!-- u 494cdb0b8183 | 24 Manifest declaration | heading -->
+<!-- u 494cdb0b8183 | 27 Manifest declaration | heading -->
 #### الإعلان في البيان
 
-<!-- u 237fe9674ed4 | 24 Manifest declaration | prose -->
+<!-- u 237fe9674ed4 | 27 Manifest declaration | prose -->
 الفعل الذي يحمل حمولة يعلن مخطط تلك الحمولة في مدخله في البيان، لأجل
 إمكان التتبع ولأجل الأدوات:
 
-<!-- u 6332c86c203d | 24 Manifest declaration | prose -->
+<!-- u 6332c86c203d | 27 Manifest declaration | prose -->
 الحقل `payload_schema` **إعلامي فقط حتى v2.5**، وزمن التشغيل المرجعي
 لا يقرأه إطلاقا: فهو مقبول في البيان، ومحمول في `NAC.manifest()`، ولا
 يُتحقق منه قط في مقابل أي شيء. والمفتاح `NAC.STRICT_VALIDATION` --
@@ -786,12 +873,12 @@ action تحت ذلك الملحق وتنقره. وأن تتشارك عدة عن�
 الوكيل أن حمولة قد فُحصت لمجرد أن مخططا أُعلن: فالتحقق الوحيد الذي
 يجري اليوم هو ما يفعله الوكيل بنفسه قبل الإرسال.
 
-<!-- u 5f7dd2251b4c | 24 Manifest declaration | prose -->
+<!-- u 5f7dd2251b4c | 27 Manifest declaration | prose -->
 المخططات بسيطة بقصد (مجموعة فرعية على شكل JSON-Schema) حتى يستطيع زمن
 التشغيل التحقق دون أن يحمل معه مدقق JSON-Schema كاملا، وهذا يبقى قصد
 التصميم ليوم يُفرض فيه الالتزام.
 
-<!-- u ae2f311ea77f | 24 Manifest declaration | prose -->
+<!-- u ae2f311ea77f | 27 Manifest declaration | prose -->
 نسخة سابقة من هذا القسم وعدت، لإصدار 2.4، بإرساء قواعد المخطط رسميًا
 وجعل الإلزام هو السلوك الافتراضي. **لم يحدث ذلك في 2.4 ولم يحدث حتى
 2.5.** والجملة تُحذف بدل أن يُجدَّد تاريخها: وعد معلق به رقم إصدار، يظل
@@ -801,10 +888,10 @@ action تحت ذلك الملحق وتنقره. وأن تتشارك عدة عن�
 القرار وأسبابه. يقرأ الوكيل هذا الحقل «توثيقًا» لما يتوقعه المضيف، لا
 ضمانًا بأن أحدًا قد تحقق منه.
 
-<!-- u a8a904fe4f7c | 25 Disabled-state semantics (v2.3 hotfix from alpha.2) | heading -->
+<!-- u a8a904fe4f7c | 28 Disabled-state semantics (v2.3 hotfix from alpha.2) | heading -->
 #### دلالة الحالة المعطلة (إصلاح عاجل في v2.3 جاء من alpha.2)
 
-<!-- u 1c4abe1b856c | 25 Disabled-state semantics (v2.3 hotfix from alpha.2) | prose -->
+<!-- u 1c4abe1b856c | 28 Disabled-state semantics (v2.3 hotfix from alpha.2) | prose -->
 لا ترفض `NAC.invoke` عندما يكون العنصر الهدف يحمل `disabled` أو
 `aria-disabled='true'`. فسمة HTML المسماة `disabled` حاجز نقر على
 مستوى الواجهة؛ أما `invoke` فطلب منطقي يحمل حمولة، وليس نقرة مصنوعة.
@@ -812,14 +899,14 @@ action تحت ذلك الملحق وتنقره. وأن تتشارك عدة عن�
 يفعلوا ذلك في منصتهم على `nac:action:requested`، وأن يصدروا
 `nac:action:failed` مع رمز خطأ ذي معنى.
 
-<!-- u 6840d6a4d6c1 | 25 Disabled-state semantics (v2.3 hotfix from alpha.2) | prose -->
+<!-- u 6840d6a4d6c1 | 28 Disabled-state semantics (v2.3 hotfix from alpha.2) | prose -->
 في المقابل، ما زالت `NAC.click` ترفض على العناصر المعطلة (فدلالة النقر
 محفوظة). وتغطية الاختبار: `runtime/test/v23-invoke.mjs` T7/T8/T9.
 
-<!-- u 81d52460e217 | 26 Conformance: hosts that support invoke MUST | heading -->
+<!-- u 81d52460e217 | 29 Conformance: hosts that support invoke MUST | heading -->
 #### المطابقة: على المضيفين الذين يدعمون invoke أن
 
-<!-- u 55f1c3270fad | 26 Conformance: hosts that support invoke MUST | prose -->
+<!-- u 55f1c3270fad | 29 Conformance: hosts that support invoke MUST | prose -->
 1. يعلنوا `actions[].payload_schema` في مدخل البيان.
 2. ينصتوا إلى `nac:action:requested` (أو يستخدموا منصتا عاما يصفي
    بـ `detail.action_id` + `detail.verb`).
@@ -829,23 +916,23 @@ action تحت ذلك الملحق وتنقره. وأن تتشارك عدة عن�
 4. لا يصدروا أبدا حدث `:succeeded` بـ `request_id` لم يستلموه (هذا
    يمنع التشابك بين النداءات المتزامنة).
 
-<!-- u baa88e13de62 | 26 Conformance: hosts that support invoke MUST | prose -->
+<!-- u baa88e13de62 | 29 Conformance: hosts that support invoke MUST | prose -->
 المضيفون الذين **لا** يدعمون invoke يواصلون العمل بصورة طبيعية تحت
 `NAC.click()` و `NAC.click_by_verb()`. والوكلاء الذين ينادون
 `NAC.invoke()` على مضيف بلا مدخل `actions[].payload_schema` سيستلمون
 `request_id` على أي حال، لكن زمن التشغيل لا يستطيع ضمان التسليم؛
 وتنتهي المهلة بعد 30 s.
 
-<!-- u eeaad94068b6 | 27 Why this matters | heading -->
+<!-- u eeaad94068b6 | 30 Why this matters | heading -->
 #### لماذا يهم هذا
 
-<!-- u 282e3ea6a073 | 27 Why this matters | prose -->
+<!-- u 282e3ea6a073 | 30 Why this matters | prose -->
 يكف سطح الوكالة الكامل عن أن يكون "قائمة أزرار" ويصبح "قائمة أزرار +
 مدخلات مبنية". فإعلان صوتي يصبح قابلا للنداء بـ NAC.invoke. وشريط بحث
 يصبح قابلا للنداء بـ NAC.invoke. ورفع ملف يصبح قابلا للنداء بـ
 NAC.invoke. البروتوكول نفسه، والمنشأ نفسه، ودلالة الإقرار نفسها.
 
-<!-- u 828f3eb13a49 | 27 Why this matters | prose -->
+<!-- u 828f3eb13a49 | 30 Why this matters | prose -->
 أول جهة مرجعية متبنية هي **Atlas Pro**: فعنصرها `atlas_pro_ad.mic`
 يعلن الفعلين كليهما، `listen` (نقر فقط، وهو القائم أصلا) و `utter`
 (الحامل للحمولة). وتقود الحالة نفسها حلقة المحادثة
@@ -853,14 +940,14 @@ NAC.invoke. البروتوكول نفسه، والمنشأ نفسه، ودلال
 إلى نص ينادون `listen`، والذين يملكون نموذج لغة خاصا بهم ينادون
 `utter`.
 
-<!-- u 3e2476dc9b6d | 28 Forward modalities (anticipated, no spec change require | heading -->
+<!-- u 3e2476dc9b6d | 31 Forward modalities (anticipated, no spec change require | heading -->
 #### أنماط قادمة (متوقعة، ولا تحتاج تغييرا في المواصفة)
 
-<!-- u 96e747f48094 | 28 Forward modalities (anticipated, no spec change require | prose -->
+<!-- u 96e747f48094 | 31 Forward modalities (anticipated, no spec change require | prose -->
 الفعل `invoke` محايد تجاه النمط بقصد، حتى تتصل عائلات الإدخال القادمة
 دون كسر العقد:
 
-<!-- u 7b40b2227261 | 28 Forward modalities (anticipated, no spec change require | prose -->
+<!-- u 7b40b2227261 | 31 Forward modalities (anticipated, no spec change require | prose -->
 | النمط | الفعل (مسودة)         | الحمولة (مسودة)                                  |
 |----------|-----------------------|--------------------------------------------------|
 | نص       | `utter`               | `{text, lang?}`                                  |
@@ -872,7 +959,7 @@ NAC.invoke. البروتوكول نفسه، والمنشأ نفسه، ودلال
 | كود      | `apply_diff`          | `{file_path, unified_diff}`                      |
 | صوت      | `transcribe`          | `{audio_url \| data_url, lang?}`                 |
 
-<!-- u 93d49eb65964 | 28 Forward modalities (anticipated, no spec change require | prose -->
+<!-- u 93d49eb65964 | 31 Forward modalities (anticipated, no spec change require | prose -->
 يتبع كل نمط بروتوكول الأحداث نفسه `nac:action:requested` ->
 `nac:action:succeeded` / `:failed`، والربط نفسه بـ `request_id`،
 ودلالة المهلة نفسها. ويبقى زمن التشغيل صغيرا؛ أما معجم الأفعال فينمو
@@ -880,24 +967,24 @@ NAC.invoke. البروتوكول نفسه، والمنشأ نفسه، ودلال
 و `NAC.search` و `NAC.watch` وغيرها) يمكن إضافتها لاحقا بلا إعادة ضبط
 للمواصفة، لأن كل واحد منها غلاف رقيق فوق `invoke`.
 
-<!-- u 0b074c9e1737 | 29 5.1.5 Shadow DOM resolution -- open roots (v2.3) | heading -->
+<!-- u 0b074c9e1737 | 32 5.1.5 Shadow DOM resolution -- open roots (v2.3) | heading -->
 ### 5.1.5 الحل في shadow DOM -- الجذور المفتوحة (v2.3)
 
-<!-- u 1636464273f9 | 29 5.1.5 Shadow DOM resolution -- open roots (v2.3) | prose -->
+<!-- u 1636464273f9 | 32 5.1.5 Shadow DOM resolution -- open roots (v2.3) | prose -->
 يحل زمن التشغيل إحالات `data-nac-id` عبر جذور shadow المفتوحة بصورة
 متداخلة. وتستطيع الصفحة أن تركب Web Components بـ
 `attachShadow({mode:'open'})`، وتضع سمات `data-nac-*` على عناصر داخل
 شجرة shadow، فيحل أي منادي من NAC3 (`NAC.click` و `NAC.fill`
 و `NAC.invoke` وغيرها) الهدف بشفافية.
 
-<!-- u b3a1385f2a5d | 30 Resolution algorithm | heading -->
+<!-- u b3a1385f2a5d | 33 Resolution algorithm | heading -->
 #### خوارزمية الحل
 
-<!-- u 9b00de664df3 | 30 Resolution algorithm | prose -->
+<!-- u 9b00de664df3 | 33 Resolution algorithm | prose -->
 لمنتقي `S` (وهو عادة `[data-nac-id="..."]`) في مقابل جذر `R` (وهو
 عادة `document`):
 
-<!-- u 5f20e7f1e3d3 | 30 Resolution algorithm | prose -->
+<!-- u 5f20e7f1e3d3 | 33 Resolution algorithm | prose -->
 1. `R.querySelector(S)` -> إن لم يكن null فأرجعه فورا.
 2. لكل سليل `el` من `R`:
    - إن لم يكن `el.shadowRoot` هو null (أي جذر shadow مفتوح): كرر
@@ -911,10 +998,10 @@ NAC.invoke. البروتوكول نفسه، والمنشأ نفسه، ودلال
 4. يسير المسح على ترتيب DOM بالعرض: الأشقاء قبل shadow المعششة. وأول
    مطابقة تفوز.
 
-<!-- u bde7cd44c2f1 | 31 Event propagation | heading -->
+<!-- u bde7cd44c2f1 | 34 Event propagation | heading -->
 #### انتشار الأحداث
 
-<!-- u 872114c02287 | 31 Event propagation | prose -->
+<!-- u 872114c02287 | 34 Event propagation | prose -->
 الأحداث التي يصدرها المضيفون داخل جذور shadow يجب أن تضبط
 `composed: true` حتى تستلمها المنصتات على مستوى المستند. وزمن تشغيل
 NAC3 يصدر أحداثه كلها بـ `composed:true` أصلا؛ وكود المضيف الذي يصدر
@@ -922,13 +1009,13 @@ NAC3 يصدر أحداثه كلها بـ `composed:true` أصلا؛ وكود ا�
 الحدث عند حد shadow، ولا ترى آلية الربط في زمن التشغيل ذلك الحدث
 أبدا.
 
-<!-- u 4fd85059ee08 | 32 Author responsibility | heading -->
+<!-- u 4fd85059ee08 | 35 Author responsibility | heading -->
 #### مسؤولية كاتب المكون
 
-<!-- u fa8b14bc2a42 | 32 Author responsibility | prose -->
+<!-- u fa8b14bc2a42 | 35 Author responsibility | prose -->
 على كاتب المكون أن:
 
-<!-- u 29626dc95548 | 32 Author responsibility | prose -->
+<!-- u 29626dc95548 | 35 Author responsibility | prose -->
 1. يضع `data-nac-id` و `data-nac-role` و `data-nac-action` على
    العناصر القابلة للتشغيل داخل جذر shadow.
 2. يضبط `composed:true` على أي حدث خاص يصدره المضيف للإشارة إلى عقد
@@ -936,56 +1023,56 @@ NAC3 يصدر أحداثه كلها بـ `composed:true` أصلا؛ وكود ا�
 3. يتجنب `<slot>` للعناصر التي يلزم أن تبقى معزولة في shadow -- فالعقد
    الموضوعة في slot تعيش في light DOM وتُحل هناك.
 
-<!-- u 818fc31bb7f1 | 32 Author responsibility | prose -->
+<!-- u 818fc31bb7f1 | 35 Author responsibility | prose -->
 جذور shadow المفتوحة لا تحتاج أي تلميح في البيان ولا أي تمكين في زمن
 التشغيل؛ فالحل يجري تلقائيا.
 
-<!-- u 465f7ae635af | 33 Reference implementation | heading -->
+<!-- u 465f7ae635af | 36 Reference implementation | heading -->
 #### التنفيذ المرجعي
 
-<!-- u 2a8c8ecad562 | 33 Reference implementation | prose -->
+<!-- u 2a8c8ecad562 | 36 Reference implementation | prose -->
 يعرض زمن التشغيل المرجعي معينين داخليين،
 `_deepQuery(selector, root)` و `_deepQueryAll(selector, root)`، وهما
 من ينفذ المسح. أما المعينات العامة `NAC.click` و `NAC.fill`
 و `NAC.invoke` و `NAC.describe` وغيرها فتمر كلها عبر النسختين
 العميقتين.
 
-<!-- u cce9bcee3ad4 | 34 Demos and tests | heading -->
+<!-- u cce9bcee3ad4 | 37 Demos and tests | heading -->
 #### عروض واختبارات
 
-<!-- u 3d3ef999b0ae | 34 Demos and tests | prose -->
+<!-- u 3d3ef999b0ae | 37 Demos and tests | prose -->
 - `example-v23-shadow-open.php` -- عروض shadow مفتوح معشش على 1 و 2
   و 3 مستويات.
 - `runtime/test/v23-shadow.mjs` T1-T3 و T10 -- تغطية وحدات تشمل حد
   العمق.
 
-<!-- u 27cadaa47199 | 35 5.1.6 Shadow DOM resolution -- closed roots, voluntary  | heading -->
+<!-- u 27cadaa47199 | 38 5.1.6 Shadow DOM resolution -- closed roots, voluntary  | heading -->
 ### 5.1.6 الحل في shadow DOM -- الجذور المغلقة والكشف الطوعي (v2.3)
 
-<!-- u e1bdc1f1cb70 | 35 5.1.6 Shadow DOM resolution -- closed roots, voluntary  | prose -->
+<!-- u e1bdc1f1cb70 | 38 5.1.6 Shadow DOM resolution -- closed roots, voluntary  | prose -->
 جذور shadow المغلقة (`attachShadow({mode:'closed'})`) معتمة من خارج
 كود كاتب المكون -- وهذا حد أمني من المتصفح، لا قرار من NAC3. ولا
 يستطيع NAC3 الوصول إلى الداخل إلا إذا كشف كاتب المكون طوعا سطحا قابلا
 للاستعلام عبر العقد التالي.
 
-<!-- u cc5e4a5b830e | 36 The `el.nac3` interface contract | heading -->
+<!-- u cc5e4a5b830e | 39 The `el.nac3` interface contract | heading -->
 #### عقد الواجهة `el.nac3`
 
-<!-- u 76ac0cb03f1e | 36 The `el.nac3` interface contract | prose -->
+<!-- u 76ac0cb03f1e | 39 The `el.nac3` interface contract | prose -->
 يمكن لعنصر مخصص أن يعرض كائن واجهة على مضيفه عبر جالب اسمه `nac3`:
 
-<!-- u 9d8b08a63d0f | 36 The `el.nac3` interface contract | prose -->
+<!-- u 9d8b08a63d0f | 39 The `el.nac3` interface contract | prose -->
 تشارك المكونات بتنفيذ ذلك الجالب. أما المكونات التي **لا** تشارك فتبقى
 بعيدة عن متناول منادي NAC3 (فتبقى أحشاؤها خاصة، كما يريد المتصفح).
 
-<!-- u d267ac2618bd | 37 Resolution semantics | heading -->
+<!-- u d267ac2618bd | 40 Resolution semantics | heading -->
 #### دلالة الحل
 
-<!-- u d5f238d3820d | 37 Resolution semantics | prose -->
+<!-- u d5f238d3820d | 40 Resolution semantics | prose -->
 خلال `_deepQuery(selector)`، ولكل عنصر مزار `el` يكون فيه
 `el.shadowRoot === null`:
 
-<!-- u 3955816b33aa | 37 Resolution semantics | prose -->
+<!-- u 3955816b33aa | 40 Resolution semantics | prose -->
 1. إن كان `typeof el.nac3 === 'object'` وكان `el.nac3.query` دالة،
    ينادي زمن التشغيل `el.nac3.query(selector)`:
    - القيمة المرجعة عنصر Element -> تم الحل.
@@ -1000,35 +1087,35 @@ NAC3 يصدر أحداثه كلها بـ `composed:true` أصلا؛ وكود ا�
    وهذه مشاركة الكاتب في إشارة التنقيح التي تقول "أنا مكون مغلق بقصد".
 3. وإلا: يعامل العنصر كعنصر light DOM عادي بلا جذر shadow.
 
-<!-- u 75f86a587f3d | 38 Error event detail shapes | heading -->
+<!-- u 75f86a587f3d | 41 Error event detail shapes | heading -->
 #### أشكال تفصيل أحداث الخطأ
 
-<!-- u d89cbc6658d3 | 38 Error event detail shapes | prose -->
+<!-- u d89cbc6658d3 | 41 Error event detail shapes | prose -->
 تفصيل `nac:shadow_blocked`:
 
-<!-- u c01abbbc2bac | 38 Error event detail shapes | prose -->
+<!-- u c01abbbc2bac | 41 Error event detail shapes | prose -->
 تفصيل `nac:shadow_protocol_violation`:
 
-<!-- u cdc7ee5d5dc1 | 38 Error event detail shapes | prose -->
+<!-- u cdc7ee5d5dc1 | 41 Error event detail shapes | prose -->
 كلا الحدثين يصعد (`bubbles: true`) ويعبر حدود shadow
 (`composed: true`). وإزالة التكرار تجري لكل مضيف على حدة، عبر WeakSet
 يحفظه زمن التشغيل؛ فالمضيف الواحد يصدر كل حدث **مرة واحدة على الأكثر
 في كل تحميل للصفحة**.
 
-<!-- u 5fd63d2eb19d | 39 Why voluntary | heading -->
+<!-- u 5fd63d2eb19d | 42 Why voluntary | heading -->
 #### لماذا هو طوعي
 
-<!-- u 64413da3b9b6 | 39 Why voluntary | prose -->
+<!-- u 64413da3b9b6 | 42 Why voluntary | prose -->
 عتامة shadow المغلق يفرضها المتصفح. ولو عرف NAC3 آلية غير طوعية لمنعها
 المتصفح. والكشف الطوعي يترك لكاتب المكون السيطرة الكاملة على شكل سطحه
 العام في عين الوكلاء.
 
-<!-- u 374ef204681b | 39 Why voluntary | prose -->
+<!-- u 374ef204681b | 42 Why voluntary | prose -->
 الثمن هو مشاركة مكون بمكون؛ والفائدة أن الوكلاء المطابقين لـ NAC3
 يعملون مع أنظمة تصميم فيها مكونات shadow مغلقة (Salesforce Lightning،
 وبعض مكونات GitHub Primer، وعناصر حساسة أمنيا) دون كود محول لكل مكون.
 
-<!-- u 08aa8d40de06 | 40 Demos and tests | prose -->
+<!-- u 08aa8d40de06 | 43 Demos and tests | prose -->
 - `example-v23-shadow-closed.php` -- الحالة الموجبة
   (`<todo-card-closed-exposed>`) والحالة السالبة
   (`<todo-card-closed-blind>`) جنبا إلى جنب، مع لوحات حكم + سجل أحداث
@@ -1037,45 +1124,45 @@ NAC3 يصدر أحداثه كلها بـ `composed:true` أصلا؛ وكود ا�
   أحداث الخطأ، مع دلالة إزالة التكرار.
 - `guides/SHADOW_DOM_CLOSED.md` -- دليل للكاتب.
 
-<!-- u 230b5b4555fa | 41 5.1.7 Auth-aware capabilities (v2.3) | heading -->
+<!-- u 230b5b4555fa | 44 5.1.7 Auth-aware capabilities (v2.3) | heading -->
 ### 5.1.7 القدرات الواعية بالتخويل (v2.3)
 
-<!-- u eb36568e63b4 | 41 5.1.7 Auth-aware capabilities (v2.3) | prose -->
+<!-- u eb36568e63b4 | 44 5.1.7 Auth-aware capabilities (v2.3) | prose -->
 يتيح NAC3 v2.3 للبيان أن يعلن، لكل فعل، القدرات المطلوبة، ويوقف بذلك
 `NAC.click` و `NAC.invoke` قبل الإرسال. فيستلم الوكيل رفضا سريعا
 (`code='capability_required'`) بدل رحلة ذهاب وعودة تفشل عند الخادم.
 
-<!-- u 3394e13a69f2 | 42 Manifest declaration | prose -->
+<!-- u 3394e13a69f2 | 45 Manifest declaration | prose -->
 شرط القدرة يتعلق على مستوى العنصر أو على مستوى الفعل. وإن وُجد
 المستويان فالغلبة لمستوى الفعل.
 
-<!-- u ed181c92022d | 42 Manifest declaration | prose -->
+<!-- u ed181c92022d | 45 Manifest declaration | prose -->
 ولدلالة "و" المنطقية ("يحتاج المستخدم إلى كل هذه القدرات")، أعلن كل
 واحدة عبر أفعال موقوفة منفصلة، أو ركب الأمر عند المضيف في المنصت على
 `nac:action:requested`.
 
-<!-- u 41895cfbb955 | 43 Public API | heading -->
+<!-- u 41895cfbb955 | 46 Public API | heading -->
 #### الواجهة البرمجية العامة
 
-<!-- u 5c22e765201e | 43 Public API | prose -->
+<!-- u 5c22e765201e | 46 Public API | prose -->
 الدالة `setCapabilities` تبدل المجموعة كلها (استخدمها عند الدخول أو
 تجديد الجلسة). و `grantCapability` / `revokeCapability` تعملان
 بالزيادة والنقص. و `userCapabilities` ترجع مصفوفة بلقطة عن الحالة.
 و `setCapabilities(null)` تفرغ المجموعة.
 
-<!-- u 519e43ca0c04 | 43 Public API | prose -->
+<!-- u 519e43ca0c04 | 46 Public API | prose -->
 ينادي المضيفون هذه الدوال كلما تغير دور المستخدم. والمجموعة تعيش في
 زمن التشغيل؛ ولا حاجة إلى إعادة تحميل أي بيان.
 
-<!-- u 4147b564fd7d | 44 Gate semantics | heading -->
+<!-- u 4147b564fd7d | 47 Gate semantics | heading -->
 #### دلالة البوابة
 
-<!-- u b7a3a617e58d | 44 Gate semantics | prose -->
+<!-- u b7a3a617e58d | 47 Gate semantics | prose -->
 قبل الإرسال، تبحث `NAC.click(id)` و `NAC.invoke(id, payload)` عن مدخل
 البيان المطابق (العنصر + الفعل)، وتقرأ `requires_capability`، وتنادي
 `_hasCapability`:
 
-<!-- u 55539817baee | 44 Gate semantics | prose -->
+<!-- u 55539817baee | 47 Gate semantics | prose -->
 - لا شرط معلن -> اسمح.
 - شرط معلن والمجموعة الحالية تحققه -> اسمح.
 - شرط معلن والمجموعة الحالية **لا** تحققه -> ارفض بـ
@@ -1083,48 +1170,48 @@ NAC3 يصدر أحداثه كلها بـ `composed:true` أصلا؛ وكود ا�
   `nac:command:rejected` مع
   `detail.reason='capability_required'`.
 
-<!-- u 61bc21f3c289 | 44 Gate semantics | prose -->
+<!-- u 61bc21f3c289 | 47 Gate semantics | prose -->
 تعمل البوابة في `click` **بعد** فحوص `not_found` / `disabled` /
 `hidden`، حتى يظهر أدق فشل على السطح. أما في `invoke` فتعمل البوابة
 قبل انطلاق حدث الطلب (فلا يرى المضيف محاولة غير مخولة أبدا).
 
-<!-- u 03badbc3eb0d | 45 Why this matters | prose -->
+<!-- u 03badbc3eb0d | 48 Why this matters | prose -->
 بلا البوابة، الوكيل الذي ينادي `NAC.click('finance.delete')` إما ينجح
 (ولا بوابة تخويل أصلا -> ثقب أمني) وإما يفشل عند الخادم برمز 403 بعد
 عدة ثوان. ومع البوابة يعرف الوكيل تزامنيا أن القدرة ناقصة لديه،
 فيستجيب كما يجب (يطلب مسارا آخر، أو يطلب رفع الصلاحية، أو يعرض القيد
 على المستخدم).
 
-<!-- u e2ef7786fa19 | 45 Why this matters | prose -->
+<!-- u e2ef7786fa19 | 48 Why this matters | prose -->
 هذا يكمل التخويل عند الخادم -- ولا يحل مكانه. ويجب على المضيفين أن
 يواصلوا فرض الصلاحيات على الخادم. فبوابة العميل تحسين لتجربة الاستخدام
 وإشارة على مستوى القصد، وليست حدا أمنيا.
 
-<!-- u cda6b9e803c0 | 46 Demos and tests | prose -->
+<!-- u cda6b9e803c0 | 49 Demos and tests | prose -->
 - `runtime/test/v23-capabilities.mjs` -- 17 تأكيدا تغطي ضبط المجموعة
   وقراءتها، والمنح والسحب، وبوابة النقر، وبوابة invoke، والحل بين
   مستوى الفعل ومستوى العنصر، ودلالة "أو" المنطقية، والإفراغ بـ null،
   ورفض المدخلات غير الصحيحة، وانحدار الأفعال بلا بوابة.
 
-<!-- u 79530c72b823 | 47 5.1.2 Strict validation flag (v2.2; default-flipped in  | heading -->
+<!-- u 79530c72b823 | 50 5.1.2 Strict validation flag (v2.2; default-flipped in  | heading -->
 ### 5.1.2 راية التحقق الصارم (v2.2؛ قُلبت قيمتها الافتراضية في v2.3)
 
-<!-- u 7206e583b3eb | 47 5.1.2 Strict validation flag (v2.2; default-flipped in  | prose -->
+<!-- u 7206e583b3eb | 50 5.1.2 Strict validation flag (v2.2; default-flipped in  | prose -->
 المفتاح `NAC.STRICT_VALIDATION` (منطقي). فحين يكون `true` ترمي
 `NAC.register()` خطأ `Error` يحمل `code='strict_validation'` ومصفوفة
 `findings` في أي من هذه الحالات:
 
-<!-- u 1f68e4a109ee | 47 5.1.2 Strict validation flag (v2.2; default-flipped in  | prose -->
+<!-- u 1f68e4a109ee | 50 5.1.2 Strict validation flag (v2.2; default-flipped in  | prose -->
 - `manifest_role_unknown` -- دور المدخل خارج المجموعة المعيارية.
 - `tab_id_manifest_role_drift` -- المعرف يطابق `^tab\.` لكن الدور ليس
   `'tab'`.
 - `manifest_dom_role_mismatch` -- سمة `data-nac-role` للعنصر المركب في
   DOM تختلف عن دور مدخل البيان.
 
-<!-- u c981b4852469 | 47 5.1.2 Strict validation flag (v2.2; default-flipped in  | prose -->
+<!-- u c981b4852469 | 50 5.1.2 Strict validation flag (v2.2; default-flipped in  | prose -->
 **القيمة الافتراضية:**
 
-<!-- u 1aa996774f91 | 47 5.1.2 Strict validation flag (v2.2; default-flipped in  | prose -->
+<!-- u 1aa996774f91 | 50 5.1.2 Strict validation flag (v2.2; default-flipped in  | prose -->
 - **v2.2.x:** `false` (تحذير فقط). فالجهات المتبنية كانت تحتاج مهلة
   ترحيل.
 - **v2.3.x:** **`true`** (ترمي). أُغلقت مهلة الترحيل مع خط v2.2. ومن
@@ -1132,14 +1219,14 @@ NAC3 يصدر أحداثه كلها بـ `composed:true` أصلا؛ وكود ا�
   `NAC.STRICT_VALIDATION = false` **قبل** أي نداء لـ `register()`.
 - **v3.0:** تُحذف الراية (فالصارم هو النمط الوحيد).
 
-<!-- u cf1e1b799422 | 47 5.1.2 Strict validation flag (v2.2; default-flipped in  | prose -->
+<!-- u cf1e1b799422 | 50 5.1.2 Strict validation flag (v2.2; default-flipped in  | prose -->
 انظر `guides/MIGRATION_v2.2_to_v2.3.md` لطريقة تنظيف نتائج الانحراف.
 
-<!-- u cdd2e2a2034f | 47 5.1.2 Strict validation flag (v2.2; default-flipped in  | prose -->
+<!-- u cdd2e2a2034f | 50 5.1.2 Strict validation flag (v2.2; default-flipped in  | prose -->
 كل الطرق غير المتزامنة ترفض بـ `NacError` يكون `code` فيه واحدا من
 هذه:
 
-<!-- u 7cdfcbe3b161 | 47 5.1.2 Strict validation flag (v2.2; default-flipped in  | prose -->
+<!-- u 7cdfcbe3b161 | 50 5.1.2 Strict validation flag (v2.2; default-flipped in  | prose -->
 - `not_found` -- العنصر أو الدور أو الفعل المسمى ليس في DOM.
 - `invalid` -- شكل الوسيط خاطئ.
 - `disabled` -- العنصر يحمل `disabled` أو `aria-disabled='true'`
@@ -1156,14 +1243,14 @@ NAC3 يصدر أحداثه كلها بـ `composed:true` أصلا؛ وكود ا�
   حدث تسابق في الشبكة. ويجب على المنادي أن يعامل انتهاء المهلة فشلا
   إلا إذا كان لديه دليل على الأثر من قناة أخرى.
 
-<!-- u d50c9290e353 | 48 5.2 Introspection | heading -->
+<!-- u d50c9290e353 | 51 5.2 Introspection | heading -->
 ### 5.2 الاستبطان
 
-<!-- u d5cd48dfcb8d | 48 5.2 Introspection | prose -->
+<!-- u d5cd48dfcb8d | 51 5.2 Introspection | prose -->
 كل ما يستطيع وكيل أن **يسأل** عنه دون أن يغيّر شيئًا. وهذا كله
 تزامني: يقرأ المستند والسجل ولا يبلغ أي سطح.
 
-<!-- u 02ab2f4c8184 | 48 5.2 Introspection | prose -->
+<!-- u 02ab2f4c8184 | 51 5.2 Introspection | prose -->
 `find` هو ما يستحقّ الإشارة إليه، لأنه الحالّ الذي بُني عليه كل فعل
 آخر، وقد ظلّ منشورًا سبعة إصدارات فرعية دون أن يسمّيه هذا المستند.
 و`find(id)` يجيب عن *ما هذا المعرّف، وهل هو موجود* ---دون أن ينقره،
@@ -1171,15 +1258,15 @@ NAC3 يصدر أحداثه كلها بـ `composed:true` أصلا؛ وكود ا�
 من شرط مسبق قبل أن يعمل احتاج هذا بالضبط من البداية؛ وحتى v2.8 كان
 عليه أن يقرأ `js/nac.js` ليعلم أن الفعل موجود. التدقيق PND-129.
 
-<!-- u 4e55faa95ce9 | 48 5.2 Introspection | prose -->
+<!-- u 4e55faa95ce9 | 51 5.2 Introspection | prose -->
 `list(role)` هو جمعه: كل عنصر تعلنه الصفحة بذلك الدور، أو كل عنصر
 معلَن حين يُحذف الوسيط. وكلاهما يعيد شكل العنصر نفسه الذي تستعمله سلال
 10.1.
 
-<!-- u 68e75bf70e68 | 49 5.3 Data tables (since 2.1) | heading -->
+<!-- u 68e75bf70e68 | 52 5.3 Data tables (since 2.1) | heading -->
 ### 5.3 جداول البيانات (منذ 2.1)
 
-<!-- u e835e9440f25 | 49 5.3 Data tables (since 2.1) | prose -->
+<!-- u e835e9440f25 | 52 5.3 Data tables (since 2.1) | prose -->
 بدائيات جدول البيانات **ليست** جزءا من زمن التشغيل الأساسي
 (`js/nac.js` / ملف `nac.mjs` في `@nac3/runtime`). فهي تأتي في وحدة
 الامتدادات الخاصة بالأنظمة القائمة `js/nac-v2-extensions.js` (منشورة
@@ -1187,24 +1274,24 @@ NAC3 يصدر أحداثه كلها بـ `composed:true` أصلا؛ وكود ا�
 بعد أن تُحمَّل. فحمّل وحدة الامتدادات بعد زمن التشغيل الأساسي لتحصل على
 سطح `dt_*`:
 
-<!-- u 1702f2abb7ea | 49 5.3 Data tables (since 2.1) | prose -->
+<!-- u 1702f2abb7ea | 52 5.3 Data tables (since 2.1) | prose -->
 الطرق أدناه موجودة فقط حين تكون وحدة الامتدادات محمّلة؛ ومناداتها على
 زمن تشغيل فيه الأساس وحده لا تفعل شيئا / ترجع `undefined`.
 
-<!-- u ebe9fa027ecd | 49 5.3 Data tables (since 2.1) | prose -->
+<!-- u ebe9fa027ecd | 52 5.3 Data tables (since 2.1) | prose -->
 لكل جدول بيانات حقل `subkind`:
 
-<!-- u 731086aa49b1 | 49 5.3 Data tables (since 2.1) | prose -->
+<!-- u 731086aa49b1 | 52 5.3 Data tables (since 2.1) | prose -->
 - `collection` -- صفوف مرتبة، مع تثبيت معاملاتي اختياري. تُستخدم لبنود
   الفاتورة، وعناصر سلة الشراء، ومداخل السجل.
 - `matrix` -- شبكة صف x عمود تحمل كل خلية فيها قيمة. تُستخدم لمصفوفات
   الصلاحيات، وجداول المواعيد.
 - `matrix-singletree` -- مصفوفة ينطوي فيها كل صف إلى شجرة (وهي نادرة).
 
-<!-- u bf57d7617b5a | 50 5.4 Strict resolution + disambiguation (v2.4) | heading -->
+<!-- u bf57d7617b5a | 53 5.4 Strict resolution + disambiguation (v2.4) | heading -->
 ### 5.4 الحل الصارم + إزالة الالتباس (v2.4)
 
-<!-- u 5ce8d66447ea | 50 5.4 Strict resolution + disambiguation (v2.4) | prose -->
+<!-- u 5ce8d66447ea | 53 5.4 Strict resolution + disambiguation (v2.4) | prose -->
 يجعل NAC3 v2.4 حل المعرف والفعل والمخصص والتسمية **صارما**. فالأفعال
 التي تحل طلبا إلى عنصر DOM واحد -- `click_by_verb` و `tab` (الصيغة
 بوسيط واحد) و `tab_by_label` -- لم تعد تخمن. فحين يُحل طلب إلى صفر
@@ -1212,57 +1299,57 @@ NAC3 يصدر أحداثه كلها بـ `composed:true` أصلا؛ وكود ا�
 يحمل قائمة المرشحين ويصدر كذلك حدث
 `nac:disambiguation_requested`، بدل الإرسال الصامت إلى أول شبيه.
 
-<!-- u 1360c72f2adf | 50 5.4 Strict resolution + disambiguation (v2.4) | prose -->
+<!-- u 1360c72f2adf | 53 5.4 Strict resolution + disambiguation (v2.4) | prose -->
 هذا هو ثابت **صفر ضرر صامت**. وهو موجود من أجل البرمجيات المساعدة
 والوكلاء المنادين، حيث يكون الإرسال الصامت إلى العنصر الخاطئ بلا طريق
 للتعافي عائقا أمنيا. أما السلوك المتسامح قبل 2.4 -- احتياط بـ
 `indexOf` على سلسلة جزئية كان يحل إلى أول شبيه -- فقد أُزيل.
 
-<!-- u 61c212ab5c75 | 50 5.4 Strict resolution + disambiguation (v2.4) | prose -->
+<!-- u 61c212ab5c75 | 53 5.4 Strict resolution + disambiguation (v2.4) | prose -->
 > التوافق مع الماضي: الإصدار v2.4 تغيير في *سلوك العقد*. فمسارات الكود
 > التي كانت تمرر وسائط بلا التباس تبقى عاملة كما هي. أما مسارات الكود
 > التي اتكلت على احتياط `indexOf` المتسامح للحل إلى أول شبيه فسترمي
 > الآن استثناء -- وهذا مقصود.
 
-<!-- u 9ded25436c09 | 51 5.4.1 Strict qualifier matching (`click_by_verb`) | heading -->
+<!-- u 9ded25436c09 | 54 5.4.1 Strict qualifier matching (`click_by_verb`) | heading -->
 #### 5.4.1 المطابقة الصارمة للمخصص (`click_by_verb`)
 
-<!-- u 03e301b58109 | 51 5.4.1 Strict qualifier matching (`click_by_verb`) | prose -->
+<!-- u 03e301b58109 | 54 5.4.1 Strict qualifier matching (`click_by_verb`) | prose -->
 تختار `click_by_verb(plugin, verb, opts?)` من بين عقد DOM التي تتشارك
 `data-nac-action="<verb>"`. وحين يُمرر `opts.qualifier` (وهو نص)،
 يطابق العنصر **فقط** إذا كان `data-nac-id` فيه يحقق:
 
-<!-- u 3c202d4daa0e | 51 5.4.1 Strict qualifier matching (`click_by_verb`) | prose -->
+<!-- u 3c202d4daa0e | 54 5.4.1 Strict qualifier matching (`click_by_verb`) | prose -->
 أي: تساوي المعرف تماما، أو لاحقة مرساة بعد الفاصل `__`. **ولا يوجد أي
 احتياط بالسلسلة الجزئية.** فالمخصص الذي هو مجرد سلسلة جزئية من معرف
 (غير مساو، وليس `__suffix` مرساة) **لا** يطابق.
 
-<!-- u a814e14491fc | 51 5.4.1 Strict qualifier matching (`click_by_verb`) | prose -->
+<!-- u a814e14491fc | 54 5.4.1 Strict qualifier matching (`click_by_verb`) | prose -->
 - 0 مطابقة -> ترمي `NacError('no_matching_instance', ...)`.
 - مطابقة واحدة بالضبط، أي 1 -> تحل وتنقر.
 - أكثر من 1 -> ترمي `NacError('ambiguous_qualifier', ...)`.
 
-<!-- u 4218e75d95da | 51 5.4.1 Strict qualifier matching (`click_by_verb`) | prose -->
+<!-- u 4218e75d95da | 54 5.4.1 Strict qualifier matching (`click_by_verb`) | prose -->
 الخيار `opts.qualifier_ordinal` (وهو رقم) يختار بالموضع من بين كل
 عناصر DOM التي تتشارك الفعل، متجاوزا مطابقة المخصص.
 
-<!-- u d62dc6b56ca3 | 52 5.4.2 Strict id resolution (`tab`) | heading -->
+<!-- u d62dc6b56ca3 | 55 5.4.2 Strict id resolution (`tab`) | heading -->
 #### 5.4.2 الحل الصارم للمعرف (`tab`)
 
-<!-- u 1a464a4756f3 | 52 5.4.2 Strict id resolution (`tab`) | prose -->
+<!-- u 1a464a4756f3 | 55 5.4.2 Strict id resolution (`tab`) | prose -->
 صيغة الوسيط الواحد من `tab(plugin, id)`: تفوز المطابقة التامة لـ
 `data-nac-id` في DOM. وإلا فإن زمن التشغيل يبحث عن النسخ التي يبدأ
 معرفها بـ `id + "__"`:
 
-<!-- u 2cae0a8b088f | 52 5.4.2 Strict id resolution (`tab`) | prose -->
+<!-- u 2cae0a8b088f | 55 5.4.2 Strict id resolution (`tab`) | prose -->
 - 0 نسخة مخصصة ولا معرف مطابق تماما -> `no_matching_instance`.
 - واحدة بالضبط، أي 1 -> تُحل.
 - أكثر من 1 -> `ambiguous_tab` (مرر المعرف المخصص كاملا).
 
-<!-- u 9dd62e535c05 | 53 5.4.3 Strict label resolution (`tab_by_label`) | heading -->
+<!-- u 9dd62e535c05 | 56 5.4.3 Strict label resolution (`tab_by_label`) | heading -->
 #### 5.4.3 الحل الصارم بالتسمية (`tab_by_label`)
 
-<!-- u 6bd19a3dd928 | 53 5.4.3 Strict label resolution (`tab_by_label`) | prose -->
+<!-- u 6bd19a3dd928 | 56 5.4.3 Strict label resolution (`tab_by_label`) | prose -->
 تحل `tab_by_label(plugin, label)` تسمية يقرؤها البشر إلى تبويب، وتجرب
 بهذا الترتيب: مطابقة تامة لتسمية البيان، ثم مطابقة تقريبية أو بسلسلة
 جزئية في البيان، ثم مطابقة تامة لنص DOM، ثم مطابقة تقريبية لنص DOM.
@@ -1273,10 +1360,10 @@ NAC3 يصدر أحداثه كلها بـ `composed:true` أصلا؛ وكود ا�
 `ambiguous_label_fuzzy` أو `ambiguous_label_exact_dom` أو
 `ambiguous_label_fuzzy_dom` أو `no_matching_label`).
 
-<!-- u 4da1ef43f342 | 54 5.4.4 Error codes | heading -->
+<!-- u 4da1ef43f342 | 57 5.4.4 Error codes | heading -->
 #### 5.4.4 رموز الأخطاء
 
-<!-- u b30b09fb4fb9 | 54 5.4.4 Error codes | prose -->
+<!-- u b30b09fb4fb9 | 57 5.4.4 Error codes | prose -->
 | `err.code` | من يرميه | المعنى |
 |------------|-----------|---------|
 | `no_matching_instance` | `click_by_verb` (المخصص) و `tab` | لا عنصر يطابق المخصص / المعرف |
@@ -1285,13 +1372,13 @@ NAC3 يصدر أحداثه كلها بـ `composed:true` أصلا؛ وكود ا�
 | `ambiguous_label`      | `tab_by_label`  | أكثر من 1 تبويب يطابق التسمية (في أي طبقة) |
 | `not_found`            | `tab_by_label`  | لا تبويب يطابق التسمية إطلاقا |
 
-<!-- u 2eacef367ba7 | 55 5.4.5 The `err.candidates` shape | heading -->
+<!-- u 2eacef367ba7 | 58 5.4.5 The `err.candidates` shape | heading -->
 #### 5.4.5 شكل `err.candidates`
 
-<!-- u d9e50d2513fb | 55 5.4.5 The `err.candidates` shape | prose -->
+<!-- u d9e50d2513fb | 58 5.4.5 The `err.candidates` shape | prose -->
 كل خطأ التباس يحمل مصفوفة `candidates`. وكل مرشح هو بالضبط:
 
-<!-- u bc9f0faf0ccb | 55 5.4.5 The `err.candidates` shape | prose -->
+<!-- u bc9f0faf0ccb | 58 5.4.5 The `err.candidates` shape | prose -->
 الحقل `nac_id` هو `data-nac-id` للعنصر. أما `label` فيُحل بتفضيل
 `aria-label` أولا، ثم `textContent` بعد تشذيبه (مقطوعا عند 120 حرفا)،
 ثم بالرجوع إلى `data-nac-id`. والقائمة متحققة في مقابل DOM -- فهي تسمي
@@ -1299,24 +1386,24 @@ NAC3 يصدر أحداثه كلها بـ `composed:true` أصلا؛ وكود ا�
 الحقل `candidates` في الخطأ `Error` المرمي، فتكون `err.code`
 و `err.message` و `err.candidates` كلها مملوءة.
 
-<!-- u 652f14fc6baa | 56 5.4.6 The `nac:disambiguation_requested` event | heading -->
+<!-- u 652f14fc6baa | 59 5.4.6 The `nac:disambiguation_requested` event | heading -->
 #### 5.4.6 الحدث `nac:disambiguation_requested`
 
-<!-- u 595fd49c77a0 | 56 5.4.6 The `nac:disambiguation_requested` event | prose -->
+<!-- u 595fd49c77a0 | 59 5.4.6 The `nac:disambiguation_requested` event | prose -->
 كلما فشل نداء حل صارم (لا مطابقة أو مطابقات كثيرة)، يرسل زمن التشغيل
 حدث `CustomEvent` باسم `nac:disambiguation_requested` على `document`
 *بالإضافة إلى* رمي الاستثناء. والإصدار على قدر الوسع: فإن فشل الإرسال
 رمى زمن التشغيل على أي حال.
 
-<!-- u e258631d1e18 | 57 5.4.7 How a caller disambiguates | heading -->
+<!-- u e258631d1e18 | 60 5.4.7 How a caller disambiguates | heading -->
 #### 5.4.7 كيف يزيل المنادي الالتباس
 
-<!-- u 4277d2b1e5ff | 57 5.4.7 How a caller disambiguates | prose -->
+<!-- u 4277d2b1e5ff | 60 5.4.7 How a caller disambiguates | prose -->
 بعد أن تصير قائمة المرشحين في يده (من `err.candidates` أو من
 `event.detail.candidates`)، يختار المنادي واحدا ويعيد الإرسال بأي من
 هذه الطرق:
 
-<!-- u 874e8bd6dc4a | 57 5.4.7 How a caller disambiguates | prose -->
+<!-- u 874e8bd6dc4a | 60 5.4.7 How a caller disambiguates | prose -->
 1. **المعرف `nac_id` كاملا** -- `NAC.click(candidate.nac_id)`. وهذا
    طريق التعافي المعياري: فالمرشح يحمل المعرف الدقيق أصلا.
 2. **اللاحقة المرساة `__suffix`** -- مرر لاحقة النسخة الدقيقة كمخصص
@@ -1324,19 +1411,19 @@ NAC3 يصدر أحداثه كلها بـ `composed:true` أصلا؛ وكود ا�
 3. **`opts.qualifier_ordinal`** -- اختيار بالموضع من بين العناصر التي
    تتشارك الفعل (بترتيب DOM).
 
-<!-- u 830efd33c855 | 57 5.4.7 How a caller disambiguates | prose -->
+<!-- u 830efd33c855 | 60 5.4.7 How a caller disambiguates | prose -->
 المرجع المشغول بالكامل هو `example-v24-disambiguation.php`؛ ويغطي
 العقد كل من `runtime/test/stage2-disambiguation.mjs` و
 `runtime/test/stage7-strict-resolution.mjs`.
 
-<!-- u 9a85added5a4 | 58 6. Events | heading -->
+<!-- u 9a85added5a4 | 61 6. Events | heading -->
 ## 6. الأحداث
 
-<!-- u 3a66eff18a73 | 58 6. Events | prose -->
+<!-- u 3a66eff18a73 | 61 6. Events | prose -->
 كل فعل يصدر حدث إتمام حتميا. وتنتظر `NAC.click()` في زمن التشغيل ذلك
 الحدث وتُحل عند انطلاقه.
 
-<!-- u 97fd131e3759 | 58 6. Events | prose -->
+<!-- u 97fd131e3759 | 61 6. Events | prose -->
 | الدور | حدث النجاح | حدث الفشل |
 |------|---------------|---------------|
 | `action` | `nac:action:succeeded` | `nac:action:failed` |
@@ -1351,7 +1438,7 @@ NAC3 يصدر أحداثه كلها بـ `composed:true` أصلا؛ وكود ا�
 | `sort-control` | `nac:table:sort_changed` | -- |
 | `filter-control` | `nac:table:filter_changed` | -- |
 
-<!-- u eb2d7524dae3 | 58 6. Events | prose -->
+<!-- u eb2d7524dae3 | 61 6. Events | prose -->
 | `map-layer` | `nac:map:layer_toggled` | -- |
 | `map-marker` | `nac:map:marker_selected` | -- |
 | `chart-series` | `nac:chart:series_toggled` | -- |
@@ -1366,18 +1453,18 @@ NAC3 يصدر أحداثه كلها بـ `composed:true` أصلا؛ وكود ا�
 | `richtext` | `nac:richtext:format_applied` | -- |
 | `menu-item` | `nac:action:succeeded` | `nac:action:failed` |
 
-<!-- u 18bba87f10e0 | 58 6. Events | prose -->
+<!-- u 18bba87f10e0 | 61 6. Events | prose -->
 سطر `menu-item` من v2.10، ويجيب بعقد `action` لنفس السبب الذي يجيب
 به `button`: فمدخلة القائمة مُطلِق فعل، لذا فالأحداث التي يُقِرّ بها
 هي تلك التي كانت موجودة فعلًا وتُصدَر فعلًا.
 
-<!-- u 4687546eac51 | 58 6. Events | prose -->
+<!-- u 4687546eac51 | 61 6. Events | prose -->
 نال سطر `tab` أعلاه حدثَ فشله في v2.8:
 فـ `nac:tab:activation_failed` كان موجودًا في بيئة التشغيل منذ v2.2 ولم
 يكن في هذا الجدول، فكان `NAC.click()` على لسان رُفض تنشيطه يستنفد مدته
 كلها بدلًا من أن يرفض في الحال.
 
-<!-- u 5b70f1f9dbaf | 58 6. Events | prose -->
+<!-- u 5b70f1f9dbaf | 61 6. Events | prose -->
 **الأدوار الثلاثة والخمسون التي لا حدث إتمام خاصًا بها.** وهي مُدرجة لأن
 هذا الغياب جزء من العقد لا سهوًا: `plugin`، `section`، `region`،
 `navigation`، `data-table`، `confirm-dialog`، `draggable`،
@@ -1391,7 +1478,7 @@ NAC3 يصدر أحداثه كلها بـ `composed:true` أصلا؛ وكود ا�
 `cell`، `column-header`، `form`، `badge`، `tooltip`، `progress`
 و`image`.
 
-<!-- u 8f6ab6813084 | 58 6. Events | prose -->
+<!-- u 8f6ab6813084 | 61 6. Events | prose -->
 أربعة منها مضيفات بنيوية، واثنان يقودهما `NAC.drag_drop()` لا نقرة،
 وبقيتها للقراءة فقط أو حاويات يحمل الحدثَ عنصرُ تحكّمها. وما يفعله
 `NAC.click()` بها لم يتغيّر: ينقر، ويظلّ يسمع عائلة `action`، لأن للمضيف
@@ -1401,7 +1488,7 @@ v2.7 أن انقضاء المدة يقول أيّ الأمرين حدث بدلً
 أيّ من الأدوار الثلاثة والثلاثين التي أضافتها v2.8 إليها تسقط إلى عائلة
 `action` بلا تمييز عن دور لم يفكّر فيه أحد.
 
-<!-- u 9ad754878dd9 | 58 6. Events | prose -->
+<!-- u 9ad754878dd9 | 61 6. Events | prose -->
 ما تغير في **v2.10** هو أن الغياب لم يبق طريقًا مسدودًا. فخمسة من
 الأدوار أعلاه قابلة للنقر في أي تطبيق حقيقي -- `row`، `list-item`،
 `menu`، `chart-point`، `timeline-item` -- وحتى v2.9 كان الوكيل الذي
@@ -1415,54 +1502,54 @@ v2.7 أن انقضاء المدة يقول أيّ الأمرين حدث بدلً
 أما الدور الثامن في ذلك الإصدار، `menu-item`، فهو في جدول العائلات
 أعلاه لأنه يُشغَّل.
 
-<!-- u d6c1e7b3214b | 59 6.1 Event detail shape | heading -->
+<!-- u d6c1e7b3214b | 62 6.1 Event detail shape | heading -->
 ### 6.1 شكل تفصيل الحدث
 
-<!-- u 963657156129 | 59 6.1 Event detail shape | prose -->
+<!-- u 963657156129 | 62 6.1 Event detail shape | prose -->
 تفصيل كل حدث يحمل حقل المعرف المعياري، ومعه `plugin`:
 
-<!-- u 1c1a163a8447 | 60 6.2 Emitting from a host handler | heading -->
+<!-- u 1c1a163a8447 | 63 6.2 Emitting from a host handler | heading -->
 ### 6.2 الإصدار من معالج عند المضيف
 
-<!-- u e16fdbe62bd6 | 60 6.2 Emitting from a host handler | prose -->
+<!-- u e16fdbe62bd6 | 63 6.2 Emitting from a host handler | prose -->
 يجب على معالج النقر أن يصدر حدث النجاح المقابل بعد أثره المتزامن:
 
-<!-- u 495a09517d94 | 60 6.2 Emitting from a host handler | prose -->
+<!-- u 495a09517d94 | 63 6.2 Emitting from a host handler | prose -->
 وإن كان العمل غير متزامن فأصدره بعد الحل. وإن فشل العمل فأصدر
 `nac:action:failed` مع `{detail: {plugin, action_id,
 error: <message>}}`.
 
-<!-- u 6edbabccfab8 | 60 6.2 Emitting from a host handler | prose -->
+<!-- u 6edbabccfab8 | 63 6.2 Emitting from a host handler | prose -->
 سيوفر زمن تشغيل v2.2 الدالة `NAC.bindAction(el, handler, ctx)` التي
 تغلف `addEventListener` وتصدر تلقائيا.
 
-<!-- u 7160fc51611b | 61 6.3 Why not use the click event itself? | heading -->
+<!-- u 7160fc51611b | 64 6.3 Why not use the click event itself? | heading -->
 ### 6.3 لم لا نستخدم حدث النقر نفسه؟
 
-<!-- u 1baa670f9949 | 61 6.3 Why not use the click event itself? | prose -->
+<!-- u 1baa670f9949 | 64 6.3 Why not use the click event itself? | prose -->
 حدث `click` في DOM ينطلق قبل أن يعمل المعالج. وعقد NAC3 يحتاج أن يعرف
 متى **تم الأثر**، لا متى بدأ النقر. ومن هنا جاءت عائلة الأحداث
 المستقلة.
 
-<!-- u 28fa675f88b7 | 62 6.4 The complete event vocabulary (v2.8) | heading -->
+<!-- u 28fa675f88b7 | 65 6.4 The complete event vocabulary (v2.8) | heading -->
 ### 6.4 المعجم الكامل للأحداث (v2.8)
 
-<!-- u ec9318016d0c | 62 6.4 The complete event vocabulary (v2.8) | prose -->
+<!-- u ec9318016d0c | 65 6.4 The complete event vocabulary (v2.8) | prose -->
 حتى v2.7 كان هذا المستند يسمّي **16** حدثًا، وكانت بيئة التشغيل المرجعية
 تُصدر **121**. أما الـ 105 الباقية فكانت إشارات ينتجها النظام ولا يستطيع
 أي مستهلك أن يعرف بها من قراءة المواصفة -- بل من قراءة التنفيذ فقط، وهو
 الشيء الوحيد الذي وُجد البروتوكول ليجعله غير ضروري.
 
-<!-- u 8dd88b44663e | 62 6.4 The complete event vocabulary (v2.8) | prose -->
+<!-- u 8dd88b44663e | 65 6.4 The complete event vocabulary (v2.8) | prose -->
 الجداول أدناه هي المعجم كله. وهي معيارية بالمعنى نفسه الذي للقسم 1:
 فالحدث الذي تُصدره بيئة التشغيل المرجعية ولا يسمّيه هذا القسم عيب، و
 `scripts/check-event-vocabulary.mjs` يرفض البناء عند ذلك -- في
 الاتجاهين، فلا يمكن كذلك أن يبقى هنا معلَنًا اسمٌ سُحب من الشفرة.
 
-<!-- u 9540dcd16d67 | 62 6.4 The complete event vocabulary (v2.8) | prose -->
+<!-- u 9540dcd16d67 | 65 6.4 The complete event vocabulary (v2.8) | prose -->
 ثلاثة أعراف، تُقال مرة واحدة لأنها تتكرّر:
 
-<!-- u a0c17a3b6c6a | 62 6.4 The complete event vocabulary (v2.8) | prose -->
+<!-- u a0c17a3b6c6a | 65 6.4 The complete event vocabulary (v2.8) | prose -->
 - **الإتمام ليس حالة.** `nac:carousel:advanced` يقول إن فعلًا انتهى؛
   و`nac:carousel:slide_changed` يقول إن العرض تحرّك، وهو ينطلق من نفسه
   عند عمل التشغيل التلقائي. والأول وحده شيء يستطيع الوكيل انتظاره.
@@ -1472,13 +1559,13 @@ error: <message>}}`.
 - **الاسم من مقطعين ليس عضوًا في عائلة.** فهو يتحدّث عن بيئة التشغيل أو
   عن الصفحة لا عن عنصر، فلا عائلة ينتسب إليها.
 
-<!-- u 98043a420ee9 | 62 6.4 The complete event vocabulary (v2.8) | prose -->
+<!-- u 98043a420ee9 | 65 6.4 The complete event vocabulary (v2.8) | prose -->
 **`action` -- العقد الافتراضي**
 
-<!-- u f5d9948c5ce3 | 62 6.4 The complete event vocabulary (v2.8) | prose -->
+<!-- u f5d9948c5ce3 | 65 6.4 The complete event vocabulary (v2.8) | prose -->
 العائلة التي يجيب بها كل `action` وكل `button`. فـ `requested` و`dispatching` نصفا المناداة وهي تخرج؛ و`succeeded` و`failed` هما الأثر وهو يحلّ. والمضيف الذي يُصدر `nac:action:confirmed` قد حلّ بابَ تأكيد (القسم 5.1.4).
 
-<!-- u a643539c348d | 62 6.4 The complete event vocabulary (v2.8) | prose -->
+<!-- u a643539c348d | 65 6.4 The complete event vocabulary (v2.8) | prose -->
 | الحدث | معناه |
 |-------|---------------|
 | `nac:action:requested` | طُلب فعل. يُصدَر قبل أي أثر؛ وهنا يدقّق المضيف حِملًا. |
@@ -1487,13 +1574,13 @@ error: <message>}}`.
 | `nac:action:failed` | لم يحدث الأثر. يحمل السبب. |
 | `nac:action:confirmed` | باب تأكيد أمام إجراء حُلّ بالإيجاب. |
 
-<!-- u eec05ae7e5b2 | 62 6.4 The complete event vocabulary (v2.8) | prose -->
+<!-- u eec05ae7e5b2 | 65 6.4 The complete event vocabulary (v2.8) | prose -->
 **`command` -- ما رفضته بيئة التشغيل نفسها**
 
-<!-- u b09d48d83b89 | 62 6.4 The complete event vocabulary (v2.8) | prose -->
+<!-- u b09d48d83b89 | 65 6.4 The complete event vocabulary (v2.8) | prose -->
 هذه لا تأتي من عنصر واجهة: بيئة التشغيل تُصدرها عن أفعالها هي، حتى يُسمَع الإخفاق الصامت لا أن يُطلَق فقط (v1.8).
 
-<!-- u c9343a846923 | 62 6.4 The complete event vocabulary (v2.8) | prose -->
+<!-- u c9343a846923 | 65 6.4 The complete event vocabulary (v2.8) | prose -->
 | الحدث | معناه |
 |-------|---------------|
 | `nac:command_pending` | قُبل فعل ولم يُحلّ بعد. |
@@ -1503,13 +1590,13 @@ error: <message>}}`.
 | `nac:command:failed` | هجاء الثلاثة مقاطع لـ `nac:command_failed`، يُصدَر معه منذ v1.8 لمن يرشّح بالعائلة. |
 | `nac:command:rejected` | هجاء الثلاثة مقاطع لـ `nac:command_rejected`. |
 
-<!-- u 2bd4ba2b70c3 | 62 6.4 The complete event vocabulary (v2.8) | prose -->
+<!-- u 2bd4ba2b70c3 | 65 6.4 The complete event vocabulary (v2.8) | prose -->
 **`field` وعناصر تحكّم القيمة**
 
-<!-- u 55bb0f4b3111 | 62 6.4 The complete event vocabulary (v2.8) | prose -->
+<!-- u 55bb0f4b3111 | 65 6.4 The complete event vocabulary (v2.8) | prose -->
 حدث واحد لتغيّر قيمة، أيًّا كان عنصر التحكّم. و`slider` له حدثه الخاص لأن قيمته متّصلة وقد يجمع المضيف تغيّراته.
 
-<!-- u 6e72b83701cd | 62 6.4 The complete event vocabulary (v2.8) | prose -->
+<!-- u 6e72b83701cd | 65 6.4 The complete event vocabulary (v2.8) | prose -->
 | الحدث | معناه |
 |-------|---------------|
 | `nac:field:changed` | تغيّرت قيمة `field` أو `option` أو `combobox` أو `listbox`. |
@@ -1517,13 +1604,13 @@ error: <message>}}`.
 | `nac:tags:added` | أُضيف وسم إلى حقل متعدّد القيم. |
 | `nac:tags:removed` | أُزيل وسم من حقل متعدّد القيم. |
 
-<!-- u fed6f3bf105a | 62 6.4 The complete event vocabulary (v2.8) | prose -->
+<!-- u fed6f3bf105a | 65 6.4 The complete event vocabulary (v2.8) | prose -->
 **`richtext` -- تحرير لا يغيّر قيمة**
 
-<!-- u 789a25253586 | 62 6.4 The complete event vocabulary (v2.8) | prose -->
+<!-- u 789a25253586 | 65 6.4 The complete event vocabulary (v2.8) | prose -->
 التنسيق ليس كتابةً: فالمستند غيّر شكله لا محتواه. و`format_applied` هو الإتمام المعياري لنقرة على `richtext`؛ و`formatted` مُبقًى لأنه نُشر أولًا وقد يكون مستمعٌ مرتبطًا به.
 
-<!-- u fe4d3ced6936 | 62 6.4 The complete event vocabulary (v2.8) | prose -->
+<!-- u fe4d3ced6936 | 65 6.4 The complete event vocabulary (v2.8) | prose -->
 | الحدث | معناه |
 |-------|---------------|
 | `nac:richtext:format_applied` | تمّت عملية تنسيق. **معياري.** |
@@ -1531,13 +1618,13 @@ error: <message>}}`.
 | `nac:richtext:link_inserted` | أُدرج رابط. |
 | `nac:richtext:mention_picked` | اختيرت إشارة من منتقي المحرّر. وهذا حلّ خيارات يجري أثناء الكتابة (القسم 5.1.3). |
 
-<!-- u c934896bcd72 | 62 6.4 The complete event vocabulary (v2.8) | prose -->
+<!-- u c934896bcd72 | 65 6.4 The complete event vocabulary (v2.8) | prose -->
 **`tab` و`step` و`accordion` و`section` -- الكشف التدريجي**
 
-<!-- u 16eb7ed9b1fd | 62 6.4 The complete event vocabulary (v2.8) | prose -->
+<!-- u 16eb7ed9b1fd | 65 6.4 The complete event vocabulary (v2.8) | prose -->
 العائلات الثلاث التي كان عنصر تحكّمها معلَنًا ومحتواها غير معلَن حتى v2.8. و`section:reached` هو الوحيد الذي ينطلق دون أن يشغّل أحدٌ شيئًا: ومعناه أن تمريرًا جاء بمعلَم إلى مجال النظر.
 
-<!-- u 6a39462f52af | 62 6.4 The complete event vocabulary (v2.8) | prose -->
+<!-- u 6a39462f52af | 65 6.4 The complete event vocabulary (v2.8) | prose -->
 | الحدث | معناه |
 |-------|---------------|
 | `nac:tab:activated` | نُشّط لسان. حدث إتمام `tab`. |
@@ -1552,13 +1639,13 @@ error: <message>}}`.
 | `nac:section:collapsed` | انطبق `section` قابل للطيّ. |
 | `nac:section:reached` | دخل `section` مجال النظر. حالة لا إتمام: لم يطلبه أحد. |
 
-<!-- u 2f670fecb192 | 62 6.4 The complete event vocabulary (v2.8) | prose -->
+<!-- u 2f670fecb192 | 65 6.4 The complete event vocabulary (v2.8) | prose -->
 **`table` و`dt` -- سطح جدول المعطيات**
 
-<!-- u 7a75131a81c0 | 62 6.4 The complete event vocabulary (v2.8) | prose -->
+<!-- u 7a75131a81c0 | 65 6.4 The complete event vocabulary (v2.8) | prose -->
 `nac:table:*` هي الإتمامات الثلاثة التي يُنتجها رأس عمود أو مصفِّح. وأحد عشر `nac:dt:*` هي سطح الجدول القابل للتحرير من 2.1 وتتحدّث عن *النموذج* لا عن نقرة: فالوكيل الذي يحرّر خلية يجب أن يميّز تحريرًا جاز التدقيق من تحرير كُتب فعلًا.
 
-<!-- u ea215cc6f03d | 62 6.4 The complete event vocabulary (v2.8) | prose -->
+<!-- u ea215cc6f03d | 65 6.4 The complete event vocabulary (v2.8) | prose -->
 | الحدث | معناه |
 |-------|---------------|
 | `nac:table:sort_changed` | تغيّر ترتيب عمود. حدث إتمام `sort-control`. |
@@ -1576,13 +1663,13 @@ error: <message>}}`.
 | `nac:dt:aggregate_changed` | أُعيد حساب تجميعة في التذييل. |
 | `nac:dt:matrix_cell_set` | أخذت خلية في جدول على شكل مصفوفة قيمة. |
 
-<!-- u 62142f707d31 | 62 6.4 The complete event vocabulary (v2.8) | prose -->
+<!-- u 62142f707d31 | 65 6.4 The complete event vocabulary (v2.8) | prose -->
 **`map` -- ستة أحداث لسطح لا DOM في داخله**
 
-<!-- u 2d51fc9db1a2 | 62 6.4 The complete event vocabulary (v2.8) | prose -->
+<!-- u 2d51fc9db1a2 | 65 6.4 The complete event vocabulary (v2.8) | prose -->
 `marker_selected` هو الإتمام المعياري لنقرة على `map-marker`؛ و`marker_clicked` مُبقًى لأنه نُشر أولًا. و`moved` و`zoom_changed` حالة، وتأتيان دون أن يشغّل أحدٌ عنصرًا، ولهذا لا يجوز للوكيل أن يعامل قراءتين لخريطة كأنهما قابلتان للمقارنة (القسم 15.12).
 
-<!-- u 2a427fbf119e | 62 6.4 The complete event vocabulary (v2.8) | prose -->
+<!-- u 2a427fbf119e | 65 6.4 The complete event vocabulary (v2.8) | prose -->
 | الحدث | معناه |
 |-------|---------------|
 | `nac:map:marker_selected` | صار مؤشّر هو الاختيار. الإتمام **المعياري** لـ `map-marker`. |
@@ -1592,23 +1679,23 @@ error: <message>}}`.
 | `nac:map:moved` | تحرّكت نافذة العرض. حالة. |
 | `nac:map:zoom_changed` | تغيّر مستوى التكبير. حالة. |
 
-<!-- u a6765a36ee18 | 62 6.4 The complete event vocabulary (v2.8) | prose -->
+<!-- u a6765a36ee18 | 65 6.4 The complete event vocabulary (v2.8) | prose -->
 **`chart` -- القراءة لا الضغط**
 
-<!-- u 25c64e6fac8d | 62 6.4 The complete event vocabulary (v2.8) | prose -->
+<!-- u 25c64e6fac8d | 65 6.4 The complete event vocabulary (v2.8) | prose -->
 | الحدث | معناه |
 |-------|---------------|
 | `nac:chart:series_toggled` | أُظهرت `chart-series` أو أُخفيت. إتمام `chart-series`. |
 | `nac:chart:filtered` | رُشّحت معطيات المخطّط. |
 | `nac:chart:data_loaded` | وصلت معطيات جديدة. وكل `chart-point` قُرئ قبل هذا الحدث قديم. |
 
-<!-- u 4212df6c4f1e | 62 6.4 The complete event vocabulary (v2.8) | prose -->
+<!-- u 4212df6c4f1e | 65 6.4 The complete event vocabulary (v2.8) | prose -->
 **`calendar`**
 
-<!-- u af0036f71488 | 62 6.4 The complete event vocabulary (v2.8) | prose -->
+<!-- u af0036f71488 | 65 6.4 The complete event vocabulary (v2.8) | prose -->
 نفس شكل الخريطة: زوج مكرّر، وحدث يتحدّث عن العرض كله لا عن عنصر.
 
-<!-- u d88d48792350 | 62 6.4 The complete event vocabulary (v2.8) | prose -->
+<!-- u d88d48792350 | 65 6.4 The complete event vocabulary (v2.8) | prose -->
 | الحدث | معناه |
 |-------|---------------|
 | `nac:calendar:event_selected` | صار `calendar-event` هو الاختيار. الإتمام **المعياري** لـ `calendar-event`. |
@@ -1616,13 +1703,13 @@ error: <message>}}`.
 | `nac:calendar:date_selected` | اختير تاريخ. |
 | `nac:calendar:view_changed` | غيّر التقويم عرضه (شهر / أسبوع / يوم). حالة `calendar` لا حالة عنصر. |
 
-<!-- u 914354a6f318 | 62 6.4 The complete event vocabulary (v2.8) | prose -->
+<!-- u 914354a6f318 | 65 6.4 The complete event vocabulary (v2.8) | prose -->
 **`tree`**
 
-<!-- u f8ef65687534 | 62 6.4 The complete event vocabulary (v2.8) | prose -->
+<!-- u f8ef65687534 | 65 6.4 The complete event vocabulary (v2.8) | prose -->
 `invalidated` هو الذي يسهل أن يُفهم خطأً: فهو إبطال ذاكرة مؤقّتة لا نجاح. والوكيل الذي يقرؤه إتمامًا يعتقد أن شيئًا انتهى وهو لم يبدأ قطّ.
 
-<!-- u f29618dadfae | 62 6.4 The complete event vocabulary (v2.8) | prose -->
+<!-- u f29618dadfae | 65 6.4 The complete event vocabulary (v2.8) | prose -->
 | الحدث | معناه |
 |-------|---------------|
 | `nac:tree:selected` | صار `tree-node` هو الاختيار. إتمام `tree-node`. |
@@ -1630,22 +1717,22 @@ error: <message>}}`.
 | `nac:tree:collapsed` | انطبقت عقدة؛ و`tree-children` الخاص بها في DOM وغير قابل للتشغيل. |
 | `nac:tree:invalidated` | شكل الشجرة المحفوظ مؤقتًا لم يبقَ صالحًا. **ليس إتمامًا.** |
 
-<!-- u 96ab1c312c1f | 62 6.4 The complete event vocabulary (v2.8) | prose -->
+<!-- u 96ab1c312c1f | 65 6.4 The complete event vocabulary (v2.8) | prose -->
 **`timeline` -- الحدثان اللذان يمنعان وكيلًا من الإبلاغ عن صفحة كأنها السجل كله**
 
-<!-- u 727524d38e96 | 62 6.4 The complete event vocabulary (v2.8) | prose -->
+<!-- u 727524d38e96 | 65 6.4 The complete event vocabulary (v2.8) | prose -->
 | الحدث | معناه |
 |-------|---------------|
 | `nac:timeline:loaded` | وصلت الصفحة الأولى من خط زمني. |
 | `nac:timeline:loaded_more` | وصلت صفحة أخرى. وما دام هذا الحدث يمكن أن ينطلق، فالسجل ناقص. |
 
-<!-- u 18e088ed7410 | 62 6.4 The complete event vocabulary (v2.8) | prose -->
+<!-- u 18e088ed7410 | 65 6.4 The complete event vocabulary (v2.8) | prose -->
 **`carousel` -- العائلة الوحيدة التي يتحدّث فيها البروتوكول عن الزمن**
 
-<!-- u 870038005009 | 62 6.4 The complete event vocabulary (v2.8) | prose -->
+<!-- u 870038005009 | 65 6.4 The complete event vocabulary (v2.8) | prose -->
 `advanced` و`slide_changed` ليسا الحدث نفسه باسمين، وهذا هو الفرق الذي يجعل الزوج جديرًا بالبقاء: فأحدهما *تمّ الفعل*، والآخر *تحرّكت الحالة*، والحالة تتحرّك من نفسها عند عمل التشغيل التلقائي.
 
-<!-- u 90c52ab3592c | 62 6.4 The complete event vocabulary (v2.8) | prose -->
+<!-- u 90c52ab3592c | 65 6.4 The complete event vocabulary (v2.8) | prose -->
 | الحدث | معناه |
 |-------|---------------|
 | `nac:carousel:advanced` | تقدّم كاروسيل لأنه طُلب منه ذلك. تمّ الفعل. |
@@ -1653,13 +1740,13 @@ error: <message>}}`.
 | `nac:carousel:autoplay_paused` | توقّف التشغيل التلقائي. ومن هنا تبقى قراءة الكاروسيل صحيحة. |
 | `nac:carousel:autoplay_resumed` | عاد التشغيل التلقائي. ومن هنا لا تبقى صحيحة. |
 
-<!-- u b6f044c715f2 | 62 6.4 The complete event vocabulary (v2.8) | prose -->
+<!-- u b6f044c715f2 | 65 6.4 The complete event vocabulary (v2.8) | prose -->
 **`toast` و`banner` -- ما لم يطلبه الوكيل**
 
-<!-- u 95ad2eeff9b8 | 62 6.4 The complete event vocabulary (v2.8) | prose -->
+<!-- u 95ad2eeff9b8 | 65 6.4 The complete event vocabulary (v2.8) | prose -->
 `shown` هو الظهور المعياري؛ و`fired` مُبقًى لأنه نُشر أولًا ويُصدَر عند لحظة المناداة لا عند لحظة الرسم.
 
-<!-- u c388c1490f9b | 62 6.4 The complete event vocabulary (v2.8) | prose -->
+<!-- u c388c1490f9b | 65 6.4 The complete event vocabulary (v2.8) | prose -->
 | الحدث | معناه |
 |-------|---------------|
 | `nac:toast:shown` | ظهر `toast`. **معياري.** |
@@ -1667,13 +1754,13 @@ error: <message>}}`.
 | `nac:toast:dismissed` | ذهب toast، بنقرة أو بانقضاء مدة. إتمام `toast`. |
 | `nac:banner:dismissed` | صُرف `banner`. إتمام `banner`. |
 
-<!-- u f505a4f04265 | 62 6.4 The complete event vocabulary (v2.8) | prose -->
+<!-- u f505a4f04265 | 65 6.4 The complete event vocabulary (v2.8) | prose -->
 **`drawer` و`editor` و`plugin` -- حاويات تفتح وتُغلق**
 
-<!-- u da58ee8846a6 | 62 6.4 The complete event vocabulary (v2.8) | prose -->
+<!-- u da58ee8846a6 | 65 6.4 The complete event vocabulary (v2.8) | prose -->
 `nac:drawer:peek` هو الحالة الوسطى الوحيدة لحاوية في البروتوكول: لا مفتوحة ولا مغلقة. وما هو قابل للتشغيل في تلك الحالة يعلنه المضيف، بـ `undrivable_until` (القسم 19.1).
 
-<!-- u 7de51fb7e1d6 | 62 6.4 The complete event vocabulary (v2.8) | prose -->
+<!-- u 7de51fb7e1d6 | 65 6.4 The complete event vocabulary (v2.8) | prose -->
 | الحدث | معناه |
 |-------|---------------|
 | `nac:drawer:opened` | انفتح `drawer`. |
@@ -1692,7 +1779,7 @@ error: <message>}}`.
 | `nac:plugin:read` | حُلّ `read` من القسم 15. |
 | `nac:plugin:event` | سلّم `subscribe` من القسم 15 حدثًا. |
 
-<!-- u a554b22888ee | 62 6.4 The complete event vocabulary (v2.8) | prose -->
+<!-- u a554b22888ee | 65 6.4 The complete event vocabulary (v2.8) | prose -->
 الثلاثة الأخيرة تُركَّب عند لحظة الإصدار (`'nac:plugin:' + kind`) ولا
 تُكتب حرفيًا، فلا يستطيع مسحٌ لثوابت النصّ في بيئة التشغيل أن يراها. وتسعة
 أسماء في هذا القسم كذلك -- هذه الثلاثة مضافًا إليها عائلة
@@ -1701,10 +1788,10 @@ error: <message>}}`.
 الأنواع من مواضع مناداة المُصدِرات الثلاثة التي تركّبها، فلا يستطيع اسم
 جديد أن ينجو من قفل آليّ بكونه ديناميكيًا.
 
-<!-- u a08c1b7a1c38 | 62 6.4 The complete event vocabulary (v2.8) | prose -->
+<!-- u a08c1b7a1c38 | 65 6.4 The complete event vocabulary (v2.8) | prose -->
 **`confirm` -- الباب أمام إجراء مُهلِك**
 
-<!-- u 5b4d3bb9006b | 62 6.4 The complete event vocabulary (v2.8) | prose -->
+<!-- u 5b4d3bb9006b | 65 6.4 The complete event vocabulary (v2.8) | prose -->
 | الحدث | معناه |
 |-------|---------------|
 | `nac:confirm:requested` | طُلب تأكيد؛ و`confirm-dialog` هو السطح الآن. |
@@ -1715,13 +1802,13 @@ error: <message>}}`.
 | `nac:action:confirm:granted` | مُنح الباب. |
 | `nac:action:confirm:denied` | مُنع الباب. |
 
-<!-- u 660f08bf48ae | 62 6.4 The complete event vocabulary (v2.8) | prose -->
+<!-- u 660f08bf48ae | 65 6.4 The complete event vocabulary (v2.8) | prose -->
 **`drag` -- أحداث `NAC.drag_drop()` الأربعة**
 
-<!-- u 18fad47cf9bc | 62 6.4 The complete event vocabulary (v2.8) | prose -->
+<!-- u 18fad47cf9bc | 65 6.4 The complete event vocabulary (v2.8) | prose -->
 الفعل موثّق منذ 1.6.2 وأحداثه لم تكن موثّقة. والأربعة كلها عن الحركة نفسها، والأخيران وحدهما نهائيان.
 
-<!-- u d2fac91e34be | 62 6.4 The complete event vocabulary (v2.8) | prose -->
+<!-- u d2fac91e34be | 65 6.4 The complete event vocabulary (v2.8) | prose -->
 | الحدث | معناه |
 |-------|---------------|
 | `nac:drag:started` | رُفع `draggable`. |
@@ -1729,18 +1816,18 @@ error: <message>}}`.
 | `nac:drag:dropped` | حدث الإسقاط. نهائي. |
 | `nac:drag:cancelled` | انتهت الحركة بلا إسقاط. نهائي. |
 
-<!-- u bd99c941e354 | 62 6.4 The complete event vocabulary (v2.8) | prose -->
+<!-- u bd99c941e354 | 65 6.4 The complete event vocabulary (v2.8) | prose -->
 **`list` -- حدث `NAC.reorder()`**
 
-<!-- u dd7a141639d1 | 62 6.4 The complete event vocabulary (v2.8) | prose -->
+<!-- u dd7a141639d1 | 65 6.4 The complete event vocabulary (v2.8) | prose -->
 | الحدث | معناه |
 |-------|---------------|
 | `nac:list:reordered` | أخذت `list` ترتيبًا جديدًا. وتحمل الفهرس الذي طُبّق فعلًا، وهو ليس بالضرورة الفهرس المطلوب (القسم 5.1). |
 
-<!-- u 71c592c19a9b | 62 6.4 The complete event vocabulary (v2.8) | prose -->
+<!-- u 71c592c19a9b | 65 6.4 The complete event vocabulary (v2.8) | prose -->
 **التنقّل والتركيز**
 
-<!-- u a145550e3a3f | 62 6.4 The complete event vocabulary (v2.8) | prose -->
+<!-- u a145550e3a3f | 65 6.4 The complete event vocabulary (v2.8) | prose -->
 | الحدث | معناه |
 |-------|---------------|
 | `nac:breadcrumb:navigated` | اتُّبع `breadcrumb-item`. إتمام `breadcrumb-item`. |
@@ -1753,13 +1840,13 @@ error: <message>}}`.
 | `nac:authority:revoked` | سُحب نطاق كان مُنح قبلًا. محايد التكرار: فسحب ما لم يُمنح قطّ لا يُصدر شيئًا. |
 | `nac:authority:expired` | بلغ نطاقٌ ممنوح حدّه الزمني. وهذا يأتي دون أن يفعل أحد شيئًا، فعلى وكيل خزّن قدرةً أن يسمعه. |
 
-<!-- u 695a818312d8 | 62 6.4 The complete event vocabulary (v2.8) | prose -->
+<!-- u 695a818312d8 | 65 6.4 The complete event vocabulary (v2.8) | prose -->
 **دورة حياة بيئة التشغيل نفسها**
 
-<!-- u f1475a0bf694 | 62 6.4 The complete event vocabulary (v2.8) | prose -->
+<!-- u f1475a0bf694 | 65 6.4 The complete event vocabulary (v2.8) | prose -->
 أسماء من مقطعين، وهو أمر مقصود: فهي لا تتحدّث عن أي عنصر، فلا عائلة تُوضع فيها.
 
-<!-- u 4160e0283fee | 62 6.4 The complete event vocabulary (v2.8) | prose -->
+<!-- u 4160e0283fee | 65 6.4 The complete event vocabulary (v2.8) | prose -->
 | الحدث | معناه |
 |-------|---------------|
 | `nac:installed` | ثُبّتت بيئة التشغيل على الصفحة. |
@@ -1771,13 +1858,13 @@ error: <message>}}`.
 | `nac:source_changed` | تغيّر مصدر الأصل للإجراءات المصنّعة (القسم 15.7). |
 | `nac:fatal` | بلغت بيئة التشغيل حالة لن تكمل منها. |
 
-<!-- u db0f499ca481 | 62 6.4 The complete event vocabulary (v2.8) | prose -->
+<!-- u db0f499ca481 | 65 6.4 The complete event vocabulary (v2.8) | prose -->
 **تحذيرات الحلّ -- البروتوكول يشتكي من الصفحة**
 
-<!-- u 7b7e083164f8 | 62 6.4 The complete event vocabulary (v2.8) | prose -->
+<!-- u 7b7e083164f8 | 65 6.4 The complete event vocabulary (v2.8) | prose -->
 هذه هي التي ينبغي أن تُقرأ إلى جانب جولة مطابقة: فكل واحد منها هو بيئة التشغيل تقول إنها استطاعت أن تجيب، وإن الجواب استند إلى شيء ينبغي للصفحة أن تصلحه.
 
-<!-- u 5522a8d4e140 | 62 6.4 The complete event vocabulary (v2.8) | prose -->
+<!-- u 5522a8d4e140 | 65 6.4 The complete event vocabulary (v2.8) | prose -->
 | الحدث | معناه |
 |-------|---------------|
 | `nac:duplicate_warn` | حمل عنصران `data-nac-id` نفسه؛ واستُعمل أولهما في ترتيب المستند. |
@@ -1789,23 +1876,23 @@ error: <message>}}`.
 | `nac:i18n_skipped` | لم تُترجم تسمية لأن مدخلتها في الكتالوج غائبة (القسم 4.3). |
 | `nac:virtual_resolver_slow` | استغرق حالُّ سطحٍ مُفترَض أطول من ميزانيته (القسم 15.12). |
 
-<!-- u 5ae7feeef364 | 62 6.4 The complete event vocabulary (v2.8) | prose -->
+<!-- u 5ae7feeef364 | 65 6.4 The complete event vocabulary (v2.8) | prose -->
 **Shadow DOM**
 
-<!-- u eb81b979b6b2 | 62 6.4 The complete event vocabulary (v2.8) | prose -->
+<!-- u eb81b979b6b2 | 65 6.4 The complete event vocabulary (v2.8) | prose -->
 | الحدث | معناه |
 |-------|---------------|
 | `nac:shadow_blocked` | توقّف الحلّ عند جذر shadow مغلق لم يعرض الكشف عن نفسه (القسم 5.1.6). |
 | `nac:shadow_depth_exceeded` | تجاوز تداخل shadow الحدّ المضبوط. |
 | `nac:shadow_protocol_violation` | كشف جذر shadow عمّا لا يسمح به البروتوكول. |
 
-<!-- u c2c2294dccbe | 62 6.4 The complete event vocabulary (v2.8) | prose -->
+<!-- u c2c2294dccbe | 65 6.4 The complete event vocabulary (v2.8) | prose -->
 **بين الإطارات**
 
-<!-- u c7872622fbe0 | 62 6.4 The complete event vocabulary (v2.8) | prose -->
+<!-- u c7872622fbe0 | 65 6.4 The complete event vocabulary (v2.8) | prose -->
 سبعة أحداث لسؤال واحد -- هل مستند ذلك الإطار ينطق هذا البروتوكول، وهل يمكن الثقة بما يزعمه (القسم 7).
 
-<!-- u 1c49b1833dc8 | 62 6.4 The complete event vocabulary (v2.8) | prose -->
+<!-- u 1c49b1833dc8 | 65 6.4 The complete event vocabulary (v2.8) | prose -->
 | الحدث | معناه |
 |-------|---------------|
 | `nac:iframe_describe_received` | أجاب مستند في إطار على طلب وصف. |
@@ -1816,19 +1903,19 @@ error: <message>}}`.
 | `nac:iframe_signature_invalid` | وصل زعم في إطار بتوقيع لم يُتحقّق منه. |
 | `nac:iframe_no_secret_at_nac3` | لم يمكن التحقّق من توقيع لأن لا سرّ مسجَّل. |
 
-<!-- u 8c146906a8b5 | 63 7. Provenance | heading -->
+<!-- u 8c146906a8b5 | 66 7. Provenance | heading -->
 ## 7. المنشأ
 
-<!-- u cda1f0fe1033 | 64 7.1 isTrusted | heading -->
+<!-- u cda1f0fe1033 | 67 7.1 isTrusted | heading -->
 ### 7.1 isTrusted
 
-<!-- u ef353b56420d | 64 7.1 isTrusted | prose -->
+<!-- u ef353b56420d | 67 7.1 isTrusted | prose -->
 القيمة `event.isTrusted` تكون `true` في النقرات التي يبدؤها شخص (فأرة
 حقيقية، ضغطة مفتاح حقيقية، تنشيط من قارئ شاشة)، و `false` في النقرات
 المصنوعة (`element.click()`، أو dispatchEvent على MouseEvent مبني
 يدويا، أو الأتمتة).
 
-<!-- u a62b76a788d4 | 64 7.1 isTrusted | prose -->
+<!-- u a62b76a788d4 | 67 7.1 isTrusted | prose -->
 ويجب على NAC3 أن يظهر ذلك عبر `event.detail.is_trusted` في حدث
 النجاح. والمضيفون الذين ينفذون أفعالا حساسة أمنيا (الدفع، الحذف) يمكن
 أن يشترطوا `is_trusted === true` وأن يرفضوا النقرات المصنوعة. ويضم
@@ -1836,24 +1923,24 @@ error: <message>}}`.
 (`v20_panel.istrusted_real` و `v20_panel.istrusted_fake`) يبين هذا
 الفرق.
 
-<!-- u 99edfdf1816d | 65 7.2 HMAC-signed manifests | heading -->
+<!-- u 99edfdf1816d | 68 7.2 HMAC-signed manifests | heading -->
 ### 7.2 البيانات الموقعة بـ HMAC
 
-<!-- u eaddcc19c68b | 65 7.2 HMAC-signed manifests | prose -->
+<!-- u eaddcc19c68b | 68 7.2 HMAC-signed manifests | prose -->
 يمكن للبيان أن يحمل كتلة `provenance`:
 
-<!-- u a1e273bf09d9 | 65 7.2 HMAC-signed manifests | prose -->
+<!-- u a1e273bf09d9 | 68 7.2 HMAC-signed manifests | prose -->
 يحسب زمن التشغيل قيمة HMAC المتوقعة على تسلسل ثابت للبيان (مستثنيا
 التوقيع نفسه) ويرفض البيانات التي لا يطابق توقيعها. وتستخدمه
 النشرات متعددة المستأجرين لمنع مستأجر من تقليد بيان مستأجر آخر.
 
-<!-- u 42eadfcaf1d4 | 66 7.3 Threat model | heading -->
+<!-- u 42eadfcaf1d4 | 69 7.3 Threat model | heading -->
 ### 7.3 نموذج التهديد
 
-<!-- u e7fda825444a | 66 7.3 Threat model | prose -->
+<!-- u e7fda825444a | 69 7.3 Threat model | prose -->
 انظر `SECURITY.md` لنموذج التهديد الكامل. والنسخة القصيرة:
 
-<!-- u e1934c89ce6b | 66 7.3 Threat model | prose -->
+<!-- u e1934c89ce6b | 69 7.3 Threat model | prose -->
 - NAC3 لا يوثق **المستخدم**. فذلك عمل طبقة التوثيق عندك.
 - NAC3 يوثق **البيان** (HMAC).
 - NAC3 يميز النقرات الحقيقية من المصنوعة (isTrusted)، فيستطيع المضيف
@@ -1861,10 +1948,10 @@ error: <message>}}`.
 - NAC3 لا يحمي من وكيل خبيث يعمل بصلاحية المستخدم. فمثل هذا الوكيل
   يستطيع كل ما يستطيعه المستخدم.
 
-<!-- u 4f92477e8bbc | 67 8. Conformance levels | heading -->
+<!-- u 4f92477e8bbc | 70 8. Conformance levels | heading -->
 ## 8. مستويات المطابقة
 
-<!-- u f5b96249fe7b | 67 8. Conformance levels | prose -->
+<!-- u f5b96249fe7b | 70 8. Conformance levels | prose -->
 يُكتب المستوى هكذا: **NAC3 Conformance Level 1** أو **2** أو **3**.
 واسم المستوى ليس اسم البروتوكول: فيجب على أي مدقق أو تقرير أو دعوى
 مطابقة أن يذكر المستوى بالمعرف
@@ -1872,10 +1959,10 @@ error: <message>}}`.
 `api/latest/levels.json`، ولا يذكره أبدا باسم معروض. ويسجل القسم 8.1
 الأسماء التي كانت تحملها هذه المستويات قبل 2.5.0.
 
-<!-- u d73a01bfbec7 | 67 8. Conformance levels | prose -->
+<!-- u d73a01bfbec7 | 70 8. Conformance levels | prose -->
 تكون الصفحة عند **NAC3 Conformance Level 1** إذا:
 
-<!-- u c1930925a457 | 67 8. Conformance levels | prose -->
+<!-- u c1930925a457 | 70 8. Conformance levels | prose -->
 - كان كل عنصر قابل للنقر ينبغي للوكيل أن يستطيع تشغيله يحمل
   `data-nac-id` و `data-nac-role`.
 - كل عنصر يحمل `data-nac-role="action"` يطلق
@@ -1891,10 +1978,10 @@ error: <message>}}`.
 - سجلت الصفحة بيان ملحق واحدا على الأقل عبر `NAC.register()`.
 - عملت `NAC.click(id)` لكل معرف معلن.
 
-<!-- u 8fea90259550 | 67 8. Conformance levels | prose -->
+<!-- u 8fea90259550 | 70 8. Conformance levels | prose -->
 وتكون الصفحة عند **NAC3 Conformance Level 2** إذا كانت فوق ذلك:
 
-<!-- u 5e795ab46846 | 67 8. Conformance levels | prose -->
+<!-- u 5e795ab46846 | 70 8. Conformance levels | prose -->
 - تعلن سطحها **صراحة** في البيان بدلا من ترك استنتاجه من DOM، في أي من
   الشكلين المنشورين: `elements[]` مع `role` في كل مدخلة، وهو الشكل
   القياسي للقسم 4، أو المصفوفات الموروثة `tabs[]` / `fields[]` /
@@ -1909,67 +1996,67 @@ error: <message>}}`.
 - تنجح في `NAC.validate_global({probe: false})` بصفر نتائج من شدة
   `error`.
 
-<!-- u f9a2abaf6fbe | 67 8. Conformance levels | prose -->
+<!-- u f9a2abaf6fbe | 70 8. Conformance levels | prose -->
 وتكون الصفحة عند **NAC3 Conformance Level 3** إذا كانت فوق ذلك:
 
-<!-- u 31ae71ba8c81 | 67 8. Conformance levels | prose -->
+<!-- u 31ae71ba8c81 | 70 8. Conformance levels | prose -->
 - تحمل بيانات موقعة بـ HMAC.
 - تميز `isTrusted` في الأفعال الحساسة أمنيا.
 - تنجح في `NAC.validate_global({probe: true})` بصفر نتائج.
 
-<!-- u c76a5cbd0d90 | 67 8. Conformance levels | prose -->
+<!-- u c76a5cbd0d90 | 70 8. Conformance levels | prose -->
 وسطر أوامر حزمة NPM (`npx nac3 validate <url>`) يبلغ عن أعلى مستوى
 تبلغه الصفحة. (وتقدم الحزمة الملفين التنفيذيين `nac3` و `nac`؛
 وكلاهما يصل إلى سطر الأوامر نفسه.)
 
-<!-- u 45c18bc89776 | 68 8.1 Historical level names (v2.5) | heading -->
+<!-- u 45c18bc89776 | 71 8.1 Historical level names (v2.5) | heading -->
 ### 8.1 أسماء المستويات التاريخية (v2.5)
 
-<!-- u e497f12e1675 | 68 8.1 Historical level names (v2.5) | prose -->
+<!-- u e497f12e1675 | 71 8.1 Historical level names (v2.5) | prose -->
 قبل 2.5.0 كانت المستويات الثلاثة تُكتب `NAC-1` و `NAC-2` و `NAC-3`.
 وتلك الأسماء تبعد شرطة واحدة عن اسم البروتوكول `NAC3`، فلم يكن يمكن
 تمييز "هذه الصفحة مطابقة لـ NAC-3" من "هذه الصفحة تنفذ NAC3"، ولم يكن
 عند الوكيل الذي يُطلب منه الإبلاغ عن مستوى أي نص بلا التباس يبلغ به.
 
-<!-- u 4da6a2838062 | 68 8.1 Historical level names (v2.5) | prose -->
+<!-- u 4da6a2838062 | 71 8.1 Historical level names (v2.5) | prose -->
 وتبقى الأسماء القديمة مقروءة كأسماء بديلة تاريخية: فملف
 `api/latest/levels.json` ينشر كل اسم منها كـ `legacy_display_name`
 بجانب المستوى الذي كان يخصه، حتى يبقى ممكنا رد مستند كُتب قبل 2.5.0
 إلى مستوى. وهي **ليست** معيارية. أما النص الجديد وخرج المدققين ودعاوى
 المطابقة فتستخدم رقم المستوى أو المعرف المنشور.
 
-<!-- u 25cf5f341851 | 69 9. Versioning | heading -->
+<!-- u 25cf5f341851 | 72 9. Versioning | heading -->
 ## 9. ترقيم الإصدارات
 
-<!-- u f434370102cd | 69 9. Versioning | prose -->
+<!-- u f434370102cd | 72 9. Versioning | prose -->
 يتبع NAC3 نظام semver:
 
-<!-- u 21961e924493 | 69 9. Versioning | prose -->
+<!-- u 21961e924493 | 72 9. Versioning | prose -->
 - رفع **رئيسي**: تغيير كاسر في الواجهة البرمجية العامة أو في صيغ
   النقل. وعلى الجهات المتبنية أن تعدل الكود.
 - رفع **ثانوي**: ميزات جديدة متوافقة مع الماضي. والكود القديم يبقى
   عاملا.
 - رفع **ترقيعي**: إصلاح عيوب، أو تغييرات في الوثائق فقط.
 
-<!-- u 354961fe88c7 | 69 9. Versioning | prose -->
+<!-- u 354961fe88c7 | 72 9. Versioning | prose -->
 سياسة الإبطال: الميزة الموسومة `@deprecated` في الإصدار `X.Y.0` لا
 تُحذف قبل `(X+1).0.0`. وتوثق ملاحظات الإصدار كل حذف صراحة.
 
-<!-- u 6040a078d2c9 | 69 9. Versioning | prose -->
+<!-- u 6040a078d2c9 | 72 9. Versioning | prose -->
 إصدار حزمة NPM يعكس إصدار المواصفة: فـ `@nac3/runtime@X.Y.Z` ينفذ
 NAC3 vX.Y، مع Z مراجعة ترقيعية فوقه. وقد كُتب المثال بعناصر نائبة
 بقصد -- فإصدار محدد في هذه الجملة يصير قديما مع الإصدار التالي، وقد حمل
 هذا المستند فعلا `2.1.3` مدة طويلة بعد أن تقدمت الحزمة.
 
-<!-- u db4793e191d0 | 70 9.1 Prereleases and dist-tags | heading -->
+<!-- u db4793e191d0 | 73 9.1 Prereleases and dist-tags | heading -->
 ### 9.1 نسخ ما قبل الإصدار ووسوم التوزيع
 
-<!-- u c525c183f446 | 70 9.1 Prereleases and dist-tags | prose -->
+<!-- u c525c183f446 | 73 9.1 Prereleases and dist-tags | prose -->
 الإصدار الذي يحمل ذيل ما قبل الإصدار (`-alpha.N` أو `-beta.N` أو
 `-rc.N`) **ليس** إصدارا منشورا من هذه المواصفة. وهو موجود ليتاح تمرين
 تغيير قبل أن يُوعد به.
 
-<!-- u 06f01c7dd1c2 | 70 9.1 Prereleases and dist-tags | prose -->
+<!-- u 06f01c7dd1c2 | 73 9.1 Prereleases and dist-tags | prose -->
 - **الوسم `latest` لا يشير أبدا إلا إلى إصدار مستقر.** فأمر
   `npm install @nac3/runtime` بلا وسم يجب أن يُحل إلى إصدار بلا ذيل
   ما قبل الإصدار. ومن يتبنى ويثبت الافتراضي لا يستلم أبدا نسخة ما قبل
@@ -1983,26 +2070,26 @@ NAC3 vX.Y، مع Z مراجعة ترقيعية فوقه. وقد كُتب الم�
 - **لا تُسحب نسخ ما قبل الإصدار من النشر أبدا**، ولا يعاد وسمها
   كـ `latest` بأثر رجعي. فسجل ما نُشر يبقى مقروءا.
 
-<!-- u 5ff3ab15b820 | 70 9.1 Prereleases and dist-tags | prose -->
+<!-- u 5ff3ab15b820 | 73 9.1 Prereleases and dist-tags | prose -->
 الإصدار المعتمد لزمن التشغيل المرجعي هو الثابت `NAC.version` في
 `js/nac.js`، وهو منشور كبيانات أيضا: فملف `api/latest.json` يحمل
 مؤشرين منفصلين، `stable` و `prerelease` (وأي منهما قد يكون `null`)،
 وكل منتج منشور يحمل حقل `channel` الخاص به. فالمستهلك الذي يشترط عقدا
 مستقرا يقرأ حقلا واحدا ويرفض، بلا نص إصدار يحلله وبلا وسم يثق به.
 
-<!-- u 5f55983494b3 | 71 10. Validators | heading -->
+<!-- u 5f55983494b3 | 74 10. Validators | heading -->
 ## 10. المدققون
 
-<!-- u 2f3408ca1b03 | 72 10.1 Runtime: `NAC.validate_global()` | heading -->
+<!-- u 2f3408ca1b03 | 75 10.1 Runtime: `NAC.validate_global()` | heading -->
 ### 10.1 زمن التشغيل: `NAC.validate_global()`
 
-<!-- u ace4de89e478 | 72 10.1 Runtime: `NAC.validate_global()` | prose -->
+<!-- u ace4de89e478 | 75 10.1 Runtime: `NAC.validate_global()` | prose -->
 يمشي على DOM الحي وعلى البيانات المسجلة، ويرجع **كائنا من مجموعات
 مسماة** -- مجموعة لكل شرط، وكل مجموعة مصفوفة من النتائج. ومنذ 2.5.0
 تحمل كل نتيجة في كل مجموعة `code` و `severity`، فيستطيع تكامل CI أن
 يوقف على رمز دون تحليل أي رسالة:
 
-<!-- u b70bb1413747 | 72 10.1 Runtime: `NAC.validate_global()` | prose -->
+<!-- u b70bb1413747 | 75 10.1 Runtime: `NAC.validate_global()` | prose -->
 الأكواد، ودرجة خطورة كل منها وما يجب فعله تجاهه، منشورة
 كبيانات في `api/latest/findings.json` تحت `global_buckets`. أكواد
 الملاحظات مستقرة بين إصدارات التصحيح؛ والأكواد الجديدة لا تأتي إلا مع
@@ -2010,14 +2097,14 @@ NAC3 vX.Y، مع Z مراجعة ترقيعية فوقه. وقد كُتب الم�
 الوعد 4). وقد وصلت الأربعة الأخيرة في 2.7.0 ولا يُبلَّغ عنها إلا عند
 الطلب من المدقق أن يسبر.
 
-<!-- u 192d0942f2ba | 72 10.1 Runtime: `NAC.validate_global()` | prose -->
+<!-- u 192d0942f2ba | 75 10.1 Runtime: `NAC.validate_global()` | prose -->
 **`gated` ليست سلة ملاحظات.** فالعنصر الذي يعلن ما يفتحه ملتزم
 بالعقد لا ناقض له، ولذلك تُستثنى `gated` من `ok` ومن `has_errors`
 ومن حدّ "صفر ملاحظات" في مستوى المطابقة 3 (القسم 8). وإنما يُبلَّغ
 عنها لأن الوكيل الذي يقرأ تقرير التحقق هو بالضبط من يحتاج أن يعرف أن
 معرّفًا يراه يستلزم فتح لوحة أولًا.
 
-<!-- u ffa48b4fd1d1 | 72 10.1 Runtime: `NAC.validate_global()` | prose -->
+<!-- u ffa48b4fd1d1 | 75 10.1 Runtime: `NAC.validate_global()` | prose -->
 **الخيار `probe` (2.7.0).** القيمة `probe: false` هي الافتراضية، وهي
 كل ما كانت تفعله 2.5: مقارنة البيانات المسجلة بالمعرّفات الموجودة في
 DOM، وهي مقارنة بين قائمتين. أما `probe: true` فيسأل أيضًا إن كان كل
@@ -2032,12 +2119,12 @@ DOM، وهي مقارنة بين قائمتين. أما `probe: true` فيسأل
 تحقق المستوى 2 بحد أصرم، لا الفحص الأعمق الذي توحي به الجملة (التدقيق
 N-35، أُغلق في 2.7.0).
 
-<!-- u ab93934bfc7f | 72 10.1 Runtime: `NAC.validate_global()` | prose -->
+<!-- u ab93934bfc7f | 75 10.1 Runtime: `NAC.validate_global()` | prose -->
 **الإصدارات قبل 2.5.0 لم تكن تربط أي رمز بهذه المجموعات**، وكان هذا
 القسم يصف مصفوفة مسطحة من النتائج لم يرجعها زمن التشغيل المرجعي أبدا
 (التدقيق N-14 و N-34).
 
-<!-- u 656369a32729 | 72 10.1 Runtime: `NAC.validate_global()` | prose -->
+<!-- u 656369a32729 | 75 10.1 Runtime: `NAC.validate_global()` | prose -->
 **تغيير في السلوك في 2.5.0 (التدقيق N-33).** قبل 2.5.0 كان الجامع
 الذي يقف خلف هذا المدقق يقرأ مجموعات البيان القديمة وحدها (`actions`
 و `fields` و `tabs` و `kpis` و `charts`، مفتاحها `nac_id`) ولا يقرأ
@@ -2048,31 +2135,31 @@ N-35، أُغلق في 2.7.0).
 الشكلان. والمضيف الذي كان يوقف CI عنده على `has_errors` قد يرى أول
 فشل بعد الترقية: وذاك إيجاب صحيح كان موجودا دائما، لا قاعدة جديدة.
 
-<!-- u 8cb460800177 | 73 10.2 CLI: `npx nac3 validate <target>` | heading -->
+<!-- u 8cb460800177 | 76 10.2 CLI: `npx nac3 validate <target>` | heading -->
 ### 10.2 سطر الأوامر: `npx nac3 validate <target>`
 
-<!-- u 5f1634cd35ad | 73 10.2 CLI: `npx nac3 validate <target>` | prose -->
+<!-- u 5f1634cd35ad | 76 10.2 CLI: `npx nac3 validate <target>` | prose -->
 يغلف `validate_global` ويضيف إليه تدقيقا ساكنا لتوافق HTML مع البيان.
 ورموز الخروج:
 
-<!-- u 54affecdb5b9 | 73 10.2 CLI: `npx nac3 validate <target>` | prose -->
+<!-- u 54affecdb5b9 | 76 10.2 CLI: `npx nac3 validate <target>` | prose -->
 - `0` -- لا نتائج بشدة >= الحد المضبوط.
 - `1` -- هناك نتائج.
 - `2` -- الهدف نفسه فشل في التحميل.
 
-<!-- u 62c5dfe68407 | 73 10.2 CLI: `npx nac3 validate <target>` | prose -->
+<!-- u 62c5dfe68407 | 76 10.2 CLI: `npx nac3 validate <target>` | prose -->
 مفيد في CI: `npx nac3 validate ./dist/index.html --severity=error`.
 وتعرض الحزمة سطر الأوامر باسمين تنفيذيين، `nac3` و `nac`؛ فاستخدم ما
 لا يتعارض مع أداة أخرى في PATH عندك.
 
-<!-- u 01fa36c8d26c | 74 11. The system around NAC3 | heading -->
+<!-- u 01fa36c8d26c | 77 11. The system around NAC3 | heading -->
 ## 11. النظام حول NAC3
 
-<!-- u 7ad464281bfd | 74 11. The system around NAC3 | prose -->
+<!-- u 7ad464281bfd | 77 11. The system around NAC3 | prose -->
 NAC3 طبقة عقد. ولتحويل صفحة مطابقة لـ NAC3 إلى تطبيق يُقاد بالصوت
 تحتاج أيضا إلى:
 
-<!-- u 10116f319016 | 74 11. The system around NAC3 | prose -->
+<!-- u 10116f319016 | 77 11. The system around NAC3 | prose -->
 1. **مصدر لتحويل الكلام إلى نص** (أداة SpeechRecognition في المتصفح،
    أو واجهة Whisper، وغيرها).
 2. **وسيط نماذج لغة** يأخذ نص المستخدم + لقطة `NAC.describe()` عن
@@ -2084,19 +2171,19 @@ NAC3 طبقة عقد. ولتحويل صفحة مطابقة لـ NAC3 إلى تط
 4. **مصرفا لتحويل النص إلى كلام** للأجوبة المنطوقة (أداة
    SpeechSynthesis في المتصفح، أو ElevenLabs، وغيرها).
 
-<!-- u 400f6554acb4 | 74 11. The system around NAC3 | prose -->
+<!-- u 400f6554acb4 | 77 11. The system around NAC3 | prose -->
 NAC3 يوحد شكل دخل وخرج الخطوة 2 وحدها (لقطة `NAC.describe()` + شكل
 الأفعال). أما الخطوات 1 و 3 و 4 فهي خارج المواصفة؛ وتركبها كما تحب.
 
-<!-- u 8fdddb8efd47 | 75 11.1 A screenless assistant routes through the intermed | heading -->
+<!-- u 8fdddb8efd47 | 78 11.1 A screenless assistant routes through the intermed | heading -->
 ### 11.1 المساعد الذي بلا شاشة يمر عبر الوسيط (v2.7)
 
-<!-- u a1d3dbe29a30 | 75 11.1 A screenless assistant routes through the intermed | prose -->
+<!-- u a1d3dbe29a30 | 78 11.1 A screenless assistant routes through the intermed | prose -->
 من يتصل بلا شاشة -- نظام رد صوتي على الوب، مساعد مدمج في جهاز، مشغل
 صوتي لا صفحة مفتوحة لديه -- يستخدم القطع الأربع نفسها. يتغير شيئان
 بالضبط، وليس أي منهما بنية جديدة:
 
-<!-- u 53c30ad543d7 | 75 11.1 A screenless assistant routes through the intermed | prose -->
+<!-- u 53c30ad543d7 | 78 11.1 A screenless assistant routes through the intermed | prose -->
 1. **مدخل الخطوة 2 هو البيان.** لا توجد صفحة لتصويرها، فلقطة القدرات
    هي `NAC.describePlugin(slug)` مع الحالة المعلنة مقروءة بـ
    `NAC.read` -- لا `NAC.describe()`. والعناوين والتلميحات والمعاملات
@@ -2105,29 +2192,29 @@ NAC3 يوحد شكل دخل وخرج الخطوة 2 وحدها (لقطة `NAC.de
 2. **الموزع يستخدم `NAC.call` / `read` / `subscribe`** حيث كانت صفحة
    ستستخدم `click` / `fill` / `tab`. يتغير الفعل؛ ولا يتغير العقد.
 
-<!-- u 039f62950e37 | 75 11.1 A screenless assistant routes through the intermed | prose -->
+<!-- u 039f62950e37 | 78 11.1 A screenless assistant routes through the intermed | prose -->
 مخرج الخطوة 2 لا يتغير: الشكل المبني نفسه للنية. والخطوتان 1 و4 --
 المميز والمركب الصوتي -- تبقيان خارج هذه المواصفة، وهذا القسم لا
 يدخلهما.
 
-<!-- u 2c54f0c053b4 | 75 11.1 A screenless assistant routes through the intermed | prose -->
+<!-- u 2c54f0c053b4 | 78 11.1 A screenless assistant routes through the intermed | prose -->
 التطبيق على الطرف الآخر يجب أن يكون في الملف التعريفي بلا شاشة
 (القسم 19) حتى يكون النداء قابلا للتدقيق أصلا: فبلا مستند وبلا مصرف
 أحداث لا يوجد من يستقبل سطر المنشأ، و19.4 يرفض بدلا من أن يعمل بلا
 شاهد.
 
-<!-- u 6e0906f8770c | 75 11.1 A screenless assistant routes through the intermed | prose -->
+<!-- u 6e0906f8770c | 78 11.1 A screenless assistant routes through the intermed | prose -->
 المرجع: `demos/v27-headless-voice/voice-broker.mjs`، وترويسته تقول أي
 القطع الأربع يستبدلها نشر حقيقي وأيها يبقيها. قرار المالك D-26
 (2026-11-25) كتب هذا الباب؛ وقد كان موجودا قبل ذلك، غير موثق.
 
-<!-- u 9bd0d10006ac | 76 12. Stability guarantees | heading -->
+<!-- u 9bd0d10006ac | 79 12. Stability guarantees | heading -->
 ## 12. ضمانات الاستقرار
 
-<!-- u d448e3d3251d | 76 12. Stability guarantees | prose -->
+<!-- u d448e3d3251d | 79 12. Stability guarantees | prose -->
 ما تعد به هذه المواصفة:
 
-<!-- u 299877632664 | 76 12. Stability guarantees | prose -->
+<!-- u 299877632664 | 79 12. Stability guarantees | prose -->
 1. مجموعة الأدوار المعيارية في القسم 1 لن تصغر. ويمكن إضافة أدوار
    جديدة في الإصدارات الثانوية.
 2. عائلة الأحداث في القسم 6 لن يُغير اسمها. ويمكن إضافة أحداث جديدة في
@@ -2139,10 +2226,10 @@ NAC3 يوحد شكل دخل وخرج الخطوة 2 وحدها (لقطة `NAC.de
    وكلها منشورة مع شدتها في `api/latest/findings.json`: فقارن إصدارين
    منشورين، ورمز أُعيد استخدامه سيظهر بلا قراءة أي مصدر.
 
-<!-- u 7401ca7e951e | 76 12. Stability guarantees | prose -->
+<!-- u 7401ca7e951e | 79 12. Stability guarantees | prose -->
 وما **لا** تعد به هذه المواصفة:
 
-<!-- u 0f44826d96f1 | 76 12. Stability guarantees | prose -->
+<!-- u 0f44826d96f1 | 79 12. Stability guarantees | prose -->
 1. الصياغة الحرفية لرسائل الخطأ (فهي نصوص من فهرس i18n؛ وقد تتبدل
    ترجماتها).
 2. استراتيجية DOM في إيجاد العناصر (`querySelector` اليوم؛ وقد تنتقل
@@ -2150,10 +2237,10 @@ NAC3 يوحد شكل دخل وخرج الخطوة 2 وحدها (لقطة `NAC.de
 3. التنظيم الداخلي لمخزن البيانات المؤقت. فعامل البيانات كأنها للكتابة
    فقط من جهة المضيف، وللقراءة فقط من جهة الوكيل.
 
-<!-- u a6934dd2b815 | 77 13. Open questions | heading -->
+<!-- u a6934dd2b815 | 80 13. Open questions | heading -->
 ## 13. أسئلة مفتوحة
 
-<!-- u f9ce60b69c5c | 77 13. Open questions | prose -->
+<!-- u f9ce60b69c5c | 80 13. Open questions | prose -->
 تُتابع **هنا**، في هذا القسم. وكانت مراجعة سابقة تسمي هذا "أسئلة
 مفتوحة (تُتابع على حدة)" ولم تقل قط أين كان ذلك "على حدة"؛ ولم يكن
 هناك سجل آخر. والسؤال الذي يصل إلى قرار يخرج من الجدول أدناه ويدخل في
@@ -2161,13 +2248,13 @@ NAC3 يوحد شكل دخل وخرج الخطوة 2 وحدها (لقطة `NAC.de
 وتلك موثقة في [`rfcs/README.md`](rfcs/README.md)، وعمليتها في
 [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
-<!-- u dcb4765e57ff | 77 13. Open questions | prose -->
+<!-- u dcb4765e57ff | 80 13. Open questions | prose -->
 كل سطر يحمل الإصدار الذي قُيم فيه آخر مرة، حتى يميز القارئ سؤالا حيا من
 سؤال متروك. **ولا يحمل أي سطر إصدارا مستهدفا**: فالوعد المؤرخ الذي
 يتجاوز تاريخه أسوأ من وعد بلا تاريخ، وهذا هو الخطأ الذي كان القسم 5
 يرتكبه بشأن `payload_schema`.
 
-<!-- u 7ba7f85b6358 | 77 13. Open questions | prose -->
+<!-- u 7ba7f85b6358 | 80 13. Open questions | prose -->
 | السؤال | الحالة | آخر تقييم | أين يقف الأمر |
 |----------|-------|---------------|-----------------|
 | هل ينبغي أن يُحل `data-nac-role="navigation"` يوما إلى تبويب؟ | **قرار: لا** | v2.5 | قُرر في 2.2.0 وفُرض منذ ذلك الحين: فالمعرف ببادئة `tab.` مع الدور `navigation` يرفع `tab_id_manifest_role_drift`، ومع `STRICT_VALIDATION` (افتراضيا `true` منذ 2.3.0) ترمي `NAC.register`. و `tab_by_label` لا تحل التبويبات إلا من `m.tabs[]` و `elements[role=='tab']`. والدور `navigation` منطقة علامة، لا لوحة قابلة للتبديل أبدا. انظر القسمين 1 و 10. |
@@ -2176,10 +2263,10 @@ NAC3 يوحد شكل دخل وخرج الخطوة 2 وحدها (لقطة `NAC.de
 | هل ينبغي إرساء إلزام `payload_schema` رسميًا وتشغيله؟ | **قرار: لا -- يبقى إعلاميًا** | v2.7.0 | تقرر في 2.7.0 (D-15)، بعد ثلاثة إصدارات مفتوحًا وبلا تاريخ. ثلاثة أسباب مرتبة بالوزن. (1) لا يستطيع الوكيل أن يميز مضيفًا يتحقق من آخر لا يتحقق، فمخطط تُلزِم به «بعض» بيئات التشغيل أسوأ من مخطط لا تُلزم به أي واحدة: على الوكيل أن يتحقق قبل الإرسال في الحالتين، وهو ما يقوله له القسم 5 أصلًا. (2) تشغيل الإلزام يجعل كل بيان قائم في الميدان مرشحًا للرفض عند الترقية: فالحقل كان يُقبل ولا يُتحقق منه منذ 2.3، فلم يكن مخطط أحد مضطرًا أن يكون صحيحًا. (3) القواعد مجموعة فرعية بشكل JSON-Schema تحديدًا كي لا يضطر زمن التشغيل إلى حمل مدقق؛ وإرساؤها رسميًا ينقض ذلك. والمضيف الذي يريد التحقق من الحِمل يفعل ذلك في مستمعه `nac:action:requested`، حيث لديه أيضًا سياق التطبيق الذي لا يملكه المخطط. |
 | هل ينبغي أن تحمل نتائج `validate_global()` رمزا من الفهرس المنشور؟ | **قرار: نعم، صدر في 2.5.0** | v2.5 | كل بند في كل مجموعة يحمل `code` + `severity`، فالوعد 4 في القسم 12 يغطي الآن مجموعة حقيقية بدل مجموعة خالية. والرموز الخمسة منشورة تحت `global_buckets` في `api/latest/findings.json`، والمولد **يقرؤها** من حالة اختبار تستفز كل مجموعة، بدل أن يكتبها يدويا: فالنسخة السابقة كانت تكتب `code: null` لمجموعة تحمل رمزا منذ 2.5.0، وتنشر الدعويين في الملف نفسه. وبناء حالة الاختبار تلك هو أيضا ما كشف التدقيق N-33: فالمدقق لم يكن يرى بيانا مكتوبا بالشكل المعياري. انظر 10.1. |
 
-<!-- u 1ba12333695c | 78 13.5 Governance | heading -->
+<!-- u 1ba12333695c | 81 13.5 Governance | heading -->
 ## 13.5 الإدارة
 
-<!-- u 091136995f4a | 78 13.5 Governance | prose -->
+<!-- u 091136995f4a | 81 13.5 Governance | prose -->
 يرعى NAC3 حاليا فريق Yujin. والمواصفة والوثائق وزمن التشغيل المرجعي
 كلها منشورة تحت Apache-2.0. (وكان زمن التشغيل موسوما بـ MIT في زمن
 المستودعين قبل 2.5؛ ثم وُحد على Apache-2.0 في كل منتجات NAC3 عند
@@ -2190,16 +2277,16 @@ Linux Foundation، أو هيئة صناعية مكافئة) متى صار الت
 `CONTRIBUTING.md`، مع فترة تعليق عام لا تقل عن 14 يوما لأي تغيير يمس
 الواجهة البرمجية العامة أو صيغ النقل.
 
-<!-- u fd9fc738b52c | 78 13.5 Governance | prose -->
+<!-- u fd9fc738b52c | 81 13.5 Governance | prose -->
 إلى الجهات المتبنية: الترخيص الموحد تحت Apache-2.0 يضمن بقاء المواصفة
 وزمن التشغيل بعد أي تغير في وضع Yujin كشركة. فتستطيع أن تفرع أيهما
 شئت، وأن تشغل أيهما شئت، وأن تنشر أيهما شئت، اليوم وبعد أن نزول. وهذا
 المستند يسجل ذلك التعهد حتى يكون الطريق إلى هذا البقاء صريحا لا ضمنيا.
 
-<!-- u 4d62e1227df1 | 79 14. Reference implementation | heading -->
+<!-- u 4d62e1227df1 | 82 14. Reference implementation | heading -->
 ## 14. التنفيذ المرجعي
 
-<!-- u 52d4fad55b7e | 79 14. Reference implementation | prose -->
+<!-- u 52d4fad55b7e | 82 14. Reference implementation | prose -->
 التنفيذ المعياري هو زمن التشغيل المرجعي الموزع كحزمة NPM باسم
 `@nac3/runtime`. والمصدر المعياري للإصدار هو ثابت زمن التشغيل نفسه
 `NAC.version`، المنشور كبيانات في `api/latest.json` (انظر القسم
@@ -2207,7 +2294,7 @@ Linux Foundation، أو هيئة صناعية مكافئة) متى صار الت
 `2.5.0-alpha.5` بينما كانت الحزمة قد تقدمت أصلا، وهذا من صنف العيب
 نفسه الذي أُزيلت بسببه الأمثلة القديمة من القسمين 5 و 9. وهو يقدم:
 
-<!-- u 65f8174ff33b | 79 14. Reference implementation | prose -->
+<!-- u 65f8174ff33b | 82 14. Reference implementation | prose -->
 - `js/nac.js` -- زمن التشغيل الأساسي: الواجهة العامة الآمرة +
   الاستبطانية من القسم 5 (click/fill/select/tab،
   click_by_verb/tab_by_label، invoke/utter، edit_field،
@@ -2226,24 +2313,24 @@ Linux Foundation، أو هيئة صناعية مكافئة) متى صار الت
 - `js/nac-chat-client.js` -- عميل محادثة مرجعي يوصل الصوت + نموذج
   اللغة + المرسل. منشور كـ `@nac3/runtime/chat-client`.
 
-<!-- u 3267a25cd9bb | 79 14. Reference implementation | prose -->
+<!-- u 3267a25cd9bb | 82 14. Reference implementation | prose -->
 وتعرض الحزمة أيضا سطر أوامر باسمي التنفيذ `nac3` و `nac`
 (`dist/cli.js`، القسم 10.2).
 
-<!-- u ada8333c036b | 79 14. Reference implementation | prose -->
+<!-- u ada8333c036b | 82 14. Reference implementation | prose -->
 والتنفيذات الأخرى مرحب بها (Python لمنفذي الأتمتة الأصليين، و Rust
 للوكلاء المدمجين، وغيرها). فالمرجعية للمواصفة، لا لكود JS.
 
-<!-- u 7f5696ea67d1 | 80 15. Plugin extension contract -- canvas + API surfaces  | heading -->
+<!-- u 7f5696ea67d1 | 83 15. Plugin extension contract -- canvas + API surfaces  | heading -->
 ## 15. عقد توسعة الإضافات -- أسطح canvas و API (v2.5، موسع في v2.6 و v2.7)
 
-<!-- u 7d116da9b14a | 80 15. Plugin extension contract -- canvas + API surfaces  | prose -->
+<!-- u 7d116da9b14a | 83 15. Plugin extension contract -- canvas + API surfaces  | prose -->
 تفترض الأقسام 1-14 أن السطح الذي يهم الوكيل هو **DOM**. فكل عنصر له
 عنوان يحمل سمة `data-nac-id`، وكل فعل ينطلق عبر `el.click()`، وكل
 قراءة حالة تأتي من `el.getAttribute(...)`. وهذا يصلح للتطبيقات التي
 يعيش إطارها **ومحتواها** في عقد DOM.
 
-<!-- u 0551bce3d392 | 80 15. Plugin extension contract -- canvas + API surfaces  | prose -->
+<!-- u 0551bce3d392 | 83 15. Plugin extension contract -- canvas + API surfaces  | prose -->
 وهو لا يصلح للتطبيقات التي يكون جزء من سطحها **canvas** (مثل
 LibreOffice / Collabora Online، و Figma، و Excalidraw، و Miro، وأي
 محرر WebGL مصنوع في البيت). فقد يبقى الإطار من DOM (أشرطة أدوات،
@@ -2251,12 +2338,12 @@ LibreOffice / Collabora Online، و Figma، و Excalidraw، و Miro، وأي
 العامة للتطبيق نفسه (postMessage، أو SDK الملحقات، أو جسر السكربتات)،
 وقد لا تكون الحالة مقروءة من DOM إطلاقا.
 
-<!-- u 72264fb0f469 | 80 15. Plugin extension contract -- canvas + API surfaces  | prose -->
+<!-- u 72264fb0f469 | 83 15. Plugin extension contract -- canvas + API surfaces  | prose -->
 يضيف v2.5 طاقما صغيرا من البدائيات يتيح لملحق NAC3 أن يعلن عقد التوجيه
 الخاص به نحو تلك الأسطح. ويبقى زمن التشغيل محايدا تجاه أي تطبيق بعينه
 -- فهو لا يتعلم الحديث مع تطبيق إلا بقراءة بيان الملحق.
 
-<!-- u a0c38306ba57 | 80 15. Plugin extension contract -- canvas + API surfaces  | prose -->
+<!-- u a0c38306ba57 | 83 15. Plugin extension contract -- canvas + API surfaces  | prose -->
 لا تضيف v2.6 أي طريقة جديدة للوصول إلى تطبيق: فخلفيات 15.4 تغطي
 بالفعل ما هو موجود. ما تضيفه هو النصف الذي كان ناقصا كي تعيش إضافة في
 مستودع خاص بها -- كيف يجد وكيل إضافة لم يسجلها هو بنفسه (15.10)، وكيف
@@ -2266,20 +2353,20 @@ LibreOffice / Collabora Online، و Figma، و Excalidraw، و Miro، وأي
 لا شيء لديه ليراقبه، ومساحة رموز معلنة لأخطاء الإضافة نفسها (15.9).
 البيان المكتوب على أساس v2.5 لا يحتاج إلى أي تغيير.
 
-<!-- u eb9b5da3f8a1 | 80 15. Plugin extension contract -- canvas + API surfaces  | prose -->
+<!-- u eb9b5da3f8a1 | 83 15. Plugin extension contract -- canvas + API surfaces  | prose -->
 و v2.7 لا تضيف بدائية أيضا، ولا حقلا في البيان. ما تضيفه هو 15.12: أي سطح
 يدخل من أي باب من الأبواب الثلاثة، ولماذا -- حتى يجد المتبني الذي يأتي بجدول
 مُحاكى، أو خريطة، أو مشغّل، أو ملف PDF مضمَّن، أو مشهد ثلاثي الأبعاد، حالته
 مسمّاة بدلا من أن يستنتجها من الصمت. ولا يتغير شيء من عمل بيان مكتوب على
 v2.5 أو v2.6.
 
-<!-- u 6d9a90384f28 | 81 15.1 Why a new primitive set | heading -->
+<!-- u 6d9a90384f28 | 84 15.1 Why a new primitive set | heading -->
 ### 15.1 لماذا طاقم بدائيات جديد
 
-<!-- u a7e9cf90c978 | 81 15.1 Why a new primitive set | prose -->
+<!-- u a7e9cf90c978 | 84 15.1 Why a new primitive set | prose -->
 الدالة `NAC.click(id)` التي لا تعرف غير DOM لا تستطيع:
 
-<!-- u 38b34f7795c3 | 81 15.1 Why a new primitive set | prose -->
+<!-- u 38b34f7795c3 | 84 15.1 Why a new primitive set | prose -->
 - إرسال postMessage باسم `Send_UNO_Command` إلى iframe لـ Collabora
   موضوع في صندوق رمل.
 - نداء `figma.currentPage.selection = [...]` داخل صندوق رمل ملحقات
@@ -2288,15 +2375,15 @@ v2.5 أو v2.6.
 - قراءة ما إذا كان العريض مفعلا على المنتقى الحالي في Collabora (فشريط
   الأدوات يعكسه؛ و canvas يخفيه).
 
-<!-- u 7495e48dfe8c | 81 15.1 Why a new primitive set | prose -->
+<!-- u 7495e48dfe8c | 84 15.1 Why a new primitive set | prose -->
 والعلاج **ليس** توسيع `NAC.click` بحدسيات لاكتشاف الـ backend. العلاج
 هو إضافة فعل صريح ومحايد يأخذ slug الملحق ومسار الفعل، ويترك لبيان
 الملحق أن يعلن كيف يُوجَّه ذلك الفعل.
 
-<!-- u d450f22a1934 | 82 15.2 The primitives | heading -->
+<!-- u d450f22a1934 | 85 15.2 The primitives | heading -->
 ### 15.2 العمليات الأولية
 
-<!-- u 2eeaa810cab5 | 82 15.2 The primitives | prose -->
+<!-- u 2eeaa810cab5 | 85 15.2 The primitives | prose -->
 - الدالة `registerPlugin(slug, manifest)` تسجل ملحق v2.5. ويمكن
   لـ `slug` واحد أن يظهر في سجل بيانات DOM (القسم 5) وفي سجل
   امتدادات v2.5 معا؛ فالسجلان يتعايشان. ونداءات v2.5 لا تُحل إلا عبر
@@ -2313,7 +2400,7 @@ v2.5 أو v2.6.
   أحداث حقيقي في الأعلى، أو أن تكون مصنوعة بالاستفتاء الدوري /
   MutationObserver -- والبيان يعلن أيهما.
 
-<!-- u 7772ddc10dc0 | 82 15.2 The primitives | prose -->
+<!-- u 7772ddc10dc0 | 85 15.2 The primitives | prose -->
 - `plugins()` تعيد واصفا لكل إضافة v2.5 مسجلة، مرتبة حسب المعرف
   النصي؛ و`describePlugin(slug)` تعيد واحدا. كلتاهما للقراءة فقط:
   الواصف نسخة، فلا يستطيع المستدعي الوصول عبره إلى السجل الحي (القسم
@@ -2322,7 +2409,7 @@ v2.5 أو v2.6.
   البيان أن يشير إليه عبر `handle`. الكائن نفسه لا يدخل البيان أبدا --
   تبقى البيانات JSON خالصا.
 
-<!-- u 067147ad40b2 | 82 15.2 The primitives | prose -->
+<!-- u 067147ad40b2 | 85 15.2 The primitives | prose -->
 - `profile(slug)` يجيب عما إذا كانت إضافة مسجلة تحتاج مستندا أصلا،
   مقيسا من ارتباطاتها لا من دعواها (القسم 19.1). و`setEventSink(fn)`
   ينصب القناة الوحيدة التي ليست DOM، فتبقى عائلة `nac:plugin:*` حية حيث
@@ -2330,7 +2417,7 @@ v2.5 أو v2.6.
   يصل إلى أي منها (القسم 19.4). والأربعة متزامنة: تقرأ أو تكتب حالة
   محلية ولا تصل إلى أي سطح.
 
-<!-- u 044a0193b3ae | 82 15.2 The primitives | prose -->
+<!-- u 044a0193b3ae | 85 15.2 The primitives | prose -->
 `call` و`read` يبلغان سطحًا ولذلك هما لا تزامنيان (يعيدان Promise).
 أما `subscribe` فهو **تزامني**: يتحقّق من الإضافة ومن مسار الحدث ومن
 الخلفية، ويربط المستمع، ويعيد المقبض، وكل ذلك قبل أن يعود -- فهو
@@ -2338,7 +2425,7 @@ v2.5 أو v2.6.
 و`plugins` و`describePlugin` وسجل المقابض لا تلمس إلا حالة محلية وهي
 تزامنية كذلك؛ و`unsubscribe` محايد التكرار فوق ذلك.
 
-<!-- u 252dad493731 | 82 15.2 The primitives | prose -->
+<!-- u 252dad493731 | 85 15.2 The primitives | prose -->
 كون `subscribe` تزامنيًا يستحق أن يُقال صراحةً، لأن هذا المستند كان
 يقول العكس حتى v2.7 في حين كان التوقيع، ثلاث فقرات أعلاه، يعلن
 الحقيقة. والمستهلك الذي يصدّق النصّ سيكتب
@@ -2347,34 +2434,34 @@ v2.5 أو v2.6.
 ملتقَط وتفقد الصفحة بالضبط الخطأ الذي تكلّف هذا البروتوكول تسميته
 لها.
 
-<!-- u 3a61a03890f1 | 83 15.3 Plugin manifest shape | heading -->
+<!-- u 3a61a03890f1 | 86 15.3 Plugin manifest shape | heading -->
 ### 15.3 شكل بيان الملحق
 
-<!-- u 5420f520d0d4 | 83 15.3 Plugin manifest shape | prose -->
+<!-- u 5420f520d0d4 | 86 15.3 Plugin manifest shape | prose -->
 البيانات JSON خالص (بلا دوال رد JS). وتولدها Forge و Sumi وأي أداة
 قادمة كبيانات؛ وزمن التشغيل يفسر أسماء الـ backend من معجم ثابت.
 
-<!-- u c81d6471a0ab | 83 15.3 Plugin manifest shape | prose -->
+<!-- u c81d6471a0ab | 86 15.3 Plugin manifest shape | prose -->
 للأفعال والأحداث **ارتباط واحد بالضبط**. وللحالة **مصفوفة مرتبة** من
 الارتباطات: فيمشي زمن التشغيل على السلسلة بالترتيب، ويرجع أول مصدر
 نجح في الحل.
 
-<!-- u 1d9c40764bd2 | 83 15.3 Plugin manifest shape | prose -->
+<!-- u 1d9c40764bd2 | 86 15.3 Plugin manifest shape | prose -->
 و`headless` (v2.7) اختياري كذلك، وإعلانه هو الطريق الوحيد إلى الملف
 التعريفي في القسم 19 -- ولا يستنتج أبدا. فإذا أعلن، فحص كل ارتباط عند
 التسجيل في مقابل الملف التعريفي (19.1)؛ وإذا غاب، تصرف البيان تماما كما
 كان في 2.5 و2.6.
 
-<!-- u 7144328b4a20 | 83 15.3 Plugin manifest shape | prose -->
+<!-- u 7144328b4a20 | 86 15.3 Plugin manifest shape | prose -->
 كل حقل موسوم بـ `v2.6` اختياري: البيان المكتوب على أساس v2.5 يبقى
 صالحا بلا تغيير. وما ليس اختياريا هو أن يكون سليم البنية حين يعلن --
 فـ `label` ليست سلسلة نصية، أو مدخلة `params` من نوع خارج المفردات
 أعلاه، ترفض عند التسجيل بـ `invalid` (القسم 15.11).
 
-<!-- u 673180462720 | 84 15.4 Backend vocabulary | heading -->
+<!-- u 673180462720 | 87 15.4 Backend vocabulary | heading -->
 ### 15.4 معجم الـ backend
 
-<!-- u 0adb57d301bd | 84 15.4 Backend vocabulary | prose -->
+<!-- u 0adb57d301bd | 87 15.4 Backend vocabulary | prose -->
 | النوع | يُستخدم لأجل | الحقول المطلوبة |
 |------|----------|-----------------|
 | `postmessage` | فعل: إرسال رسالة إلى iframe عبر `postMessage`. | `target` (منتقي CSS لـ iframe المستقبل)، `message` (نص MessageId)، `values` (كائن حرفي يُعبأ بالوسائط)، `values_from_args` (مصفوفة اختيارية بمفاتيح وسائط تُمرر كما هي) |
@@ -2387,7 +2474,7 @@ v2.5 أو v2.6.
 | `synthetic-poll` | حدث: صناعة حدث باستفتاء مصادر الحالة دوريا. | `observe` (مصفوفة بمسارات الحالة)، `interval_ms` (افتراضيا 250) |
 | `emitter-listen` | حدث (v2.6): الإنصات إلى مصدر أحداث حقيقي ليس postMessage -- باث أحداث JS تعرضه مكتبة (`map.on('moveend')`، `video.addEventListener('timeupdate')`، و`pagechanging` في pdf.js، و`onresult` في مميز الكلام). | `event` (إلزامي -- اسم الحدث في المكتبة)، `handle` (اختياري -- مقبض واجهة برمجية مسجل ينصت عليه)، `path` (اختياري -- مسار منقوط حتى الباث؛ يحل مقابل المقبض إن أعلن واحد، ومقابل الكائن العام إن لم يعلن؛ وحذفه يعني أن المقبض نفسه هو الباث)، `method` / `off_method` (اختياري -- اسما دالتي الاشتراك / إلغاء الاشتراك؛ وعند حذفهما يكتشف زمن التشغيل `on`/`off` أو `addEventListener`/`removeEventListener` أو `addListener`/`removeListener`، بهذا الترتيب)، `extract` (لغة استخلاص اختيارية على الحمولة التي تسلمها المكتبة للمنصت)، `observe` (مصفوفة اختيارية من مسارات الحالة: بدل الحمولة الخام، يعيد زمن التشغيل قراءة تلك الحالات لحظة وقوع الحدث فتصل رد النداء تلك اللقطة -- وهي الصورة المفيدة لسطح متصل، حيث يقول الحدث "لقد تحرك" وتقول الحالة إلى أين) |
 
-<!-- u c1e508051c97 | 84 15.4 Backend vocabulary | prose -->
+<!-- u c1e508051c97 | 87 15.4 Backend vocabulary | prose -->
 يجب أن ينفذ زمن التشغيل كل backend كمرسل مكتف بذاته
 (`dispatch(binding, args, context) -> Promise<value>`). وإضافة نوع
 backend جديد إلى المواصفة تقتضي رفع إصدار المواصفة؛ وأزمنة التشغيل
@@ -2395,7 +2482,7 @@ backend جديد إلى المواصفة تقتضي رفع إصدار الموا
 تجاوز صامت).
 `emitter-listen` هو سبب كون هذه الوثيقة 2.6 لا 2.5.3.
 
-<!-- u 0c57ed7d9d5d | 84 15.4 Backend vocabulary | prose -->
+<!-- u 0c57ed7d9d5d | 87 15.4 Backend vocabulary | prose -->
 **قاعدة الفشل المغلق لمراقب لا شيء لديه ليراقبه (v2.6).**
 `synthetic-mutation` يحلّ كل مسار حالة مراقَب إلى عنصر DOM الذي
 يختاره ارتباطه `dom-mirror` الأوّلي. وحين لا يطابق محدِّدٌ أي عنصر،
@@ -2406,7 +2493,7 @@ backend جديد إلى المواصفة تقتضي رفع إصدار الموا
 الذي وُجد هذا البروتوكول لإزالته ---وحتى 2.5.2 كان هذا ما تفعله بيئة
 التشغيل المرجعية.
 
-<!-- u dd34fa1bbdf2 | 84 15.4 Backend vocabulary | prose -->
+<!-- u dd34fa1bbdf2 | 87 15.4 Backend vocabulary | prose -->
 البيان الذي يظهر عقده المراقب ويختفي بوجه مشروع -- صف في شبكة
 افتراضية، لا يوجد إلا ما دام مدفوعا داخل المشهد -- يعلن `root`: حاوية
 تعمر أطول من العقدة. عندئذ يراقب زمن التشغيل تلك الحاوية بـ
@@ -2418,15 +2505,15 @@ backend جديد إلى المواصفة تقتضي رفع إصدار الموا
 للقراءة فلا يبث أي حدث، ولذلك فالبيان الذي يكون الغياب فيه ذا معنى
 يعلنه بوصفه بيانات -- مستخلص `present`، أو ارتباط احتياطي في السلسلة.
 
-<!-- u 269f89fd3507 | 85 15.5 Extractor mini-DSL | heading -->
+<!-- u 269f89fd3507 | 88 15.5 Extractor mini-DSL | heading -->
 ### 15.5 معجم الاستخراج المصغر
 
-<!-- u d4919abaffe4 | 85 15.5 Extractor mini-DSL | prose -->
+<!-- u d4919abaffe4 | 88 15.5 Extractor mini-DSL | prose -->
 كثيرا ما تحتاج backend الحالة و backend الحدث `postmessage-listen` أن
 تنتزع حقلا من كائن أكبر. ويحمل زمن التشغيل معجما تعريفيا صغيرا جدا حتى
 تبقى البيانات JSON فقط:
 
-<!-- u edfb3ecdcba7 | 85 15.5 Extractor mini-DSL | prose -->
+<!-- u edfb3ecdcba7 | 88 15.5 Extractor mini-DSL | prose -->
 | الصيغة | المعنى | مثال دخل -> خرج |
 |--------|---------|-------------------------|
 | `field.path.to.value` | المشي على مسار بنقاط. | `{a:{b:1}}` مع `a.b` -> `1` |
@@ -2436,18 +2523,18 @@ backend جديد إلى المواصفة تقتضي رفع إصدار الموا
 | `value` | في DOM فقط: قراءة `el.value`. | `<input value="x">` مع `value` -> `'x'` |
 | `present` | في DOM فقط: ترجع `true` إن حل المنتقي عنصرا، و `false` إن لم يحل. | المنتقي طابق -> `true` |
 
-<!-- u c21d2cceb93f | 85 15.5 Extractor mini-DSL | prose -->
+<!-- u c21d2cceb93f | 88 15.5 Extractor mini-DSL | prose -->
 التركيب غير مدعوم في v2.5؛ فالمستخرج هو بالضبط أحد السطور أعلاه. وأي
 بيان يحتاج تحويلا معقدا يعلن `script-bridge` بدلا من ذلك.
 
-<!-- u 8eaa22faba63 | 86 15.6 Fallback chain semantics for `state` | heading -->
+<!-- u 8eaa22faba63 | 89 15.6 Fallback chain semantics for `state` | heading -->
 ### 15.6 دلالة سلسلة الاحتياطات في `state`
 
-<!-- u c1e30df97123 | 86 15.6 Fallback chain semantics for `state` | prose -->
+<!-- u c1e30df97123 | 89 15.6 Fallback chain semantics for `state` | prose -->
 الحقل `state[path]` مصفوفة من الارتباطات. وتمشي
 `NAC.read(plugin, path)` على المصفوفة بالترتيب. ولكل ارتباط:
 
-<!-- u 9b9d10966d70 | 86 15.6 Fallback chain semantics for `state` | prose -->
+<!-- u 9b9d10966d70 | 89 15.6 Fallback chain semantics for `state` | prose -->
 1. ينادي زمن التشغيل مرسل الـ backend.
 2. إن حُل المرسل بقيمة (ومنها `false` و `0` والنص الفارغ، لكن **ليس**
    `undefined`) أرجعت `read` تلك القيمة.
@@ -2458,29 +2545,29 @@ backend جديد إلى المواصفة تقتضي رفع إصدار الموا
    `err.attempts: [...]` مدخلا لكل backend جُرب، بصيغة
    `{backend, reason}`.
 
-<!-- u 68f0476ca245 | 86 15.6 Fallback chain semantics for `state` | prose -->
+<!-- u 68f0476ca245 | 89 15.6 Fallback chain semantics for `state` | prose -->
 والعلة: السلسلة تسجل ترتيب تفضيل من كتب البيان. فالمصدر الأسرع والأرخص
 والأحدث يُعلن أولا؛ والاحتياطات تتدرج هبوطا بلياقة. ولا يختار زمن
 التشغيل أبدا، في صمت، مصدرا أدنى أولا.
 
-<!-- u ffedb5b06a01 | 87 15.7 Provenance for synthetic actions | heading -->
+<!-- u ffedb5b06a01 | 90 15.7 Provenance for synthetic actions | heading -->
 ### 15.7 منشأ الأفعال المصنوعة
 
-<!-- u bc6190f2e478 | 87 15.7 Provenance for synthetic actions | prose -->
+<!-- u bc6190f2e478 | 90 15.7 Provenance for synthetic actions | prose -->
 كل إرسال من `NAC.call` يصدر حدث `nac:plugin:invoked` على `document`
 بعد أن يرجع الـ backend. وحمولة التفصيل:
 
-<!-- u b527bd4cadd8 | 87 15.7 Provenance for synthetic actions | prose -->
+<!-- u b527bd4cadd8 | 90 15.7 Provenance for synthetic actions | prose -->
 والشكل نفسه يسري على `nac:plugin:read` (بعد `read`) وعلى
 `nac:plugin:event` (إعادة إصدار حدث مصنوع). والحقل `source` قيمته
 الافتراضية `'agent'`؛ والمضيفون الذين يغلفون زمن التشغيل بواجهة
 للمستخدم يمكن أن يستبدلوها عبر الآلية القائمة
 `NAC.set_source(...)` (القسم 7).
 
-<!-- u 07f550e23dcf | 88 15.8 Worked example -- Collabora Writer | heading -->
+<!-- u 07f550e23dcf | 91 15.8 Worked example -- Collabora Writer | heading -->
 ### 15.8 مثال مشغول -- Collabora Writer
 
-<!-- u cae1093b9441 | 88 15.8 Worked example -- Collabora Writer | prose -->
+<!-- u cae1093b9441 | 91 15.8 Worked example -- Collabora Writer | prose -->
 ينادي الوكيل `NAC.call('collabora.writer', 'uno.Bold')`؛ فيوجه زمن
 التشغيل عبر backend المسمى `postmessage` ويرسل `Send_UNO_Command`
 إلى الـ iframe. وللتأكد من أن الأثر قد حدث (انظر القسم 17) ينادي
@@ -2489,14 +2576,14 @@ backend جديد إلى المواصفة تقتضي رفع إصدار الموا
 جسر سكربتات Python إن لم تكن المرآة متاحة. ولا يعرف الوكيل أبدا، ولا
 يهمه، أي مصدر أجاب.
 
-<!-- u 35fc88c5f8c4 | 89 15.9 Errors | heading -->
+<!-- u 35fc88c5f8c4 | 92 15.9 Errors | heading -->
 ### 15.9 الأخطاء
 
-<!-- u 850b72f10944 | 89 15.9 Errors | prose -->
+<!-- u 850b72f10944 | 92 15.9 Errors | prose -->
 `NAC.call` و`NAC.read` يرفضان، و`subscribe` يُطلق (15.2)، بـ
 `NacError` يكون `code` الخاص به واحدًا من:
 
-<!-- u 4e985b2669c3 | 89 15.9 Errors | prose -->
+<!-- u 4e985b2669c3 | 92 15.9 Errors | prose -->
 - `plugin_not_registered` -- لا بيان v2.5 لهذا الـ slug.
 - `verb_not_declared` -- مسار الفعل ليس في البيان.
 - `state_not_declared` -- مسار الحالة ليس في البيان.
@@ -2530,7 +2617,7 @@ backend جديد إلى المواصفة تقتضي رفع إصدار الموا
   مكان: لا مستند ولا مصرف أحداث. يرفض قبل الأثر، لأن عملا لا يستطيع أحد
   تدقيقه هو الضرر الصامت الذي يوجد هذا البروتوكول لإزالته. انظر 19.4.
 
-<!-- u 70f6361618ed | 89 15.9 Errors | prose -->
+<!-- u 70f6361618ed | 92 15.9 Errors | prose -->
 **مساحة رموز الإضافة (v2.6).** الرموز الاثنا عشر أعلاه هي كل مفردات العقد،
 وهي عن التوجيه عمدا: تقول إن البروتوكول لم يستطع الوصول، ولا تقول أبدا
 لماذا رفض التطبيق. والإضافة التي تحتاج رمزا خاصا بها --
@@ -2538,7 +2625,7 @@ backend جديد إلى المواصفة تقتضي رفع إصدار الموا
 مستند مقفل، أو تصدير ما زال يرسم -- ترفعه تحت البادئة المحجوزة
 `plugin.`:
 
-<!-- u e55e6c0fb293 | 89 15.9 Errors | prose -->
+<!-- u e55e6c0fb293 | 92 15.9 Errors | prose -->
 تعرض `NAC.call` و`NAC.subscribe` مثل هذا الرمز كما هو على `err.code`.
 والرمز الذي ليس واحدا من الاثني عشر ولا يقع تحت البادئة `plugin.` يرفض
 بوصفه `invalid`، مع حفظ السلسلة المرفوضة على `err.offending_code`:
@@ -2546,10 +2633,10 @@ backend جديد إلى المواصفة تقتضي رفع إصدار الموا
 المفردات عن كونها مفردات. والبادئة محجوزة -- رموز العقد لن
 تأخذها أبدا، فلا يمكن لرمز إضافة أن يصطدم برمز مستقبلي.
 
-<!-- u 15fbbc821ab2 | 90 15.10 Discovery of the registry (v2.6) | heading -->
+<!-- u 15fbbc821ab2 | 93 15.10 Discovery of the registry (v2.6) | heading -->
 ### 15.10 اكتشاف السجل (v2.6)
 
-<!-- u a097aa2c62cf | 90 15.10 Discovery of the registry (v2.6) | prose -->
+<!-- u a097aa2c62cf | 93 15.10 Discovery of the registry (v2.6) | prose -->
 تشترط الأقسام من 15.2 إلى 15.9 كلها أن يعرف المستدعي سلفا المعرف النصي
 والمسار. وحتى 2.5.2 كان ذلك هو الباب الوحيد: فالسجل كانت تقرؤه ثلاث
 دوال بالضبط (`call` و`read` و`subscribe`)، بحيث إن الوكيل الذي لم يسجل
@@ -2557,10 +2644,10 @@ backend جديد إلى المواصفة تقتضي رفع إصدار الموا
 (القسم 5)، فيجد الإطار، ويبقى سطح canvas غير مرئي. أما السطح الذي لا
 يعلن DOM البتة -- إضافة صوتية فحسب -- فلم يكن فيه ما يوجد أصلا.
 
-<!-- u 09e09762d2d1 | 90 15.10 Discovery of the registry (v2.6) | prose -->
+<!-- u 09e09762d2d1 | 93 15.10 Discovery of the registry (v2.6) | prose -->
 القواعد:
 
-<!-- u 63aa5ffa5e9c | 90 15.10 Discovery of the registry (v2.6) | prose -->
+<!-- u 63aa5ffa5e9c | 93 15.10 Discovery of the registry (v2.6) | prose -->
 1. كلتاهما متزامنة. تقرأان كائنا محليا؛ ولا يرسل شيء إلى أي سطح، فلا
    سبب يدعو وكيلا إلى انتظار ذهاب وإياب كي يعرف ما هو موجود.
 2. الواصف **نسخة**. ولا يجوز أن يستطيع المستدعي الوصول عبره إلى السجل
@@ -2572,27 +2659,26 @@ backend جديد إلى المواصفة تقتضي رفع إصدار الموا
 5. `describePlugin` على معرف نصي غير مسجل ترفض بـ
    `plugin_not_registered` (القسم 15.9).
 
-<!-- u b5e736795954 | 90 15.10 Discovery of the registry (v2.6) | prose -->
+<!-- u b5e736795954 | 93 15.10 Discovery of the registry (v2.6) | prose -->
 الاكتشاف عمدا قراءة لما يعلنه البيان، لا سبر للسطح. يقول للوكيل ما
 الموجود وكيف يسميه؛ أما هل يجيب السطح اليوم فلذلك وجدت `call` و`read`.
 
-<!-- u b84b352e07b2 | 91 15.11 Self-description (v2.6) | heading -->
+<!-- u b84b352e07b2 | 94 15.11 Self-description (v2.6) | heading -->
 ### 15.11 الوصف الذاتي (v2.6)
 
-<!-- u 0a930197c2e8 | 91 15.11 Self-description (v2.6) | prose -->
+<!-- u 6dc4462ec38a | 94 15.11 Self-description (v2.6) | prose -->
 يحمل نصف هذا البروتوكول الخاص بـ DOM اسما بشريا وقائمة حقول ذات أنواع
-منذ v1 (`data-nac-label` و`data-nac-hint` و`fields[]` بنوع، القسم 6).
+منذ v1 (`data-nac-label` و`data-nac-a11y-hint` و`fields[]` بنوع، القسم 6).
 أما نصف الإضافات فلم يحمل شيئا من ذلك: كان البيان يعلن إلى أين يوجه
 الفعل، ولا يقول شيئا عن اسمه ولا عما يأخذه. وعلى سطح متصل يكون القابل
 للتنفيذ هو الوسيط نفسه -- إحداثي ومستوى تقريب، ولحظة على خط زمني،
 وصفحة وحقل نموذج، ووضعية في ثلاثة أبعاد -- ولم يكن شيء يعلن شكله ولا
 وحدته ولا مداه. ولم يكن منفذ صوتي يستطيع حتى أن ينطق اسم الفعل.
-
-<!-- u 522e41246c77 | 91 15.11 Self-description (v2.6) | prose -->
+<!-- u 522e41246c77 | 94 15.11 Self-description (v2.6) | prose -->
 `label` و`hint` و`params` (للأفعال)، و`label` / `hint` / `unit`
 (للحالة والأحداث) تسد ذلك. كلها اختيارية؛ وكلها تقرأ ثانية عبر 15.10.
 
-<!-- u 2f2e60b59631 | 91 15.11 Self-description (v2.6) | prose -->
+<!-- u 2f2e60b59631 | 94 15.11 Self-description (v2.6) | prose -->
 1. `label` أو `hint` أو `unit` المعلن يجب أن يكون سلسلة نصية غير
    فارغة؛ وإلا رفض البيان عند التسجيل بـ `invalid`.
 2. `params` يجب أن تكون مصفوفة. وكل مدخلة يجب أن تحمل `name` (فريدا
@@ -2610,10 +2696,10 @@ backend جديد إلى المواصفة تقتضي رفع إصدار الموا
 5. لا يترجم زمن التشغيل شيئا من هذا. فالتسمية تكتب بلغة التطبيق؛ والمضيف
    الذي يتكلم لغة أخرى يوطن في طبقته هو (القسم 4.3).
 
-<!-- u a52fa1c39c18 | 92 15.12 Which surface enters by which door (v2.7) | heading -->
+<!-- u a52fa1c39c18 | 95 15.12 Which surface enters by which door (v2.7) | heading -->
 ### 15.12 أي سطح يدخل من أي باب (v2.7)
 
-<!-- u 58d2df275836 | 92 15.12 Which surface enters by which door (v2.7) | prose -->
+<!-- u 58d2df275836 | 95 15.12 Which surface enters by which door (v2.7) | prose -->
 تقول الأقسام من 15.1 إلى 15.11 كيف تصل الإضافة إلى سطح ما. لكنها لم تقل قط
 أي الأسطح يُتوقع أن يأتي بها المتبني، فكان المقيّم القادم بجدول مُحاكى، أو
 خريطة، أو مشغّل فيديو، أو ملف PDF مضمَّن، أو مشهد WebXR لا يجد حالته في أي من
@@ -2621,15 +2707,15 @@ backend جديد إلى المواصفة تقتضي رفع إصدار الموا
 عليه أن يخمّن. والتخمين لمصلحة البروتوكول هو الاتجاه المكلف: يُكتشف بعد
 الترحيل، لا قبله.
 
-<!-- u 89fb80dcb7f5 | 92 15.12 Which surface enters by which door (v2.7) | prose -->
+<!-- u 89fb80dcb7f5 | 95 15.12 Which surface enters by which door (v2.7) | prose -->
 هذا القسم هو الجواب، سطحا بسطح. لا يضيف أي بدائية، ولا أي خادم خلفي، ولا أي
 حقل في البيان: والبيان المكتوب على v2.5 أو v2.6 لا يحتاج أي تغيير. ما يضيفه
 هو باب لكل سطح، والسبب.
 
-<!-- u bc236975a142 | 92 15.12 Which surface enters by which door (v2.7) | prose -->
+<!-- u bc236975a142 | 95 15.12 Which surface enters by which door (v2.7) | prose -->
 هناك ثلاثة أبواب وثلاثة فقط:
 
-<!-- u aa7f88b00c42 | 92 15.12 Which surface enters by which door (v2.7) | prose -->
+<!-- u aa7f88b00c42 | 95 15.12 Which surface enters by which door (v2.7) | prose -->
 - **DOM** (الأقسام 1-14). ما يمكن التعامل معه عقدة؛ والاسم يُحَل باستعلام
   المستند.
 - **عقد التوسعة هذا** (القسم 15). ما يمكن التعامل معه ليس عقدة، أو أن الفعل
@@ -2637,7 +2723,7 @@ backend جديد إلى المواصفة تقتضي رفع إصدار الموا
 - **خارج النطاق**، معلنا. يُسمّى السطح حدا منشورا، ويرفض البروتوكول بدلا من
   أن يتدهور. والحد المعلن فضيلة في بروتوكول كل ادعائه أنه لا يُفسد في صمت.
 
-<!-- u 9ed5cfbcc3dc | 92 15.12 Which surface enters by which door (v2.7) | prose -->
+<!-- u 9ed5cfbcc3dc | 95 15.12 Which surface enters by which door (v2.7) | prose -->
 | السطح | الباب | أين |
 |---|---|---|
 | المجموعات المُحاكاة (react-window, TanStack Virtual, ag-grid) | عقد التوسعة | 15.12.1 |
@@ -2649,25 +2735,25 @@ backend جديد إلى المواصفة تقتضي رفع إصدار الموا
 | مشاهد XR والثلاثية الأبعاد (WebXR, Three.js, Babylon, Unity WebGL) | خارج النطاق | 15.12.6 |
 | الواجهات الصوتية فقط بلا مستند (نظام رد صوتي على الوب، مساعد بلا شاشة، جهاز صوتي) | عقد التوسعة، في الملف التعريفي بلا شاشة في القسم 19 -- والوسيط في 11.1 | 15.12.7 |
 
-<!-- u 8870dba27490 | 92 15.12 Which surface enters by which door (v2.7) | prose -->
+<!-- u 8870dba27490 | 95 15.12 Which surface enters by which door (v2.7) | prose -->
 السطر الأخير هو الذي لم يستطع هذا الجدول أن يملأه عند صدوره، وسبب
 اتخاذه قرارا خاصا به مكتوب في 15.12.7: لم يكن سؤال توجيه قط.
 
-<!-- u 1b08735f2960 | 93 15.12.1 Virtualised collections | heading -->
+<!-- u 1b08735f2960 | 96 15.12.1 Virtualised collections | heading -->
 #### 15.12.1 المجموعات المُحاكاة
 
-<!-- u 89a7be5cbf1b | 93 15.12.1 Virtualised collections | prose -->
+<!-- u 89a7be5cbf1b | 96 15.12.1 Virtualised collections | prose -->
 أكثر الأسطح شيوعا في برمجيات الأعمال، وأشدها جعلا لهذا البروتوكول يشبه عدوه
 نفسه: الصفوف العشرون الأولى تجيب، والصف 4000 لا يجيب، لأن مُحاكي القائمة لم
 يركّبه أبدا. والاسم الذي يعمل إلى أن يُمرّر المستخدم الشاشة هو بالضبط الضرر
 الصامت الذي يوجد NAC3 لإزالته.
 
-<!-- u 381211d999de | 93 15.12.1 Virtualised collections | prose -->
+<!-- u 381211d999de | 96 15.12.1 Virtualised collections | prose -->
 التوجيه ليس الجزء الصعب -- فللمُحاكي واجهة برمجية و `sdk-call` يصل إليها.
 الجزء الصعب أن الهوية في مجموعة مُحاكاة تبقى بعد العقدة، في حين أن القسم 7
 يحل الأسماء باستعلام المستند. والقواعد:
 
-<!-- u a108628cc0c1 | 93 15.12.1 Virtualised collections | prose -->
+<!-- u a108628cc0c1 | 96 15.12.1 Virtualised collections | prose -->
 1. يُشتق اسم الصف من مفتاحه في البيانات -- مفتاح أولي، أو ترتيب ثابت -- ولا
    يُشتق أبدا من موضعه على الشاشة. والاسم الذي يعني «الصف الثالث الظاهر» ليس
    قابلا للعنونة: فهو بعد التمرير يشير إلى صف آخر.
@@ -2695,7 +2781,7 @@ backend جديد إلى المواصفة تقتضي رفع إصدار الموا
    تقول (2) و (3): الاسم يظل صحيحا، والعقدة لا، والجواب يقول أي الأمرين
    حدث.
 
-<!-- u 0126582ef59c | 93 15.12.1 Virtualised collections | prose -->
+<!-- u 0126582ef59c | 96 15.12.1 Virtualised collections | prose -->
 **`declareVirtual` هو المسار الذي كان قبل هذا الباب، وهو يعمل كما كان.**
 `NAC.declareVirtual(spec)` موجود في وحدة التوسعات منذ 2.0 -- نمط سبيكة يحتوي `{i}`،
 وعدد، ومُحلِّل -- وهو يجيب عن السطح نفسه من باب الـ DOM. يحل صفًا في نداء واحد ويُرجع
@@ -2707,38 +2793,38 @@ backend جديد إلى المواصفة تقتضي رفع إصدار الموا
 فإن وكيلًا يقود مجموعة من خلاله لا يستطيع إلا أن يعيد المحاولة على غير هدى. الاثنان ليسا
 متكافئين، وأيهما تستخدمه شجرة ليس مسألة ذوق.
 
-<!-- u e76018f0da87 | 93 15.12.1 Virtualised collections | prose -->
+<!-- u e76018f0da87 | 96 15.12.1 Virtualised collections | prose -->
 الإضافة المرجعية والإيصال: `demos/v27-virtual-grid/`، 10,000 صف فوق مُحاكٍ
 مكتوب باليد، يقوده `scripts/run-demo-v27-virtual-grid.mjs`.
 
-<!-- u df82cffa9cd1 | 94 15.12.2 Positions, instants and areas are arguments, no | heading -->
+<!-- u df82cffa9cd1 | 97 15.12.2 Positions, instants and areas are arguments, no | heading -->
 #### 15.12.2 المواضع واللحظات والمساحات وسائط لا أسماء
 
-<!-- u e7815238fc61 | 94 15.12.2 Positions, instants and areas are arguments, no | prose -->
+<!-- u e7815238fc61 | 97 15.12.2 Positions, instants and areas are arguments, no | prose -->
 ثلاثة أسطح في الجدول -- الخرائط، وأشرطة الزمن في المشغّلات، والمشاهد الثلاثية
 الأبعاد -- تشترك في مشكلة لا علاقة لها بطريقة الوصول إليها: فما يريد المستخدم
 التعامل معه نقطة في فضاء متصل. «اجعل المركز برلين.» «اذهب إلى الدقيقة
 الرابعة.» «اختر كل ما في هذا النطاق.» لا يستطيع اسم أن يقول ذلك، وتلك النقاط
 لا نهائية، فلا سجل أسماء يمكنه إحصاؤها.
 
-<!-- u 5d0b538d5da4 | 94 15.12.2 Positions, instants and areas are arguments, no | prose -->
+<!-- u 5d0b538d5da4 | 97 15.12.2 Positions, instants and areas are arguments, no | prose -->
 و NAC3 لا يضيف نظام عنونة متصل. وهذا قرار لا سهو. والمفردات هي ما ينشره
 15.11 أصلا:
 
-<!-- u 6728245d35db | 94 15.12.2 Positions, instants and areas are arguments, no | prose -->
+<!-- u 6728245d35db | 97 15.12.2 Positions, instants and areas are arguments, no | prose -->
 - العنصر هو ما يُسمّى: الخريطة، المشغّل، المشهد. مُعرّف واحد.
 - والموضع وسيط لفعل معلن -- له نوع، ووحدته ومجاله في `params` (15.11).
   `view.set` يأخذ درجات؛ و `media.seek` يأخذ ثوان؛ والنطاق يأخذ أمتارا.
 - ويُركّب الوكيل النداء من ذلك الإعلان ولا يحتاج قط إلى تخمين الوحدة، وهذا
   هو كل سبب وجود `unit`.
 
-<!-- u e5aba4edecf5 | 94 15.12.2 Positions, instants and areas are arguments, no | prose -->
+<!-- u e5aba4edecf5 | 97 15.12.2 Positions, instants and areas are arguments, no | prose -->
 **تأكيد أثر على قيمة متحركة.** يؤكد القسمان 6 و 18 الفعل بمراقبة تغير منفصل.
 والقيمة المتصلة تُبطل ذلك: فحين تعود القراءة تكون القيمة قد تحركت، فالمساواة
 على قيمة مُعيَّنة ليست تأكيدا -- بل سباق يخسره البروتوكول عند ستين إطارا في
 الثانية. والعقد:
 
-<!-- u 717a747f285a | 94 15.12.2 Positions, instants and areas are arguments, no | prose -->
+<!-- u 717a747f285a | 97 15.12.2 Positions, instants and areas are arguments, no | prose -->
 1. إن أصدر السطح حدث استقراره الخاص -- `moveend`، `seeked`، `ratechange` --
    وجب على الإضافة أن تعلنه (`emitter-listen`، 15.4) وذلك الحدث هو التأكيد.
    وهذا هو الشكل المفضل، لأن السطح نفسه يقول متى توقف عن الحركة.
@@ -2750,10 +2836,10 @@ backend جديد إلى المواصفة تقتضي رفع إصدار الموا
 3. ولا يجوز للوكيل أن يقرأ حالة متصلة مرتين ويستنتج الأثر من الفرق. فقد
    يكون شيء آخر هو الذي حركها: المستخدم، أو حركة رسومية، أو ساعة الوسائط.
 
-<!-- u 3317dea36491 | 95 15.12.3 Map canvases | heading -->
+<!-- u 3317dea36491 | 98 15.12.3 Map canvases | heading -->
 #### 15.12.3 لوحات الخرائط
 
-<!-- u f38573b32e79 | 95 15.12.3 Map canvases | prose -->
+<!-- u f38573b32e79 | 98 15.12.3 Map canvases | prose -->
 الخريطة الحقيقية مختلطة، وحد الكانفاس المنشور يُقرأ كأنها ليست كذلك. فعناصر
 التحكم -- أزرار التكبير، ومبدّل الطبقات، وصندوق البحث -- DOM عادي وتغطيها
 الأقسام 1-14. والبلاطات صور دائما. والعلامات DOM في Leaflet وبكسلات في
@@ -2761,7 +2847,7 @@ Mapbox GL أو deck.gl. فقول «الخريطة كانفاس، فهي مستث
 ومتبني Leaflet الذي قرأ الحد واستنتج أن خريطته مغطاة بالكامل كان جوابه خطأ
 أيضا.
 
-<!-- u 7aefc4f180fe | 95 15.12.3 Map canvases | prose -->
+<!-- u 7aefc4f180fe | 98 15.12.3 Map canvases | prose -->
 الباب: عناصر التحكم عبر DOM، وكل ما عداها عبر هذا العقد. تُضبط المشاهدة بفعل
 تعلن `params` الخاصة به درجات ومستوى تكبير (15.11)، وتُقرأ عبر مسار حالة،
 وتُؤكَّد بحدث `moveend` الخاص بالمكتبة (15.12.2 القاعدة 1). ولا تُقرأ
@@ -2769,20 +2855,20 @@ Mapbox GL أو deck.gl. فقول «الخريطة كانفاس، فهي مستث
 المكتبة قادرة على تسميتها في واجهتها -- وذلك إعلان يعود إلى الإضافة، لا وعدا
 يقدمه هذا البروتوكول بدلا منها.
 
-<!-- u 251be4a9c6e3 | 95 15.12.3 Map canvases | prose -->
+<!-- u 251be4a9c6e3 | 98 15.12.3 Map canvases | prose -->
 الإضافة المرجعية والإيصال: `demos/v26-leaflet-plugin/` أمام Leaflet 1.9.4،
 يقودها `scripts/run-demo-v26-leaflet-plugin.mjs` -- وهي مكتبة لا يسيطر عليها
 هذا المشروع ولا يستطيع تعديلها إن لم يلائمها العقد.
 
-<!-- u 40540a64315a | 96 15.12.4 Media players | heading -->
+<!-- u 40540a64315a | 99 15.12.4 Media players | heading -->
 #### 15.12.4 مشغّلات الوسائط
 
-<!-- u f717ea5d46ff | 96 15.12.4 Media players | prose -->
+<!-- u f717ea5d46ff | 99 15.12.4 Media players | prose -->
 ما يمكن التعامل معه في المشغّل نصفه أزرار ونصفه لحظة. فالأزرار DOM حين يرسم
 المشغّل أزراره الخاصة؛ أما اللحظة فهي 15.12.2. حالتان، والخط بينهما ليس حيث
 يتوقعه المتبني:
 
-<!-- u 170d72d15e50 | 96 15.12.4 Media players | prose -->
+<!-- u 170d72d15e50 | 99 15.12.4 Media players | prose -->
 - **المشغّل الذي يُوصَل إليه بالبرمجة** -- Video.js، أو Plyr، أو واجهة
   iframe في YouTube، أو عنصر `<video>` / `<audio>` مجرد -- يدخل من هذا
   العقد. فعنصر الوسائط نفسه واجهة برمجية: `currentTime` و `playbackRate` و
@@ -2794,24 +2880,24 @@ Mapbox GL أو deck.gl. فقول «الخريطة كانفاس، فهي مستث
   البكسلات. والوكيل الذي يطلب زر الإيقاف في الشريط الأصلي لا يحصل عليه. بل
   يحصل على `media.pause` على العنصر، وهو الأثر نفسه من باب موجود.
 
-<!-- u 7116480ea294 | 96 15.12.4 Media players | prose -->
+<!-- u 7116480ea294 | 99 15.12.4 Media players | prose -->
 تعلن الأفعال وحداتها: فالانتقال يأخذ ثوان، والسرعة تأخذ مضاعفا، ومسار
 الترجمة يأخذ وسم لغة بصيغة BCP 47. ويستخدم التأكيد أحداث العنصر نفسه --
 `seeked` و `ratechange` و `cuechange` -- وفق 15.12.2 القاعدة 1؛ والمشغّل الذي
 لا يصدر أيا منها يسقط على القاعدة 2.
 
-<!-- u 2965b9078c8a | 96 15.12.4 Media players | prose -->
+<!-- u 2965b9078c8a | 99 15.12.4 Media players | prose -->
 الإضافة المرجعية والإيصال: `demos/v27-media-player/`، يقودها
 `scripts/run-demo-v27-media-player.mjs`.
 
-<!-- u 34d6c2201305 | 97 15.12.5 Embedded PDF | heading -->
+<!-- u 34d6c2201305 | 100 15.12.5 Embedded PDF | heading -->
 #### 15.12.5 ملف PDF مضمَّن
 
-<!-- u e5a271c2c169 | 97 15.12.5 Embedded PDF | prose -->
+<!-- u e5a271c2c169 | 100 15.12.5 Embedded PDF | prose -->
 السطح الوحيد في الجدول الذي يعتمد جوابه الصادق على العارض لا على البروتوكول،
 ولذلك ينال نصفي الجواب لا حكما واحدا.
 
-<!-- u 245dd2830a58 | 97 15.12.5 Embedded PDF | prose -->
+<!-- u 245dd2830a58 | 100 15.12.5 Embedded PDF | prose -->
 - **العارض المدمج في المتصفح** -- ما تحصل عليه بعنصر `<embed>` مجرد، أو
   بعنصر `<iframe>` موجّه إلى ملف `.pdf` -- خارج النطاق. فهو سطح داخلي لوكيل
   المستخدم: لا عقد، ولا سمات، ولا شيء يستطيع المستند أن يعلّمه، وقراءته
@@ -2822,20 +2908,20 @@ Mapbox GL أو deck.gl. فقول «الخريطة كانفاس، فهي مستث
   AcroForm تسكن المستند لا الصفحة، فلا يُوصَل إليها إلا عبر واجهة العارض،
   وتعلنها الإضافة واحدا واحدا أو لا تعلنها.
 
-<!-- u 442b8bbef951 | 97 15.12.5 Embedded PDF | prose -->
+<!-- u 442b8bbef951 | 100 15.12.5 Embedded PDF | prose -->
 ولا نصف من النصفين يَعِد بالتعرّف الضوئي على الحروف، ولا باستنتاج التنسيق،
 ولا بقراءة البكسلات. فملف PDF الذي هو مسح لورقة لا يحمل نصا يمكن الوصول
 إليه، ولا باب في هذا البروتوكول يغيّر ذلك.
 
-<!-- u c74611798cf7 | 98 15.12.6 XR and 3D scenes | heading -->
+<!-- u c74611798cf7 | 101 15.12.6 XR and 3D scenes | heading -->
 #### 15.12.6 مشاهد XR والثلاثية الأبعاد
 
-<!-- u f088bbd44442 | 98 15.12.6 XR and 3D scenes | prose -->
+<!-- u f088bbd44442 | 101 15.12.6 XR and 3D scenes | prose -->
 خارج النطاق، باسمها هي، وليس كحالة خاصة من الكانفاس -- فالسبب مختلف والمتبني
 يستحق السبب الحقيقي. فمشهد WebXR يُرسم عبر WebGL، فيصادف أن حد الكانفاس
 يشمله، لكن ما يجعله بعيد المنال ليس البكسلات:
 
-<!-- u c83f58d03992 | 98 15.12.6 XR and 3D scenes | prose -->
+<!-- u c83f58d03992 | 101 15.12.6 XR and 3D scenes | prose -->
 1. الوحدة القابلة للعنونة كائن له وضعية واتجاه في ثلاثة أبعاد، تحجبه كائنات
    أخرى. ولا يحدد الاسم موضعه، و 15.12.2 يعلن أن هذا البروتوكول لا يعنون
    فضاء متصلا.
@@ -2843,71 +2929,71 @@ Mapbox GL أو deck.gl. فقول «الخريطة كانفاس، فهي مستث
 3. ويُرسم المشهد بـ 72 إلى 90 إطارا في الثانية دون حدث منفصل يقول إن فعلا قد
    وقع، فلا يجد كشف الأثر في القسم 18 ما يرسو عليه.
 
-<!-- u 85ed56cedc5a | 98 15.12.6 XR and 3D scenes | prose -->
+<!-- u 85ed56cedc5a | 101 15.12.6 XR and 3D scenes | prose -->
 ولا يوجد كذلك معيار على شكل DOM يمكن التوجيه إليه: فـ Three.js و Babylon و
 A-Frame و Unity WebGL يكشف كل منها شجرة مشهد مختلفة، وليست أي منها المستند.
 
-<!-- u e908f4c118df | 98 15.12.6 XR and 3D scenes | prose -->
+<!-- u e908f4c118df | 101 15.12.6 XR and 3D scenes | prose -->
 وإن جاء متبنٍّ بحالة حقيقية، فسيكون الباب هذا العقد أمام شجرة مشهد محرك واحد
 -- و A-Frame، الذي كائناته عناصر، هو الهدف الواقعي -- وذلك قرار مستقبلي لا
 وعد يُقطع هنا. وإنفاق ميزانية البروتوكول على أندر الأسطح قبل أكثرها شيوعا
 (15.12.1) سيكون ترتيبا خاطئا.
 
-<!-- u 7e4772ec0fe0 | 99 15.12.7 Voice-only interfaces, with no document at all | heading -->
+<!-- u 7e4772ec0fe0 | 102 15.12.7 Voice-only interfaces, with no document at all | heading -->
 #### 15.12.7 الواجهات الصوتية فقط، بلا أي مستند
 
-<!-- u 046b8111eb32 | 99 15.12.7 Voice-only interfaces, with no document at all | prose -->
+<!-- u 046b8111eb32 | 102 15.12.7 Voice-only interfaces, with no document at all | prose -->
 الواجهة الصوتية فقط لا تحتوي شيئا يرمز: نظام رد صوتي على الوب، مساعد
 مدمج في جهاز، مشغل صوتي لا صفحة مفتوحة لديه. وحتى 2.7 كان هذا
 البروتوكول يتكلم بالصوت فوق مستند -- فالصوت كان قناة الدخل والصفحة كانت
 لا تزال السطح.
 
-<!-- u eac9131cfcfc | 99 15.12.7 Voice-only interfaces, with no document at all | prose -->
+<!-- u eac9131cfcfc | 102 15.12.7 Voice-only interfaces, with no document at all | prose -->
 كان هذا هو السطر الوحيد الذي لم يستطع جدول 15.12 أن يملأه عند صدوره،
 ولا لأن التوجيه كان صعبا. إنه يسأل هل يكفي البيان وحده لتشغيل تطبيق،
 والجوابان الممكنان تعريفان لـ NAC3 لا يمكن أن يصدقا معا: طبقة ترميز
 للمستندات، أو عقد عن القدرات أشيع تجلياته مستند. وقد اختار قرار المالك
 D-26 (2026-11-25) الثاني وطلب أن يبنى البابان كلاهما.
 
-<!-- u 73024f87fc27 | 99 15.12.7 Voice-only interfaces, with no document at all | prose -->
+<!-- u 73024f87fc27 | 102 15.12.7 Voice-only interfaces, with no document at all | prose -->
 فهذا السطح يدخل من بابين في الوقت نفسه، وهو ما لا يفعله أي سطر آخر في
 الجدول:
 
-<!-- u 20bb2b419dae | 99 15.12.7 Voice-only interfaces, with no document at all | prose -->
+<!-- u 20bb2b419dae | 102 15.12.7 Voice-only interfaces, with no document at all | prose -->
 - **جانب التطبيق** يدخل من عقد التوسعة هذا، في **الملف التعريفي بلا
   شاشة** في القسم 19. فالبيان هو السطح؛ وكل ارتباط يصل إليه بلا مستند؛
   والمنشأ الذي كان يتبدد حيث لا مستند يسير الآن على قناة ليست DOM.
 - **جانب الوكيل** يدخل من **الوسيط** في القسم 11.1. فلقطة القدرات هي
   البيان لا صفحة، والموزع ينادي `call` حيث كانت صفحة ستنادي `click`.
 
-<!-- u 342643dd45a4 | 99 15.12.7 Voice-only interfaces, with no document at all | prose -->
+<!-- u 342643dd45a4 | 102 15.12.7 Voice-only interfaces, with no document at all | prose -->
 وما لا يدخله هذا هو الكلام نفسه. فالمميز والمركب الصوتي خارج هذه
 المواصفة (القسم 11) ويبقيان هناك: بروتوكول يعد بالنسخ الصوتي يكون واعدا
 بما لا ينفذه، و15.12 موجود ليمنع هذا بالضبط.
 
-<!-- u 30aae91278ec | 99 15.12.7 Voice-only interfaces, with no document at all | prose -->
+<!-- u 30aae91278ec | 102 15.12.7 Voice-only interfaces, with no document at all | prose -->
 الإضافة المرجعية والإيصال: `demos/v27-headless-voice/`، يقودها
 `scripts/run-demo-v27-headless-voice.mjs` -- بلا متصفح وبلا شبكة وبلا
 ميكروفون، لأن غياب الشاشة هو السطح الذي يجري اختباره.
 
-<!-- u f92a4c02f492 | 100 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5  | heading -->
+<!-- u f92a4c02f492 | 103 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5  | heading -->
 ## 16. التنقل في الشجرة (v2.5 -- صدر في 2.5.0-alpha.5 / RFC V25-02)
 
-<!-- u 7a50acadcc20 | 100 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
+<!-- u 7a50acadcc20 | 103 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
 بدائيات للتنقل الهرمي في الأوامر، لأجل مسارات المساعدة ومنفذي الصوت
 الذين يحتاجون أن يصفوا ما يمكنهم فعله من موضع التركيز الحالي.
 
-<!-- u 726350183f41 | 100 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
+<!-- u 726350183f41 | 103 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
 **سطح الواجهة البرمجية:**
 
-<!-- u c57b2345c081 | 100 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
+<!-- u c57b2345c081 | 103 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
 - `NAC.context(plugin) -> { breadcrumb: [{nac_id, label}, ...] }`
   يصعد من `document.activeElement` عبر العناصر الأسلاف التي تحمل
   `data-nac-id`، ويتوقف عند جذر الملحق. ويرجع مسارا فارغا إن لم يكن
   شيء في الملحق يحمل التركيز. وتسمية `label` لكل درجة تأتي من
   `narrate` (القسم 17).
 
-<!-- u 9345bb2ecfe1 | 100 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
+<!-- u 9345bb2ecfe1 | 103 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
 - `NAC.tree(plugin, rootId?) -> [{nac_id, label, opens?, leaf?}, ...]`
   يعد الأبناء ذوي العناوين **المباشرين** لـ `rootId` (أو لجذر الملحق
   إن أُهمل). و"المباشر" يعني أنه لا يوجد عنصر آخر يحمل `data-nac-id`
@@ -2916,34 +3002,34 @@ D-26 (2026-11-25) الثاني وطلب أن يبنى البابان كلاهم�
   - `opens` تعكس السمة `data-nac-opens` حين تكون موجودة
   - `leaf` تكون `true` حين تكون `data-nac-leaf` موجودة
 
-<!-- u b19ace6221f6 | 100 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
+<!-- u b19ace6221f6 | 103 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
 **سمات للكاتب:**
 
-<!-- u 8c4475faabe9 | 100 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
+<!-- u 8c4475faabe9 | 103 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
 - `data-nac-opens="<target-nac-id>"`: تعلن أن هذه العقدة تفتح / تهبط
   إلى العنصر الذي يحدده المعرف الهدف. وبذلك يتابع الوكلاء سلسلة التنقل
   دون تخمين الأسماء.
 - `data-nac-leaf`: علامة نهاية صريحة؛ فتعرف الوكلاء اللاحقة أن لا هبوط
   أعمق ممكن.
 
-<!-- u 6a2e330ae9a8 | 100 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
+<!-- u 6a2e330ae9a8 | 103 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
 **الأخطاء:** ترجع `tree` القيمة `[]` لـ rootId مجهول (فراغ صامت، لا
 خطأ). وترجع `context` دائما `{ breadcrumb: [] }` للملحقات المجهولة.
 
-<!-- u 7a9670811789 | 101 17. Assistive labels (v2.5 -- SHIPPED in 2.5.0-alpha.5 | heading -->
+<!-- u 7a9670811789 | 104 17. Assistive labels (v2.5 -- SHIPPED in 2.5.0-alpha.5 | heading -->
 ## 17. التسميات المساعدة (v2.5 -- صدر في 2.5.0-alpha.5 / RFC V25-03)
 
-<!-- u e6e2f1eecf4e | 101 17. Assistive labels (v2.5 -- SHIPPED in 2.5.0-alpha.5 | prose -->
+<!-- u e6e2f1eecf4e | 104 17. Assistive labels (v2.5 -- SHIPPED in 2.5.0-alpha.5 | prose -->
 حل معياري للتسميات التي يقرؤها البشر. دالة واحدة لقارئات الشاشة،
 وتوليد الكلام، ومسارات الصوت، وسجلات التدقيق، وأسطح المساعدة على
 الهاتف.
 
-<!-- u 2ee6d3c1ba46 | 101 17. Assistive labels (v2.5 -- SHIPPED in 2.5.0-alpha.5 | prose -->
+<!-- u 2ee6d3c1ba46 | 104 17. Assistive labels (v2.5 -- SHIPPED in 2.5.0-alpha.5 | prose -->
 - `NAC.narrate(plugin, nac_id) -> string | null`
   ترجع `null` إن لم يُوجد الملحق أو لم يُوجد nac_id. وإلا فالتسمية
   وفق ترتيب الأولوية الصارم هذا:
 
-<!-- u d1332c239eaf | 101 17. Assistive labels (v2.5 -- SHIPPED in 2.5.0-alpha.5 | prose -->
+<!-- u d1332c239eaf | 104 17. Assistive labels (v2.5 -- SHIPPED in 2.5.0-alpha.5 | prose -->
   1. **`aria-label`** -- الوصول أولا؛ ويُحترم إلا إذا كان فراغا فقط.
   2. **النص المرئي** -- أي `textContent` للعنصر، مستثنى منه أي شجرة
      فرعية معششة تحمل `data-nac-id` (فلتلك حل narrate خاص بها؛
@@ -2953,84 +3039,84 @@ D-26 (2026-11-25) الثاني وطلب أن يبنى البابان كلاهم�
   4. **`nac_id` كآخر ملجأ** -- وهي أسوأ حالة؛ وتشير إلى أن "لا تسمية
      كُتبت".
 
-<!-- u ca12e3704975 | 101 17. Assistive labels (v2.5 -- SHIPPED in 2.5.0-alpha.5 | prose -->
+<!-- u ca12e3704975 | 104 17. Assistive labels (v2.5 -- SHIPPED in 2.5.0-alpha.5 | prose -->
   والقيم التي هي فراغ فقط، في أي طبقة، تنزل إلى الطبقة التالية.
 
-<!-- u 05527df57e48 | 101 17. Assistive labels (v2.5 -- SHIPPED in 2.5.0-alpha.5 | prose -->
+<!-- u 05527df57e48 | 104 17. Assistive labels (v2.5 -- SHIPPED in 2.5.0-alpha.5 | prose -->
 **التحقق:** يمكن لـ `validate_global()` أن تصدر تحذيرات في مجموعة
 `plugin_instance_violations` للمعرفات ذات الشكل الترتيبي (`btn-1`
 و `btn-2` و ...) التي تنقصها أي من تسميات الطبقات الأعلى.
 
-<!-- u 8352032c85cd | 102 18. Effect detection (v2.5 -- SHIPPED in 2.5.0-alpha.5 | heading -->
+<!-- u 8352032c85cd | 105 18. Effect detection (v2.5 -- SHIPPED in 2.5.0-alpha.5 | heading -->
 ## 18. اكتشاف الأثر (v2.5 -- صدر في 2.5.0-alpha.5 / RFC V25-04)
 
-<!-- u 229a636ff25c | 102 18. Effect detection (v2.5 -- SHIPPED in 2.5.0-alpha.5 | prose -->
+<!-- u 229a636ff25c | 105 18. Effect detection (v2.5 -- SHIPPED in 2.5.0-alpha.5 | prose -->
 يسد ثغرة "الضرر الصامت": فالوكيل يتأكد من أثر الفعل، لا من مجرد أن
 الأمر قد أُصدر. والبدائيتان تتركبان مع `NAC.read()`، فيعمل أي backend
 من V25-01 (postmessage، و sdk-call، و dom-mirror، ...).
 
-<!-- u fbede61e05ec | 102 18. Effect detection (v2.5 -- SHIPPED in 2.5.0-alpha.5 | prose -->
+<!-- u fbede61e05ec | 105 18. Effect detection (v2.5 -- SHIPPED in 2.5.0-alpha.5 | prose -->
 - `NAC.expect(plugin, statePath, value, opts?) -> Promise<value>`
   تستفتي `NAC.read(plugin, statePath)` مرة بعد مرة حتى يرجع المقارن
   قيمة صادقة أو حتى يحل الأجل. وتُحل بالقيمة المحلولة؛ وترفض بـ
   `NacError('timeout', ...)` عند الأجل.
 
-<!-- u 2f8b051e6a19 | 102 18. Effect detection (v2.5 -- SHIPPED in 2.5.0-alpha.5 | prose -->
+<!-- u 2f8b051e6a19 | 105 18. Effect detection (v2.5 -- SHIPPED in 2.5.0-alpha.5 | prose -->
   وإخفاقات القراءة خلال الاستفتاء تُعاد المحاولة فيها حتى الأجل
   (وتُعامل كأنها "غير مرئي بعد"، لا كخطأ قاس).
 
-<!-- u 31222acebd2a | 102 18. Effect detection (v2.5 -- SHIPPED in 2.5.0-alpha.5 | prose -->
+<!-- u 31222acebd2a | 105 18. Effect detection (v2.5 -- SHIPPED in 2.5.0-alpha.5 | prose -->
   الخيارات:
   - `timeout_ms` (افتراضيا `5000`)
   - `poll_ms` (افتراضيا `100`)
   - `comparator` (افتراضيا `(cur, want) => cur === want`)
     ويستلم `(current, expected)` ويرجع قيمة منطقية.
 
-<!-- u bfe42d1abbb0 | 102 18. Effect detection (v2.5 -- SHIPPED in 2.5.0-alpha.5 | prose -->
+<!-- u bfe42d1abbb0 | 105 18. Effect detection (v2.5 -- SHIPPED in 2.5.0-alpha.5 | prose -->
 - `NAC.diff(plugin, statePath, actionFn) -> Promise<{before, after, changed}>`
   تقرأ الحالة، وتنتظر `actionFn()`، ثم تقرأ الحالة مرة أخرى. وترجع
   اللقطتين وقيمة منطقية `changed` محسوبة بمقارنة JSON-stringify (فحتى
   `undefined` في مقابل قيمة يُعد تغيرا). وإخفاقات القراءة تنطوي إلى
   `undefined`.
 
-<!-- u 261f5079717f | 102 18. Effect detection (v2.5 -- SHIPPED in 2.5.0-alpha.5 | prose -->
+<!-- u 261f5079717f | 105 18. Effect detection (v2.5 -- SHIPPED in 2.5.0-alpha.5 | prose -->
 **ملاحظات على التركيب:** تلتقط `diff` لقطة البداية ولقطة النهاية فقط؛
 وهي **لا** تراقب الحالات الوسيطة داخل الفعل. فإن كان همك أن "الحالة تمر
 بقيمة بعينها في لحظة ما" فاستخدم `expect`.
 
-<!-- u 88a0b938d8fe | 103 19. Headless profile -- the manifest as the surface (v | heading -->
+<!-- u 88a0b938d8fe | 106 19. Headless profile -- the manifest as the surface (v | heading -->
 ## 19. الملف التعريفي بلا شاشة -- البيان بوصفه السطح (v2.7)
 
-<!-- u 928d9c18c8e6 | 103 19. Headless profile -- the manifest as the surface (v | prose -->
+<!-- u 928d9c18c8e6 | 106 19. Headless profile -- the manifest as the surface (v | prose -->
 الأقسام 1 إلى 14 تعنون العقد. والقسم 15 يعنون سطحا لا تستطيع عقدة أن
 تصل إليه. وليس في أي منهما ما يقول ماذا يحدث حين لا يوجد مستند على
 الإطلاق، و15.12.7 يرسل تلك الحالة إلى هنا.
 
-<!-- u b153ee5f21b3 | 103 19. Headless profile -- the manifest as the surface (v | prose -->
+<!-- u b153ee5f21b3 | 106 19. Headless profile -- the manifest as the surface (v | prose -->
 هذا القسم لا يضيف بنية ولا خلفية. ما يقوله هو أن عقد التوسعة هو أصلا
 واجهة قدرات: فالإضافة التي تصل كل ارتباطاتها إلى سطحها بلا مستند قابلة
 للتشغيل بلا مستند، و`plugins()` مع `describePlugin()` هما سطح الحل،
 لأنهما يقرآن البيان ولا يقرآن الصفحة أبدا. ما كان ناقصا ليس التوجيه. بل
 الإعلان، والرفض، وشيء واحد كان غائبا فعلا: قناة منشأ ليست DOM.
 
-<!-- u fbfc9a592553 | 103 19. Headless profile -- the manifest as the surface (v | prose -->
+<!-- u fbfc9a592553 | 106 19. Headless profile -- the manifest as the surface (v | prose -->
 **ما يقرره هذا عن البروتوكول**، لأن القولين لا يمكن أن يصدقا معا: NAC3
 عقد عن القدرات. والمستند أشيع تجلياته، وهو الذي تكتب له كل الأقسام
 السابقة للقسم 15، وهو الذي ينبغي للمتبني أن يلجأ إليه ما دامت هناك
 صفحة -- لكنه ليس التعريف. والاسم يحل في مقابل ما يقوله العقد: عقدة حيث
 يوجد مستند؛ ومسار معلن لفعل أو حالة أو حدث حيث لا يوجد.
 
-<!-- u a674c817692d | 104 19.1 The profile is declared, and the predicate is mec | heading -->
+<!-- u a674c817692d | 107 19.1 The profile is declared, and the predicate is mec | heading -->
 ### 19.1 الملف التعريفي يعلن، والمحمول آلي
 
-<!-- u 469670229052 | 104 19.1 The profile is declared, and the predicate is mec | prose -->
+<!-- u 469670229052 | 107 19.1 The profile is declared, and the predicate is mec | prose -->
 يدخل البيان إلى الملف التعريفي بإعلانه:
 
-<!-- u b882bf1557cc | 104 19.1 The profile is declared, and the predicate is mec | prose -->
+<!-- u b882bf1557cc | 107 19.1 The profile is declared, and the predicate is mec | prose -->
 من الخلفيات التسع في 15.4، ثلاث تصل إلى سطحها بلا مستند وست لا تصل.
 وهذه خاصية لما تفعله كل واحدة، لا سياسة:
 
-<!-- u ec9fd021b8d2 | 104 19.1 The profile is declared, and the predicate is mec | prose -->
+<!-- u ec9fd021b8d2 | 107 19.1 The profile is declared, and the predicate is mec | prose -->
 | الخلفية | في الملف التعريفي؟ | لماذا |
 |---|---|---|
 | `sdk-call` | نعم | تمشي مسارا منقوطا على مقبض API مسجل، أو على الكائن العام |
@@ -3043,10 +3129,10 @@ D-26 (2026-11-25) الثاني وطلب أن يبنى البابان كلاهم�
 | `same-origin-window` | لا | تقرأ داخل `contentWindow` لإطار |
 | `synthetic-mutation` | لا | ترقب تغيرات DOM بـ `MutationObserver` |
 
-<!-- u 5b35c540a85e | 104 19.1 The profile is declared, and the predicate is mec | prose -->
+<!-- u 5b35c540a85e | 107 19.1 The profile is declared, and the predicate is mec | prose -->
 القواعد:
 
-<!-- u 8a1e772fc399 | 104 19.1 The profile is declared, and the predicate is mec | prose -->
+<!-- u 8a1e772fc399 | 107 19.1 The profile is declared, and the predicate is mec | prose -->
 1. **الملف التعريفي لا يستنتج أبدا.** غياب `headless` يعني الخارج، وهو
    حال كل بيان كتب قبل 2.7. وإذا أعلن فيجب أن يكون قيمة منطقية: فالسلسلة
    `"true"` خطأ طباعة يترك الإضافة صامتة خارج الملف التعريفي الذي أرادت
@@ -3070,15 +3156,15 @@ D-26 (2026-11-25) الثاني وطلب أن يبنى البابان كلاهم�
    `headless`، فلا يحتاج وكيل اكتشف إضافة إلى نداء ثان ليعرف إن كانت
    تحتاج صفحة.
 
-<!-- u ec19aff6b030 | 105 19.2 Resolution without a document | heading -->
+<!-- u ec19aff6b030 | 108 19.2 Resolution without a document | heading -->
 ### 19.2 الحل بلا مستند
 
-<!-- u daaf45759601 | 105 19.2 Resolution without a document | prose -->
+<!-- u daaf45759601 | 108 19.2 Resolution without a document | prose -->
 فضاء المعرفات في هذا الملف التعريفي هو مسارات البيان نفسه -- الأفعال
 والحالة والأحداث. ولا توجد سمات `data-nac-*`، لأنه لا يوجد ما توضع
 عليه.
 
-<!-- u e6e17a367429 | 105 19.2 Resolution without a document | prose -->
+<!-- u e6e17a367429 | 108 19.2 Resolution without a document | prose -->
 فالوكيل إذن يحل في ثلاث خطوات، وثلاثتها كانت موجودة: `plugins()`
 للاكتشاف، و`describePlugin(slug)` لقراءة الشكل (والعناوين والتلميحات
 والمعاملات والوحدات في 15.11 هي ما يجعله قابلا للنطق)، و`call` /
@@ -3086,19 +3172,19 @@ D-26 (2026-11-25) الثاني وطلب أن يبنى البابان كلاهم�
 ما يصور: فالبيان هو اللقطة، وهو -- بخلاف الصفحة -- لا يتغير بينما
 الوكيل يقرأه.
 
-<!-- u 9933f1bcf7dd | 106 19.3 The DOM primitives fail closed | heading -->
+<!-- u 9933f1bcf7dd | 109 19.3 The DOM primitives fail closed | heading -->
 ### 19.3 بنيات DOM ترفض إلى الجهة المغلقة
 
-<!-- u 825fa3a1083b | 106 19.3 The DOM primitives fail closed | prose -->
+<!-- u 825fa3a1083b | 109 19.3 The DOM primitives fail closed | prose -->
 بلا مستند، يجب على بنيات الأقسام 1 إلى 14 أن ترفض بـ `no_document` --
 `find` و`click` و`fill` و`describe` و`narrate` و`tree` و`context`
 و`validate_global` وكل ما يحل اسما بسؤال المستند. والرفض يسمي الباب
 الموجود فعلا (`call` / `read` / `subscribe`).
 
-<!-- u 2634f287a6b2 | 106 19.3 The DOM primitives fail closed | prose -->
+<!-- u 2634f287a6b2 | 109 19.3 The DOM primitives fail closed | prose -->
 ملاحظتان، لأن السلوك السابق كان أسوأ من عدم الجدوى:
 
-<!-- u e3670f12b4f6 | 106 19.3 The DOM primitives fail closed | prose -->
+<!-- u e3670f12b4f6 | 109 19.3 The DOM primitives fail closed | prose -->
 - حتى 2.6 كانت تلك البنيات ترمي `ReferenceError: document is not defined`
   خاما، من السطر الذي لمس المستند أولا بالمصادفة. وذلك ليس رمزا يستطيع
   المنادي أن يتفرع عليه، ويقرأ كعيب في بيئة التشغيل لا كرفض.
@@ -3106,22 +3192,22 @@ D-26 (2026-11-25) الثاني وطلب أن يبنى البابان كلاهم�
   الكاذب أسوأ من الانهيار: فقد كان بوسع خطوة بناء أن تبلغ عن صفحة مطابقة
   حيث لا صفحة.
 
-<!-- u 76d8e7cf4ac9 | 106 19.3 The DOM primitives fail closed | prose -->
+<!-- u 76d8e7cf4ac9 | 109 19.3 The DOM primitives fail closed | prose -->
 وما لا يغيره هذا: استيراد بيئة التشغيل حيث لا مستند -- Node، أو عامل،
 أو بناء SSR -- لا يزال مدعوما ولا يزال صامتا، كما هو منذ 2.2.1. وحدها
 مناداة بنية من بنيات DOM ترفض، وترفض بالاسم.
 
-<!-- u 5b328b845ae6 | 107 19.4 Confirmation and provenance without DOM events | heading -->
+<!-- u 5b328b845ae6 | 110 19.4 Confirmation and provenance without DOM events | heading -->
 ### 19.4 التأكيد والمنشأ بلا أحداث DOM
 
-<!-- u 0d0942ab779e | 107 19.4 Confirmation and provenance without DOM events | prose -->
+<!-- u 0d0942ab779e | 110 19.4 Confirmation and provenance without DOM events | prose -->
 عائلة `nac:plugin:*` في 15.7 توزع على `document`. وبلا مستند كانت كل
 الإصدارات حتى 2.6 تفقدها: فالتوزيع كان داخل `try/catch`، والنداء يبلغ
 بالنجاح، ولم يكن في أي مكان ما يقول إن سطرا قد أسقط. والعمل غير القابل
 للتدقيق هو الضرر الصامت الذي يوجد القسم 7 لإزالته، وكانت بيئة التشغيل
 ترتكبه.
 
-<!-- u 236c2060ddfe | 107 19.4 Confirmation and provenance without DOM events | prose -->
+<!-- u 236c2060ddfe | 110 19.4 Confirmation and provenance without DOM events | prose -->
 - **`setEventSink(fn)` ينصب قناة ليست DOM.** فالمصرف يستقبل
   `{type, detail}` بأسماء الأنواع نفسها وأشكال التفصيل نفسها التي
   لعائلة DOM: تتغير القناة ولا يتغير العقد. وهو إضافي -- فحيث يوجد
@@ -3144,10 +3230,10 @@ D-26 (2026-11-25) الثاني وطلب أن يبنى البابان كلاهم�
   نفسه، عبر `emitter-listen`، أو بقراءة حالة معلنة بـ `expect` /
   `diff` (القسم 18). ولا يؤكد بحدث DOM أبدا: فلا وجود له.
 
-<!-- u 8183dcfa95b6 | 108 19.5 What the profile does not promise | heading -->
+<!-- u 8183dcfa95b6 | 111 19.5 What the profile does not promise | heading -->
 ### 19.5 ما لا يعد به الملف التعريفي
 
-<!-- u f07821c994ac | 108 19.5 What the profile does not promise | prose -->
+<!-- u f07821c994ac | 111 19.5 What the profile does not promise | prose -->
 - **لا كلام.** التمييز والتركيب الصوتي خارج هذه المواصفة (القسم 11)،
   وهذا الملف التعريفي لا يدخلهما.
 - **لا نقل.** الإضافة بلا شاشة ليست بعيدة تلقائيا. وكيف يصل الوكيل
@@ -3160,13 +3246,13 @@ D-26 (2026-11-25) الثاني وطلب أن يبنى البابان كلاهم�
   والمرمزة هي الحالة الشائعة والأرخص. وهذا الملف التعريفي للحالة التي لا
   توجد فيها صفحة على الإطلاق.
 
-<!-- u 270cdfa98570 | 108 19.5 What the profile does not promise | prose -->
+<!-- u 270cdfa98570 | 111 19.5 What the profile does not promise | prose -->
 الإضافة المرجعية والإيصال: `demos/v27-headless-voice/`، يقودها
 `scripts/run-demo-v27-headless-voice.mjs`. تحجز موعدا من طرف إلى طرف في
 عملية بلا `document` وبلا `window`، محملة بيئة التشغيل من مدخل الحزمة
 المنشور؛ وإيصال تشغيلة بلا شاشة هو نسخ نصي وأثر تدقيق، لا لقطة شاشة.
 
-<!-- u c48006682db5 | 108 19.5 What the profile does not promise | prose -->
+<!-- u c48006682db5 | 111 19.5 What the profile does not promise | prose -->
 *هذا المستند هو المواصفة المعيارية لـ NAC3 v2.5. والأقسام 0-14 لم
 تتغير عن v2.4 المستقر. والأقسام 15-18 تصدر في v2.5، والقسم 19 يصدر في v2.7. وتعديلات هذا
 الملف تعد تغييرات في المواصفة وتقتضي RFC؛ انظر `CONTRIBUTING.md`.*

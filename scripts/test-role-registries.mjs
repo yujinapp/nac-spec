@@ -46,6 +46,10 @@ if (!existsSync(join(ROOT, GATE))) {
 const FILES = [
   GATE,
   'scripts/spec-levels.mjs',
+  /* The ONE producer of the runtime literals (2026-11-28, PND-174).
+     The gate imports it; without it in the sandbox the gate throws
+     on load and every case below is red for the wrong reason. */
+  'scripts/runtime-literals.mjs',
   'SPEC.md',
   'js/nac.js',
   'runtime/dist/cli-lint.mjs',

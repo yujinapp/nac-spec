@@ -834,8 +834,35 @@ jobs:
         # and with an underscore the grammar forbids, into the one
         # example an adopter copies.
         run: |
+          node scripts/test-runtime-literals.mjs
           node scripts/check-role-registries.mjs
           node scripts/test-role-registries.mjs
+
+      - name: The attribute vocabulary agrees in its three registries
+        # v2.10.0 (PND-175). The role vocabulary has had a gate since
+        # 2.8.0 and nine registries agree. The ATTRIBUTE vocabulary had
+        # none, and when its three places were confronted on 2026-11-28
+        # no two of them agreed: the runtime read 44 data-nac-*
+        # attributes, api/latest/contract.json published 49 from a
+        # whole-file regex blind to comments, and the normative text
+        # named ELEVEN -- one of which, data-nac-hint, has never existed
+        # in the runtime in any version. The attribute that does exist is
+        # data-nac-a11y-hint, which the text never named, so an adopter
+        # following the document got nothing.
+        #
+        # The gate refuses BOTH directions on each registry. The second
+        # one is the one that cost a published promise: an attribute
+        # declared and read by nothing lets an author follow the
+        # specification exactly and get silence.
+        #
+        # Its red is scripts/test-attribute-registries.mjs, 17 cases, 14
+        # of them planted divergences -- and two of those assert the
+        # opposite: that an attribute named in a COMMENT does not enter
+        # the vocabulary, which is the blindness that put
+        # data-nac-confirmation-message into the signed contract.
+        run: |
+          node scripts/check-attribute-registries.mjs
+          node scripts/test-attribute-registries.mjs
 
       - name: Every event the runtime emits is named in the specification
         # v2.8.0 (C19). Measured on 2026-11-25: the runtime emitted 121

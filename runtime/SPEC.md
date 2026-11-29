@@ -537,6 +537,99 @@ Reserved id prefixes (since 2.1):
 
 ---
 
+## 2.5 The attribute vocabulary (v2.10)
+
+`data-nac-*` is reserved for this protocol. The two tables below
+declare every attribute the reference runtime reads from a document
+or writes onto one, and together they are the complete attribute
+vocabulary of this version -- in the same sense that section 1 is the
+complete role vocabulary.
+
+An attribute outside these tables is not part of the contract: the
+runtime does not read it, and a later version MAY take the name.
+
+Only `data-nac-id` (section 2) and `data-nac-role` (section 1) are
+required on an agent-resolvable element. Every other attribute is
+optional and read by the one primitive that needs it, named in its
+row.
+
+**Why this section exists, and what it does not change.** Until 2.10
+this document named eleven `data-nac-*` attributes in passing prose
+while the runtime read forty-four, so an adopter writing
+`data-nac-value` -- which `click()` reads to decide whether the
+`nac:field:changed` that follows belongs to the element it clicked --
+depended on something the contract never promised. Declaring what
+the runtime already reads changes no behaviour: a document written
+against 2.9 behaves identically. `scripts/check-attribute-registries.mjs`
+confronts these tables with the runtime source and with the
+`attributes` array of the published contract API, in both directions.
+
+### 2.5.1 Attributes the runtime reads
+
+| Attribute | What it carries |
+|---|---|
+| `data-nac-a11y-hint` | Pipe-separated hint tags the ARIA bridge localizes into a live region (section 3.1 of the runtime notes). |
+| `data-nac-a11y-hint-span-id` | The id of the live-region span carrying that element's hint. Maintained by the runtime: it is created when absent. |
+| `data-nac-action` | The verb an `action` element applies (section 3). |
+| `data-nac-braille-label` | A braille-specific label. `describe()` reports it as `braille_label`. |
+| `data-nac-cell` | On a cell of a `data-table`, the id of the column it belongs to. `dt_set_cell()` resolves by it. |
+| `data-nac-default-hidden` | Present on an element that a snapshot restore MUST hide again. |
+| `data-nac-default-state` | The `data-nac-state` value a snapshot restore returns the element to. |
+| `data-nac-default-value` | The field value a snapshot restore returns the element to. |
+| `data-nac-drag-accept` | The drag types a drop target accepts: `*`, or a comma-separated list. |
+| `data-nac-drag-type` | The drag type a `draggable` element carries. |
+| `data-nac-drop-placeholder` | A selector for the placeholder a drop target shows while a drag is over it. |
+| `data-nac-end` | The end instant of a `timeline-item`. |
+| `data-nac-error` | The error an element is currently reporting. `describe()` reports it. |
+| `data-nac-field-type` | The input kind of a `field` (`text`, `tag-input`, ...). `fill()` and the validator both read it. |
+| `data-nac-focus-pulse` | Present while the runtime is pulsing focus on an element; its own stylesheet selects it. Maintained by the runtime. |
+| `data-nac-id` | The agent-resolvable name (section 2). REQUIRED. |
+| `data-nac-label` | The author's explicit label (sections 2 and 17). |
+| `data-nac-lat` | The latitude of a map marker. |
+| `data-nac-leaf` | Present when a tree node has no children (section 16). |
+| `data-nac-level` | The depth of a tree or accordion node. |
+| `data-nac-lng` | The longitude of a map marker. |
+| `data-nac-opens` | The child slug a tree node opens (section 16). |
+| `data-nac-ordering` | A feed's ordering. Defaults to `newest_first` when absent. |
+| `data-nac-plugin` | The plugin scope an element belongs to (sections 1 and 2). |
+| `data-nac-plugin-bus` | `enabled` when the plugin instance accepts bus-delivered events. |
+| `data-nac-plugin-id` | The instance id that keeps two mounts of one plugin distinguishable (section 7.4). |
+| `data-nac-plugin-state` | The readiness of a plugin root: `idle` or `ready`. |
+| `data-nac-position` | The edge a drawer opens from. Defaults to `right` when absent. |
+| `data-nac-role` | The role (section 1). REQUIRED. |
+| `data-nac-scope` | The resolution scope an ancestor declares for the brownfield derivation. |
+| `data-nac-severity` | The severity of a toast or feedback element. Defaults to `info` when absent. |
+| `data-nac-shadow` | `closed` when the element's shadow root is closed (section 5). |
+| `data-nac-skip-reason` | REQUIRED alongside `data-nac-validate="skip"`: why validation is skipped. |
+| `data-nac-soft` | `true` on a modal that does not gate the surface beneath it. |
+| `data-nac-start` | The start instant of a `timeline-item`. |
+| `data-nac-state` | The element's current state (sections 1 and 6). Authored with its initial value, maintained by the runtime afterwards. |
+| `data-nac-tab` | The tab slug a panel belongs to. |
+| `data-nac-ts` | The timestamp of a feed item. |
+| `data-nac-validate` | `skip` opts an element out of validation, and then `data-nac-skip-reason` is required. |
+| `data-nac-value` | The value an element carries. `click()` caches it so the `nac:field:changed` that follows can be matched to the element clicked, even if the element detaches first. |
+| `data-nac-verb` | Named in the plugin MutationObserver's attribute filter: a change to it re-reads the plugin root. |
+| `data-nac-was-expanded` | Present on an accordion node that returns to `expanded` after an exclusive open closes the others. |
+| `data-nac-x` | The x coordinate of a `chart-point`. |
+| `data-nac-y` | The y coordinate of a `chart-point`. |
+
+### 2.5.2 Attributes the runtime writes
+
+Reserved. The runtime records these on the document; an author MUST
+NOT write them, and no primitive reads them back.
+
+| Attribute | What the runtime records with it |
+|---|---|
+| `data-nac-date` | The date a calendar cell stands for. |
+| `data-nac-irreversible` | Set by the brownfield derivation on an action it judged irreversible. |
+| `data-nac-parent` | The ancestor chain the brownfield derivation recorded for an element. |
+| `data-nac-peek-pct` | The height a peeking drawer was opened to. |
+| `data-nac-section-visited` | Set for 1500 ms after `go_to_section()` so host CSS can highlight a section even when scrolling is a no-op. |
+| `data-nac-view` | The view a calendar is showing. |
+| `data-nac-zoom` | The zoom a map marker was placed at. |
+
+---
+
 ## 3. Verbs
 
 A `data-nac-role="action"` element MAY carry `data-nac-action="<verb>"`
@@ -2904,7 +2997,7 @@ for.
 ### 15.11 Self-description (v2.6)
 
 The DOM half of this protocol has carried a human name and a typed
-field list since v1 (`data-nac-label`, `data-nac-hint`, `fields[]`
+field list since v1 (`data-nac-label`, `data-nac-a11y-hint`, `fields[]`
 with a type, section 6). The plugin half carried none: a manifest
 declared WHERE a verb routes and nothing about what it is called or
 what it takes. On a continuous surface the actionable thing IS the

@@ -90,7 +90,22 @@ function sandbox() {
      contract cannot drift apart (audit N-18/N-29). The generator
      imports it, so the sandbox needs it like it needs the fixture. */
   copyFileSync(join(ROOT, 'scripts', 'spec-levels.mjs'), join(dir, 'scripts', 'spec-levels.mjs'));
+  /* The two producers the builder reads its registries through
+     (2026-11-29, PND-174 + PND-175). Without them the builder
+     throws on import and every case below would be red for the
+     wrong reason -- which is exactly what happened the first time
+     this ran. */
+  copyFileSync(join(ROOT, 'scripts', 'runtime-literals.mjs'), join(dir, 'scripts', 'runtime-literals.mjs'));
+  copyFileSync(join(ROOT, 'scripts', 'runtime-attributes.mjs'), join(dir, 'scripts', 'runtime-attributes.mjs'));
   copyFileSync(join(ROOT, 'js', 'nac.js'), join(dir, 'js', 'nac.js'));
+  /* The attribute vocabulary spans the FOUR files the package builds
+     its four entries from, not js/nac.js alone: data-nac-scope is
+     read by the brownfield path in the companion file. The scan
+     refuses a missing file rather than reporting a shorter
+     vocabulary, so all four are in the sandbox. */
+  copyFileSync(join(ROOT, 'js', 'nac-v2-extensions.js'), join(dir, 'js', 'nac-v2-extensions.js'));
+  copyFileSync(join(ROOT, 'js', 'nac-mcp-interop.js'), join(dir, 'js', 'nac-mcp-interop.js'));
+  copyFileSync(join(ROOT, 'js', 'nac-chat-client.js'), join(dir, 'js', 'nac-chat-client.js'));
   copyFileSync(join(ROOT, 'SPEC.md'), join(dir, 'SPEC.md'));
   /* The tier vocabulary is defined in RFC V24-04 section 6 and the
      contract publishes it, so the RFC is part of what the generator

@@ -181,6 +181,28 @@ publicado, ya tiene adoptantes, y cada cambio sale a producción.
   conducta de la 2.9, mensaje de vencimiento incluido --- que ahora además nombra la
   puerta. Recibo: `runtime/test/declare-completion-event.mjs`, 70 chequeos con siete
   mutaciones rojas plantadas en los bytes del runtime.
+* **Y la 2.10.0 también declara el vocabulario de ATRIBUTOS, que nunca había tenido
+  sección --- decisión del dueño D-37, 2026-11-29** (textual: *"hazlos"*, sobre los dos
+  pendientes que la ronda de D-36 abrió midiendo). La sección 1 declara el vocabulario
+  de roles desde la v1; los `data-nac-*` no tenían ninguna, y el texto normativo
+  nombraba **once** en prosa de paso mientras el runtime leía **cuarenta y cuatro** y
+  escribía otros siete. `SPEC.md` **2.5** declara los 51, partidos como el código se
+  puede confrontar: 2.5.1 los que lee, 2.5.2 los que sólo escribe (reservados).
+  **Declara conducta existente y no cambia ninguna.** Dos cosas que conviene no perder.
+  La primera: de esos once, **uno estaba mal** --- `data-nac-hint`, que 15.11 nombra
+  desde la 2.6, **nunca existió** en el runtime en ninguna versión (`git log -S` vacío);
+  el atributo que sí existe es `data-nac-a11y-hint`, que el texto no nombraba nunca, así
+  que un adoptante que seguía el documento no obtenía nada. Se corrigió **el documento**
+  (regla 10), no el runtime. La segunda: el contrato publicado traía `roles[]` con **95
+  entradas para 78 distintas** --- `option` y `menu-item` tres veces cada uno --- porque
+  su productor leía el `Set` con un regex ciego a comentarios, y **ningún candado lo
+  vio** porque el chequeo sólo afirmaba que cada rol publicado está *declarado*, y un
+  duplicado lo está. Hoy hay un solo extractor de literales
+  (`scripts/runtime-literals.mjs`) importado por los tres consumidores, y el vocabulario
+  de atributos tiene su candado en las dos direcciones
+  (`scripts/check-attribute-registries.mjs`, rojo de 17 casos). Un pedido de que el
+  runtime **deje de leer** un atributo de 2.5.1 contradice esta decisión: declarar no
+  cambia conducta, dejar de leer sí, en 44 lugares de un runtime publicado.
 * **La colección virtualizada entra por UNA puerta, y `declareVirtual` es el camino
   anterior --- decisión del dueño, 2026-11-27** (D-30, textual: *"PND-136 bendecir la
   2.7"*). La puerta es el **contrato de extensión de la sección 15**, el que la 15.12.1
@@ -358,7 +380,7 @@ entera **antes** del paso que despliega.
   defectos de inyección de la `2.9.1` sólo se pueden ver en un motor real, y cada aserción
   corre además contra el runtime con **ese** arreglo revertido en memoria, así que una
   mutación que no cambia nada pone el paso en rojo. (b) Los cinco scripts de etapa que nadie
-  ejecutaba entraron a la batería (TF-C02 / C05 / C06). Hoy `check:release` tiene **66 pasos** y
+  ejecutaba entraron a la batería (TF-C02 / C05 / C06). Hoy `check:release` tiene **69 pasos** y
   `check-chain-coherence.mjs` **refuse** un arbol donde las dos listas de la bateria
   ---la de `package.json` y la del workflow--- discrepen, asi que agregar un candado a una
   sola de las dos ya no es posible. **Re-medido el 2026-11-27**, despues de publicar la
@@ -384,7 +406,10 @@ entera **antes** del paso que despliega.
   silencio) y el de los **números de prosa** (PND-172 --- `CLAUDE.md` era la única
   frontera de este repositorio enfrentada contra nada, y en su primera corrida el
   candado encontró tres números vivos que el árbol contradice, uno de ellos el de esta
-  misma frase).
+  misma frase). Y los tres que la llevaron de **66 a 69** son del 2026-11-29 (D-37):
+  el rojo del **productor único de literales del runtime** (PND-174) y el candado de los
+  **tres registros del vocabulario de atributos** con su rojo (PND-175) --- el segundo
+  vocabulario de este protocolo que queda enfrentado, después del de roles.
 * **La cadena corre en las dos plataformas desde el 2026-11-27** (PND-148). Era el punto
   ciego que costo un deploy ese mismo dia: la bateria del runtime daba 45/45 en Windows y
   44/45 en Linux, y la diferencia no era el test sino un defecto real del paquete

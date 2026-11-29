@@ -2293,3 +2293,117 @@ nombre: 29 de dos segmentos, 100 de tres y 3 de cuatro). El texto de D-28
 **no se corrige**: editar hacia atrás un registro de decisiones lo deja de ser.
 Hoy son **133**, con el que la 2.10.0 agregó
 (`nac:completion_event_declared`).
+
+---
+
+
+## D-37 -- Los dos pendientes que la 2.10.0 abrió midiendo se cierran delegados: el vocabulario de atributos entra al texto normativo, y los tres parsers de un literal pasan a ser uno
+
+**Traída al dueño:** 2026-11-29. La ronda de D-36 cerró cuatro pendientes y
+**abrió dos** por la regla 9 del contrato --- lo que aparece de paso se
+registra con su evidencia, no se arregla de paso: **PND-174** (dos parsers del
+mismo literal del runtime, y uno no sacaba comentarios) y **PND-175**
+(`data-nac-value` lo lee el runtime y `SPEC.md` no lo nombra ni una vez). Los
+dos quedaron con su punto ciego declarado, y en los dos el punto ciego era lo
+que decidía el tamaño.
+
+**Decisión del dueño, 2026-11-29, textual:**
+
+> firmado. Porqué no se cerraron 174 y 175? hazlos.
+
+**Por qué esto es una delegación.** PND-175 cerraba diciendo, textual, *"QUE
+HAY QUE DECIDIR (regla 10, es del dueño): si el atributo se declara en el texto
+normativo (aditivo, no cambia conducta) o si se declara que NO es parte del
+contrato y el runtime deja de leerlo"*. "Hazlos" sobre un item que dice *lo
+decide el dueño* es la misma delegación que D-36, y vale la misma salvaguarda:
+las decisiones de detalle quedan acá fechadas y con su razón, y hay un punto
+natural para revertir cualquiera sin costo, porque publicar necesita **su
+firma** sobre el índice del contrato.
+
+**Lo que las dos mediciones encontraron, que es más de lo que los items
+decían.** Ninguno de los dos puntos ciegos salió del tamaño con el que se
+registró:
+
+* El punto ciego de PND-174 preguntaba si había **otros tests** con el mismo
+  parser ciego. Respuesta medida: en la batería del runtime, `roles-click.mjs`
+  es el único que extrae un literal con nombre (los demás `matchAll` son
+  parsers de selector del harness del DOM). Pero el barrido encontró un
+  consumidor que el item no nombraba y que es peor que un test:
+  **`scripts/build-contract-api.mjs`**, el productor del contrato publicado,
+  usaba el mismo regex ciego --- y eso era un **defecto vivo**:
+  `api/latest/contract.json` declaraba `roles[]` con **95 entradas para 78
+  distintas** (`option` y `menu-item` tres veces cada uno, 13 más dos veces),
+  derivado a la cadena del contrato. Se midió también **por qué ningún candado
+  lo vio**: `check-role-registries.mjs` sólo afirmaba que cada rol publicado
+  está *declarado* --- y un duplicado lo está --- e imprimía `OK ... 95 roles`
+  sin confrontar 95 contra 78.
+* El punto ciego de PND-175 preguntaba si había **otros atributos** en la misma
+  situación que `data-nac-value`. Respuesta medida: el runtime lee o resuelve
+  **44** atributos `data-nac-*` y escribe otros **7**; el contrato publicaba
+  **49** desde un barrido de archivo entero sobre `js/nac.js` solo, ciego a
+  comentarios; y el texto normativo nombraba **11**. Tres registros, ninguno
+  de acuerdo con otro.
+
+**Las siete decisiones que la delegación produjo, una por una:**
+
+* **El vocabulario de atributos entra al texto normativo, aditivo** ---
+  `SPEC.md` **2.5**, con 2.5.1 (los 44 que el runtime lee) y 2.5.2 (los 7 que
+  sólo escribe, reservados). Se eligió **declarar** y no la otra opción que
+  PND-175 ofrecía (que el runtime deje de leerlos), por una razón de tamaño:
+  dejar de leer cambia conducta en 44 lugares de un runtime publicado, y
+  declarar no cambia ninguna. Una página escrita contra la 2.9.1 se comporta
+  idéntico.
+* **La partición es mecánica, no editorial.** 2.5.1 es *lo que el runtime lee
+  o resuelve por selector* y 2.5.2 *lo que sólo escribe*. Se eligió así porque
+  es derivable del código y por lo tanto **candadeable**; una partición por
+  intención ("lo que el autor escribe") no lo es. Tres de los de 2.5.1 los
+  mantiene el runtime y no el autor, y eso lo dice su fila en prosa, no la
+  estructura.
+* **`data-nac-hint` se corrige a `data-nac-a11y-hint` en 15.11** (regla 10: el
+  comportamiento actual es la especificación). Medido: `data-nac-hint` **nunca
+  existió** en el runtime --- `git log -S'data-nac-hint' -- js/nac.js` está
+  vacío --- y el atributo que sí existe, `data-nac-a11y-hint`, el texto
+  normativo no lo nombraba nunca. Un adoptante que seguía el documento al pie
+  de la letra no obtenía nada. La frase dice *desde la v1* y sigue siendo
+  cierta: el atributo llegó en la v1.8.0.
+* **`data-nac-confirmation-message` NO entra.** Lo anuncia el changelog de la
+  v1.9.0 como atributo del anfitrión y **no lo lee nadie**, en ninguna versión
+  desde entonces: su única aparición en el árbol es la línea del changelog. Se
+  publicaba igual en `attributes[]` porque el barrido contaba comentarios. Por
+  la regla 10 lo que manda es lo que el código hace, así que deja de
+  publicarse y **no se declara**. Queda como discrepancia registrada, no como
+  arreglo silencioso: tocar el runtime para que lo lea sería agregar conducta.
+* **Un solo extractor de literales** --- `scripts/runtime-literals.mjs` ---
+  importado por los tres consumidores. Se eligió esto y no "que el regex de
+  cada uno saque comentarios", que era la opción (b) del item: tres copias que
+  coinciden hoy son tres copias que pueden volver a divergir. Refusa cinco
+  formas de literal roto, y una de ellas es nueva: un miembro repetido una vez
+  que se sacan los comentarios.
+* **El candado de roles gana la aserción que le faltaba**: `roles[]` sin
+  duplicados y con el mismo tamaño que la tabla normativa. Es la mitad que no
+  estaba, y arrancó **roja sobre el defecto real**, nombrando los 15 roles.
+* **La 2.10.0 absorbe esto en vez de salir y dejarlo para una 2.11.0.** La
+  versión **nunca se publicó** --- npm y el sitio sirven la 2.9.1, verificado
+  desde afuera esa noche ---, así que la entrada de la cadena todavía no la vio
+  nadie y reescribirla es lo que el propio constructor autoriza (`--force` *if
+  this version never shipped*). El costo es una firma más, no dos releases.
+
+**Consecuencia:** la `2.10.0` suma el vocabulario de atributos a las ocho
+hojas y la puerta de D-36. Sigue siendo aditiva de punta a punta: ni un
+primitivo nuevo, ni un campo de manifiesto nuevo, ni una conducta por omisión
+movida. **Sí cambia un byte publicado**: `api/latest/contract.json` pasa de 95
+a 78 roles y de 49 a 51 atributos, los 51 que las tablas declaran. Las nueve
+traducciones siguen al **100%** (534 unidades por idioma, 11 nuevas cada una)
+con identidades intactas. Los recibos son
+`scripts/test-runtime-literals.mjs` (15 casos, y uno mide la receta vieja
+moviéndose sobre los mismos bytes para que el arreglo no sea una afirmación) y
+`scripts/test-attribute-registries.mjs` (17 casos, 14 divergencias plantadas y
+dos que afirman lo contrario: que un atributo nombrado en un **comentario** no
+entra al vocabulario).
+
+**Lo que esta decisión NO decidió:** si `scripts/` se publica --- abierta desde
+D-35 ---, si el changelog del runtime debería corregir su anuncio de
+`data-nac-confirmation-message` (es un registro histórico, y el encabezado del
+propio archivo ya dice que ante una divergencia gana el export), y si las
+referencias a *"sec 3.1"* que ese changelog usa deberían re-numerarse a la
+numeración de hoy.

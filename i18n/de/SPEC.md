@@ -1,5 +1,5 @@
 ---
-translation_source_hash: ae60b76135bb3f927ce6fb9e7c726db74d12438b1aca47bd4d67d72c37a1f4b2
+translation_source_hash: aa9a3789ef026fee7e945ba70d1e4ffb8bfbee48405577b235822772849a0a98
 translation_quality: machine_v1
 translation_date: 2026-10-27
 translation_engine: anthropic/claude-opus-5 (Yujin Forge)
@@ -9,16 +9,16 @@ translation_lang: de
 translation_source: SPEC.md
 translation_source_version: 2.10.0
 translation_source_date: 2026-10-27
-translation_sections: 108
-translation_sections_canonical: 108
-translation_units: 524
-translation_units_canonical: 524
+translation_sections: 111
+translation_sections_canonical: 111
+translation_units: 534
+translation_units_canonical: 534
 translation_canonical_url: /nac-spec/SPEC.html
 ---
 
 <!-- translation-banner: produced by scripts/build-translation-banners.mjs -->
 
-> **Maschinelle Übersetzung, nicht normativ.** Sie übersetzt die englische Fassung vom 2026-10-27 (NAC3 v2.10.0) und deckt 108 von 108 Abschnitten des heutigen Originals ab. Der normative Text ist der englische: bei Abweichungen gilt der englische Text.
+> **Maschinelle Übersetzung, nicht normativ.** Sie übersetzt die englische Fassung vom 2026-10-27 (NAC3 v2.10.0) und deckt 111 von 111 Abschnitten des heutigen Originals ab. Der normative Text ist der englische: bei Abweichungen gilt der englische Text.
 >
 > *Non-normative machine translation. The normative text of NAC3 is the English one.*
 >
@@ -596,6 +596,101 @@ Reservierte id-Präfixe (seit 2.1):
 | `modal.` | Elemente im Geltungsbereich eines Modaldialogs. Die Rolle ist die des Blatt-Widgets. |
 | `field.` | Kurzform für ein Formularfeld. Die Rolle MUSS `field` oder `option` sein. |
 | `confirm.` | Bestätigungsdialoge. |
+
+---
+
+## 2.5 Das Attributvokabular (v2.10)
+
+`data-nac-*` ist für dieses Protokoll reserviert. Die beiden Tabellen
+unten deklarieren jedes Attribut, das die Referenzlaufzeit aus einem
+Dokument liest oder auf ein Dokument schreibt, und zusammen sind sie
+das vollständige Attributvokabular dieser Version -- in demselben
+Sinn, in dem Abschnitt 1 das vollständige Rollenvokabular ist.
+
+Ein Attribut, das nicht in diesen Tabellen steht, ist nicht Teil des
+Vertrags: die Laufzeit liest es nicht, und eine spätere Version DARF
+den Namen belegen.
+
+Nur `data-nac-id` (Abschnitt 2) und `data-nac-role` (Abschnitt 1) sind
+auf einem von einem Agenten auflösbaren Element erforderlich. Alle
+übrigen Attribute sind optional und werden von genau der Primitive
+gelesen, die sie braucht und die in ihrer Zeile genannt ist.
+
+**Warum dieser Abschnitt existiert, und was er nicht ändert.** Bis zur
+2.10 nannte dieses Dokument elf `data-nac-*`-Attribute in beiläufiger
+Prosa, während die Laufzeit vierundvierzig las. Ein Adoptierender, der
+`data-nac-value` schrieb -- das `click()` liest, um zu entscheiden, ob
+das folgende `nac:field:changed` zu dem geklickten Element gehört --
+verließ sich damit auf etwas, das der Vertrag nie versprochen hatte.
+Zu deklarieren, was die Laufzeit schon las, ändert kein Verhalten: ein
+gegen 2.9 geschriebenes Dokument verhält sich identisch.
+`scripts/check-attribute-registries.mjs` stellt diese Tabellen dem
+Laufzeitquelltext und dem `attributes`-Array der veröffentlichten
+Vertrags-API gegenüber, in beiden Richtungen.
+
+### 2.5.1 Attribute, die die Laufzeit liest
+
+| Attribut | Was es trägt |
+|---|---|
+| `data-nac-a11y-hint` | Durch Striche getrennte Hinweismarken, die die ARIA-Brücke in eine Live-Region lokalisiert (Abschnitt 3.1 der Laufzeitnotizen). |
+| `data-nac-a11y-hint-span-id` | Die id des Live-Region-Spans, der den Hinweis dieses Elements trägt. Von der Laufzeit gepflegt: sie erzeugt ihn, wenn er fehlt. |
+| `data-nac-action` | Das Verb, das ein `action`-Element anwendet (Abschnitt 3). |
+| `data-nac-braille-label` | Eine eigene Braille-Beschriftung. `describe()` meldet sie als `braille_label`. |
+| `data-nac-cell` | Auf einer Zelle einer `data-table` die id der Spalte, zu der sie gehört. `dt_set_cell()` löst darüber auf. |
+| `data-nac-default-hidden` | Vorhanden auf einem Element, das eine Schnappschuss-Wiederherstellung wieder verbergen MUSS. |
+| `data-nac-default-state` | Der `data-nac-state`-Wert, auf den eine Schnappschuss-Wiederherstellung das Element zurücksetzt. |
+| `data-nac-default-value` | Der Feldwert, auf den eine Schnappschuss-Wiederherstellung das Element zurücksetzt. |
+| `data-nac-drag-accept` | Die Zieh-Typen, die ein Ablageziel annimmt: `*`, oder eine durch Kommas getrennte Liste. |
+| `data-nac-drag-type` | Der Zieh-Typ, den ein `draggable`-Element trägt. |
+| `data-nac-drop-placeholder` | Ein Selektor für den Platzhalter, den ein Ablageziel zeigt, während ein Ziehen darüber liegt. |
+| `data-nac-end` | Der Endzeitpunkt eines `timeline-item`. |
+| `data-nac-error` | Der Fehler, den ein Element derzeit meldet. `describe()` gibt ihn zurück. |
+| `data-nac-field-type` | Die Eingabeart eines `field` (`text`, `tag-input`, ...). `fill()` und der Validator lesen beide sie. |
+| `data-nac-focus-pulse` | Vorhanden, während die Laufzeit den Fokus auf einem Element pulsieren lässt; ihr eigenes Stylesheet selektiert es. Von der Laufzeit gepflegt. |
+| `data-nac-id` | Der von einem Agenten auflösbare Name (Abschnitt 2). ERFORDERLICH. |
+| `data-nac-label` | Die ausdrückliche Beschriftung des Autors (Abschnitte 2 und 17). |
+| `data-nac-lat` | Der Breitengrad einer Kartenmarkierung. |
+| `data-nac-leaf` | Vorhanden, wenn ein Baumknoten keine Kinder hat (Abschnitt 16). |
+| `data-nac-level` | Die Tiefe eines Baum- oder Akkordeonknotens. |
+| `data-nac-lng` | Der Längengrad einer Kartenmarkierung. |
+| `data-nac-opens` | Der Kind-Slug, den ein Baumknoten öffnet (Abschnitt 16). |
+| `data-nac-ordering` | Die Sortierung eines Feeds. Fehlt sie, gilt `newest_first`. |
+| `data-nac-plugin` | Der Plugin-Bereich, zu dem ein Element gehört (Abschnitte 1 und 2). |
+| `data-nac-plugin-bus` | `enabled`, wenn die Plugin-Instanz über den Bus gelieferte Ereignisse annimmt. |
+| `data-nac-plugin-id` | Die Instanz-id, die zwei Einbindungen eines Plugins unterscheidbar hält (Abschnitt 7.4). |
+| `data-nac-plugin-state` | Die Bereitschaft einer Plugin-Wurzel: `idle` oder `ready`. |
+| `data-nac-position` | Die Kante, von der eine Schublade aufgeht. Fehlt sie, gilt `right`. |
+| `data-nac-role` | Die Rolle (Abschnitt 1). ERFORDERLICH. |
+| `data-nac-scope` | Der Auflösungsbereich, den ein Vorfahre für die Brownfield-Ableitung deklariert. |
+| `data-nac-severity` | Die Schwere eines Toasts oder eines Feedback-Elements. Fehlt sie, gilt `info`. |
+| `data-nac-shadow` | `closed`, wenn die Shadow-Wurzel des Elements geschlossen ist (Abschnitt 5). |
+| `data-nac-skip-reason` | ERFORDERLICH neben `data-nac-validate="skip"`: warum die Validierung übersprungen wird. |
+| `data-nac-soft` | `true` auf einem Modal, das die Fläche darunter nicht sperrt. |
+| `data-nac-start` | Der Startzeitpunkt eines `timeline-item`. |
+| `data-nac-state` | Der aktuelle Zustand des Elements (Abschnitte 1 und 6). Vom Autor mit dem Anfangswert geschrieben, danach von der Laufzeit gepflegt. |
+| `data-nac-tab` | Der Tab-Slug, zu dem ein Panel gehört. |
+| `data-nac-ts` | Der Zeitstempel eines Feed-Eintrags. |
+| `data-nac-validate` | `skip` nimmt ein Element aus der Validierung, und dann ist `data-nac-skip-reason` erforderlich. |
+| `data-nac-value` | Der Wert, den ein Element trägt. `click()` legt ihn im Cache ab, damit das folgende `nac:field:changed` dem geklickten Element zugeordnet werden kann, selbst wenn sich das Element vorher löst. |
+| `data-nac-verb` | Im Attributfilter des Plugin-MutationObservers genannt: eine Änderung daran lässt die Plugin-Wurzel neu lesen. |
+| `data-nac-was-expanded` | Vorhanden auf einem Akkordeonknoten, der auf `expanded` zurückgeht, nachdem ein exklusives Öffnen die anderen geschlossen hat. |
+| `data-nac-x` | Die x-Koordinate eines `chart-point`. |
+| `data-nac-y` | Die y-Koordinate eines `chart-point`. |
+
+### 2.5.2 Attribute, die die Laufzeit schreibt
+
+Reserviert. Die Laufzeit vermerkt sie auf dem Dokument; ein Autor DARF
+sie NICHT schreiben, und keine Primitive liest sie zurück.
+
+| Attribut | Was die Laufzeit damit vermerkt |
+|---|---|
+| `data-nac-date` | Das Datum, für das eine Kalenderzelle steht. |
+| `data-nac-irreversible` | Von der Brownfield-Ableitung auf eine Aktion gesetzt, die sie als unumkehrbar beurteilt hat. |
+| `data-nac-parent` | Die Vorfahrenkette, die die Brownfield-Ableitung für ein Element vermerkt hat. |
+| `data-nac-peek-pct` | Die Höhe, auf die eine hervorschauende Schublade geöffnet wurde. |
+| `data-nac-section-visited` | Für 1500 ms nach `go_to_section()` gesetzt, damit das CSS des Hosts einen Abschnitt auch dann hervorheben kann, wenn das Scrollen nichts tut. |
+| `data-nac-view` | Die Ansicht, die ein Kalender zeigt. |
+| `data-nac-zoom` | Der Zoom, mit dem eine Kartenmarkierung gesetzt wurde. |
 
 ---
 
@@ -3090,7 +3185,7 @@ dafür sind `call` und `read` da.
 
 Die DOM-Hälfte dieses Protokolls trägt seit der v1 einen menschlichen
 Namen und eine typisierte Feldliste (`data-nac-label`,
-`data-nac-hint`, `fields[]` mit einem Typ, Abschnitt 6). Die
+`data-nac-a11y-hint`, `fields[]` mit einem Typ, Abschnitt 6). Die
 Plugin-Hälfte trug keines von beidem: ein Manifest deklarierte, WOHIN
 ein Verb geroutet wird, und nichts darüber, wie es heißt oder was es
 entgegennimmt. Auf einer kontinuierlichen Oberfläche IST das

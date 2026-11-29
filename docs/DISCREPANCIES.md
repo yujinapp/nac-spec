@@ -817,7 +817,7 @@ las referencias de sección del changelog contra el índice del documento.
 la numeración de hoy, (b) dejarlas y agregar una línea al encabezado diciendo que
 las referencias son a la numeración vigente al momento de cada entrada, (c) nada.
 
-**Estado:** ABIERTA. Registrada el 2026-11-29. No se tocó nada.
+**Estado:** ABIERTA. Registrada el 2026-11-29, también como pendiente **PND-176**, porque no se tocó nada.
 
 ---
 

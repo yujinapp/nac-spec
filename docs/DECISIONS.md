@@ -2170,3 +2170,126 @@ atributo ni campo de manifiesto cambió.
 pregunta que el informe dejó como punto ciego --- la cadena de firma del
 contrato frente a un atacante con escritura en el hosting, que es un replay de
 una entrada ya firmada. Ésa sigue sin medir y está nombrada como tal.
+
+---
+
+## D-36 -- Los tres pendientes que esperaban su palabra se deciden delegados: ocho roles entran, uno se rechaza, y la ausencia de evento deja de ser un callejón
+
+**Traída al dueño:** 2026-11-28. La sesión anterior le había traído tres
+pendientes que el registro declaraba como `blocker_who` suyo, uno por uno y
+con su medición: **PND-169** (24 de los 70 roles tenían evento de finalización
+y 46 no, y cinco de esos 46 se clickean en cualquier aplicación real),
+**PND-171** (nueve candidatos a rol, con cuántas veces aparece hoy cada
+concepto escrito de otra forma, y la nota explícita de que decidía él y no el
+modelo) y **PND-172** (dos números de `CLAUDE.md` que el código contradice,
+en un archivo que él mismo pidió que no se toque sin traerle la contradicción
+primero).
+
+**Decisión del dueño, 2026-11-28, textual:**
+
+> Ahora arregla todos los pending.
+
+**Qué eligió, y por qué eso es una delegación y no una orden mecánica.** Los
+tres estaban abiertos **esperándolo a él**, y los había leído el turno
+anterior con sus opciones y su costo. "Arreglalos todos" sobre un registro
+cuyos tres items dicen *lo decide Pablo* es la delegación que la sección "Cómo
+trabaja el dueño" describe: alta autonomía, consulta sólo cuando la decisión
+afecta **lo que el proyecto logra**. Así que las decisiones de detalle las tomó
+el agente y quedan acá fechadas, con su razón, para que él pueda revertir
+cualquiera --- y hay un punto natural donde revertirlas sin costo, porque la
+publicación de una versión nueva **necesita su firma** sobre el índice del
+contrato.
+
+**Las diez decisiones que la delegación produjo, una por una:**
+
+* **`cell` y `column-header` entran.** Había `data-table` y `row` declarados
+  y la celda no tenía palabra --- mientras `NAC.dt_set_cell()` y
+  `nac:dt:cell_edited` existen desde la 2.1: la implementación leía un
+  concepto que el vocabulario no podía nombrar. Medido: 8263 `<td>`, ninguno
+  direccionable; 1429 `<th>`, uno con rol. **No reabre D-30:** esa decisión es
+  sobre la grilla virtualizada de terceros, que entra por el contrato de
+  extensión de la sección 15; un `<td>` del DOM es otra superficie.
+* **`menu-item` entra, y se opera.** Había `menu` sin palabra para su
+  entrada, y el árbol tenía 113 escritas como `option`, cuya definición en 1.1
+  dice *dentro de un campo*. Responde con el contrato `action`, igual que
+  `button` desde la 2.7: una entrada de menú es un disparador de acción, y los
+  eventos ya existían y ya se emitían. Una página que escribe `option` sigue
+  funcionando: no se deprecia nada.
+* **`image` entra.** `avatar` es una imagen especializada y el caso general no
+  tenía nombre --- la misma forma de media familia que hizo necesarios a
+  `list-item` y `heading` en la 2.9. Medido: cero `<img>` en este árbol, que
+  es justamente por lo que se había pasado por alto.
+* **`form` entra.** `region` es un área nombrable y no dice nada sobre el
+  envío; el control que envía sigue siendo un `action`.
+* **`badge`, `tooltip` y `progress` entran:** las tres anotaciones que un
+  agente lee **antes** de operar un control. `badge` es el patrón más extendido
+  de los nueve candidatos con diferencia (256 apariciones de una clase CSS
+  contra cinco `status` declarados, y `status` es una región viva, no una
+  cuenta pegada a un elemento). `tooltip` (12 `title=`) y `progress` (no
+  existe en este árbol) se declaran **para las aplicaciones que los tienen**, y
+  eso está escrito en su fila: son vocabulario sin consumidor acá, que es
+  exactamente lo que el dueño pidió cuando dijo que quería un paquete completo
+  porque el adoptante son sus propios sistemas.
+* **`validation-message` se RECHAZA**, y el rechazo está escrito en el texto
+  normativo para que no se reabra como descuido. La palabra para eso es
+  `feedback`, que `NAC.read_feedback()` ya consume y que D-28 mantuvo a
+  propósito como rol propio. Dos palabras para un concepto es la deriva que las
+  siete ortografías de 1.5 existen para cerrar.
+* **La ausencia de evento de finalización se resuelve con una puerta, no
+  declarando eventos.** PND-169 pedía decidir *cuáles de los 46 reciben
+  familia y con qué evento*, y la medición contestó algo que la pregunta no
+  anticipaba: para cuatro de los cinco roles nombrados **el runtime no emite
+  nada** --- no hay evento para la selección de una fila, de un item de lista,
+  de un item de menú ni de un punto de gráfico. Declarar uno en `SPEC.md`
+  habría sido el defecto peor: un evento que el documento nombra y ningún
+  runtime emite es lo que `check-event-vocabulary.mjs` refusa en su segunda
+  dirección, y con razón. El que sabe qué evento dispara su widget es el
+  anfitrión, así que la 1.4.1 le da la misma clase de puerta que la 1.4 le dio
+  al vocabulario de roles: `NAC.declare_completion_event(role, events)`.
+* **Y sintetizar un evento se rechazó explícitamente.** La alternativa era que
+  el runtime emitiera su propio acuse después del click, como ya hace desde la
+  1.6.4 con los campos de tipo interruptor. Para una fila eso convierte el
+  acuse en *"el click se entregó"* en vez de *"el widget confirmó"*: un falso
+  positivo, o sea daño silencioso. Hoy el modo de falla es ruidoso y
+  recuperable (un vencimiento que dice por qué); el otro no lo sería.
+* **Los dos números de `CLAUDE.md` se corrigen, y la clase se cierra con un
+  candado.** Eran 131 eventos contra 132 medidos y nueve familias públicas
+  contra diez. Corregirlos era lo de menos: lo que faltaba era que
+  `CLAUDE.md` --- el documento que toda sesión lee **antes** de su primera
+  acción --- era la única frontera de este repositorio enfrentada contra nada.
+  Hoy la enfrenta `scripts/check-prose-numbers.mjs`, con ocho números vivos y
+  su rojo, y **en su primera corrida encontró un tercero** (la cadena había
+  crecido a 64 pasos y la prosa seguía diciendo 62).
+* **Lo histórico no se reescribe.** El 131 de D-28 **se deja como está** y se
+  corrige con una errata fechada abajo, por la misma razón por la que esta
+  entrada existe: un registro de decisiones que se edita hacia atrás deja de
+  ser un registro.
+
+**Consecuencia:** la `2.10.0`, un MINOR aditivo de punta a punta. 78 roles, 7
+alias, 133 eventos, 53 roles sin evento de finalización declarado, y un verbo
+nuevo en la API pública. Nada se renombró, nada quedó obsoleto y ningún
+comportamiento por omisión se movió: una página escrita contra la 2.9.1 se
+comporta idéntico. Las nueve traducciones siguen al 100% (524 unidades por
+idioma, 21 nuevas cada una) con identidades intactas, y el recibo del verbo
+nuevo es `runtime/test/declare-completion-event.mjs`: 70 chequeos con siete
+mutaciones rojas plantadas en los bytes del runtime.
+
+**Lo que esta decisión NO decidió:** si los otros ocho candidatos que la
+medición de PND-171 no cubrió deberían existir (no se buscaron: la lista era la
+que el dueño trajo), y si `scripts/` se publica --- que sigue abierta desde
+D-35.
+
+### Errata de D-28 (2026-11-28, PND-172)
+
+El número de eventos que esta entrada declara dos veces --- **131**, en la
+tabla del hueco y en la frase *"Se nombran los 131 eventos"* --- **nunca fue
+correcto**. Medido: la sección 6.4 nombró **132** desde el día que nació
+(`git show v2.8.0:SPEC.md` sobre 6.4 da los mismos 132 nombres que HEAD) y
+`scripts/check-event-vocabulary.mjs` es byte a byte idéntico desde entonces,
+así que la prosa estuvo corrida en uno desde el principio en vez de quedar
+vieja. Se buscó una definición de "evento" que diera 131 y **no se encontró
+ninguna** (ni excluyendo los nueve que se componen al emitir, ni por forma del
+nombre: 29 de dos segmentos, 100 de tres y 3 de cuatro). El texto de D-28
+**no se corrige**: editar hacia atrás un registro de decisiones lo deja de ser.
+Hoy son **133**, con el que la 2.10.0 agregó
+(`nac:completion_event_declared`).

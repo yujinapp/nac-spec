@@ -38,3 +38,6 @@
 *.woff2   binary
 *.ttf     binary
 *.eot     binary
+
+# The generator carries NUL sentinels (see below): tell git it is text.
+scripts/build-spec-html.mjs diff

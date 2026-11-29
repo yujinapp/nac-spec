@@ -1,12 +1,12 @@
 {
   "api_schema": 1,
-  "chain_head": "sha384-P3/WbjZLa15msTk9IR2RExuDrf4pZOhSWLx7SwdHyhZDcxmUerjgNn4iWtLHQfIU",
+  "chain_head": "sha384-a8jARwTbFg5pY2wdXm/XI5QZtHjAvMJMTnfeM/KiZOga+puEW70qQYcAULzdWTdw",
   "generated_by": "scripts/build-contract-api.mjs",
   "mirrored_channel": "stable",
-  "mirrored_in_api_latest": "2.9.1",
-  "note": "api/latest/ mirrors 2.9.1 (stable). Every mirrored artefact declares its own channel, so a consumer that requires a stable contract can refuse a prerelease without reading this file. Old versions are never purged: pin api/v/<version>/ for a byte-stable contract.",
+  "mirrored_in_api_latest": "2.10.0",
+  "note": "api/latest/ mirrors 2.10.0 (stable). Every mirrored artefact declares its own channel, so a consumer that requires a stable contract can refuse a prerelease without reading this file. Old versions are never purged: pin api/v/<version>/ for a byte-stable contract.",
   "prerelease": "2.5.0-alpha.5",
   "protocol": "NAC3",
-  "stable": "2.9.1",
+  "stable": "2.10.0",
   "surface": "latest"
 }

@@ -1,6 +1,6 @@
 # NAC3 -- Native Agent Contract
 
-**Version:** 2.9.1 (stable -- the v2.5 surface, the v2.6 plugin extension hooks (discovery, self-description, emitter-listen), the v2.7 authenticity surface (HMAC-verified manifests, dispatch provenance, the probing validator, the surface doors of 15.12, the headless profile), the v2.8 vocabulary (45 surface roles, 7 declared aliases, the complete event table of 6.4, and `register_role`) and the v2.9 document vocabulary: the five roles this project's own generated pages had been painting since before the vocabulary existed)
+**Version:** 2.10.0 (stable -- the v2.5 surface, the v2.6 plugin extension hooks (discovery, self-description, emitter-listen), the v2.7 authenticity surface (HMAC-verified manifests, dispatch provenance, the probing validator, the surface doors of 15.12, the headless profile), the v2.8 vocabulary (45 surface roles, 7 declared aliases, the complete event table of 6.4, and `register_role`), the v2.9 document vocabulary and the v2.10 leaves: the eight roles that complete a family this document had already declared, plus `declare_completion_event` -- the door that lets a host say which event acknowledges a canonical role the protocol declares has none)
 **Status:** Stable release. The npm dist-tag `latest` points here; section 9.1 states what that guarantees and what a prerelease does not. This document states its version in exactly one place, the line above. The shipped RFCs and their Layer 2 + Layer 3 evidence are listed in `README.md` and `runtime/CHANGELOG.md`.
 **License:** Apache-2.0
 **Editor:** Yujin (yujin.app)
@@ -266,6 +266,49 @@ thousands rather than in dozens.
 | `code-inline` | The same promise inside a line of prose. Declared separately from `code` because collapsing whitespace is correct for one and wrong for the other. | `<code data-nac-role="code-inline">` |
 | `note` | An aside: a remark that belongs to the page but not to its main flow. Read-only. | `<blockquote data-nac-role="note">` |
 
+**The leaves of a declared host (v2.10).** Eight words, and every one
+of them is the missing member of a family this document had already
+declared. Each row carries the measurement of how its concept is
+written in this tree TODAY, taken on 2026-11-28 over the 307 tracked
+pages outside `docs/`.
+
+`data-table` and `row` were declared and `cell` and `column-header`
+were not -- while `NAC.dt_set_cell()` and `nac:dt:cell_edited` have
+existed since v2.1, so the implementation read a concept the
+vocabulary could not name. `menu` was declared and `menu-item` was
+not, and the tree had grown 113 entries written as `option`, whose own
+definition in 1.1 says *inside a field*. `avatar` is a specialised
+image and the general case had no name, which is the same half-a-family
+shape that made `list-item` and `heading` necessary in v2.9. And the
+three annotations an agent reads *before* operating a control -- what a
+badge counts, what a tooltip explains, how far a progress indicator has
+got -- had no word at all.
+
+All eight are **additive** (section 12 promise 3). Seven are read-only
+and have no completion event, so they are in the list of 6.4;
+`menu-item` is the one that is operated, and it answers with the
+`action` contract for the same reason `button` does. **Nothing is
+deprecated:** a page that writes `option` for its menu entries keeps
+working exactly as it did.
+
+One candidate was considered and **not** declared, and it is recorded
+here so the question is not reopened as an oversight:
+`validation-message`. The word for that is `feedback`, which
+`NAC.read_feedback()` already consumes and which v2.8 deliberately kept
+as a role of its own. Two words for one concept is the drift the seven
+spellings of 1.5 exist to close.
+
+| Role | Meaning | Example |
+|------|---------|---------|
+| `cell` | One value of a `row`, inside a `data-table`. Read-only as a role: an editable cell is operated through `NAC.edit_field()` or through the data-table verbs, which have named this concept since v2.1. Measured: 8263 `<td>` in this tree, not one of them addressable. | `<td data-nac-role="cell">` |
+| `column-header` | The name of a column. Distinct from `sort-control`, which is a header that *sorts*: an agent needs the name of a column in order to find a cell, whether or not that header is operable. Measured: 1429 `<th>`, of which exactly one carried a role. | `<th data-nac-role="column-header">` |
+| `form` | The unit a fill-then-submit sequence targets. `region` is a nameable area and says nothing about submit; the submit control itself stays an `action`. Measured: 11 `<form>`, one of them addressable. | `<form data-nac-role="form">` |
+| `menu-item` | One entry of a `menu`. **Operated:** it answers with `nac:action:succeeded` / `nac:action:failed`. Use `option` when the entry is a *value* of a field (1.1) and `menu-item` when it triggers something. Measured: 113 entries written as `option` today, which keep working. | `<li data-nac-role="menu-item">` |
+| `badge` | A count or a short status attached to another element -- the three unread, the two errors. Read-only, and distinct from `status`, which is a live region the page writes sentences into. Measured: 256 occurrences of a badge CSS class against five declared `status`. | `<span data-nac-role="badge">` |
+| `tooltip` | Transient help attached to a control: what an agent reads before operating something it does not recognise. Distinct from `label` (the control's name) and from `note` (an aside in a document). Measured: 12 `title=` attributes and no other spelling, so this is declared for the applications that have one. | `<div data-nac-role="tooltip">` |
+| `progress` | How far an operation has got, as the page states it: a percentage, a count, or a phase. Read-only, and what an agent waiting on a long operation reads instead of polling blindly. Measured: the concept does not exist in this tree -- zero `<progress>`, zero `role="progressbar"`. | `<div data-nac-role="progress">` |
+| `image` | A picture that carries meaning, with its description in `alt` or `aria-label`. The general case of `avatar`, which was declared in v2.8. Under section 19 a description is content, not decoration. Measured: zero `<img>` in this tree, which is why the general case was missed. | `<img data-nac-role="image" alt="...">` |
+
 ### 1.3 Unknown roles
 
 Roles outside this list are reserved for future use. A NAC-strict
@@ -354,6 +397,76 @@ for a role its `nac3.roles.json` does not carry, and
 role is **page-scoped**: it is not a proposal to add a word to this
 document, and it carries none of the stability guarantees of
 section 12.
+
+### 1.4.1 Declaring a completion event (v2.10)
+
+Section 6.4 names the canonical roles that have **no completion
+event of their own**, and says the absence is part of the contract
+rather than an oversight. It is -- and it had a cost that nobody had
+measured until 2026-11-28: of the seventy roles of v2.9,
+twenty-four had a completion event and forty-six did not, and five
+of those forty-six are clickable in any real application -- `row`,
+`list-item`, `menu`, `chart-point`, `timeline-item`. An agent
+clicking one of them waited out `default_timeout_ms` in full, five
+seconds, and then got a refusal.
+
+The refusal was **correct**. This protocol has no event for a row
+selection, and declaring one here would have been the worse defect:
+an event this document names and the runtime does not emit is
+exactly what a conformance run must refuse (section 10), and it is
+refused in this repository by a gate.
+
+The host is the one that knows which event its widget fires. So the
+completion contract gets the same kind of door the role vocabulary
+got in 1.4:
+
+```js
+NAC.declare_completion_event('row', ['nac:dt:selection_changed']);
+// from here on, NAC.click() on a row resolves on that event
+// instead of waiting for one nobody sends.
+```
+
+At most two events are kept, success then failure, which is the
+shape of every row of 6.4. The declaration is **page-scoped**, like
+a registered role: it is not a proposal to move a word into this
+document, and it carries none of the stability guarantees of
+section 12. `NAC.roles()` reports it under `host_click_events`, kept
+apart from `click_events` so a consumer never has to guess which
+half of the contract an answer came from.
+
+**What it refuses, and why each refusal is not negotiable:**
+
+* a role that **already has** a canonical completion event. A page
+  that could redefine what `click()` means for `tab` would be
+  publishing a different protocol under the same name -- the same
+  thing 1.4 refuses one level up.
+* a role that is **not canonical** at all. That is 1.4's door, which
+  also carries the role's name, its description and the
+  `nac3.roles.json` the static validator can read; arriving here
+  instead would skip all three.
+* an **event name that is not `nac:*`**. A completion event that does
+  not belong to this protocol cannot be waited for by anything that
+  speaks it.
+* an **empty list**. Declaring nothing is not a declaration, and
+  accepting it silently would leave the caller believing the
+  five-second wait had been fixed.
+
+Re-declaring the same role with the same events is idempotent -- a
+page that declares on every render must not fail on the second one.
+Re-declaring it with **different** events throws: two answers to
+*what acknowledges this role* on one page is the drift this door
+exists to avoid.
+
+This verb touches no element, so it works under the headless profile
+of section 19. It emits `nac:completion_event_declared` (6.4), for
+the same reason 1.4 emits `nac:role_registered`: a declaration that
+leaves no trace is invisible to an audit (section 7).
+
+**What has not changed.** A host that declares nothing gets exactly
+the behaviour of v2.9: `click()` still clicks, still listens for the
+`action` family, and still says in its timeout which of the two
+things happened. This release adds a door; it does not move a
+default.
 
 
 ---
@@ -1175,8 +1288,13 @@ NAC.snapshot_state(): { errors: [...], ... }
 
 /* the role vocabulary, with the provenance of every word (v2.8, 1.4) */
 NAC.roles(): { spec_version, canonical: string[], aliases: {...},
-               registered: [...], click_events: {...}, no_click_event: string[] }
+               registered: [...], click_events: {...},
+               host_click_events: {...}, no_click_event: string[] }
 NAC.canonical_role(role: string): string
+
+/* the completion contract, for a canonical role that has none (v2.10, 1.4.1) */
+NAC.declare_completion_event(role: string, events: string[]):
+               { ok: true, role: string, events: string[], already: boolean }
 
 /* conformance */
 NAC.validate_global(opts?: {probe?: boolean}): GlobalReport   // named buckets, see 10.1
@@ -1409,13 +1527,19 @@ Every action emits a deterministic completion event. The runtime's
 | `listbox` | `nac:field:changed` | -- |
 | `slider` | `nac:slider:value_changed` | -- |
 | `richtext` | `nac:richtext:format_applied` | -- |
+| `menu-item` | `nac:action:succeeded` | `nac:action:failed` |
+
+The `menu-item` row is v2.10, and it answers with the `action`
+contract for the same reason `button` does: a menu entry is an action
+trigger, so the events it acknowledges with are the ones that already
+existed and were already emitted.
 
 The `tab` row above gained its failure event in v2.8:
 `nac:tab:activation_failed` existed in the runtime from v2.2 and was
 not in this table, so `NAC.click()` on a tab whose activation was
 refused waited out its full timeout instead of rejecting at once.
 
-**The forty-six roles with no completion event of their own.** They are
+**The fifty-three roles with no completion event of their own.** They are
 listed because the absence is part of the contract, not an
 oversight: `plugin`, `section`, `region`, `navigation`,
 `data-table`, `confirm-dialog`, `draggable`, `drop-target`, `map`,
@@ -1425,7 +1549,9 @@ oversight: `plugin`, `section`, `region`, `navigation`,
 `tabpanel`, `stepper`, `accordion-section`, `breadcrumb`,
 `pagination-control`, `avatar`, `presence-indicator`, `skeleton`,
 `empty-state`, `list`, `row`, `menu`, `label`, `value`, `paragraph`,
-`canvas`, `heading`, `list-item`, `code`, `code-inline` and `note`.
+`canvas`, `heading`, `list-item`, `code`, `code-inline`, `note`,
+`cell`, `column-header`, `form`, `badge`, `tooltip`, `progress` and
+`image`.
 
 Four of those are structural hosts, two are driven by
 `NAC.drag_drop()` rather than by a click, and the rest are
@@ -1438,6 +1564,21 @@ instead of blaming the widget, and what changed in v2.8 is that
 the list above is complete -- before it, a click on any of the
 thirty-three roles v2.8 added to it fell through to the `action`
 family indistinguishably from a role nobody had thought about.
+
+What changed in **v2.10** is that the absence is no longer a dead
+end. Five of the roles above are clickable in any real application
+-- `row`, `list-item`, `menu`, `chart-point`, `timeline-item` -- and
+until v2.9 an agent clicking one of them paid the full timeout
+before being told, correctly, that this protocol has no event for
+it. The host knows which event its widget fires, so it can now say
+so: `NAC.declare_completion_event(role, events)`, section 1.4.1.
+Declaring an event **here** instead would have been worse -- an
+event this document names and no runtime emits is what a
+conformance run has to refuse. Seven of the roles in the list are
+new in v2.10 and read-only (`cell`, `column-header`, `form`,
+`badge`, `tooltip`, `progress`, `image`); the eighth role of that
+release, `menu-item`, is in the families table above because it is
+operated.
 
 
 ### 6.1 Event detail shape
@@ -1758,6 +1899,7 @@ Two-segment names, and that is deliberate: they are not about any element, so th
 | `nac:registered` | A manifest was registered. |
 | `nac:locale_changed` | The active locale changed (section 4.3). |
 | `nac:role_registered` | A host declared a page-scoped role with `NAC.register_role()` (section 1.4). From this event on, that role resolves. |
+| `nac:completion_event_declared` | A host declared which event acknowledges a canonical role that has none, with `NAC.declare_completion_event()` (section 1.4.1). From this event on, `click()` on that role waits for the declared one. |
 | `nac:source_changed` | The provenance source for synthetic actions changed (section 15.7). |
 | `nac:fatal` | The runtime reached a state it will not continue from. |
 

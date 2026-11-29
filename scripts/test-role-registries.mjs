@@ -93,11 +93,29 @@ function run(dir) {
   return { code: r.status, out: (r.stdout || '') + (r.stderr || '') };
 }
 
-function patch(dir, file, from, to) {
+function patch(dir, file, from, to, opts) {
   const p = join(dir, file);
   const src = readFileSync(p, 'utf8');
   if (src.indexOf(from) < 0) {
     throw new Error('the mutation anchor is gone from ' + file + ': ' + from.slice(0, 70));
+  }
+  /* An AMBIGUOUS anchor is refused unless the case DECLARES it. On
+     2026-11-28 the overlap case's anchor stopped being unique -- both
+     _KNOWN_ROLES_V22 and _CLICK_NO_EVENT_ROLES ended with the same
+     five role names and a trailing comma -- so replace() took the
+     first one, the mutation landed in the known-role Set instead of
+     the no-event Set, and the case failed reporting that the GATE had
+     passed. A mutation that lands somewhere else is a lock passing for
+     the wrong reason, which is the one failure mode this file exists
+     to prevent, and it pointed its reader at the wrong file.
+     { first: true } is for the cases that mean "one of these": a
+     markup attribute repeated down a page, where any occurrence is
+     the defect being planted. */
+  const hits = src.split(from).length - 1;
+  if (hits > 1 && !(opts && opts.first)) {
+    throw new Error('the mutation anchor is AMBIGUOUS in ' + file + ' (' + hits
+      + ' occurrences): ' + from.slice(0, 70)
+      + ' -- make it unique, or pass { first: true } if any occurrence is the defect');
   }
   writeFileSync(p, src.replace(from, to), 'utf8');
 }
@@ -220,9 +238,15 @@ red('a canonical role is in NEITHER click map',
    is a test that reports on nothing, and the only thing that catches
    it is the case failing for the wrong reason. */
 red('a role is in BOTH click maps',
+  /* Anchored on the comment line, not on the role list: the same
+      five names appear in _KNOWN_ROLES_V22 and in
+      _CLICK_NO_EVENT_ROLES, and from v2.10 BOTH carry a trailing
+      comma -- so the bare list stopped being unique and patch()
+      landed in the known-role Set, where adding a role produces no
+      overlap and the gate passed a tree this case has to refuse. */
   (d) => patch(d, 'js/nac.js',
-    "'heading', 'list-item', 'code', 'code-inline', 'note',",
-    "'heading', 'list-item', 'code', 'code-inline', 'note', 'slider',"),
+    "    /* v2.9.0: the five document roles. Read-only, every one. */",
+    "    'slider',\n    /* v2.9.0: the five document roles. Read-only, every one. */"),
   ['FAIL', 'overlap', 'slider']);
 
 red('a click map introduces a role the spec table does not have',
@@ -313,8 +337,9 @@ red('the contract publishes a role flagged as undeclared',
 
 /* -- 8. the markup this project serves (PND-152) ------------------- */
 red('the served markup paints a word no registry declares',
+  /* One of the seven: any occurrence is the defect being planted. */
   (d) => patch(d, 'ads-demo/atlas-pro/index.html', 'data-nac-role="region"',
-    'data-nac-role="lead-form"'),
+    'data-nac-role="lead-form"', { first: true }),
   ['FAIL', 'lead-form', 'ads-demo/atlas-pro/index.html', 'the registry the other eight skip']);
 
 red('THE DEFECT OF 2026-11-27: a document role is painted and the table stops declaring it',
@@ -324,11 +349,17 @@ red('THE DEFECT OF 2026-11-27: a document role is painted and the table stops de
        Several registries report it; this asserts the markup one does,
        by name and with the page. */
     patch(d, 'ads-demo/atlas-pro/index.html', 'data-nac-role="region"',
-      'data-nac-role="heading"');
+      'data-nac-role="heading"', { first: true });
     patch(d, 'SPEC.md',
       '| `heading` | A section title.', '| `heading-x` | A section title.');
-    patch(d, 'js/nac.js', "'heading', 'list-item', 'code', 'code-inline', 'note'",
-      "'heading-x', 'list-item', 'code', 'code-inline', 'note'");
+    /* Anchored THROUGH the comment that follows it inside
+       _KNOWN_ROLES_V22: from v2.10 the same five names also close the
+       document group of _CLICK_NO_EVENT_ROLES, so the bare list is no
+       longer unique and this mutation has to say which literal it
+       means. */
+    patch(d, 'js/nac.js',
+      `'heading', 'list-item', 'code', 'code-inline', 'note',\n\n    /* ---- v2.10.0`,
+      `'heading-x', 'list-item', 'code', 'code-inline', 'note',\n\n    /* ---- v2.10.0`);
   },
   ['FAIL', 'heading', 'ads-demo/atlas-pro/index.html']);
 
@@ -341,21 +372,21 @@ red('the served markup is emptied, so the scan measures nothing',
 
 /* -- 9. the prose list of section 6.4 (PND-152) -------------------- */
 red('the prose list of 6.4 drops a role the runtime declares without an event',
-  (d) => patch(d, 'SPEC.md', '`code-inline` and `note`.', '`code-inline`.'),
-  ['FAIL', 'only in the runtime', 'note']);
+  (d) => patch(d, 'SPEC.md', '`progress` and\n`image`.', '`progress`.'),
+  ['FAIL', 'only in the runtime', 'image']);
 
 red('the prose list of 6.4 names a role the runtime does not have there',
-  (d) => patch(d, 'SPEC.md', '`code-inline` and `note`.',
-    '`code-inline`, `note` and `tab`.'),
+  (d) => patch(d, 'SPEC.md', '`progress` and\n`image`.',
+    '`progress`, `image` and `tab`.'),
   ['FAIL', 'only in the prose', 'tab']);
 
 red('the spelled count of 6.4 goes stale',
-  (d) => patch(d, 'SPEC.md', '**The forty-six roles with no completion event',
+  (d) => patch(d, 'SPEC.md', '**The fifty-three roles with no completion event',
     '**The forty-one roles with no completion event'),
-  ['FAIL', 'spells the wrong count', 'forty-one', 'forty-six']);
+  ['FAIL', 'spells the wrong count', 'forty-one', 'fifty-three']);
 
 red('the paragraph of 6.4 disappears',
-  (d) => patch(d, 'SPEC.md', '**The forty-six roles with no completion event of their own.**',
+  (d) => patch(d, 'SPEC.md', '**The fifty-three roles with no completion event of their own.**',
     '**Some roles have no completion event.**'),
   ['FAIL', 'no longer states the roles with no completion event']);
 

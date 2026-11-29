@@ -85,7 +85,7 @@ function page() {
     el('div', { id: 'plain' }, []),
     el('div', { id: 'aria-chk', role: 'checkbox' }, []),
     el('div', { id: 'aria-dialog', role: 'dialog' }, []),
-    el('div', { id: 'aria-tooltip', role: 'tooltip' }, []),
+    el('div', { id: 'aria-marquee', role: 'marquee' }, []),
     el('div', { id: 'aria-nacrole', role: 'panel' }, []),
     el('div', { id: 'declared', 'data-nac-role': 'slider' }, []),
   ])];
@@ -188,10 +188,17 @@ function adoptOne(h, id, opts) {
     dead.entry && dead.entry.role === null,
     JSON.stringify(dead.entry && dead.entry.role));
 
-  /* An ARIA role with no NAC equivalent: `tooltip` is a real ARIA
+  /* An ARIA role with no NAC equivalent: `marquee` is a real ARIA
      role and not a NAC one, and mapping it to something would be the
-     same invention with better manners. */
-  const tip = adoptOne(h, 'aria-tooltip');
+     same invention with better manners.
+
+     This example was `tooltip` until v2.10, which declared that word
+     as a canonical role -- so the derivation started mapping
+     role="tooltip" to it, which is CORRECT (a new word gets its
+     brownfield coverage for free) and made the premise of this case
+     false. The case is about an ARIA role the vocabulary does not
+     have, so the example moved rather than the assertion. */
+  const tip = adoptOne(h, 'aria-marquee');
   check('an ARIA role with no NAC equivalent is not mapped to a guess',
     tip.entry && tip.entry.role === null,
     JSON.stringify(tip.entry && tip.entry.role));

@@ -4,13 +4,52 @@
 > agents, voice runners, RPA bots, and accessibility tools --
 > without per-app glue code.
 
-[![Status: stable](https://img.shields.io/badge/status-2.9.1_stable-green)](https://yujin.app/nac-spec/)
-[![Spec: v2.9](https://img.shields.io/badge/spec-v2.9-blue)](SPEC.md)
+[![Status: stable](https://img.shields.io/badge/status-2.10.0_stable-green)](https://yujin.app/nac-spec/)
+[![Spec: v2.10](https://img.shields.io/badge/spec-v2.10-blue)](SPEC.md)
 [![License: Apache 2.0](https://img.shields.io/badge/license-Apache--2.0-green)](LICENSE)
 [![npm: @nac3/runtime](https://img.shields.io/npm/v/@nac3/runtime?label=npm)](https://www.npmjs.com/package/@nac3/runtime)
-[![Tests: passing](https://img.shields.io/badge/tests-1048_passing-success)](runtime/test/)
+[![Tests: passing](https://img.shields.io/badge/tests-1762_passing-success)](runtime/test/)
 
-> **2.9.0 staged** (2026-11-27) -- a MINOR release, additive, and the one the
+> **2.10.0** (2026-11-28) -- a MINOR release, additive from end to end:
+> **eight roles and one verb**, with nothing renamed, nothing deprecated and
+> no default moved. Every one of the eight is the missing leaf of a family
+> this protocol had already declared: `data-table` and `row` were declared
+> and `cell` and `column-header` were not -- while `dt_set_cell()` and
+> `nac:dt:cell_edited` have named that concept since 2.1, so the
+> implementation read something the vocabulary could not name. `menu` had no
+> `menu-item` (113 entries of this tree were written as `option`, whose own
+> definition says *inside a field*), `avatar` is a specialised image and the
+> general case had no name, and the three annotations an agent reads BEFORE
+> operating a control -- what a `badge` counts, what a `tooltip` explains, how
+> far a `progress` indicator got -- had no word at all. Section 1 now declares
+> **78 roles**; seven of the eight are read-only and `menu-item` answers with
+> the `action` contract, exactly as `button` has since 2.7.
+>
+> **And the absence of a completion event stopped being a dead end.** Of the
+> 70 roles of 2.9, 24 had one and 46 did not -- and five of those 46 are
+> clickable in any real application (`row`, `list-item`, `menu`,
+> `chart-point`, `timeline-item`). `click()` on one of them waited out the
+> full five-second timeout and then refused, and the refusal was CORRECT: this
+> protocol has no event for a row selection, and declaring one in the
+> specification would have been the worse defect -- an event the document
+> names and no runtime emits is what a conformance run has to refuse. The host
+> knows which event its widget fires, so now it can say so:
+> `NAC.declare_completion_event(role, events)` (1.4.1), page-scoped, refusing
+> a role that already has a canonical family, a role that is not canonical at
+> all, an event outside `nac:*` and an empty list. A host that declares
+> nothing gets exactly the 2.9 behaviour, timeout message included -- which
+> now also names the door. Receipt:
+> `runtime/test/declare-completion-event.mjs`, **70 checks, 7 of them red
+> mutations** planted in the runtime's own bytes.
+>
+> **2.9.1** (2026-11-28) -- a PATCH, and every line of it came from an
+> adversarial review of the published 2.9.0: nine findings, nine fixes, no new
+> capability and no change to the vocabulary. Two were security defects with a
+> proof of concept that ran before the fix -- `edit_field` built its title
+> with `innerHTML` and so executed the `nac_id`, and the interop sent the
+> host's bearer to the URL the peer chose. See `runtime/CHANGELOG.md`.
+>
+> > **2.9.0 staged** (2026-11-27) -- a MINOR release, additive, and the one the
 > project found by measuring ITSELF. The vocabulary of 2.8.0 closed the gap
 > between what the text declared and what this tree USED -- in manifests and
 > in scripts. It did not close the one in the MARKUP THE SITE SERVES: run the

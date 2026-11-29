@@ -22,6 +22,19 @@ decididas quedan con su frase textual en `docs/DECISIONS.md`.
 **Decididas hasta hoy (2026-10-30):** 2 de 8 -- D-01 y D-02. Las otras seis
 siguen esperando su palabra y **ninguna se tocó**.
 
+**Agregadas el 2026-11-28:** tres más, **D-15 a D-17**, las tres del vocabulario
+de roles. Aparecieron verificando una medición hecha **fuera** de este
+repositorio sobre el corte de vocabulario de la 2.8: ocho números reclamados, se
+re-midieron los ocho acá, y **cinco reprodujeron exactos, uno no, y dos
+reprodujeron sólo a medias**. Las tres
+entradas nuevas son lo que la medición dejó esperando una decisión del dueño, no
+lo que no coincidió --- eso está en `docs/STATUS.md` sección 2 con su comando. Y
+una cuarta cosa que esa ronda midió salió **verde** y por eso no es una entrada:
+el candado del rol desconocido **sí** tiene su prueba en rojo al lado, en cinco
+lugares distintos, y están nombrados al final de la sección 3. Total hoy:
+**17 entradas, 8 decididas**. Las nuevas se registraron también como pendientes
+(**PND-169**, **PND-170**, **PND-171**) porque ninguna se tocó.
+
 **Agregada el 2026-11-27:** una más, **D-14** --- las dos puertas de una colección
 virtualizada ---, y queda CERRADA el mismo día por la decisión **D-30** del dueño.
 Vivía sólo en el registro de pendientes (`PND-136`) desde el 2026-11-26, que es
@@ -576,6 +589,164 @@ dejado eso como una cuestión de gusto.
 
 ---
 
+### D-15 -- El texto declara 70 roles y sólo 24 tienen evento de finalización; cinco de los 46 restantes se clickean en cualquier aplicación real
+
+| Punta | Qué dice | Evidencia |
+|---|---|---|
+| El texto normativo | `SPEC.md` 1.1 declara **20** roles núcleo y 1.2 declara **50** de superficie --- **70 distintos**, sin solapamiento ni repetidos. La 6.4 nombra los eventos y dice, en prosa y con el número escrito en palabras, que **46** de esos roles no tienen evento de finalización. Ninguna de las dos secciones dice que esos 46 no se puedan clickear | medido el 2026-11-28 acotando la extracción a los encabezados de 1.1 y 1.2 (un regex de filas sobre todo `SPEC.md` da **101** e incluye `postmessage`, `replace`, `save`, `text`, `present`: no son roles) |
+| El código | `_CLICK_EVENT_FAMILY` (`js/nac.js` 3749-3813) tiene **24** claves, idénticas en contenido **y en orden** a `click_observable_roles` de `runtime/dist/cli-levels.json`. Un rol fuera de esas 24 cae en `js/nac.js:4026` al respaldo `_CLICK_EVENT_FAMILY['action']`, espera `nac:action:succeeded` durante `config.default_timeout_ms` = **5000 ms**, no lo oye, y reporta que el widget no confirmó | `node scripts/check-role-registries.mjs` -> *"the click maps partition the canonical roles exactly / 24 with a completion event + 46 declared without one = 70"*, gate PASSED |
+
+**Las dos puntas son coherentes consigo mismas, y eso es lo que la hace una
+discrepancia y no un bug.** La partición 24/46 está **declarada**, enfrentada en
+nueve registros y con su rojo (`scripts/test-role-registries.mjs`, 30 pasadas, 29
+divergencias plantadas): el proyecto decidió a propósito que un candado que
+gritara "70 contra 24" habría gritado sobre el estado bueno. Para los cuarenta
+roles de documento y de contenedor ---`paragraph`, `heading`, `region`,
+`skeleton`--- no tener evento de finalización es correcto: nadie los clickea.
+
+**Lo que no cierra son cinco.** `row` (38 apariciones), `list-item` (9973),
+`menu` (21), `chart-point` (44) y `timeline-item` (38) se clickean en cualquier
+aplicación real, y hoy un agente que los clickea paga los cinco segundos del
+respaldo y recibe una acusación contra la página. Ese es **exactamente** el modo
+de falla que D-28 describe como ya pagado dos veces (`field` en la 1.6.4,
+`sort-control` en la 1.6.6) y las dos veces arreglado de a un rol en vez de por
+clase. `draggable` (188) y `drop-target` (123) quedan afuera a propósito: son
+arrastre, no click, y se verificó que tampoco tienen familia.
+
+**Qué hay que decidir.** Cuáles de los 46 reciben familia de evento, y con cuál
+evento. Es del dueño por la regla 10, y D-27 lo habilita porque es **aditivo**.
+Hay una condición que no es opcional: antes de declarar un evento hay que
+verificar que el runtime lo **emita**, porque un evento declarado y no emitido es
+la segunda dirección que `check-event-vocabulary.mjs` rechaza.
+
+**Estado:** CERRADA el 2026-11-28 por la decisión **D-36** del dueño, delegada
+(*"Ahora arregla todos los pending"*). La pregunta que la discrepancia hacía era
+*cuáles de los 46 reciben familia y con qué evento*, y la medición contestó algo
+que la pregunta no anticipaba: para cuatro de los cinco roles nombrados **el
+runtime no emite nada** --- no hay evento para la selección de una fila, de un
+item de lista, de un item de menú ni de un punto de gráfico. Así que no se
+declaró ninguno en el texto (un evento que el documento nombra y ningún runtime
+emite es lo que `check-event-vocabulary.mjs` refusa en su segunda dirección): la
+2.10.0 abre la puerta `NAC.declare_completion_event(role, events)` (1.4.1), del
+alcance de la página, para que el anfitrión --- que es el que sabe qué dispara su
+widget --- lo declare. **Sintetizar un acuse se rechazó explícitamente**: para una
+fila convertiría el acuse en *"el click se entregó"* en vez de *"el widget
+confirmó"*, o sea un falso positivo. El comportamiento por omisión **no se
+movió**; lo que cambió es que el mensaje de vencimiento ahora nombra la puerta.
+Recibo: `runtime/test/declare-completion-event.mjs`, 70 chequeos con siete
+mutaciones rojas. `menu-item`, el rol nuevo que sí se opera, entró **con** familia
+(el contrato `action`), así que la partición es hoy `25 + 53 = 78`.
+
+---
+
+### D-16 -- `data-nac-role="link"` sobrevive en tres lugares y no es rol ni alias --- pero el generador no lo emite
+
+| Punta | Qué dice | Evidencia |
+|---|---|---|
+| El texto normativo | `link` no está en 1.1 ni en 1.2 ni en la tabla de alias de 1.5. Nunca fue un rol | la confrontación de los 70 + 7 contra las 87 palabras en uso, 2026-11-28 |
+| El código | tres apariciones: `docs/PENDING_AUDITORIA_2026-10.md:1516` (prosa), `docs/internal/LISTA_INTEGRADA_BUGS_2026-11-24.html:346` (no rastreado) y `scripts/build-spec-html.mjs:87`, que es **el generador de las 273 páginas**. La tercera es la que decidía si el número es 3 o 273 | medido con `grep -ranoE 'data-nac-role="link"'` sobre `*.html *.php *.js *.mjs *.md` |
+
+**Son 3, no 273: el generador NO lo emite.** La línea 87 está **dentro de un
+comentario** que explica por qué no se emite --- el arreglo de TF-E04 / PND-041
+--- y la línea que lo sigue emite el `<a>` **sin rol**. No se le creyó al
+comentario: se midió el producto (`grep -ral 'data-nac-role="link"' --include=*.html`
+no devuelve ninguna página generada) y la confrontación completa da `link` = 2
+en el árbol rastreado. Y hay candado para la vuelta atrás:
+`scripts/test-role-registries.mjs` tiene el caso rojo *"the brownfield derivation
+maps an anchor to 'link' again"*.
+
+**Lo que queda, y es chico pero es de las dos puntas.** (1) Las dos apariciones
+rastreadas son texto de documento, y **ningún candado las mira**: el candado de
+roles lee 411 archivos de marcado y 174 de script, y un `.md` de `docs/` no entra
+en ninguna de las dos listas. (2) El comentario del generador dice *"one of the
+**twenty** canonical roles of `SPEC.md` section 1"*. Desde la 2.8.0 son **70**.
+El razonamiento del comentario sigue siendo correcto ---`link` sigue sin ser uno
+de ellos--- pero el número quedó viejo, y eso es la regla 4 aplicada a un
+comentario de código.
+
+**Qué hay que decidir.** Si las dos apariciones de documento se dejan como prosa
+histórica legítima o se neutralizan, y si el número del comentario se corrige.
+Las dos tocan texto que explica una decisión vieja, así que las dos son del
+dueño.
+
+**Estado:** CERRADA el 2026-11-28 por la decisión **D-36**, delegada. De las dos
+cosas que quedaban: el **número del comentario del generador** se corrigió, y no
+poniéndole 70 sino **quitándolo** --- dice "no es uno de los roles canónicos de
+`SPEC.md` sección 1", sin contarlos, porque un número en un comentario que nada
+enfrenta vuelve a quedar viejo (fue 20, iba a ser 70, hoy serían 78). Y las **dos
+apariciones de prosa** (un documento de proceso y el propio comentario) **se
+dejan**: son registro histórico de por qué no se emite, no marcado servido, y
+reescribir el registro de una decisión vieja es peor que dejarlo. El razonamiento
+del comentario sigue siendo correcto: `link` no es rol ni alias, y el candado
+`test-role-registries.mjs` tiene el caso rojo que refusa que la derivación
+brownfield lo vuelva a emitir.
+
+---
+
+### D-17 -- Nueve conceptos de superficie se escriben hoy de otra forma porque no tienen palabra
+
+| Punta | Qué dice | Evidencia |
+|---|---|---|
+| El texto normativo | `SPEC.md` 1.1 + 1.2 declaran 70 roles y 1.3 dice que el vocabulario es **cerrado**: *"Roles outside this list are reserved for future use"*. No hay fila para celda, encabezado de columna, formulario, mensaje de validación, tooltip, progreso, imagen, insignia ni ítem de menú | leído el 2026-11-28 |
+| El código servido | esos nueve conceptos **existen en el marcado** y se dicen con otra palabra o con ninguna. Medido sobre los **307** `.html`/`.php` rastreados fuera de `docs/` | lectura con `fs` de los 307 archivos, 2026-11-28 |
+
+**La medición, concepto por concepto** --- es el dato que el dueño pidió para
+decidir de a uno:
+
+| Candidato | Cómo se escribe hoy | Número |
+|---|---|---|
+| `cell` | `<td>` sin rol ni id | **8263** `<td>`, de los cuales **0** con `data-nac-id` y **0** con `data-nac-role` |
+| `column-header` | `<th>` sin rol | **1429** `<th>`, **1428** sin rol NAC, **1** con `sort-control` |
+| `form` | `<form>` sin rol | **11** `<form>`, **1** con rol |
+| `validation-message` | `feedback` | **14** `feedback`; **0** `aria-invalid`, **0** clase de error |
+| `tooltip` | atributo `title=` | **12** `title=`; **0** `aria-describedby`, **0** clase tooltip |
+| `progress` | **no existe** | **0** `<progress>`, **0** `role="progressbar"`, **0** clase progress |
+| `image` | **no existe** | **0** `<img>` en las 307 páginas (hay **12** `<svg>`) |
+| `badge` | clase CSS | **256** clases `badge` en 247 archivos; lo más cercano declarado es `status`, **5** veces |
+| `menu-item` | `option` | **113** `option` en 4 archivos; **1** `menu`; **0** `role="menuitem"` de ARIA |
+
+**Dos cosas que el número crudo esconde, y sin ellas la decisión sale torcida.**
+(1) **El reparto de `cell` y `column-header`**: 7070 de los 8263 `<td>` y 1210 de
+los 1429 `<th>` son las **diez copias de `SPEC.html`**, o sea tablas de
+*documentación*, no grillas de datos. Las grillas reales del árbol son
+`example-v21-data-table.php` (8 `<td>`) y `example-v22-interop.php` (9). En
+**este** árbol la celda casi no existe como superficie de aplicación; donde existe
+es afuera. (2) **`cell` depende de una decisión anterior**: si la celda entra por
+el DOM o por el contrato de extensión de la sección 15, que es la puerta que D-25
+le dio a la colección virtualizada y que D-30 confirmó. Decidir `cell` sin mirar
+eso reabre D-30 sin decirlo.
+
+**Y tres observaciones más, sin recomendar nada.** Los de volumen real son
+`badge` (256), `menu-item` escrito como `option` (113) y `column-header` (1428 sin
+rol). Los que **no existen** en el árbol son `progress`, `image` y casi `tooltip`:
+declararlos sería vocabulario sin un solo consumidor acá, lo cual puede ser
+exactamente lo que el dueño quiere si sus sistemas de afuera los tienen.
+`validation-message` y `form` compiten con vocabulario que ya existe (`feedback`,
+`region`): agregarlos no rompe nada, pero deja dos formas de decir lo mismo, que
+es el problema que las siete ortografías de 1.5 existen para cerrar.
+
+**Qué hay que decidir.** Uno por uno, cuáles se canonizan. Cada uno que entre
+arrastra fila en 1.2, las nueve traducciones al 100% (regla 15), el `Set` del
+lint, el contrato publicado y la decisión de D-15 sobre su evento.
+
+**Estado:** CERRADA el 2026-11-28 por la decisión **D-36** del dueño, delegada
+(*"Ahora arregla todos los pending"* sobre un registro cuyo item decía
+explícitamente *decide de a uno, no el modelo*). **Ocho de los nueve entraron** en
+la 2.10.0 --- `cell`, `column-header`, `form`, `menu-item`, `badge`, `tooltip`,
+`progress`, `image` ---, siete de sólo lectura y `menu-item` con el contrato
+`action`. **El noveno se rechazó: `validation-message`**, porque la palabra para
+eso es `feedback`, que `read_feedback()` ya consume y que D-28 mantuvo a propósito
+como rol propio; el rechazo quedó **escrito en el texto normativo** para que no se
+reabra como descuido. Dos cosas que la decisión aclaró y conviene no perder:
+declarar `cell` **no reabre D-30** (esa decisión es sobre la grilla virtualizada
+de terceros, que entra por el contrato de extensión de la 15; un `<td>` del DOM es
+otra superficie), y `tooltip` y `progress` se declaran **para las aplicaciones que
+los tienen** --- no existen en este árbol y su fila lo dice. Cada fila de 1.2 lleva
+la medición de este documento. Las nueve traducciones siguen al 100% (524 unidades
+por idioma) con identidades intactas.
+
+---
+
 ## 2. Hallazgos que **no** son discrepancias (una sola punta tiene razón)
 
 Van al registro de pendientes con su evidencia, por la regla 9. No se arreglaron
@@ -606,8 +777,28 @@ perdido. Verificado hoy.
 Vale escribirlo: son los lugares donde alguien ya puso el candado y funciona.
 
 * El catálogo de roles del texto normativo y el del contrato publicado coinciden
-  en **20**, y cada entrada del catálogo trae la marca `declared_in_spec_table`
-  para que una divergencia futura se vea como dato y no como opinión.
+  en **70**, y cada entrada del catálogo trae la marca `declared_in_spec_table`
+  para que una divergencia futura se vea como dato y no como opinión. Re-medido
+  el **2026-11-28** con `node scripts/check-role-registries.mjs`:
+  *"api/latest/contract.json: every published role is declared in the spec table
+  / 70 roles"*. **Este renglón decía 20** --- era el número del 2026-10-30, y
+  quedó viejo el 2026-11-25 cuando D-28 declaró los 45 de superficie y la 2.9.0
+  agregó los 5 de documento. Se reemplaza en vez de redondearse (regla 14).
+* El vocabulario de roles coincide en **nueve** registros, no en dos, y lo que el
+  candado verifica es la **partición**: `24 con evento de finalización + 46
+  declarados sin uno = 70`, más **7** alias que concuerdan en los tres lugares
+  donde viven. Medido el 2026-11-28, gate PASSED, con su rojo de 29 divergencias
+  plantadas. Y en la **segunda dirección** la deriva es **0**: cada uno de los 70
+  roles declarados se usa en algún lugar del árbol, incluidos los 50 que agregó
+  la 2.8.
+* El `Set CANONICAL_ROLES` del lint publicado (`runtime/dist/cli-lint.mjs`) tiene
+  **70** entradas, idénticas al conjunto del texto normativo **y en el mismo
+  orden**; y `.baseline-cli-lint.mjs` tiene **20** y es un **prefijo** exacto de
+  la lista de hoy, que es lo que lo vuelve un testigo del crecimiento y no una
+  segunda opinión. Medido el 2026-11-28. **Esto cierra la primera mitad de H-9**
+  de la sección 2 (el lint conocía 18 y le faltaban `draggable` y
+  `drop-target`): hoy los dos están. La segunda mitad de ese hallazgo ---que una
+  página que declara los dos dé 0 hallazgos--- **no** se re-midió acá.
 * La versión se declara **una sola vez** (`js/nac.js`) y todo lo demás la deriva;
   el candado de coherencia rechaza el build si alguien discrepa.
 * El paquete publicado y el árbol de esa versión son **idénticos**: 22 de 22
@@ -627,6 +818,34 @@ Vale escribirlo: son los lugares donde alguien ya puso el candado y funciona.
   corría nadie entraron a la batería (TF-C02/C05/C06). Se re-mide acá, con su
   fecha, porque citar un número viejo como si fuera de hoy es lo que la regla 14
   prohíbe.
+
+---
+
+**El candado del rol desconocido tiene su prueba en rojo al lado, y están en
+cinco lugares.** Se midió el 2026-11-28 porque el dueño lo pidió por nombre, y
+la respuesta es que no falta ninguno. Cada uno con su comando y su salida:
+
+| Qué niega | Su prueba en rojo | Salida medida |
+|---|---|---|
+| el lint estático, sobre el marcado y sobre el manifiesto (`dom_role_unknown`, `manifest_role_unknown`, `dom_role_legacy_spelling`) | `node runtime/test/lint-rules.mjs` | **107 PASS**, cuatro de ellas rotuladas `RED`, con infractores plantados (`totalmente-inventado`, `rol-en-mayusculas`, `inventado-html`, `inventado-coldfusion`) |
+| el runtime al registrar, con `STRICT_VALIDATION` en `true` desde la 2.5 | `node runtime/test/role-vocabulary.mjs` | **68 checks**, cuatro `RED`, incluida *"the registered half is folded into the canonical half"* |
+| el runtime al clickear un rol no canónico | `node runtime/test/roles-click.mjs` | **240 PASS**, incluidas *"click on a non-canonical role rejects"* y *"and says the role is not canonical, not that it lacks an event"* --- rechaza al instante en vez de culpar al widget |
+| la derivación brownfield, que no debe inventar un rol | `node runtime/test/autoregister-roles.mjs` | **52 checks**, cuatro `RED` |
+| la confrontación de los nueve registros | `node scripts/test-role-registries.mjs` | **30 pasadas, 29 divergencias plantadas**, y una de ellas es el defecto real del 2026-11-27 |
+
+Y `NAC.register_role()` (1.4) tiene su recibo **sobre una página**, no sobre un
+DOM de mentira: `npm run demo:v28-register-role` da **32 de 32** (re-medido el
+2026-11-28 sobre la 2.9.1; decía 2026-11-27 / runtime 2.8.0). Niega por nombre
+cinco cosas ---redefinir un rol canónico, redefinir un alias, un nombre ilegal,
+un evento de otro protocolo, una segunda definición del mismo rol--- y además
+verifica que **sin** `nac3.roles.json` el validador **refusa la misma página** y
+dice dónde buscó la declaración. **Es el paso 46 de la cadena**, así que corre en
+cada push: la advertencia general de que un demo no está en la cadena no se
+aplica a éste.
+
+Lo que esta medición **no** cubre: el caso de un rol **canónico sin familia de
+evento**, que es D-15. Los cinco rojos de arriba cubren la palabra desconocida,
+no la palabra conocida sin evento.
 
 ---
 

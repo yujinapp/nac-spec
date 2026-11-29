@@ -6,7 +6,7 @@
    =====================================================================
 
    AUTHORITATIVE VERSION CONSTANT: see the global.NAC export at the
-   bottom of this file. `version: '2.9.1', spec_version: '2.9'`
+   bottom of this file. `version: '2.10.0', spec_version: '2.10'`
    is the normative declaration. The dated changelog sections below are
    historical notes; if they ever drift from the export, the export
    wins.
@@ -1856,7 +1856,38 @@
        below, never in the click family map, because putting a
        read-only role in that map would make click() promise a
        completion nobody emits. */
-    'heading', 'list-item', 'code', 'code-inline', 'note'
+    'heading', 'list-item', 'code', 'code-inline', 'note',
+
+    /* ---- v2.10.0: the leaves of a declared host (SPEC.md 1.2) ---
+       Every word here is the missing member of a family this
+       protocol ALREADY declared, and the measurement that found
+       each one is in SPEC.md 1.2 next to its row. 'data-table' and
+       'row' had no 'cell' and no 'column-header' -- while
+       NAC.dt_set_cell() and nac:dt:cell_edited have existed since
+       2.1, so the implementation read a concept the vocabulary
+       could not name. 'menu' had no 'menu-item', and the tree was
+       writing 113 of them as 'option', whose own definition says
+       "inside a field". 'avatar' is a specialised image and the
+       general case had no name -- the same half-a-family shape that
+       made 'list-item' and 'heading' necessary in 2.9. And the
+       three annotations an agent reads BEFORE operating a control
+       -- what a badge counts, what a tooltip explains, how far a
+       progress indicator got -- had no word at all; 'badge' alone
+       is 256 occurrences in this tree against 5 declared 'status'.
+
+       'form' is the unit a fill-then-submit sequence targets:
+       'region' is a nameable area and says nothing about submit.
+
+       All eight are ADDITIVE (section 12 promise 3). Seven are
+       read-only and go in _CLICK_NO_EVENT_ROLES below; 'menu-item'
+       is the one that is operated, and it joins the click family
+       map with the action contract for the same reason 'button'
+       did in 2.7 -- a menu item is an action trigger, the events
+       already exist and are already emitted. A page that marks its
+       menu items 'option' keeps working untouched: nothing here
+       deprecates anything. */
+    'cell', 'column-header', 'form', 'menu-item',
+    'badge', 'tooltip', 'progress', 'image'
   ]);
 
   /* ---- Declared aliases (SPEC.md 1.5) ---------------------------
@@ -1887,6 +1918,13 @@
     'fab':            'action',
     'dropzone':       'drop-target'
   };
+
+  /* Completion events a HOST declared for a canonical role that the
+     protocol says has none (NAC.declare_completion_event, v2.10).
+     Kept apart from _CLICK_EVENT_FAMILY so introspection can always
+     say which half of the contract an event came from, exactly as
+     _REGISTERED_ROLES is kept apart from _KNOWN_ROLES_V22. */
+  const _HOST_COMPLETION_EVENTS = new Map();
 
   /* Roles registered at runtime by a host (NAC.register_role, v2.8).
      Kept apart from _KNOWN_ROLES_V22 so introspection can always
@@ -3555,6 +3593,104 @@
     return { ok: true, role: raw, already: false };
   }
 
+  /* ---- NAC.declare_completion_event(role, events) (v2.10, SPEC.md
+     1.4.1) ---------------------------------------------------------
+     THE DEFECT THIS CLOSES, measured on 2026-11-28. Of the seventy
+     canonical roles of section 1, twenty-four had a completion event
+     and forty-six did not, and five of those forty-six are clickable
+     in any real application: row, list-item, menu, chart-point,
+     timeline-item. An agent clicking one of them waited out the full
+     default_timeout_ms -- five seconds -- and then got a refusal, and
+     the refusal was CORRECT: the protocol genuinely has no event for
+     a row selection. The answer is not for this protocol to invent
+     one, because a declared event nobody emits is the worse defect
+     (scripts/check-event-vocabulary.mjs refuses exactly that in its
+     second direction, and it was right to).
+
+     The host is the one that knows. A page whose rows emit
+     nac:dt:selection_changed can say so, and from that moment
+     click() on one of its rows resolves on the event the widget
+     really fires instead of waiting for one nobody sends.
+
+     WHAT IT REFUSES, and why each refusal is not negotiable:
+       - a role that ALREADY has a canonical completion event. That
+         would let a page redefine what click() means for 'tab' or
+         'confirm-button' -- the same thing register_role refuses for
+         a canonical role, one level down. The closed vocabulary is
+         the whole value of the protocol and a declaration does not
+         get to open it.
+       - a role that is not canonical at all. That is
+         register_role's door (section 1.4), which also carries the
+         name, the describes and the static declaration the lint can
+         read; sending a page here instead would let it skip all
+         three.
+       - an event name that is not nac:*. A completion event that
+         does not belong to this protocol cannot be waited for by
+         anything that speaks it.
+       - an empty list. Declaring nothing is not a declaration, and
+         silently accepting it would leave the caller believing the
+         five-second wait was fixed.
+     At most two events are kept, success then failure, which is the
+     shape _CLICK_EVENT_FAMILY has had since 1.6.3.
+
+     Re-declaring the SAME role with the SAME events is idempotent
+     and returns ok -- a page that declares on every render must not
+     fail on the second one. Re-declaring with DIFFERENT events
+     throws: two answers to "what acknowledges this role" on one page
+     is the drift this door exists to avoid.
+
+     Headless (section 19): this touches no element, so it works with
+     no document. The provenance event is dispatched inside a
+     try/catch for the same reason register_role's is. */
+  function declare_completion_event(role, events) {
+    const raw = _canonicalRole(String(role == null ? '' : role));
+    if (!_KNOWN_ROLES_V22.has(raw)) {
+      throw NacError('role_not_canonical',
+        'declare_completion_event: "' + raw + '" is not a canonical role of SPEC.md section 1.'
+        + ' A role this page invented is declared with NAC.register_role(name, {events}) (section'
+        + ' 1.4), which also carries its name and the nac3.roles.json the static validator reads.');
+    }
+    if (Object.prototype.hasOwnProperty.call(_CLICK_EVENT_FAMILY, raw)) {
+      throw NacError('role_has_completion_event',
+        'declare_completion_event: "' + raw + '" already has a completion event in the protocol ['
+        + _CLICK_EVENT_FAMILY[raw].join(', ') + '] and cannot be redefined. An agent relies on a'
+        + ' canonical role acknowledging the same way on every page; this door is only for the'
+        + ' roles section 6.4 declares WITHOUT one.');
+    }
+    const list = Array.isArray(events) ? events.slice(0, 2) : (events ? [events] : []);
+    if (!list.length) {
+      throw NacError('invalid',
+        'declare_completion_event("' + raw + '"): no event given. Declaring nothing is not a'
+        + ' declaration -- the caller would be left believing the five-second wait was fixed.');
+    }
+    for (var i = 0; i < list.length; i++) {
+      if (typeof list[i] !== 'string' || list[i].indexOf('nac:') !== 0) {
+        throw NacError('invalid',
+          'declare_completion_event("' + raw + '"): completion event "' + String(list[i]) + '" is'
+          + ' not a NAC3 event name. A completion event must be nac:<family>:<name> so anything'
+          + ' that speaks this protocol can wait for it (SPEC.md 6.4).');
+      }
+    }
+    const prior = _HOST_COMPLETION_EVENTS.get(raw);
+    if (prior) {
+      if (prior.join('\u0000') === list.join('\u0000')) {
+        return { ok: true, role: raw, events: list.slice(), already: true };
+      }
+      throw NacError('role_conflict',
+        'declare_completion_event("' + raw + '"): already declared with different events. Prior=['
+        + prior.join(', ') + '], new=[' + list.join(', ') + ']. Two answers to "what acknowledges'
+        + ' this role" on one page is the drift this door exists to avoid.');
+    }
+    _HOST_COMPLETION_EVENTS.set(raw, list.slice());
+    try {
+      document.dispatchEvent(new CustomEvent('nac:completion_event_declared', {
+        detail: { role: raw, events: list.slice() },
+        bubbles: true
+      }));
+    } catch (_) { /* headless (section 19): no document to dispatch on */ }
+    return { ok: true, role: raw, events: list.slice(), already: false };
+  }
+
   /* NAC.roles() -- the vocabulary, with the provenance of every
      word. Built so a consumer never has to ask which half of the
      contract a role came from: `canonical` is the protocol,
@@ -3570,13 +3706,21 @@
         click_events[r] = _CLICK_EVENT_FAMILY[r].slice();
       }
     }
+    /* v2.10: what THIS PAGE declared about a canonical role the
+       protocol left without a completion event (section 1.4.1). Kept
+       in its own key for the same reason 'registered' is: a consumer
+       must never have to guess which half of the contract an answer
+       came from. */
+    const host_click_events = {};
+    _HOST_COMPLETION_EVENTS.forEach(function (v, k) { host_click_events[k] = v.slice(); });
     return {
-      spec_version:   '2.9',
-      canonical:      Array.from(_KNOWN_ROLES_V22),
-      aliases:        Object.assign({}, _ROLE_ALIASES),
-      registered:     registered,
-      click_events:   click_events,
-      no_click_event: Array.from(_CLICK_NO_EVENT_ROLES)
+      spec_version:       '2.10',
+      canonical:          Array.from(_KNOWN_ROLES_V22),
+      aliases:            Object.assign({}, _ROLE_ALIASES),
+      registered:         registered,
+      click_events:       click_events,
+      host_click_events:  host_click_events,
+      no_click_event:     Array.from(_CLICK_NO_EVENT_ROLES)
     };
   }
 
@@ -3811,6 +3955,17 @@
     'listbox':          ['nac:field:changed'],
     'slider':           ['nac:slider:value_changed'],
     'richtext':         ['nac:richtext:format_applied'],
+
+    /* ---- v2.10.0 ------------------------------------------------
+       'menu-item' is the only one of the eight roles this release
+       declares that is OPERATED rather than read, and it acks with
+       the action contract -- the same call 'button' got in 2.7, for
+       the same reason: a menu item is an action trigger, so the
+       events it answers with are the ones that already exist and
+       are already emitted. Declaring it explicitly rather than
+       letting it fall through the || below is the difference
+       between a decision and a role nobody thought about. */
+    'menu-item':        ['nac:action:succeeded', 'nac:action:failed'],
   };
 
   /* The canonical roles that have NO completion event of their own,
@@ -3873,6 +4028,18 @@
     'list', 'row', 'menu', 'label', 'value', 'paragraph', 'canvas',
     /* v2.9.0: the five document roles. Read-only, every one. */
     'heading', 'list-item', 'code', 'code-inline', 'note',
+    /* v2.10.0: seven of the eight new roles. Read-only, every one --
+       a cell, a column header, a badge, a tooltip, a progress
+       indicator and an image are read; a form is a host whose
+       submit control carries the event. The eighth, menu-item, is
+       in the family map above because it is operated.
+
+       A HOST THAT DOES ack one of these declares it: section 1.4.1,
+       NAC.declare_completion_event(role, events). That door is why
+       this Set is not a dead end -- before 2.10 a canonical role
+       with no completion event could only be waited out. */
+    'cell', 'column-header', 'form', 'badge', 'tooltip',
+    'progress', 'image',
   ]);
 
   /* v1.6.4: field types whose click() act on a value (toggle).
@@ -4022,7 +4189,15 @@
        the family, so a page that still writes `treenode` gets the
        tree-node completion event instead of the action fallback. */
     const role = _canonicalRole(el.getAttribute('data-nac-role') || 'action');
+    /* v2.10.0: a host declaration (section 1.4.1) sits BETWEEN the
+       protocol's own map and the action fallback. It can never
+       override a canonical family -- declare_completion_event
+       refuses a role that has one -- so the order here is a
+       statement of precedence, not a race: the protocol first, then
+       what this page declared about a role the protocol left open,
+       then the action contract for everything else. */
     const family = _CLICK_EVENT_FAMILY[role]
+                || _HOST_COMPLETION_EVENTS.get(role)
                 || (_REGISTERED_ROLES.has(role) && _REGISTERED_ROLES.get(role).events)
                 || _CLICK_EVENT_FAMILY['action'];
     /* The first event in each family is the "success" signal; if a
@@ -4105,7 +4280,9 @@
           why = ' -- role "' + role + '" has no completion event in NAC3: it is structural, or'
               + ' it is driven by its own verb (a draggable and a drop-target are what drag_drop()'
               + ' moves). If this control is meant to be clickable, have its handler emit'
-              + ' nac:action:succeeded (NAC.bindAction does it for you).';
+              + ' nac:action:succeeded (NAC.bindAction does it for you), or declare the event it'
+              + ' DOES emit with NAC.declare_completion_event("' + role + '", ["nac:your:event"])'
+              + ' -- section 1.4.1.';
         } else if (!knownFamily) {
           why = ' -- role "' + role + '" is not one of the canonical roles of SPEC.md section 1,'
               + ' so this runtime waited for the action family by default. Declare a canonical'
@@ -10340,8 +10517,8 @@
 
   global.NAC = {
     __nac_v1_installed: true,
-    version:      '2.9.1',
-    spec_version: '2.9',
+    version:      '2.10.0',
+    spec_version: '2.10',
     /* v2.2.0 (V22-01) -- strict validation toggle. When true,
        NAC.register throws on findings (manifest_role_unknown,
        tab_id_manifest_role_drift, manifest_dom_role_mismatch).
@@ -10495,6 +10672,11 @@
     roles:           roles,
     canonical_role:  canonical_role,
     register_role:   register_role,
+    /* v2.10 (SPEC.md 1.4.1): the host half of the completion
+       contract. Not a DOM primitive -- it touches no element -- so it
+       is deliberately absent from the two guard tables at the end of
+       this file. */
+    declare_completion_event: declare_completion_event,
     snapshot_state:  snapshot_state,
     /* write */
     click:           click,

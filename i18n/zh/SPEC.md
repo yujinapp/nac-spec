@@ -1,5 +1,5 @@
 ---
-translation_source_hash: 86d9b41b32621432ad9fb9fcd8708a2e852cd887220cd4d445885732ebbef3d0
+translation_source_hash: ae60b76135bb3f927ce6fb9e7c726db74d12438b1aca47bd4d67d72c37a1f4b2
 translation_quality: machine_v1
 translation_date: 2026-10-27
 translation_engine: anthropic/claude-opus-5 (Yujin Forge)
@@ -7,18 +7,18 @@ translation_normative: false
 translation_status: complete
 translation_lang: zh
 translation_source: SPEC.md
-translation_source_version: 2.9.1
+translation_source_version: 2.10.0
 translation_source_date: 2026-10-27
-translation_sections: 107
-translation_sections_canonical: 107
-translation_units: 507
-translation_units_canonical: 507
+translation_sections: 108
+translation_sections_canonical: 108
+translation_units: 524
+translation_units_canonical: 524
 translation_canonical_url: /nac-spec/SPEC.html
 ---
 
 <!-- translation-banner: produced by scripts/build-translation-banners.mjs -->
 
-> **机器翻译，非规范性文本。** 本文翻译的是 2026-10-27 的英文版 (NAC3 v2.9.1)，覆盖当前原文的 107 / 107 节。规范性文本为英文版；本译文与英文版不一致时，以英文版为准。
+> **机器翻译，非规范性文本。** 本文翻译的是 2026-10-27 的英文版 (NAC3 v2.10.0)，覆盖当前原文的 108 / 108 节。规范性文本为英文版；本译文与英文版不一致时，以英文版为准。
 >
 > *Non-normative machine translation. The normative text of NAC3 is the English one.*
 >
@@ -28,7 +28,7 @@ translation_canonical_url: /nac-spec/SPEC.html
 
 # NAC3 -- Native Agent Contract
 
-**版本：** 2.9.1（稳定版 -- v2.5 的表面、v2.6 的插件扩展挂钩（发现、自描述、emitter-listen）、v2.7 的真实性表面（HMAC 校验的清单、派发来源、会探查的校验器、15.12 的表面之门、无屏配置），v2.8 的词汇（45 个表面角色、7 个已声明别名、6.4 的完整事件表，以及 `register_role`），以及 v2.9 的文档词汇：在词汇拥有它们之前，本项目自己生成的页面就一直在涂的那五个角色）
+**版本：** 2.10.0（稳定版 -- v2.5 的表面、v2.6 的插件扩展挂钩（发现、自描述、emitter-listen）、v2.7 的真实性表面（HMAC 校验的清单、派发来源、会探查的校验器、15.12 的表面之门、无屏配置）、v2.8 的词汇（45 个表面角色、7 个声明的别名、6.4 的完整事件表，以及 `register_role`）、v2.9 的文档词汇，以及 v2.10 的叶子：补全本文档早已声明的一个族的八个角色，外加 `declare_completion_event` -- 这道门让宿主可以说出，对于协议声明没有完成事件的某个规范角色，哪个事件算作确认）
 **状态：** 稳定发布。npm 的分发标签 `latest` 指向这里；9.1 节说明这保证了什么，以及预发布版不保证什么。本文档只在一个地方声明自己的版本，即上面那一行。已发布的 RFC 及其第 2 层 + 第 3 层证据列在 `README.md` 与 `runtime/CHANGELOG.md`。
 **许可：** Apache-2.0
 **编者：** Yujin (yujin.app)
@@ -261,6 +261,40 @@ React、Vue, 也不替代你的设计系统。
 | `code-inline` | 同一个承诺，位于一行散文之内。与 `code` 分开声明，因为折叠空白对其中之一是正确的，对另一个是错误的。 | `<code data-nac-role="code-inline">` |
 | `note` | 一段旁注：属于该页面但不属于其主流程的说明。只读。 | `<blockquote data-nac-role="note">` |
 
+**一个已声明宿主的叶子（v2.10）。** 八个词，每一个都是本文档早已声明的
+某个族里缺掉的那一员。每一行都带着它的概念在这棵树里今天是怎么写的那次
+计量，取自 2026-11-28，范围是 `docs/` 之外被跟踪的 307 个页面。
+
+`data-table` 和 `row` 已经声明，`cell` 和 `column-header` 没有 --
+而 `NAC.dt_set_cell()` 和 `nac:dt:cell_edited` 从 v2.1 就存在，于是实现
+读的是一个词汇无法命名的概念。`menu` 已经声明，`menu-item` 没有，而这
+棵树里已经长出 113 个写成 `option` 的条目，而它自己在 1.1 的
+定义说的是*在一个字段里面*。`avatar` 是一种专门化的图像，一般情形却没有
+名字，这跟 v2.9 里让 `list-item` 和 `heading` 变得必要的“半个族”是同一
+种形状。还有代理在操作一个控件*之前*会读的三种标注 -- 一个徽标在数什么、
+一个提示在解释什么、一个进度指示走到哪里 -- 根本没有词。
+
+这八个都是**增量的**（第 12 节承诺 3）。七个是只读的、没有完成事件，所以
+在 6.4 的名单里；`menu-item` 是被操作的那一个，它用 `action` 契约来应答，
+理由跟 `button` 一样。**什么都没有被弃用：** 把菜单条目写成 `option` 的
+页面，和以前完全一样继续工作。
+
+有一个候选被考虑过，并且**没有**声明，记在这里是为了这个问题不会被当成
+疏忽而重新打开：`validation-message`。表达它的词是 `feedback`，
+`NAC.read_feedback()` 已经在消费它，v2.8 也是有意把它保留为独立角色的。
+一个概念两个词，正是 1.5 的七种写法存在去关闭的那种偏移。
+
+| 角色 | 含义 | 示例 |
+|------|---------|---------|
+| `cell` | `data-table` 里一个 `row` 的一个值。作为角色是只读的：可编辑的单元格通过 `NAC.edit_field()` 或者数据表的那些动词来操作，它们从 v2.1 起就命名了这个概念。实测：这棵树里有 8263 个 `<td>`，没有一个是可寻址的。 | `<td data-nac-role="cell">` |
+| `column-header` | 一列的名字。与 `sort-control` 不同，后者是会*排序*的表头：代理需要一列的名字才能找到一个单元格，不论那个表头可不可操作。实测：1429 个 `<th>`，其中恰好一个带着角色。 | `<th data-nac-role="column-header">` |
+| `form` | 一次“填写再提交”的序列所瞄准的单位。`region` 是一个可命名的区域，对提交什么也没说；提交的那个控件仍然是 `action`。实测：11 个 `<form>`，其中一个可寻址。 | `<form data-nac-role="form">` |
+| `menu-item` | 一个 `menu` 的一个条目。**被操作：** 用 `nac:action:succeeded` / `nac:action:failed` 应答。当条目是某个字段的一个*值*时用 `option`（1.1），当它触发什么时用 `menu-item`。实测：今天写成 `option` 的 113 个条目，仍然照旧工作。 | `<li data-nac-role="menu-item">` |
+| `badge` | 贴在另一个元素上的一个计数或一个短状态 -- 三条未读、两个错误。只读，并且与 `status` 不同，后者是页面往里写句子的活区域。实测：徽标 CSS 类出现 256 次，而声明的 `status` 只有五个。 | `<span data-nac-role="badge">` |
+| `tooltip` | 贴在一个控件上的临时帮助：代理在操作它认不出来的东西之前会读的那段话。与 `label`（控件的名字）和 `note`（文档里的旁白）都不同。实测：12 个 `title=` 属性，没有别的写法，所以它是为那些确实有提示的应用声明的。 | `<div data-nac-role="tooltip">` |
+| `progress` | 一个操作走到哪里了，按页面自己的说法：一个百分比、一个计数，或者一个阶段。只读，也是一个在等长操作的代理会去读、而不是盲目轮询的东西。实测：这个概念在这棵树里不存在 -- 零个 `<progress>`，零个 `role="progressbar"`。 | `<div data-nac-role="progress">` |
+| `image` | 一张带着含义的图像，它的描述在 `alt` 或 `aria-label` 里。它是 v2.8 声明的 `avatar` 的一般情形。在第 19 节之下，一段描述是内容，不是装饰。实测：这棵树里零个 `<img>`，这正是一般情形被漏掉的原因。 | `<img data-nac-role="image" alt="...">` |
+
 ### 1.3 未知角色
 
 不在此列表中的角色保留给将来使用。NAC-strict 的运行时应该在注册时拒绝
@@ -331,6 +365,60 @@ NAC.register_role('gantt-bar', {
 `role_registration_undeclared`；反方向则报告
 `role_registration_orphan`。注册的角色属于**页面范围**：它不是向本文档
 添加一个词的提案，也不带有第 12 节的任何稳定性保证。
+
+### 1.4.1 声明一个完成事件（v2.10）
+
+6.4 节点出了那些**没有自己的完成事件**的规范角色，并且说这种缺失是契约
+的一部分，不是疏忽。确实如此 -- 而它有一个到 2026-11-28 之前没人量过的
+代价：v2.9 的七十个角色里，二十四个有完成事件，四十六个没有，而这四十六
+个里有五个在任何真实应用里都是可点击的 -- `row`、`list-item`、`menu`、
+`chart-point`、`timeline-item`。点击其中任何一个的代理，会把
+`default_timeout_ms` 整个等完，五秒，然后收到一次拒绝。
+
+那次拒绝是**正确的**。这个协议没有对应“选中一行”的事件，而在这里声明
+一个会是更糟的缺陷：本文档点了名而运行时并不发出的事件，恰恰是一次合规
+运行必须拒绝的东西（第 10 节），在这个仓库里也有一道锁在拒绝它。
+
+知道自己的小部件发出哪个事件的是宿主。所以完成契约得到了和角色词汇在
+1.4 得到的同一种门：
+
+```js
+NAC.declare_completion_event('row', ['nac:dt:selection_changed']);
+// from here on, NAC.click() on a row resolves on that event
+// instead of waiting for one nobody sends.
+```
+
+最多保留两个事件，先成功后失败，这也是 6.4 每一行的形状。这个声明是
+**页面范围**的，和一个注册的角色一样：它不是把一个词搬进本文档的提议，
+也不带第 12 节的任何稳定性保证。`NAC.roles()` 把它报告在
+`host_click_events` 之下，与 `click_events` 分开，这样消费者永远不必去猜
+某个答案来自契约的哪一半。
+
+**它拒绝什么，以及每一次拒绝为什么不可商量：**
+
+* 一个**已经有**规范完成事件的角色。一个能重新定义 `click()` 对 `tab`
+  意味着什么的页面，就是在用同一个名字发布另一个协议 -- 这跟 1.4 在上
+  一层拒绝的是同一件事。
+* 一个根本**不是规范**的角色。那是 1.4 的门，那边还带着角色的名字、它的
+  描述，以及静态校验器能读的 `nac3.roles.json`；改到这里来会把这三样
+  全跳过。
+* 一个**不是 `nac:*` 的事件名**。不属于这个协议的完成事件，任何讲这个
+  协议的东西都无法去等它。
+* 一个**空列表**。什么都不声明不算声明，而默默接受它会让调用方以为那五秒
+  的等待已经修好了。
+
+用同样的事件重新声明同一个角色是幂等的 -- 每次渲染都声明的页面不该在
+第二次失败。用**不同的**事件重新声明会抛出：在一个页面上对*什么算这个
+角色的确认*有两个答案，正是这道门存在去避免的偏移。
+
+这个动词不碰任何元素，所以它在第 19 节的无屏配置下也能工作。它发出
+`nac:completion_event_declared`（6.4），理由跟 1.4 发出
+`nac:role_registered` 一样：不留痕迹的声明对一次审计是看不见的
+（第 7 节）。
+
+**没有变的东西。** 什么都不声明的宿主得到的正是 v2.9 的行为：`click()`
+照旧点击，照旧监听 `action` 族，也照旧在超时里说出发生的是两件事里的
+哪一件。这个版本加了一道门；它没有挪动任何默认行为。
 
 
 ---
@@ -1058,8 +1146,13 @@ NAC.snapshot_state(): { errors: [...], ... }
 
 /* the role vocabulary, with the provenance of every word (v2.8, 1.4) */
 NAC.roles(): { spec_version, canonical: string[], aliases: {...},
-               registered: [...], click_events: {...}, no_click_event: string[] }
+               registered: [...], click_events: {...},
+               host_click_events: {...}, no_click_event: string[] }
 NAC.canonical_role(role: string): string
+
+/* the completion contract, for a canonical role that has none (v2.10, 1.4.1) */
+NAC.declare_completion_event(role: string, events: string[]):
+               { ok: true, role: string, events: string[], already: boolean }
 
 /* conformance */
 NAC.validate_global(opts?: {probe?: boolean}): GlobalReport   // named buckets, see 10.1
@@ -1273,13 +1366,18 @@ document.addEventListener('nac:disambiguation_requested', (e) => {
 | `listbox` | `nac:field:changed` | -- |
 | `slider` | `nac:slider:value_changed` | -- |
 | `richtext` | `nac:richtext:format_applied` | -- |
+| `menu-item` | `nac:action:succeeded` | `nac:action:failed` |
+
+`menu-item` 这一行是 v2.10 的，它用 `action` 契约来应答，理由跟
+`button` 一样：一个菜单条目是一个动作的触发器，所以它用来确认的那些
+事件，正是早已存在、早已被发出的那些。
 
 上面的 `tab` 一行在 v2.8 获得了它的失败事件：
 `nac:tab:activation_failed` 自 v2.2 起就存在于运行时，却不在这张表里，
 于是对一个激活被拒绝的标签页调用 `NAC.click()`，会耗尽整个等待时间，而
 不是立即拒绝。
 
-**没有自己的完成事件的四十六个角色。** 之所以列出来，是因为这种缺失
+**没有自己的完成事件的五十三个角色。** 之所以列出来，是因为这种缺失
 属于契约的一部分，而不是疏忽：`plugin`、`section`、`region`、
 `navigation`、`data-table`、`confirm-dialog`、`draggable`、
 `drop-target`、`map`、`chart`、`chart-point`、`calendar`、`tree`、
@@ -1288,8 +1386,9 @@ document.addEventListener('nac:disambiguation_requested', (e) => {
 `tablist`、`tabpanel`、`stepper`、`accordion-section`、`breadcrumb`、
 `pagination-control`、`avatar`、`presence-indicator`、`skeleton`、
 `empty-state`、`list`、`row`、`menu`、`label`、`value`、`paragraph`
-`canvas`、`heading`、`list-item`、`code`、`code-inline`
-和 `note`。
+`canvas`、`heading`、`list-item`、`code`、`code-inline`、`note`、
+`cell`、`column-header`、`form`、`badge`、`tooltip`、`progress`
+和 `image`。
 
 其中四个是结构性宿主，两个由 `NAC.drag_drop()` 而不是点击来驱动，其余
 的是只读的，或者是由其控件承载事件的容器。`NAC.click()` 对它们的处理没有
@@ -1298,6 +1397,17 @@ document.addEventListener('nac:disambiguation_requested', (e) => {
 两者中的哪一种，而不是责怪部件；v2.8 改变的是，上面这份名单完整了 --
 在此之前，对 v2.8 加入这份名单的那三十三个角色中任何一个的点击，都会落到
 `action` 族，与一个谁都没想过的角色无从区分。
+
+**v2.10** 改变的是：这种缺失不再是一条死路。上面的角色里有五个在任何
+真实应用里都是可点击的 -- `row`、`list-item`、`menu`、`chart-point`、
+`timeline-item` -- 而直到 v2.9，点击其中之一的代理要先付掉整个超时，才会
+被（正确地）告知这个协议没有对应的事件。宿主知道自己的小部件发出哪个
+事件，所以现在它可以说出来：`NAC.declare_completion_event(role, events)`，
+1.4.1 节。改为在**这里**声明一个事件会更糟 -- 本文档点了名而没有任何
+运行时发出的事件，正是一次合规运行必须拒绝的东西。名单里的角色有七个是
+v2.10 新增并且只读的（`cell`、`column-header`、`form`、`badge`、
+`tooltip`、`progress`、`image`）；那个版本的第八个角色 `menu-item`
+在上面的族表里，因为它是被操作的。
 
 
 ### 6.1 事件 detail 的形状
@@ -1607,6 +1717,7 @@ DOM 的 `click` 事件在处理函数运行之前就发出了。NAC3 的契约�
 | `nac:registered` | 注册了一个清单。 |
 | `nac:locale_changed` | 活动语言变了（4.3 节）。 |
 | `nac:role_registered` | 宿主用 `NAC.register_role()` 声明了一个页面范围的角色（1.4 节）。从这个事件起，该角色可解析。 |
+| `nac:completion_event_declared` | 宿主用 `NAC.declare_completion_event()` 声明了：对于一个没有完成事件的规范角色，哪个事件算作确认（1.4.1 节）。从这个事件起，对该角色的 `click()` 会等待所声明的事件。 |
 | `nac:source_changed` | 合成动作的来源变了（15.7 节）。 |
 | `nac:fatal` | 运行时到达了一个它不会继续下去的状态。 |
 

@@ -1,5 +1,5 @@
 ---
-translation_source_hash: 86d9b41b32621432ad9fb9fcd8708a2e852cd887220cd4d445885732ebbef3d0
+translation_source_hash: ae60b76135bb3f927ce6fb9e7c726db74d12438b1aca47bd4d67d72c37a1f4b2
 translation_quality: machine_v1
 translation_date: 2026-10-27
 translation_engine: anthropic/claude-opus-5 (Yujin Forge)
@@ -7,18 +7,18 @@ translation_normative: false
 translation_status: complete
 translation_lang: it
 translation_source: SPEC.md
-translation_source_version: 2.9.1
+translation_source_version: 2.10.0
 translation_source_date: 2026-10-27
-translation_sections: 107
-translation_sections_canonical: 107
-translation_units: 507
-translation_units_canonical: 507
+translation_sections: 108
+translation_sections_canonical: 108
+translation_units: 524
+translation_units_canonical: 524
 translation_canonical_url: /nac-spec/SPEC.html
 ---
 
 <!-- translation-banner: produced by scripts/build-translation-banners.mjs -->
 
-> **Traduzione automatica, non normativa.** Traduce la versione inglese come era il 2026-10-27 (NAC3 v2.9.1) e copre 107 delle 107 sezioni dell'originale di oggi. Il testo normativo è l'inglese: in caso di divergenza tra questa traduzione e l'inglese, prevale l'inglese.
+> **Traduzione automatica, non normativa.** Traduce la versione inglese come era il 2026-10-27 (NAC3 v2.10.0) e copre 108 delle 108 sezioni dell'originale di oggi. Il testo normativo è l'inglese: in caso di divergenza tra questa traduzione e l'inglese, prevale l'inglese.
 >
 > *Non-normative machine translation. The normative text of NAC3 is the English one.*
 >
@@ -28,7 +28,7 @@ translation_canonical_url: /nac-spec/SPEC.html
 
 # NAC3 -- Native Agent Contract
 
-**Versione:** 2.9.1 (stabile -- la superficie v2.5, i ganci di estensione di plugin della v2.6 (scoperta, autodescrizione, emitter-listen), la superficie di autenticità della v2.7 (manifesti verificati con HMAC, provenienza dell'invio, il validatore che sonda, le porte di superficie di 15.12, il profilo senza schermo) il vocabolario della v2.8 (45 ruoli di superficie, 7 alias dichiarati, la tabella completa degli eventi di 6.4, e `register_role`) e il vocabolario di documento della v2.9: i cinque ruoli che le pagine generate di questo progetto dipingevano gia prima che il vocabolario esistesse)
+**Versione:** 2.10.0 (stabile -- la superficie v2.5, i ganci di estensione di plugin della v2.6 (scoperta, autodescrizione, emitter-listen), la superficie di autenticità della v2.7 (manifest verificati con HMAC, provenienza dello smistamento, il validatore che sonda, le porte di superficie di 15.12, il profilo senza schermo), il vocabolario della v2.8 (45 ruoli di superficie, 7 alias dichiarati, la tabella completa degli eventi di 6.4, e `register_role`), il vocabolario di documento della v2.9 e le foglie della v2.10: gli otto ruoli che completano una famiglia che questo documento aveva già dichiarato, più `declare_completion_event` -- la porta che permette a un host di dire quale evento conferma un ruolo canonico che il protocollo dichiara senza nessuno)
 **Stato:** Versione stabile. L'etichetta di distribuzione `latest` di npm punta qui; la sezione 9.1 dice cosa garantisce e cosa non garantisce una preversione. Questo documento dichiara la sua versione in esattamente un posto, la riga sopra. Gli RFC pubblicati e la loro evidenza di Livello 2 + Livello 3 sono elencati in `README.md` e `runtime/CHANGELOG.md`.
 **Licenza:** Apache-2.0
 **Editore:** Yujin (yujin.app)
@@ -300,6 +300,50 @@ tornata in decine di migliaia e non in dozzine.
 | `code-inline` | La stessa promessa dentro una riga di prosa. Dichiarato separatamente da `code` perche comprimere gli spazi e corretto per uno e sbagliato per l'altro. | `<code data-nac-role="code-inline">` |
 | `note` | Un inciso: un'osservazione che appartiene alla pagina ma non al suo flusso principale. Sola lettura. | `<blockquote data-nac-role="note">` |
 
+**Le foglie di un host dichiarato (v2.10).** Otto parole, e ognuna di
+esse è il membro che mancava a una famiglia che questo documento aveva
+già dichiarato. Ogni riga porta la misura di come il suo concetto è
+scritto OGGI in questo albero, presa il 2026-11-28 sulle 307 pagine
+tracciate fuori da `docs/`.
+
+`data-table` e `row` erano dichiarati e `cell` e `column-header` no --
+mentre `NAC.dt_set_cell()` e `nac:dt:cell_edited` esistono dalla v2.1,
+così che l'implementazione leggeva un concetto che il vocabolario non
+poteva nominare. `menu` era dichiarato e `menu-item` no, e l'albero
+aveva accumulato 113 voci scritte come `option`, la cui stessa
+definizione in 1.1 dice *dentro un campo*. `avatar` è un'immagine
+specializzata e il caso generale non aveva nome, che è la stessa forma
+di mezza famiglia che ha reso `list-item` e `heading` necessari nella
+v2.9. E le tre annotazioni che un agente legge *prima* di operare un
+controllo -- che cosa conta un badge, che cosa spiega un suggerimento,
+fin dove è arrivato un indicatore di avanzamento -- non avevano nessuna
+parola.
+
+Tutti e otto sono **additivi** (promessa 3 della sezione 12). Sette
+sono di sola lettura e non hanno evento di completamento, perciò sono
+nell'elenco di 6.4; `menu-item` è quello che viene operato, e risponde
+con il contratto `action` per la stessa ragione di `button`. **Nulla
+viene deprecato:** una pagina che scrive `option` per le voci del suo
+menu continua a funzionare esattamente come prima.
+
+Un candidato è stato considerato e **non** dichiarato, e resta
+registrato qui perché la domanda non venga riaperta come se fosse una
+dimenticanza: `validation-message`. La parola per questo è `feedback`,
+che `NAC.read_feedback()` consuma già e che la v2.8 ha mantenuto di
+proposito come ruolo a sé. Due parole per un concetto è la deriva che
+le sette grafie di 1.5 esistono per chiudere.
+
+| Ruolo | Significato | Esempio |
+|------|---------|---------|
+| `cell` | Un valore di una `row`, dentro una `data-table`. Di sola lettura come ruolo: una cella modificabile si opera con `NAC.edit_field()` o con i verbi di tabella dati, che nominano questo concetto dalla v2.1. Misurato: 8263 `<td>` in questo albero, nessuno di essi indirizzabile. | `<td data-nac-role="cell">` |
+| `column-header` | Il nome di una colonna. Distinto da `sort-control`, che è un'intestazione che *ordina*: un agente ha bisogno del nome di una colonna per trovare una cella, che quell'intestazione sia operabile o no. Misurato: 1429 `<th>`, dei quali esattamente uno portava un ruolo. | `<th data-nac-role="column-header">` |
+| `form` | L'unità a cui punta una sequenza di riempimento e invio. `region` è un'area nominabile e non dice nulla sull'invio; il controllo che invia resta un `action`. Misurato: 11 `<form>`, uno di essi indirizzabile. | `<form data-nac-role="form">` |
+| `menu-item` | Una voce di un `menu`. **Operato:** risponde con `nac:action:succeeded` / `nac:action:failed`. Usa `option` quando la voce è un *valore* di un campo (1.1) e `menu-item` quando innesca qualcosa. Misurato: 113 voci scritte oggi come `option`, che continuano a funzionare. | `<li data-nac-role="menu-item">` |
+| `badge` | Un conteggio o uno stato breve attaccato a un altro elemento -- i tre non letti, i due errori. Di sola lettura, e distinto da `status`, che è una regione viva dove la pagina scrive frasi. Misurato: 256 occorrenze di una classe CSS di badge contro cinque `status` dichiarati. | `<span data-nac-role="badge">` |
+| `tooltip` | Aiuto transitorio attaccato a un controllo: ciò che un agente legge prima di operare qualcosa che non riconosce. Distinto da `label` (il nome del controllo) e da `note` (un a parte in un documento). Misurato: 12 attributi `title=` e nessun'altra grafia, perciò è dichiarato per le applicazioni che ne hanno uno. | `<div data-nac-role="tooltip">` |
+| `progress` | Fin dove è arrivata un'operazione, così come la pagina lo dice: una percentuale, un conteggio o una fase. Di sola lettura, ed è ciò che legge un agente che aspetta un'operazione lunga invece di sondare alla cieca. Misurato: il concetto non esiste in questo albero -- zero `<progress>`, zero `role="progressbar"`. | `<div data-nac-role="progress">` |
+| `image` | Un'immagine che porta significato, con la sua descrizione in `alt` o `aria-label`. Il caso generale di `avatar`, che è stato dichiarato nella v2.8. Sotto la sezione 19 una descrizione è contenuto, non decorazione. Misurato: zero `<img>` in questo albero, che è il motivo per cui il caso generale è sfuggito. | `<img data-nac-role="image" alt="...">` |
+
 ### 1.3 Ruoli sconosciuti
 
 I ruoli fuori da questo elenco sono riservati per usi futuri. Un
@@ -391,6 +435,78 @@ togliere, quindi non è lasciata alla buona volontà: il lint segnala
 registrato è **dell'ambito della pagina**: non è una proposta di
 aggiungere una parola a questo documento, e non porta nessuna delle
 garanzie di stabilità della sezione 12.
+
+### 1.4.1 Dichiarare un evento di completamento (v2.10)
+
+La sezione 6.4 nomina i ruoli canonici che **non hanno un evento di
+completamento proprio**, e dice che l'assenza fa parte del contratto e
+non è una dimenticanza. Lo è -- e aveva un costo che nessuno aveva
+misurato fino al 2026-11-28: dei settanta ruoli della v2.9,
+ventiquattro avevano un evento di completamento e quarantasei no, e
+cinque di quei quarantasei sono cliccabili in qualunque applicazione
+reale -- `row`, `list-item`, `menu`, `chart-point`, `timeline-item`.
+Un agente che cliccava uno di essi aspettava `default_timeout_ms`
+intero, cinque secondi, e poi riceveva un rifiuto.
+
+Il rifiuto era **corretto**. Questo protocollo non ha un evento per la
+selezione di una riga, e dichiararne uno qui sarebbe stato il difetto
+peggiore: un evento che questo documento nomina e che il runtime non
+emette è esattamente ciò che una corsa di conformità deve rifiutare
+(sezione 10), e in questo repository lo rifiuta un lucchetto.
+
+L'host è quello che sa quale evento innesca il suo widget. Così il
+contratto di completamento riceve lo stesso tipo di porta che il
+vocabolario dei ruoli ha ricevuto in 1.4:
+
+```js
+NAC.declare_completion_event('row', ['nac:dt:selection_changed']);
+// from here on, NAC.click() on a row resolves on that event
+// instead of waiting for one nobody sends.
+```
+
+Si conservano al massimo due eventi, successo e poi fallimento, che è
+la forma di ogni riga di 6.4. La dichiarazione è dell'**ambito della
+pagina**, come un ruolo registrato: non è una proposta di spostare una
+parola in questo documento, e non porta nessuna delle garanzie di
+stabilità della sezione 12. `NAC.roles()` la riporta sotto
+`host_click_events`, separata da `click_events` perché un consumatore
+non debba mai indovinare da quale metà del contratto è venuta una
+risposta.
+
+**Che cosa rifiuta, e perché ogni rifiuto non è negoziabile:**
+
+* un ruolo che **ha già** un evento di completamento canonico. Una
+  pagina che potesse ridefinire cosa significa `click()` per `tab`
+  pubblicherebbe un altro protocollo con lo stesso nome -- la stessa
+  cosa che 1.4 rifiuta un livello più sopra.
+* un ruolo che **non è canonico** per nulla. Quella è la porta di 1.4,
+  che porta anche il nome del ruolo, la sua descrizione e il
+  `nac3.roles.json` che il validatore statico può leggere; arrivare
+  qui al suo posto salterebbe tutte e tre le cose.
+* un **nome di evento che non è `nac:*`**. Un evento di completamento
+  che non appartiene a questo protocollo non può essere atteso da nulla
+  che lo parli.
+* una **lista vuota**. Dichiarare nulla non è una dichiarazione, e
+  accettarla in silenzio lascerebbe il chiamante a credere che
+  l'attesa di cinque secondi fosse stata risolta.
+
+Ridichiarare lo stesso ruolo con gli stessi eventi è idempotente --
+una pagina che dichiara a ogni render non deve fallire alla seconda.
+Ridichiararlo con eventi **diversi** solleva: due risposte a *che cosa
+conferma questo ruolo* in una pagina è la deriva che questa porta
+esiste per evitare.
+
+Questo verbo non tocca nessun elemento, perciò funziona sotto il
+profilo senza schermo della sezione 19. Emette
+`nac:completion_event_declared` (6.4), per la stessa ragione per cui
+1.4 emette `nac:role_registered`: una dichiarazione che non lascia
+traccia è invisibile a un audit (sezione 7).
+
+**Che cosa non è cambiato.** Un host che non dichiara nulla ottiene
+esattamente il comportamento della v2.9: `click()` continua a
+cliccare, continua ad ascoltare la famiglia `action`, e continua a
+dire nel suo scadere quale delle due cose è successa. Questa versione
+aggiunge una porta; non sposta un comportamento predefinito.
 
 
 ---
@@ -1244,8 +1360,13 @@ NAC.snapshot_state(): { errors: [...], ... }
 
 /* the role vocabulary, with the provenance of every word (v2.8, 1.4) */
 NAC.roles(): { spec_version, canonical: string[], aliases: {...},
-               registered: [...], click_events: {...}, no_click_event: string[] }
+               registered: [...], click_events: {...},
+               host_click_events: {...}, no_click_event: string[] }
 NAC.canonical_role(role: string): string
+
+/* the completion contract, for a canonical role that has none (v2.10, 1.4.1) */
+NAC.declare_completion_event(role: string, events: string[]):
+               { ok: true, role: string, events: string[], already: boolean }
 
 /* conformance */
 NAC.validate_global(opts?: {probe?: boolean}): GlobalReport   // named buckets, see 10.1
@@ -1489,6 +1610,12 @@ quando parte.
 | `listbox` | `nac:field:changed` | -- |
 | `slider` | `nac:slider:value_changed` | -- |
 | `richtext` | `nac:richtext:format_applied` | -- |
+| `menu-item` | `nac:action:succeeded` | `nac:action:failed` |
+
+La riga `menu-item` è della v2.10, e risponde con il contratto
+`action` per la stessa ragione di `button`: una voce di menu è un
+innesco di azione, perciò gli eventi con cui conferma sono quelli che
+esistevano già ed erano già emessi.
 
 La riga `tab` qui sopra ha guadagnato il suo evento di fallimento
 nella v2.8: `nac:tab:activation_failed` esisteva nel runtime dalla
@@ -1496,7 +1623,7 @@ v2.2 e non era in questa tabella, quindi `NAC.click()` su una scheda
 la cui attivazione veniva rifiutata esauriva tutto il suo tempo invece
 di rifiutare subito.
 
-**I quarantasei ruoli senza un evento di completamento proprio.** Sono
+**I cinquantatré ruoli senza un evento di completamento proprio.** Sono
 elencati perché l'assenza fa parte del contratto, non è una
 dimenticanza: `plugin`, `section`, `region`, `navigation`,
 `data-table`, `confirm-dialog`, `draggable`, `drop-target`, `map`,
@@ -1506,7 +1633,9 @@ dimenticanza: `plugin`, `section`, `region`, `navigation`,
 `tablist`, `tabpanel`, `stepper`, `accordion-section`, `breadcrumb`,
 `pagination-control`, `avatar`, `presence-indicator`, `skeleton`,
 `empty-state`, `list`, `row`, `menu`, `label`, `value`, `paragraph`,
-`canvas`, `heading`, `list-item`, `code`, `code-inline` e `note`.
+`canvas`, `heading`, `list-item`, `code`, `code-inline`, `note`,
+`cell`, `column-header`, `form`, `badge`, `tooltip`, `progress` e
+`image`.
 
 Quattro di questi sono host strutturali, due sono guidati da
 `NAC.drag_drop()` e non da un clic, e il resto è di sola lettura o
@@ -1520,6 +1649,21 @@ qui sopra è completa -- prima di essa, un clic su uno qualunque dei
 trentatré ruoli che la v2.8 le ha aggiunto ricadeva sulla famiglia
 `action` in modo indistinguibile da un ruolo a cui nessuno aveva
 pensato.
+
+Ciò che è cambiato nella **v2.10** è che l'assenza non è più un vicolo
+cieco. Cinque dei ruoli sopra sono cliccabili in qualunque applicazione
+reale -- `row`, `list-item`, `menu`, `chart-point`, `timeline-item` --
+e fino alla v2.9 un agente che cliccava uno di essi pagava lo scadere
+intero prima che gli si dicesse, a ragione, che questo protocollo non
+ha un evento per quello. L'host sa quale evento innesca il suo widget,
+così ora può dirlo: `NAC.declare_completion_event(role, events)`,
+sezione 1.4.1. Dichiarare un evento **qui** invece sarebbe stato
+peggio -- un evento che questo documento nomina e che nessun runtime
+emette è ciò che una corsa di conformità deve rifiutare. Sette dei
+ruoli dell'elenco sono nuovi nella v2.10 e di sola lettura (`cell`,
+`column-header`, `form`, `badge`, `tooltip`, `progress`, `image`);
+l'ottavo ruolo di quella versione, `menu-item`, è nella tabella delle
+famiglie sopra perché viene operato.
 
 
 ### 6.1 Forma del dettaglio dell'evento
@@ -1842,6 +1986,7 @@ Nomi a due segmenti, ed è deliberato: non parlano di nessun elemento, quindi no
 | `nac:registered` | È stato registrato un manifesto. |
 | `nac:locale_changed` | La lingua attiva è cambiata (sezione 4.3). |
 | `nac:role_registered` | Un host ha dichiarato un ruolo dell'ambito della pagina con `NAC.register_role()` (sezione 1.4). Da questo evento in avanti, quel ruolo risolve. |
+| `nac:completion_event_declared` | Un host ha dichiarato quale evento conferma un ruolo canonico che non ne ha nessuno, con `NAC.declare_completion_event()` (sezione 1.4.1). Da questo evento in poi, `click()` su quel ruolo aspetta quello dichiarato. |
 | `nac:source_changed` | La fonte di provenienza per le azioni sintetiche è cambiata (sezione 15.7). |
 | `nac:fatal` | Il runtime ha raggiunto uno stato da cui non continuerà. |
 

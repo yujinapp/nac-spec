@@ -1,5 +1,5 @@
 ---
-translation_source_hash: 86d9b41b32621432ad9fb9fcd8708a2e852cd887220cd4d445885732ebbef3d0
+translation_source_hash: ae60b76135bb3f927ce6fb9e7c726db74d12438b1aca47bd4d67d72c37a1f4b2
 translation_quality: machine_v1
 translation_date: 2026-10-27
 translation_engine: anthropic/claude-opus-5 (Yujin Forge)
@@ -7,18 +7,18 @@ translation_normative: false
 translation_status: complete
 translation_lang: ja
 translation_source: SPEC.md
-translation_source_version: 2.9.1
+translation_source_version: 2.10.0
 translation_source_date: 2026-10-27
-translation_sections: 107
-translation_sections_canonical: 107
-translation_units: 507
-translation_units_canonical: 507
+translation_sections: 108
+translation_sections_canonical: 108
+translation_units: 524
+translation_units_canonical: 524
 translation_canonical_url: /nac-spec/SPEC.html
 ---
 
 <!-- translation-banner: produced by scripts/build-translation-banners.mjs -->
 
-> **機械翻訳であり、規範ではありません。** 2026-10-27 時点の英語版 (NAC3 v2.9.1) を翻訳したもので、現在の原文の 107 / 107 節を収録しています。規範となる本文は英語版です。本翻訳と英語版が食い違う場合は英語版が優先します。
+> **機械翻訳であり、規範ではありません。** 2026-10-27 時点の英語版 (NAC3 v2.10.0) を翻訳したもので、現在の原文の 108 / 108 節を収録しています。規範となる本文は英語版です。本翻訳と英語版が食い違う場合は英語版が優先します。
 >
 > *Non-normative machine translation. The normative text of NAC3 is the English one.*
 >
@@ -28,7 +28,7 @@ translation_canonical_url: /nac-spec/SPEC.html
 
 # NAC3 -- Native Agent Contract
 
-**バージョン:** 2.9.1（安定版 -- v2.5 のサーフェス、v2.6 のプラグイン拡張フック（発見、自己記述、emitter-listen）、v2.7 の真正性サーフェス（HMAC 検証済みマニフェスト、ディスパッチの出所、探査する検証器、15.12 のサーフェスの扉、画面なしプロファイル）、v2.8 の語彙（45 のサーフェスロール、7 の宣言済みエイリアス、6.4 の完全なイベント表、`register_role`）、そして v2.9 の文書語彙: 語彙が持つ前からこのプロジェクト自身の生成ページが塗っていた五つのロール）
+**バージョン:** 2.10.0（安定版 -- v2.5 のサーフェス、v2.6 のプラグイン拡張フック（発見、自己記述、emitter-listen）、v2.7 の真正性サーフェス（HMAC 検証済みマニフェスト、ディスパッチの出所、探査する検証器、15.12 のサーフェスの扉、画面なしプロファイル）、v2.8 の語彙（45 のサーフェスロール、7 の宣言済みエイリアス、6.4 の完全なイベント表、そして `register_role`）、v2.9 の文書語彙、そして v2.10 の葉：この文書がすでに宣言していた族を完成させる八つのロールと、`declare_completion_event` -- プロトコルが完了イベントを持たないと宣言している正規ロールについて、どのイベントが確認となるかをホストが言えるようにする扉）
 **状態:** 安定リリース。npm の配布タグ `latest` はここを指す。それが何を保証し、プレリリースが何を保証しないかは 9.1 節が述べる。この文書は自身のバージョンをちょうど一箇所、上の行で宣言する。公開済みの RFC とその第 2 層 + 第 3 層の証拠は `README.md` と `runtime/CHANGELOG.md` に列挙されている。
 **ライセンス:** Apache-2.0
 **編者:** Yujin (yujin.app)
@@ -286,6 +286,47 @@ NAC3 は、あなたがすでに描画に使っているフレームワークの
 | `code-inline` | 散文の行の中における同じ約束。空白の圧縮が一方では正しく他方では誤りであるため、`code` とは別に宣言される。 | `<code data-nac-role="code-inline">` |
 | `note` | 傍注: ページに属するが本流には属さない注記。読み取り専用。 | `<blockquote data-nac-role="note">` |
 
+**宣言済みホストの葉（v2.10）。** 八つの語であり、そのどれもが、この
+文書がすでに宣言していた族に欠けていた一員である。各行には、その概念が
+この木で今日どう書かれているかの計測が付いている。2026-11-28 に、
+`docs/` の外で追跡されている 307 ページを対象に取ったものである。
+
+`data-table` と `row` は宣言されていたが `cell` と `column-header` は
+されていなかった -- `NAC.dt_set_cell()` と `nac:dt:cell_edited` は v2.1
+から存在するので、実装は語彙が名づけられない概念を読んでいたことになる。
+`menu` は宣言されていて `menu-item` はされておらず、木には `option` と
+書かれた 113 の項目がたまっていた。その定義は 1.1 で
+*フィールドの内側* と言っている。`avatar` は特殊化された画像であり、
+一般の場合には名前がなかった。これは v2.9 で `list-item` と `heading` を
+必要にしたのと同じ「族の半分」という形である。そしてエージェントが
+コントロールを操作する*前に*読む三つの注記 -- バッジが何を数えているのか、
+ツールチップが何を説明しているのか、進捗表示がどこまで進んだのか -- には
+語がまったくなかった。
+
+八つはすべて**加算的**である（12 節の約束 3）。七つは読み取り専用で
+完了イベントを持たないので、6.4 の一覧に入る。`menu-item` は操作される
+もので、`button` と同じ理由で `action` 契約で応答する。**何も非推奨には
+ならない:** メニュー項目を `option` と書いているページは、以前とまったく
+同じに動き続ける。
+
+一つの候補は検討され、**宣言されなかった**。この問いが見落としとして
+再び開かれないよう、ここに記録しておく: `validation-message` である。
+それにあたる語は `feedback` であり、`NAC.read_feedback()` がすでに
+消費していて、v2.8 が意図的に独立したロールとして残したものである。
+一つの概念に二つの語というのは、1.5 の七つの表記が閉じるために存在して
+いるずれそのものである。
+
+| ロール | 意味 | 例 |
+|------|---------|---------|
+| `cell` | `data-table` の中の `row` の一つの値。ロールとしては読み取り専用: 編集可能なセルは `NAC.edit_field()` か、v2.1 からこの概念を名づけているデータテーブルの動詞で操作する。計測: この木に 8263 個の `<td>` があり、そのどれもアドレス可能ではない。 | `<td data-nac-role="cell">` |
+| `column-header` | 列の名前。*並べ替える*ヘッダである `sort-control` とは別物である: エージェントはセルを見つけるために列の名前を必要とし、そのヘッダが操作可能かどうかは関係ない。計測: 1429 個の `<th>` のうち、ロールを持っていたのはちょうど一つ。 | `<th data-nac-role="column-header">` |
+| `form` | 入力して送信する一連の動作が対象とする単位。`region` は名づけられる領域であって送信については何も言わない。送信するコントロール自体は `action` のままである。計測: 11 個の `<form>`、そのうち一つがアドレス可能。 | `<form data-nac-role="form">` |
+| `menu-item` | `menu` の一項目。**操作される:** `nac:action:succeeded` / `nac:action:failed` で応答する。項目がフィールドの*値*であるときは `option` を使い（1.1）、何かを起動するときは `menu-item` を使う。計測: 今日 `option` と書かれている 113 項目は、そのまま動き続ける。 | `<li data-nac-role="menu-item">` |
+| `badge` | 他の要素に付いた数や短い状態 -- 未読が三件、エラーが二件。読み取り専用で、ページが文を書き込む生きた領域である `status` とは別物である。計測: バッジの CSS クラスが 256 回出現するのに対し、宣言された `status` は五つ。 | `<span data-nac-role="badge">` |
+| `tooltip` | コントロールに付いた一時的な助け: エージェントが見分けのつかないものを操作する前に読むもの。`label`（コントロールの名前）や `note`（文書中の傍注）とは別物である。計測: `title=` 属性が 12 個あり、他の表記はないので、これを持つアプリケーションのために宣言されている。 | `<div data-nac-role="tooltip">` |
+| `progress` | 操作がどこまで進んだか、ページが述べるとおりに: 百分率、件数、または段階。読み取り専用で、長い操作を待つエージェントが当てずっぽうに問い合わせる代わりに読むもの。計測: この概念はこの木に存在しない -- `<progress>` はゼロ、`role="progressbar"` もゼロ。 | `<div data-nac-role="progress">` |
+| `image` | 意味を担う画像で、その説明は `alt` か `aria-label` にある。v2.8 で宣言された `avatar` の一般の場合である。19 節のもとでは説明は内容であり、装飾ではない。計測: この木に `<img>` はゼロ。だからこそ一般の場合が見落とされていた。 | `<img data-nac-role="image" alt="...">` |
+
 ### 1.3 未知のロール
 
 この一覧にない役割は将来のために予約されています。NAC-strict な
@@ -367,6 +408,67 @@ NAC.register_role('gantt-bar', {
 `role_registration_orphan` を報告する。登録されたロールは**ページの
 範囲**のものである。この文書に言葉を加える提案ではなく、12 節の安定性の
 保証を一切持たない。
+
+### 1.4.1 完了イベントを宣言する（v2.10）
+
+6.4 節は**固有の完了イベントを持たない**正規ロールを名指し、その不在は
+見落としではなく契約の一部だと述べている。そのとおりである -- そして
+2026-11-28 まで誰も計測していなかった代償があった: v2.9 の七十のロールの
+うち、二十四は完了イベントを持ち、四十六は持っていなかった。そしてその
+四十六のうち五つは、現実のどのアプリケーションでもクリックされる --
+`row`、`list-item`、`menu`、`chart-point`、`timeline-item`。そのどれかを
+クリックしたエージェントは `default_timeout_ms` を丸ごと、五秒待ち、
+そのあとで拒否を受け取っていた。
+
+その拒否は**正しかった**。このプロトコルには行の選択に対応するイベントが
+なく、ここで一つ宣言することはより悪い欠陥だった: この文書が名指しし
+ランタイムが発しないイベントは、適合実行がまさに拒否しなければならない
+ものであり（10 節）、このリポジトリでは一つの錠がそれを拒否する。
+
+自分のウィジェットがどのイベントを発するかを知っているのはホストである。
+だから完了契約は、ロールの語彙が 1.4 で得たのと同じ種類の扉を得る:
+
+```js
+NAC.declare_completion_event('row', ['nac:dt:selection_changed']);
+// from here on, NAC.click() on a row resolves on that event
+// instead of waiting for one nobody sends.
+```
+
+保持されるイベントは最大で二つ、成功、次に失敗であり、これは 6.4 の
+どの行とも同じ形である。この宣言は登録されたロールと同じく**ページの
+範囲**にとどまる: この文書に語を移す提案ではなく、12 節の安定性保証を
+いっさい伴わない。`NAC.roles()` はそれを `host_click_events` の下で
+報告し、`click_events` とは分けてある。消費者が、ある答えが契約の
+どちらの半分から来たのかを推測しなくてよいようにするためである。
+
+**何を拒否するか、そしてそれぞれの拒否が交渉の対象ではない理由:**
+
+* 正規の完了イベントを**すでに持っている**ロール。`tab` に対する
+  `click()` の意味を書き換えられるページは、同じ名前で別のプロトコルを
+  公開することになる -- 1.4 が一段上で拒否しているのと同じことである。
+* まったく**正規でない**ロール。それは 1.4 の扉であり、そちらはロールの
+  名前、その説明、そして静的検証器が読める `nac3.roles.json` も伴う。
+  代わりにここへ来ると、その三つをすべて飛ばすことになる。
+* **`nac:*` でないイベント名**。このプロトコルに属さない完了イベントは、
+  このプロトコルを話すいかなるものからも待たれることができない。
+* **空のリスト**。何も宣言しないことは宣言ではなく、それを黙って
+  受け入れると、呼び出し側は五秒の待ちが直ったと信じたままになる。
+
+同じロールを同じイベントで再宣言するのは冪等である -- 描画ごとに宣言する
+ページが二度目で失敗してはならない。**違う**イベントで再宣言すると例外に
+なる: 一つのページで*このロールの確認は何か*に二つの答えがあることは、
+この扉が避けるために存在しているずれそのものである。
+
+この動詞はどの要素にも触れないので、19 節の画面なしプロファイルのもとで
+も動く。1.4 が `nac:role_registered` を発するのと同じ理由で、
+`nac:completion_event_declared` を発する（6.4）: 痕跡を残さない宣言は
+監査には見えない（7 節）。
+
+**変わらなかったこと。** 何も宣言しないホストは v2.9 とまったく同じ
+振る舞いを得る: `click()` はこれまでどおりクリックし、`action` 族を
+これまでどおり聞き、時間切れのときに二つのうちどちらが起きたのかを
+これまでどおり告げる。この版は扉を一つ増やすだけで、既定の振る舞いを
+動かさない。
 
 
 ---
@@ -1168,8 +1270,13 @@ NAC.snapshot_state(): { errors: [...], ... }
 
 /* the role vocabulary, with the provenance of every word (v2.8, 1.4) */
 NAC.roles(): { spec_version, canonical: string[], aliases: {...},
-               registered: [...], click_events: {...}, no_click_event: string[] }
+               registered: [...], click_events: {...},
+               host_click_events: {...}, no_click_event: string[] }
 NAC.canonical_role(role: string): string
+
+/* the completion contract, for a canonical role that has none (v2.10, 1.4.1) */
+NAC.declare_completion_event(role: string, events: string[]):
+               { ok: true, role: string, events: string[], already: boolean }
 
 /* conformance */
 NAC.validate_global(opts?: {probe?: boolean}): GlobalReport   // named buckets, see 10.1
@@ -1395,13 +1502,18 @@ document.addEventListener('nac:disambiguation_requested', (e) => {
 | `listbox` | `nac:field:changed` | -- |
 | `slider` | `nac:slider:value_changed` | -- |
 | `richtext` | `nac:richtext:format_applied` | -- |
+| `menu-item` | `nac:action:succeeded` | `nac:action:failed` |
+
+`menu-item` の行は v2.10 のもので、`button` と同じ理由で `action`
+契約で応答する: メニュー項目はアクションの引き金なので、それが確認に
+使うイベントは、すでに存在し、すでに発せられていたものである。
 
 上の `tab` の行は v2.8 で失敗イベントを得た。
 `nac:tab:activation_failed` は v2.2 以来ランタイムに存在していながら
 この表にはなかったので、活性化を拒否されたタブに対する `NAC.click()`
 は、ただちに拒否する代わりに待ち時間を使い切っていた。
 
-**固有の完了イベントを持たない四十六のロール。** ここに列挙するのは、
+**固有の完了イベントを持たない五十三のロール。** ここに列挙するのは、
 その不在が契約の一部であって見落としではないからである:
 `plugin`、`section`、`region`、`navigation`、`data-table`、
 `confirm-dialog`、`draggable`、`drop-target`、`map`、`chart`、
@@ -1411,7 +1523,9 @@ document.addEventListener('nac:disambiguation_requested', (e) => {
 `stepper`、`accordion-section`、`breadcrumb`、`pagination-control`、
 `avatar`、`presence-indicator`、`skeleton`、`empty-state`、`list`、
 `row`、`menu`、`label`、`value`、`paragraph`、`canvas`、
-`heading`、`list-item`、`code`、`code-inline`、`note`。
+`heading`、`list-item`、`code`、`code-inline`、`note`、
+`cell`、`column-header`、`form`、`badge`、`tooltip`、`progress`、
+`image`。
 
 そのうち四つは構造的なホスト、二つはクリックではなく
 `NAC.drag_drop()` が動かすもので、残りは読み取り専用か、イベントを
@@ -1423,6 +1537,21 @@ document.addEventListener('nac:disambiguation_requested', (e) => {
 変わったのは、上の一覧が完全になったことである -- それ以前は、v2.8 が
 この一覧に加えた三十三のロールのいずれかへのクリックが、誰も考えていなかった
 ロールと区別できない形で `action` ファミリーに落ちていた。
+
+**v2.10** で変わったのは、その不在がもう行き止まりではなくなったこと
+である。上のロールのうち五つは現実のどのアプリケーションでもクリック
+される -- `row`、`list-item`、`menu`、`chart-point`、`timeline-item` --
+そして v2.9 までは、そのどれかをクリックしたエージェントは時間切れを
+丸ごと払ってから、このプロトコルにはそのためのイベントがないと、
+正しく告げられていた。ホストは自分のウィジェットがどのイベントを発するか
+を知っているので、今はそれを言える:
+`NAC.declare_completion_event(role, events)`、1.4.1 節である。代わりに
+**ここ**でイベントを宣言するほうが悪かった -- この文書が名指しし
+どのランタイムも発しないイベントは、適合実行が拒否しなければならない
+ものである。一覧のロールのうち七つは v2.10 で新しく、読み取り専用である
+（`cell`、`column-header`、`form`、`badge`、`tooltip`、`progress`、
+`image`）。その版の八つめのロール `menu-item` は操作されるので、上の
+族の表に入っている。
 
 
 ### 6.1 イベントの detail の形
@@ -1739,6 +1868,7 @@ v2.7 まで、この文書は **16** のイベントに名前を与え、参照�
 | `nac:registered` | マニフェストが登録された。 |
 | `nac:locale_changed` | 有効な言語が変わった（4.3 節）。 |
 | `nac:role_registered` | ホストが `NAC.register_role()` でページ範囲のロールを宣言した（1.4 節）。このイベント以降、そのロールは解決する。 |
+| `nac:completion_event_declared` | ホストが `NAC.declare_completion_event()` で、完了イベントを持たない正規ロールについてどのイベントが確認となるかを宣言した（1.4.1 節）。このイベント以降、そのロールへの `click()` は宣言されたイベントを待つ。 |
 | `nac:source_changed` | 合成された操作の出所が変わった（15.7 節）。 |
 | `nac:fatal` | ランタイムが、そこから先へ進まない状態に達した。 |
 

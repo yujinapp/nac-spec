@@ -547,6 +547,44 @@ jobs:
       - name: Published code hygiene gate goes red when it should
         run: node scripts/test-published-code-hygiene.mjs
 
+      - name: Greppable sources gate
+        # PND-173. A tracked SOURCE file that git classifies as
+        # binary is a file every ad-hoc measurement of this tree
+        # skips in silence, and on 2026-11-28 that was exactly
+        # scripts/build-spec-html.mjs -- the generator of the 273
+        # generated pages, carrying four NUL bytes as deliberate
+        # sentinels. git grep printed "Binary file ... matches"
+        # instead of its fifteen matches, so a session verifying an
+        # external claim about role usage measured the biggest
+        # producer of markup in the repository as if it did not
+        # exist. The gates themselves were never affected (they
+        # read with fs and parse); the measurements nobody can
+        # re-run later were. This refuses a NUL-bearing source that
+        # does not declare itself text in .gitattributes, and a
+        # declaration that outlived its reason.
+        run: node scripts/check-greppable-sources.mjs
+
+      - name: Greppable sources gate goes red when it should
+        run: node scripts/test-greppable-sources.mjs
+
+      - name: Prose numbers gate
+        # PND-172. CLAUDE.md is the document every session reads
+        # BEFORE its first action, and it was the one frontier of
+        # this repository confronted against nothing. Measured on
+        # 2026-11-28 it carried three live numbers the tree
+        # contradicts: 131 events where the vocabulary gate
+        # measures 132 (and 6.4 named 132 the day it was born, so
+        # the prose was off by one from the start), nine public
+        # document families where the producer declares ten (stale
+        # ONE DAY after being written), and 62 chain steps where
+        # package.json declares 64. This confronts each LIVE number
+        # against the thing that produces it, and leaves dated
+        # measurements alone -- those are facts about their day.
+        run: node scripts/check-prose-numbers.mjs
+
+      - name: Prose numbers gate goes red when it should
+        run: node scripts/test-prose-numbers.mjs
+
       - name: Chain coherence gate
         # TF-C06. The two definitions of "the battery" -- this file and
         # `npm run check:release` -- are two hand-maintained lists of

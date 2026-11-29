@@ -466,8 +466,13 @@ await red('an idempotent re-registration starts throwing',
   });
 
 await red('the registered half is folded into the canonical half',
-  (s) => s.replace('canonical:      Array.from(_KNOWN_ROLES_V22),',
-                   'canonical:      Array.from(_KNOWN_ROLES_V22).concat(Array.from(_REGISTERED_ROLES.keys())),'),
+  /* Anchored on the expression, not on the key and its padding:
+     v2.10 added host_click_events to this object and the alignment
+     moved, which broke the mutation and reported the anchor gone --
+     correctly, and that is why the anchor is now the part that
+     carries the meaning. */
+  (s) => s.replace('Array.from(_KNOWN_ROLES_V22),',
+                   'Array.from(_KNOWN_ROLES_V22).concat(Array.from(_REGISTERED_ROLES.keys())),'),
   (h) => {
     h.NAC.register_role('gantt-bar', {});
     return { red: h.NAC.roles().canonical.indexOf('gantt-bar') >= 0,

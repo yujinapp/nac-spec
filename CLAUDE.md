@@ -42,7 +42,7 @@ NAC3 es un **protocolo** y su **presentación web**. No es un proyecto nuevo: ya
 publicado, ya tiene adoptantes, y cada cambio sale a producción.
 
 * **La versión se declara una sola vez:** la constante `version:` del export `NAC` al final
-  de `js/nac.js` (en el árbol `2.9.1`, especificación `2.9`; lo último **publicado a npm**
+  de `js/nac.js` (en el árbol `2.10.0`, especificación `2.10`; lo último **publicado a npm**
   es `2.9.1`, publicado el 2026-11-28 23:08 UTC con la etiqueta `latest` y verificado de
   vuelta desde el registro: 29 de 29 archivos idénticos al árbol, 0 líneas distintas,
   bytes del tarball coincidiendo con la integridad que el registro declara (704402 bytes)). Todo lo demás la **deriva** o la
@@ -135,9 +135,9 @@ publicado, ya tiene adoptantes, y cada cambio sale a producción.
   roles** y el árbol usaba **67**: 52 estaban en uso y declarados en ninguna parte, y eso
   no era cosmético --- `click()` elige el evento que espera según el rol, y un rol
   desconocido caía a la familia `action`, esperaba cinco segundos y reportaba que el
-  widget no había confirmado. Hoy la sección 1 declara **70 roles**, la 1.5 declara
+  widget no había confirmado. Hoy la sección 1 declara **78 roles**, la 1.5 declara
   **7 alias** (una ortografía que alguna vez funcionó sigue funcionando), la 6.4 nombra
-  los **131 eventos** que el runtime emite y los **46 roles sin evento de finalización**, y `NAC.register_role()` (sección 1.4) deja a
+  los **133 eventos** que el runtime emite y los **53 roles sin evento de finalización**, y `NAC.register_role()` (sección 1.4) deja a
   una página declarar un rol propio sin tocar el protocolo. Dos candados lo sostienen:
   `check-role-registries.mjs` enfrenta los **nueve** lugares donde vive el vocabulario de
   roles ---cada uno apareció midiendo, no razonando: el quinto porque el contrato publica
@@ -154,6 +154,33 @@ publicado, ya tiene adoptantes, y cada cambio sale a producción.
   su rojo. Un pedido de **cambiar** el significado de un rol canónico, renombrar un evento
   publicado o rechazar un alias contradice D-28; **agregar** vocabulario no lo contradice,
   eso es justamente lo que D-27 habilitó.
+* **La 2.10.0 son ocho palabras y una puerta --- decisión del dueño D-36, 2026-11-28**
+  (textual: *"Ahora arregla todos los pending"*, que delegó los tres pendientes que
+  esperaban su palabra). Las ocho son **la hoja que le faltaba a una familia que el
+  texto normativo ya tenía declarada**, y cada fila de 1.2 trae su medición: `cell` y
+  `column-header` (había `data-table` y `row`, y `dt_set_cell()` nombra la celda desde
+  la 2.1 --- o sea que la implementación leía un concepto que el vocabulario no podía
+  nombrar), `menu-item` (había `menu`, y 113 entradas del árbol estaban escritas como
+  `option`, cuya definición dice *dentro de un campo*), `image` (había `avatar`, que es
+  una imagen especializada), `form`, y las tres anotaciones que un agente lee **antes**
+  de operar un control: `badge` (256 apariciones contra 5 `status` declarados),
+  `tooltip` y `progress`. Siete son de sólo lectura y una se opera (`menu-item`
+  responde con el contrato `action`, igual que `button` desde la 2.7). **Un candidato se
+  rechazó y está escrito en el texto normativo para que no se reabra como descuido:**
+  `validation-message`, porque la palabra para eso es `feedback` y `read_feedback()` ya
+  la consume. Y la puerta es `NAC.declare_completion_event(role, events)`
+  (`SPEC.md` **1.4.1**): de los 70 roles de la 2.9, 24 tenían evento de finalización y
+  46 no, y cinco de esos 46 se clickean en cualquier aplicación real (`row`,
+  `list-item`, `menu`, `chart-point`, `timeline-item`) --- un agente pagaba los cinco
+  segundos completos y recién entonces recibía el rechazo. El rechazo era **correcto**:
+  el protocolo no tiene evento para la selección de una fila, y declararlo en el texto
+  habría sido el defecto peor (un evento que el documento nombra y el runtime no emite
+  es lo que `check-event-vocabulary.mjs` refusa en su segunda dirección). El que sabe
+  es el anfitrión, así que ahora lo declara. **Nada queda obsoleto y ningún
+  comportamiento por omisión se movió**: un anfitrión que no declara nada obtiene la
+  conducta de la 2.9, mensaje de vencimiento incluido --- que ahora además nombra la
+  puerta. Recibo: `runtime/test/declare-completion-event.mjs`, 70 chequeos con siete
+  mutaciones rojas plantadas en los bytes del runtime.
 * **La colección virtualizada entra por UNA puerta, y `declareVirtual` es el camino
   anterior --- decisión del dueño, 2026-11-27** (D-30, textual: *"PND-136 bendecir la
   2.7"*). La puerta es el **contrato de extensión de la sección 15**, el que la 15.12.1
@@ -331,7 +358,7 @@ entera **antes** del paso que despliega.
   defectos de inyección de la `2.9.1` sólo se pueden ver en un motor real, y cada aserción
   corre además contra el runtime con **ese** arreglo revertido en memoria, así que una
   mutación que no cambia nada pone el paso en rojo. (b) Los cinco scripts de etapa que nadie
-  ejecutaba entraron a la batería (TF-C02 / C05 / C06). Hoy `check:release` tiene **62 pasos** y
+  ejecutaba entraron a la batería (TF-C02 / C05 / C06). Hoy `check:release` tiene **66 pasos** y
   `check-chain-coherence.mjs` **refuse** un arbol donde las dos listas de la bateria
   ---la de `package.json` y la del workflow--- discrepen, asi que agregar un candado a una
   sola de las dos ya no es posible. **Re-medido el 2026-11-27**, despues de publicar la
@@ -351,6 +378,13 @@ entera **antes** del paso que despliega.
   2026-11-28: el **testigo del release** y su rojo (PND-159) y el rojo del **verificador
   del espejo** (PND-158, cuya mitad verde corre despues de la subida y por eso esta
   declarada en `POST_DEPLOY_ONLY` --- los pasos posteriores al upload pasaron de 3 a 4).
+  Los cuatro que la llevaron de **62 a 66** son de la tarde del 2026-11-28, cada uno con
+  su rojo: el candado de **greppabilidad** (PND-173 --- un archivo de código rastreado
+  que git clasifica binario es un archivo que toda medición ad hoc del árbol saltea en
+  silencio) y el de los **números de prosa** (PND-172 --- `CLAUDE.md` era la única
+  frontera de este repositorio enfrentada contra nada, y en su primera corrida el
+  candado encontró tres números vivos que el árbol contradice, uno de ellos el de esta
+  misma frase).
 * **La cadena corre en las dos plataformas desde el 2026-11-27** (PND-148). Era el punto
   ciego que costo un deploy ese mismo dia: la bateria del runtime daba 45/45 en Windows y
   44/45 en Linux, y la diferencia no era el test sino un defecto real del paquete
@@ -442,7 +476,7 @@ pizarrón.
 hueco de esta sección --- un documento interno escrito directo en `docs/`, no
 bajo `docs/internal/`, se publicaba por omisión, y las exclusiones por nombre se
 mantenían a mano sin candado. Ya no: el dueño decidió que son públicos **sólo
-los nueve documentos que el sitio mismo le señala a un lector** (los ocho que
+los diez documentos que el sitio mismo le señala a un lector** (los nueve que
 declara su `sitemap.xml` más el que nombra el texto normativo), la decisión vive
 en **un solo productor** (`scripts/check-docs-publication.mjs`, que emite el
 filtro que consume el `rsync` del despliegue) y las cinco exclusiones por nombre

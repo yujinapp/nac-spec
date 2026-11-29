@@ -1,0 +1,358 @@
+{
+  "demo": "V28-01 register_role (SPEC 1.4)",
+  "run_at": "2026-11-29T01:12:33.509Z",
+  "runtime": {
+    "v": "2.10.0",
+    "s": "2.10"
+  },
+  "url": "http://127.0.0.1:8873/demos/v28-register-role/index.html",
+  "vocabulary": {
+    "canonical": 78,
+    "aliases": 7,
+    "registered": [
+      "gantt-bar"
+    ]
+  },
+  "passed": 32,
+  "failed": 0,
+  "total": 32,
+  "results": [
+    {
+      "name": "the page runs a runtime with the role registry (>= 2.8)",
+      "ok": true,
+      "detail": {
+        "v": "2.10.0",
+        "s": "2.10"
+      }
+    },
+    {
+      "name": "the registration answered ok and said it was new",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "role": "gantt-bar",
+        "already": false
+      }
+    },
+    {
+      "name": "an identical re-registration is idempotent, not a failure",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "role": "gantt-bar",
+        "already": true
+      }
+    },
+    {
+      "name": "NAC.roles() reports the role with its provenance: registered, not canonical",
+      "ok": true,
+      "detail": {
+        "registered": [
+          {
+            "role": "gantt-bar",
+            "events": [
+              "nac:gantt:bar_moved",
+              "nac:gantt:bar_blocked"
+            ],
+            "clickable": true,
+            "describes": "A bar on a Gantt timeline: a task with a start day and a duration.",
+            "plugin": "gantt",
+            "source": "registered"
+          }
+        ],
+        "canonical_has_gantt": false
+      }
+    },
+    {
+      "name": "and the closed vocabulary is untouched: 78 canonical roles (read from the SPEC.md section 1 table), 7 aliases",
+      "ok": true,
+      "detail": {
+        "expected_canonical": 78,
+        "spec_version": "2.10",
+        "canonical": 78,
+        "aliases": 7,
+        "registered": [
+          {
+            "role": "gantt-bar",
+            "events": [
+              "nac:gantt:bar_moved",
+              "nac:gantt:bar_blocked"
+            ],
+            "clickable": true,
+            "describes": "A bar on a Gantt timeline: a task with a start day and a duration.",
+            "plugin": "gantt",
+            "source": "registered"
+          }
+        ],
+        "gantt_events": null,
+        "canonical_click_events": 25,
+        "canonical_has_gantt": false,
+        "registration": {
+          "ok": true,
+          "role": "gantt-bar",
+          "already": false
+        },
+        "reregistration": {
+          "ok": true,
+          "role": "gantt-bar",
+          "already": true
+        }
+      }
+    },
+    {
+      "name": "the completion events of the registered role are published on its entry",
+      "ok": true,
+      "detail": {
+        "role": "gantt-bar",
+        "events": [
+          "nac:gantt:bar_moved",
+          "nac:gantt:bar_blocked"
+        ],
+        "clickable": true,
+        "describes": "A bar on a Gantt timeline: a task with a start day and a duration.",
+        "plugin": "gantt",
+        "source": "registered"
+      }
+    },
+    {
+      "name": "and click_events keeps carrying the canonical half only, so provenance is readable",
+      "ok": true,
+      "detail": {
+        "gantt": null,
+        "canonical_families": 25
+      }
+    },
+    {
+      "name": "describes() travels with it, so an agent can read what the role IS",
+      "ok": true,
+      "detail": {
+        "role": "gantt-bar",
+        "events": [
+          "nac:gantt:bar_moved",
+          "nac:gantt:bar_blocked"
+        ],
+        "clickable": true,
+        "describes": "A bar on a Gantt timeline: a task with a start day and a duration.",
+        "plugin": "gantt",
+        "source": "registered"
+      }
+    },
+    {
+      "name": "a manifest declaring the registered role REGISTERS instead of being refused",
+      "ok": true,
+      "detail": {
+        "found": true,
+        "roles": [
+          "gantt-bar",
+          "gantt-bar",
+          "gantt-bar"
+        ],
+        "ids": [
+          "gantt.bar.design",
+          "gantt.bar.build",
+          "gantt.bar.ship"
+        ],
+        "global": {
+          "ok": true,
+          "probed": false,
+          "duplicates": [],
+          "orphans": [],
+          "unmounted": [],
+          "ambiguous": [],
+          "unreachable": [],
+          "gated": [],
+          "convention_violations": [],
+          "plugin_instance_violations": [],
+          "plugin_count": 1,
+          "total_ids": 3,
+          "timestamp": 1795914753188,
+          "tolerated": [],
+          "has_errors": false
+        }
+      }
+    },
+    {
+      "name": "and validate_global() reports no error about the unknown role it used to",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "click() on an element with a registered role resolves",
+      "ok": true,
+      "detail": {
+        "before": 4,
+        "after": 5,
+        "seen": [
+          "nac:gantt:bar_moved"
+        ],
+        "ms": 2,
+        "error": null
+      }
+    },
+    {
+      "name": "and it resolved on THIS role completion event",
+      "ok": true,
+      "detail": [
+        "nac:gantt:bar_moved"
+      ]
+    },
+    {
+      "name": "fast, not after the action-family timeout: the fallback is gone",
+      "ok": true,
+      "detail": "2 ms"
+    },
+    {
+      "name": "and the APPLICATION state really changed -- the bar moved one day",
+      "ok": true,
+      "detail": {
+        "before": 4,
+        "after": 5,
+        "seen": [
+          "nac:gantt:bar_moved"
+        ],
+        "ms": 2,
+        "error": null
+      }
+    },
+    {
+      "name": "driving gantt.bar.design confirms and moves it",
+      "ok": true,
+      "detail": {
+        "id": "gantt.bar.design",
+        "before": 1,
+        "after": 2,
+        "confirmed": 1,
+        "error": null
+      }
+    },
+    {
+      "name": "driving gantt.bar.build confirms and moves it",
+      "ok": true,
+      "detail": {
+        "id": "gantt.bar.build",
+        "before": 5,
+        "after": 6,
+        "confirmed": 1,
+        "error": null
+      }
+    },
+    {
+      "name": "driving gantt.bar.ship confirms and moves it",
+      "ok": true,
+      "detail": {
+        "id": "gantt.bar.ship",
+        "before": 9,
+        "after": 10,
+        "confirmed": 1,
+        "error": null
+      }
+    },
+    {
+      "name": "a canonical role cannot be redefined",
+      "ok": true,
+      "detail": {
+        "threw": true,
+        "code": "role_is_canonical",
+        "message": "register_role: \"action\" is a canonical role of SPEC.md section 1 and cannot be redefined. An agent relies on a canonical role meaning the same thing on every page; a page that could change it would be publishing a different protocol."
+      }
+    },
+    {
+      "name": "a declared alias cannot be redefined either",
+      "ok": true,
+      "detail": {
+        "threw": true,
+        "code": "role_is_alias",
+        "message": "register_role: \"panel\" is a declared alias of \"region\" (SPEC.md 1.5) and cannot be redefined."
+      }
+    },
+    {
+      "name": "an illegal role name is refused",
+      "ok": true,
+      "detail": {
+        "threw": true,
+        "code": "invalid_role",
+        "message": "register_role: \"Gantt Bar\" is not a legal role name. A role is lowercase letters, digits and hyphens, starting with a letter (SPEC.md 1.4)."
+      }
+    },
+    {
+      "name": "a completion event outside this protocol is refused",
+      "ok": true,
+      "detail": {
+        "threw": true,
+        "code": "invalid_role",
+        "message": "register_role(\"whatever-widget\"): completion event \"moved\" is not a NAC3 event name. A completion event must be nac:<family>:<name> so anything that speaks this protocol can wait for it (SPEC.md 6.4)."
+      }
+    },
+    {
+      "name": "a SECOND definition of one role is refused",
+      "ok": true,
+      "detail": {
+        "threw": true,
+        "code": "role_conflict",
+        "message": "register_role(\"gantt-bar\"): already registered with a different definition. Prior events=[nac:gantt:bar_moved, nac:gantt:bar_blocked], new events=[nac:gantt:something_else]. Two definitions of one role is the drift this registry exists to prevent."
+      }
+    },
+    {
+      "name": "and the refusals name the specification section",
+      "ok": true,
+      "detail": [
+        "register_role: \"action\" is a canonical role of SPEC.md secti",
+        "register_role: \"panel\" is a declared alias of \"region\" (SPEC"
+      ]
+    },
+    {
+      "name": "the registered role is intact after five refusals",
+      "ok": true,
+      "detail": [
+        "gantt-bar"
+      ]
+    },
+    {
+      "name": "the static validator reads the demo directory",
+      "ok": true,
+      "detail": 1
+    },
+    {
+      "name": "and reports NO role_registration_undeclared: the two declarations agree",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "nor dom_role_unknown for the registered role",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "and nothing in the demo fails the default severity",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "without nac3.roles.json the validator REFUSES the same page",
+      "ok": true,
+      "detail": [
+        "role_registration_undeclared",
+        "role_registration_undeclared"
+      ]
+    },
+    {
+      "name": "and it says where it looked for the declaration",
+      "ok": true,
+      "detail": [
+        "the JavaScript this file RUNS calls NAC.register_role(\"gantt-bar\") and no nac3.roles.json ",
+        "this file calls NAC.register_role(\"gantt-bar\") and is loaded by index.html through <script"
+      ]
+    },
+    {
+      "name": "linting the PARENT directory still reads the registry beside the page",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "zero console errors across the whole run",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "console_errors": []
+}

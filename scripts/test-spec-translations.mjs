@@ -102,8 +102,19 @@ ok('every line of SPEC.md lands in exactly one block (round trip)',
                      units each -- the six new sections, the 45 role rows,
                      the 23 event family tables, and the version line --
                      translated, with the two orphans dropped. 499 units
-                     per locale. */
-const CANONICAL_SECTIONS = 107;
+                     per locale.
+    108  2026-11-28  v2.10 (PND-169, PND-171). One new section, 1.4.1
+                     Declaring a completion event, plus the eight role
+                     rows of 1.2 and the row 6.4 gained in its families
+                     table. The nine stores followed in the same commit:
+                     21 new units each -- the new section's eleven units,
+                     the four paragraphs and the table of the 1.2 group,
+                     the two paragraphs 6.4 gained, and the four the
+                     release reworded (the version line, the families
+                     table, the list of roles with no completion event
+                     and the lifecycle table) -- translated, with the
+                     four orphans dropped. 524 units per locale. */
+const CANONICAL_SECTIONS = 108;
 ok('the canonical spec splits into the ' + CANONICAL_SECTIONS + ' sections every other gate counts',
   U.coverage(BLOCKS, new Map()).sectionsTotal === CANONICAL_SECTIONS,
   'got ' + U.coverage(BLOCKS, new Map()).sectionsTotal);

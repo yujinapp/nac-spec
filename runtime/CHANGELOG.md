@@ -1,5 +1,82 @@
 # Changelog
 
+## 2.10.0 -- 2026-11-28
+
+A MINOR release, and additive from end to end: eight roles join the
+closed vocabulary and one verb joins the public API. Nothing is
+renamed, nothing is deprecated, and no default moves. A page written
+against 2.9.1 behaves identically on 2.10.0.
+
+### Eight roles that complete a family (SPEC 1.2)
+
+Every word here was the missing member of a family this protocol had
+already declared, and each one carries the measurement of how its
+concept is written in the reference tree today:
+
+| Role | What was already declared | Measured today |
+|------|---------------------------|----------------|
+| `cell` | `data-table`, `row` -- and `dt_set_cell()` / `nac:dt:cell_edited` since 2.1 | 8263 `<td>`, none addressable |
+| `column-header` | `sort-control`, which is a header that *sorts* | 1429 `<th>`, one with a role |
+| `form` | `region`, which says nothing about submit | 11 `<form>`, one addressable |
+| `menu-item` | `menu` | 113 entries written as `option` |
+| `badge` | `status`, which is a live region | 256 badge classes vs 5 `status` |
+| `tooltip` | `label` (the name), `note` (an aside) | 12 `title=` attributes |
+| `progress` | `skeleton` (not loaded), `empty-state` (nothing here) | the concept does not exist here |
+| `image` | `avatar`, which is a specialised image | zero `<img>` in 307 pages |
+
+Seven are read-only and join the list of roles with no completion
+event in 6.4, which moves from forty-six to fifty-three. `menu-item`
+is the one that is operated: it answers with the `action` contract,
+for the same reason `button` did in 2.7. A page that marks its menu
+entries `option` keeps working untouched.
+
+One candidate was considered and **not** declared: `validation-message`.
+The word for that is `feedback`, which `read_feedback()` already
+consumes.
+
+### `NAC.declare_completion_event(role, events)` (SPEC 1.4.1)
+
+Of the seventy roles of 2.9, twenty-four had a completion event and
+forty-six did not -- and five of those forty-six are clickable in any
+real application: `row`, `list-item`, `menu`, `chart-point`,
+`timeline-item`. `click()` on one of them waited out the full
+five-second timeout and then refused. The refusal was CORRECT: this
+protocol has no event for a row selection, and declaring one in the
+specification would have been worse -- an event the document names and
+no runtime emits is what a conformance run has to refuse.
+
+The host knows which event its widget fires, so now it can say so:
+
+```js
+NAC.declare_completion_event('row', ['nac:dt:selection_changed']);
+```
+
+Page-scoped, like a registered role. It refuses a role that already
+has a canonical family (a page does not get to redefine `tab`), a role
+that is not canonical at all (that is `register_role`'s door), an
+event name outside `nac:*`, and an empty list. Idempotent on an
+identical re-declaration, and it throws on a conflicting one.
+`roles()` reports it under a new `host_click_events` key, kept apart
+from `click_events` so a consumer never has to guess which half of
+the contract an answer came from. It touches no element, so it works
+under the headless profile of section 19, and it emits
+`nac:completion_event_declared` -- the 133rd event -- because a
+declaration that leaves no trace is invisible to an audit.
+
+**What did not change:** a host that declares nothing gets exactly the
+2.9 behaviour, including the timeout message, which now also names
+this door.
+
+### Receipts
+
+`runtime/test/declare-completion-event.mjs`: 70 checks, of which seven
+are red mutations planted in the runtime's own bytes -- including the
+one that matters most, click() no longer consulting the declaration.
+`runtime/test/roles-click.mjs` covers the eight new roles
+automatically, one harness per role. The nine role registries and both
+directions of the event vocabulary agree: 78 roles, 7 aliases, 133
+events.
+
 ## 2.9.1 -- 2026-11-28
 
 A PATCH release, and every line of it came from an adversarial review

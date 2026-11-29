@@ -43,7 +43,7 @@ publicado, ya tiene adoptantes, y cada cambio sale a producción.
 
 * **La versión se declara una sola vez:** la constante `version:` del export `NAC` al final
   de `js/nac.js` (en el árbol `2.11.0`, especificación `2.11`; lo último **publicado a npm**
-  es `2.10.0`, publicado el 2026-11-29 14:40 UTC con la etiqueta `latest` y verificado de
+  es `2.11.0`, publicado el 2026-11-29 23:04 UTC con la etiqueta `latest` y verificado de
   vuelta desde el registro: 29 de 29 archivos idénticos al árbol, 0 líneas distintas. Todo lo demás la **deriva** o la
   **declara**, y un gate
   rechaza el build si alguien discrepa (`npm run check:version`). Subir la versión = editar
@@ -270,12 +270,18 @@ publicado, ya tiene adoptantes, y cada cambio sale a producción.
 Un cambio **no está entregado** hasta que las dos puertas coinciden con el árbol:
 
 * **Paquete:** `npm install @nac3/runtime` — se publica desde `runtime/` (publicado
-  `2.10.0` el 2026-11-29 14:40 UTC, Apache-2.0; antes `2.9.1` la noche anterior).
+  `2.11.0` el 2026-11-29 23:04 UTC, Apache-2.0; antes `2.10.0` esa misma tarde).
   **La distancia entre lo publicado y el árbol es cero**, y las dos puertas coinciden: el
   dueño firmó el índice del contrato las dos veces (clave cifrada con passphrase, D-33) y
   la 2.9.1 salió por las dos, verificada desde afuera la misma noche --- el registro sirve
   29 de 29 archivos idénticos al árbol y el sitio sirve `v2.9.1 · stable` con la firma
-  del índice verificando sobre los bytes que el servidor manda (10 entradas). **La 2.9.1
+  del índice verificando sobre los bytes que el servidor manda (10 entradas).
+  **La 2.11.0 salió por las dos la noche del 2026-11-29**, y las dos se leyeron desde
+  afuera en vez de deducirse: npm sirve `2.11.0` desde las 23:04:40 UTC con 29 de 29
+  archivos idénticos al árbol (724404 bytes, servida 2 min 45 s después del `publish`, en
+  el intento 11 de los 40 del candado), y el sitio sirve la cadena del contrato con **12
+  entradas**, 36 artefactos coincidiendo byte a byte sobre los bytes que manda el
+  servidor, y la firma del dueño verificando sobre ese índice. **La 2.9.1
   también se publicó a mano**, por la misma razón que la 2.9.0 y con otro diagnóstico:
   ver `PND-067` abajo. Dato operativo
   que conviene no perder: npm **acepta** una publicación y la procesa de forma asincrónica,
@@ -298,7 +304,10 @@ Un cambio **no está entregado** hasta que las dos puertas coinciden con el árb
   rango de IP permitido (anda desde la máquina del dueño y no desde el runner), o un texto
   pegado truncado. La credencial local está sana ---`npm whoami` contesta `yujin.app`---,
   así que lo único en duda es el valor guardado como secreto, y el rojo de ese job **no
-  toca el deploy del sitio**: corre después. Queda abierto en **PND-067**.
+  toca el deploy del sitio**: corre después. **Y volvió a pasar idéntico en la entrega de
+  la 2.11.0** (run 46320300999, 2026-11-29 23:00 UTC): `E401` sobre `whoami`, el mismo
+  diagnóstico por tercera vez, con el deploy en verde y sólo el job de npm en rojo ---
+  que es la forma que D-32 pidió. Queda abierto en **PND-067**.
   Lo que ese sondeo **no** prueba está dicho en el propio paso: que el token pueda
   *escribir*. npm no ofrece ninguna sonda de sólo lectura del permiso de publicación, y eso
   está **medido**, no supuesto: las dos candidatas se probaron el 2026-11-28 desde una
@@ -407,9 +416,14 @@ entera **antes** del paso que despliega.
 * **Los dos huecos que este archivo declaraba ya no existen, y decirlo importa tanto como
   haberlos tenido.** (a) Los gates que necesitan navegador **sí corren en CI** desde el
   2026-11-24: el workflow instala Chromium (`npx playwright install --with-deps chromium`)
-  y corre los **ocho** pasos de navegador antes del upload --- eso cerró **PND-049**, y esta
-  línea afirmaba lo contrario porque estaba copiada del texto del pendiente en vez de
-  medida. El octavo es del 2026-11-28 (`e2e/injection-surfaces-check.mjs`, D-35): los dos
+  y corre **catorce** pasos que necesitan navegador antes del upload --- eso cerró
+  **PND-049**, y esta línea afirmaba lo contrario porque estaba copiada del texto del
+  pendiente en vez de medida. **Desde el 2026-11-29 el número lleva su definición, porque
+  sin ella se volvió a quedar viejo**: son los pasos entre la instalación de Chromium y el
+  upload que necesitan uno --- **trece lo lanzan ellos mismos** (importan `playwright`) y
+  el decimocuarto es el gate de niveles del CLI, que maneja el CLI con `--drive` y lo
+  lanza adentro. Dos de los catorce son de la `2.11.0`: los recibos de Excalidraw y de
+  Chart.js. El de la `2.9.1` es `e2e/injection-surfaces-check.mjs` (D-35): los dos
   defectos de inyección de la `2.9.1` sólo se pueden ver en un motor real, y cada aserción
   corre además contra el runtime con **ese** arreglo revertido en memoria, así que una
   mutación que no cambia nada pone el paso en rojo. (b) Los cinco scripts de etapa que nadie

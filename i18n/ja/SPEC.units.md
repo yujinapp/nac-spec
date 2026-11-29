@@ -1,7 +1,7 @@
 <!-- nac3-translation-store
 locale: ja
 source: SPEC.md
-source_version: 2.10.0
+source_version: 2.11.0
 pass_date: 2026-10-27
 engine: anthropic/claude-opus-5 (Yujin Forge)
 -->
@@ -9,12 +9,11 @@ engine: anthropic/claude-opus-5 (Yujin Forge)
 <!-- u 5e3e86e7f989 | 1 NAC3 -- Native Agent Contract | heading -->
 # NAC3 -- Native Agent Contract
 
-<!-- u cff378793dcd | 1 NAC3 -- Native Agent Contract | prose -->
-**バージョン:** 2.10.0（安定版 -- v2.5 のサーフェス、v2.6 のプラグイン拡張フック（発見、自己記述、emitter-listen）、v2.7 の真正性サーフェス（HMAC 検証済みマニフェスト、ディスパッチの出所、探査する検証器、15.12 のサーフェスの扉、画面なしプロファイル）、v2.8 の語彙（45 のサーフェスロール、7 の宣言済みエイリアス、6.4 の完全なイベント表、そして `register_role`）、v2.9 の文書語彙、そして v2.10 の葉：この文書がすでに宣言していた族を完成させる八つのロールと、`declare_completion_event` -- プロトコルが完了イベントを持たないと宣言している正規ロールについて、どのイベントが確認となるかをホストが言えるようにする扉）
+<!-- u aac0633f2629 | 1 NAC3 -- Native Agent Contract | prose -->
+**バージョン:** 2.11.0（安定版 -- v2.5 のサーフェス、v2.6 のプラグイン拡張フック（発見、自己記述、emitter-listen）、v2.7 の真正性サーフェス（HMAC 検証済みマニフェスト、ディスパッチの出所、探査する検証器、15.12 のサーフェスの扉、画面なしプロファイル）、v2.8 の語彙（45 のサーフェスロール、7 の宣言済みエイリアス、6.4 の完全なイベント表、そして `register_role`）、v2.9 の文書語彙、そして v2.10 の葉：この文書がすでに宣言していた族を完成させる八つのロールと、`declare_completion_event` -- プロトコルが完了イベントを持たないと宣言している正規ロールについて、どのイベントが確認となるかをホストが言えるようにする扉、そして v2.11 のキャンバス内部への扉：15.12 の作図キャンバスの行と 15.12.8 の内部の索引、そしてラスターを対象外として宣言したこと）
 **状態:** 安定リリース。npm の配布タグ `latest` はここを指す。それが何を保証し、プレリリースが何を保証しないかは 9.1 節が述べる。この文書は自身のバージョンをちょうど一箇所、上の行で宣言する。公開済みの RFC とその第 2 層 + 第 3 層の証拠は `README.md` と `runtime/CHANGELOG.md` に列挙されている。
 **ライセンス:** Apache-2.0
 **編者:** Yujin (yujin.app)
-
 <!-- u 0b1780790faf | 2 0. Purpose | heading -->
 ## 0. 目的
 
@@ -564,20 +563,24 @@ v2.8 からは扉がある:
 
 <!-- u 3a3ce6b9816d | 11 2.5 The attribute vocabulary (v2.10) | heading -->
 ## 2.5 属性の語彙 (v2.10)
+
 <!-- u 904c0d8ca09a | 11 2.5 The attribute vocabulary (v2.10) | prose -->
 `data-nac-*` はこのプロトコルのために予約されている。以下の二つの表は、
 リファレンス実装のランタイムが文書から読み取る属性と文書へ書き込む属性
 のすべてを宣言するものであり、両者を合わせたものがこのバージョンの完全
 な属性語彙である -- セクション 1 が完全なロール語彙であるのと同じ意味で
 ある。
+
 <!-- u a9bd535d3def | 11 2.5 The attribute vocabulary (v2.10) | prose -->
 これらの表に載っていない属性は契約の一部ではない。ランタイムはそれを読
 まず、将来のバージョンがその名前を使うことがある。
+
 <!-- u a818a8bc19fe | 11 2.5 The attribute vocabulary (v2.10) | prose -->
 エージェントが解決できる要素に必須なのは `data-nac-id` (セクション 2) と
 `data-nac-role` (セクション 1) だけである。他のすべての属性は省略可能で
 あり、それを必要とする唯一のプリミティブが読み取る。そのプリミティブは
 各行に記されている。
+
 <!-- u 3d5da5dc2b7f | 11 2.5 The attribute vocabulary (v2.10) | prose -->
 **このセクションが存在する理由と、変えないこと。** 2.10 までこの文書は
 `data-nac-*` 属性を通りがかりの散文で十一個しか挙げていなかったが、ラン
@@ -589,8 +592,10 @@ v2.8 からは扉がある:
 `scripts/check-attribute-registries.mjs` がこれらの表をランタイムのソー
 スと、公開されている契約 API の `attributes` 配列とに、双方向で突き合わ
 せる。
+
 <!-- u 25ff6d91687d | 12 2.5.1 Attributes the runtime reads | heading -->
 ### 2.5.1 ランタイムが読む属性
+
 <!-- u b078aed31ba3 | 12 2.5.1 Attributes the runtime reads | prose -->
 | 属性 | 何を運ぶか |
 |---|---|
@@ -638,11 +643,14 @@ v2.8 からは扉がある:
 | `data-nac-was-expanded` | 排他的な開閉が他を閉じた後に `expanded` へ戻るアコーディオンノードに付く。 |
 | `data-nac-x` | `chart-point` の x 座標。 |
 | `data-nac-y` | `chart-point` の y 座標。 |
+
 <!-- u 3a526cc98331 | 13 2.5.2 Attributes the runtime writes | heading -->
 ### 2.5.2 ランタイムが書く属性
+
 <!-- u cedc1e1884c1 | 13 2.5.2 Attributes the runtime writes | prose -->
 予約済み。ランタイムがこれらを文書に記録する。作者はこれらを書いてはな
 らず、どのプリミティブも読み返さない。
+
 <!-- u 0d96eb56513a | 13 2.5.2 Attributes the runtime writes | prose -->
 | 属性 | ランタイムが何を記録するか |
 |---|---|
@@ -653,6 +661,7 @@ v2.8 からは扉がある:
 | `data-nac-section-visited` | `go_to_section()` の後 1500 ms 付ける。スクロールが何もしない場合でもホストの CSS がセクションを強調できるようにするため。 |
 | `data-nac-view` | カレンダーが表示している表示形式。 |
 | `data-nac-zoom` | 地図マーカーを置いたときのズーム。 |
+
 <!-- u 2a54888e0697 | 14 3. Verbs | heading -->
 ## 3. 動詞
 
@@ -2794,6 +2803,7 @@ Python のスクリプトの橋に落ちます。エージェントは、どの�
 一瞬、ページとフォームの項目、三次元の姿勢 -- にもかかわらず、その
 形も、単位も、範囲も、何も宣言していなかった。音声の実行器は動詞を
 声に出して名指すことすらできなかった。
+
 <!-- u 522e41246c77 | 94 15.11 Self-description (v2.6) | prose -->
 `label`、`hint`、`params` (動詞)、`label` / `hint` / `unit` (状態と
 イベント) がそれを埋める。すべて任意であり、すべて 15.10 を通じて
@@ -2850,7 +2860,7 @@ protocol が覆うものにも、対象外と宣言したものにも -- 見つ�
   れ、protocol は劣化する代わりに拒否します。宣言された限界は、黙って害を
   与えないことだけを主張する protocol の美点です。
 
-<!-- u 9ed5cfbcc3dc | 95 15.12 Which surface enters by which door (v2.7) | prose -->
+<!-- u 52a69f10082e | 95 15.12 Which surface enters by which door (v2.7) | prose -->
 | 表面 | 扉 | 場所 |
 |---|---|---|
 | 仮想化されたコレクション (react-window, TanStack Virtual, ag-grid) | 拡張コントラクト | 15.12.1 |
@@ -2861,12 +2871,14 @@ protocol が覆うものにも、対象外と宣言したものにも -- 見つ�
 | ブラウザ内蔵のビューアに埋め込まれた PDF | 対象外 | 15.12.5 |
 | XR と 3D の場面 (WebXR, Three.js, Babylon, Unity WebGL) | 対象外 | 15.12.6 |
 | 文書のない音声だけの面 (ウェブの自動音声応答、画面のない助手、音声の機器) | 拡張コントラクト、19 節の画面なしの輪郭として -- そして 11.1 の仲介者 | 15.12.7 |
-
-<!-- u 8870dba27490 | 95 15.12 Which surface enters by which door (v2.7) | prose -->
-最後の行は、この表が出たときに埋められなかった行であり、それが自分
-だけの決定を必要とした理由は 15.12.7 にある。もともと経路の問題では
-なかったのだ。
-
+| 作図・シーンのキャンバス（Excalidraw、Figma、Miro、Collabora、`<canvas>` に描かれたグラフ） | 拡張契約 | 15.12.8 |
+| キャンバスのラスター（ビットマップを読む、その上の OCR、ピクセルで指す） | 対象外 | 15.12.8 |
+<!-- u f311d8b01d82 | 95 15.12 Which surface enters by which door (v2.7) | prose -->
+音声だけの行は、この表が公開された時点では埋められなかった行であり、
+なぜ独自の決定になったのかは 15.12.7 にあります。経路の問題だったこと
+は一度もありません。最後の二行は v2.11 で加わったもので、一つの面を両
+側から見たものです。キャンバスのオブジェクトは入り、キャンバスのピクセ
+ルは入りません（15.12.8）。
 <!-- u 1b08735f2960 | 96 15.12.1 Virtualised collections | heading -->
 #### 15.12.1 仮想化されたコレクション
 
@@ -3123,24 +3135,128 @@ protocol は、実装していないものを約束することになり、15.12
 `scripts/run-demo-v27-headless-voice.mjs` が動かす -- ブラウザも網も
 マイクも使わない。画面の不在こそが試験されている面だからである。
 
-<!-- u f92a4c02f492 | 103 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5  | heading -->
+<!-- u 9e6b621e842e | 103 15.12.8 Drawing and scene canvases (v2.11) | heading -->
+#### 15.12.8 作図・シーンのキャンバス（v2.11）
+<!-- u fff34013ca67 | 103 15.12.8 Drawing and scene canvases (v2.11) | prose -->
+この節に名前を与えている面であり、v2.11 まで この表が持っていなかった
+行です。文書エディタ、作図ツール、ホワイトボード、図のボード、
+`<canvas>` に描かれたグラフ。宿主はノードですが、その内部はシーングラフ
+であり、その内部は何一つ文書の中にありません。オーナーの決定 D-38
+（2026-11-29）が、この面をこの契約から通します。
+<!-- u 0524f4bbea80 | 103 15.12.8 Drawing and scene canvases (v2.11) | prose -->
+これが最後の行になったのには書き留める価値のある理由があり、しかもそれ
+は見かけの理由ではありません。**難しかったのは経路ではありません。**
+エディタには API があり、`sdk-call` はそこに届き、v2.6 以降
+`registerApiHandle` は `window` に載らない API オブジェクトにも届きます
+--- React のエディタはまさにその形です。足りなかったのは**列挙**でした。
+`narrate`、`tree`、`context`、`snapshot` は文書への問い合わせで解決する
+ので（16 節と 17 節）、五百個のオブジェクトを持つボードは何も返さず、
+一覧にできないオブジェクトに対して動詞だけ呼べるエージェントは目隠しで
+操作していることになります。15.12.1 は隣の事例を、行キーごとに状態の経
+路を宣言することで解きました --- それは前もって分かっている一万行には効
+きますが、一筆ごとにマニフェストが名づけたこともないオブジェクトが生ま
+れる面では通用しません。
+<!-- u 3e7af17d72d6 | 103 15.12.8 Drawing and scene canvases (v2.11) | prose -->
+したがって扉はこの契約に一つの約束事を足したものです。**内部の索引**です。
+<!-- u 8e892c82e36e | 103 15.12.8 Drawing and scene canvases (v2.11) | prose -->
+**1. 内部には状態の経路から到達する。** 面に内部を持つプラグインは
+`objects.index` を宣言し、アプリケーションが指定可能とみなすオブジェクト
+ごとに一件を返します。コンテナに `canvas` を付け（1 節）、索引を宣言しな
+いマニフェストは、誰にも列挙できない面を宣言したことになります。この小節
+が取り除こうとしているのは、その状態です。
+<!-- u c232402c86a9 | 103 15.12.8 Drawing and scene canvases (v2.11) | prose -->
+**2. 一件が持つもの。** `id`、`name`、`class` は必須です。`label` と
+図形情報は、アプリケーションが持っているなら入れるべきです。すなわち
+アプリケーション自身の座標系での `box` で、その単位は 15.11 にしたがって
+マニフェストで宣言します --- 作図ならシーンの単位、図表ならキャンバスの
+単位 --- そして、アプリケーションがそのオブジェクトの一部とみなす任意の
+属性です。一件は `in_viewport` を持ってもよく（規則 5 を参照）、矢印が両端
+を名指すように、オブジェクト間の関係を名指してもかまいません。
+<!-- u 7dcfd659e5e9 | 103 15.12.8 Drawing and scene canvases (v2.11) | prose -->
+**3. 同一性は画面ではなく、データから来る。** これは 15.12.1 の規則 1
+を、ノードを一度も持たなかったオブジェクトに適用したものであり、この約束
+事全体を支える規則です。「左から三番目の図形」を意味する名前は指定可能で
+はありません。何かが動いた瞬間に四番目が三番目になるからです。アプリケー
+ションはオブジェクトを作り直してもよく --- 収まらなくなったラベルは組み
+直され、ライブラリ自身の識別子は変わります --- それでもエージェントが握っ
+ている名前は生き残らなければなりません。安定した名前を出せないプラグイン
+は、黙ってずれる名前を出すのではなく、その旨を hint に書きます。
+<!-- u 3be607d2331d | 103 15.12.8 Drawing and scene canvases (v2.11) | prose -->
+**4. 座標は引数として渡り、決して名前にはならない**（15.12.2）。動詞は
+宣言された単位の `x` と `y` を取ります。どこにあるかで何かを指すことは
+ありません。
+<!-- u 3d996774dd97 | 103 15.12.8 Drawing and scene canvases (v2.11) | prose -->
+**5. 二つの拒否。** 索引が持っていないオブジェクトは
+`plugin.object_not_found` です。索引には「ある」のに、利用者が見えている
+範囲の外にある --- スクロールで外れた、ズームで通り過ぎた、隠れた層や隠れ
+た系列にある --- オブジェクトは `plugin.object_offscreen` です。これらが別
+の答えである理由は、15.12.1 が存在しない行と描かれていない行を分けるのと
+同じです。一方は中止を意味し、もう一方は視野に入れて再試行することを意味
+します。区別できないエージェントは間違ったほうを選びます。
+<!-- u 902213e69c32 | 103 15.12.8 Drawing and scene canvases (v2.11) | prose -->
+**6. ラスターは外に残る、宣言として。** どの基本命令もビットマップを読まず、
+どの動詞もピクセル座標で指さず、ここにあるものは描かれた絵に OCR をかけま
+せん。これがこのプロトコルと、スクリーンショットで仕事をするエージェント
+との境界線であり、書き下された限界は、黙って壊さないことを主張の全部とす
+るプロトコルにとっての長所です。内部がピクセルとしてしか存在しないアプリ
+ケーション --- ラスター画像、スキャンした紙面、動画の一コマ --- には宣言
+すべき索引がなく、この扉からは入りません。
+<!-- u a49fd849550f | 103 15.12.8 Drawing and scene canvases (v2.11) | prose -->
+**7. この扉が与えないもの。** `narrate`、`tree`、`context`、`snapshot`
+は内部に対して盲目のままです。これらは文書に対して解決し、内部にはノード
+がなく、そもそも文書の存在を要求します（19.3 節）。エージェントはキャンバ
+スを `objects.index` を読むことで列挙します。これを直さずに宣言するのは
+意図的です。公開済みの三つの関数にプラグインの内部を答えさせることは、
+今日は既知の空を返している呼び出しの挙動を変えることであり、12 節の約束 3
+のほうが利便性より重いからです。
+<!-- u f32add3398d1 | 103 15.12.8 Drawing and scene canvases (v2.11) | prose -->
+**8. 基本命令もバックエンドもマニフェストの項目も増やさない。** 上のどの
+部品も、15.2 から 15.9 がすでに定めているものの上の約束事です。v2.6 に対
+して書かれたマニフェストはそのまま動きます。これは整頓以上の意味がありま
+す。15.4 は、バックエンドを足すと仕組みのバージョンが上がると宣言してお
+り、ここにあるものはどれもそれをしません。
+<!-- u a1c401319e19 | 103 15.12.8 Drawing and scene canvases (v2.11) | prose -->
+**プラグインが使うべき動詞の名前**。二つのチームが書いた二つのキャンバス
+がエージェントから見て同じに見えるように：`object.create`、
+`object.connect`、`object.move`、`object.resize`、`object.style`、
+`object.label`、`object.select`、`object.delete`、`scene.clear`、
+`view.fit`、`view.scroll_to`。読むだけの面は索引と、実際に持っている動詞
+だけを宣言します。実装していない動詞を宣言することが黙った損害であり、
+一つ省くことではありません。
+<!-- u 47276f86f4b1 | 103 15.12.8 Drawing and scene canvases (v2.11) | prose -->
+参照プラグインと受領証。どちらも、このプロジェクトが管理していないライブ
+ラリに対するものです。
+<!-- u e501c20de79b | 103 15.12.8 Drawing and scene canvases (v2.11) | prose -->
+- `demos/v29-excalidraw-canvas/`、実行は
+  `scripts/run-demo-v29-excalidraw-canvas.mjs` --- 本物の Excalidraw
+  ボード。エージェントが十二個のオブジェクトからなる図を描き、それを列挙
+  し、自分が描いたオブジェクトの色、大きさ、位置、ラベル、選択状態を変更
+  します。毎回の実行で検証していること：十二個のオブジェクトがボードにあ
+  る間、エディタが DOM に寄与する指定可能なノードはゼロで、`NAC.tree()`
+  はそのどれも見つけません。
+- `demos/v29-chartjs-canvas/`、実行は
+  `scripts/run-demo-v29-chartjs-canvas.mjs` --- 本物の Chart.js の図。
+  文書にある `<canvas>` 要素は一つ、索引には三つの系列と十五の点があり、
+  それぞれが図の描いた数値を持ちます。その種別は、同じ概念について 1 節
+  がすでに宣言している役割、`chart-series` と `chart-point` です。
+<!-- u f92a4c02f492 | 104 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5  | heading -->
 ## 16. 木のたどり方 (v2.5 -- 2.5.0-alpha.5 で出荷 / RFC V25-02)
 
-<!-- u 7a50acadcc20 | 103 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
+<!-- u 7a50acadcc20 | 104 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
 今の焦点から何ができるかを説明する必要のある支援の流れや音声の
 実行系のための、命令の階層をたどる原語です。
 
-<!-- u 726350183f41 | 103 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
+<!-- u 726350183f41 | 104 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
 **API の面:**
 
-<!-- u c57b2345c081 | 103 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
+<!-- u c57b2345c081 | 104 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
 - `NAC.context(plugin) -> { breadcrumb: [{nac_id, label}, ...] }`
   `document.activeElement` から、`data-nac-id` を持つ祖先の要素を
   たどって上がり、プラグインの根で止まります。プラグインの中で何も
   焦点を持っていなければ、空のパン屑を返します。各段の `label` は
   `narrate` から来ます (17 節)。
 
-<!-- u 9345bb2ecfe1 | 103 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
+<!-- u 9345bb2ecfe1 | 104 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
 - `NAC.tree(plugin, rootId?) -> [{nac_id, label, opens?, leaf?}, ...]`
   `rootId` (省けばプラグインの根) の、番地を持つ**直下**の子を列挙し
   ます。「直下」とは、出発点と子のあいだに `data-nac-id` を持つ別の
@@ -3149,34 +3265,34 @@ protocol は、実装していないものを約束することになり、15.12
   - `opens` は、`data-nac-opens` の属性があればそれを映す
   - `leaf` は、`data-nac-leaf` があれば `true`
 
-<!-- u b19ace6221f6 | 103 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
+<!-- u b19ace6221f6 | 104 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
 **書く人のための属性:**
 
-<!-- u 8c4475faabe9 | 103 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
+<!-- u 8c4475faabe9 | 104 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
 - `data-nac-opens="<target-nac-id>"`: この節点が、対象の id で示される
   要素を開く / そこへ掘り進むことを宣言します。エージェントは名前を
   当てずに、たどる鎖を追えます。
 - `data-nac-leaf`: 明示した終端の印。後続のエージェントは、これ以上
   掘り進めないことを知ります。
 
-<!-- u 6a2e330ae9a8 | 103 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
+<!-- u 6a2e330ae9a8 | 104 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
 **誤り:** `tree` は未知の rootId には `[]` を返します (黙って空で、
 誤りではありません)。`context` は未知のプラグインにはいつでも
 `{ breadcrumb: [] }` を返します。
 
-<!-- u 7a9670811789 | 104 17. Assistive labels (v2.5 -- SHIPPED in 2.5.0-alpha.5 | heading -->
+<!-- u 7a9670811789 | 105 17. Assistive labels (v2.5 -- SHIPPED in 2.5.0-alpha.5 | heading -->
 ## 17. 支援のラベル (v2.5 -- 2.5.0-alpha.5 で出荷 / RFC V25-03)
 
-<!-- u e6e2f1eecf4e | 104 17. Assistive labels (v2.5 -- SHIPPED in 2.5.0-alpha.5 | prose -->
+<!-- u e6e2f1eecf4e | 105 17. Assistive labels (v2.5 -- SHIPPED in 2.5.0-alpha.5 | prose -->
 人が読めるラベルの正規の解決です。スクリーンリーダー、音声の読み上げ、
 音声の流れ、監査の記録、携帯の支援の面のための、ひとつの関数です。
 
-<!-- u 2ee6d3c1ba46 | 104 17. Assistive labels (v2.5 -- SHIPPED in 2.5.0-alpha.5 | prose -->
+<!-- u 2ee6d3c1ba46 | 105 17. Assistive labels (v2.5 -- SHIPPED in 2.5.0-alpha.5 | prose -->
 - `NAC.narrate(plugin, nac_id) -> string | null`
   プラグインか nac_id が見つからなければ `null` を返します。見つかれば、
   次の厳密な優先の順に従うラベルを返します。
 
-<!-- u d1332c239eaf | 104 17. Assistive labels (v2.5 -- SHIPPED in 2.5.0-alpha.5 | prose -->
+<!-- u d1332c239eaf | 105 17. Assistive labels (v2.5 -- SHIPPED in 2.5.0-alpha.5 | prose -->
   1. **`aria-label`** -- まず支援技術。空白だけでなければ尊重します。
   2. **見える文字列** -- その要素の `textContent` から、`data-nac-id`
      を持つ入れ子の部分木を除いたもの (それらには自分の narrate の
@@ -3186,61 +3302,61 @@ protocol は、実装していないものを約束することになり、15.12
   4. **最後の頼みの `nac_id`** -- 最悪の場合で、「ラベルが書かれて
      いない」ことを示します。
 
-<!-- u ca12e3704975 | 104 17. Assistive labels (v2.5 -- SHIPPED in 2.5.0-alpha.5 | prose -->
+<!-- u ca12e3704975 | 105 17. Assistive labels (v2.5 -- SHIPPED in 2.5.0-alpha.5 | prose -->
   どの段でも、空白だけの値は次の段へ落ちます。
 
-<!-- u 05527df57e48 | 104 17. Assistive labels (v2.5 -- SHIPPED in 2.5.0-alpha.5 | prose -->
+<!-- u 05527df57e48 | 105 17. Assistive labels (v2.5 -- SHIPPED in 2.5.0-alpha.5 | prose -->
 **検証:** `validate_global()` は、上の段のラベルをどれも持たない
 序数の形の nac_id (`btn-1`、`btn-2`、...) について、
 `plugin_instance_violations` の入れ物に警告を出すことがあります。
 
-<!-- u 8352032c85cd | 105 18. Effect detection (v2.5 -- SHIPPED in 2.5.0-alpha.5 | heading -->
+<!-- u 8352032c85cd | 106 18. Effect detection (v2.5 -- SHIPPED in 2.5.0-alpha.5 | heading -->
 ## 18. 効果の検出 (v2.5 -- 2.5.0-alpha.5 で出荷 / RFC V25-04)
 
-<!-- u 229a636ff25c | 105 18. Effect detection (v2.5 -- SHIPPED in 2.5.0-alpha.5 | prose -->
+<!-- u 229a636ff25c | 106 18. Effect detection (v2.5 -- SHIPPED in 2.5.0-alpha.5 | prose -->
 「沈黙の被害」の隙間を埋めます。エージェントは、命令が出たことだけで
 なく、動作の効果を確かめます。二つの原語はどちらも `NAC.read()` と
 組み合わさるので、V25-01 のどの backend でも働きます (postmessage、
 sdk-call、dom-mirror、...)。
 
-<!-- u fbede61e05ec | 105 18. Effect detection (v2.5 -- SHIPPED in 2.5.0-alpha.5 | prose -->
+<!-- u fbede61e05ec | 106 18. Effect detection (v2.5 -- SHIPPED in 2.5.0-alpha.5 | prose -->
 - `NAC.expect(plugin, statePath, value, opts?) -> Promise<value>`
   比べ手が真を返すか期限が来るまで、`NAC.read(plugin, statePath)` を
   繰り返し問い合わせます。解決した値で解決し、期限では
   `NacError('timeout', ...)` で拒否します。
 
-<!-- u 2f8b051e6a19 | 105 18. Effect detection (v2.5 -- SHIPPED in 2.5.0-alpha.5 | prose -->
+<!-- u 2f8b051e6a19 | 106 18. Effect detection (v2.5 -- SHIPPED in 2.5.0-alpha.5 | prose -->
   問い合わせの途中の読み取りの失敗は、期限まで再試行されます
   (硬い誤りではなく「まだ見えない」として扱います)。
 
-<!-- u 31222acebd2a | 105 18. Effect detection (v2.5 -- SHIPPED in 2.5.0-alpha.5 | prose -->
+<!-- u 31222acebd2a | 106 18. Effect detection (v2.5 -- SHIPPED in 2.5.0-alpha.5 | prose -->
   選べる項目:
   - `timeout_ms` (既定は `5000`)
   - `poll_ms` (既定は `100`)
   - `comparator` (既定は `(cur, want) => cur === want`)
     `(current, expected)` を受け取り、真偽値を返します。
 
-<!-- u bfe42d1abbb0 | 105 18. Effect detection (v2.5 -- SHIPPED in 2.5.0-alpha.5 | prose -->
+<!-- u bfe42d1abbb0 | 106 18. Effect detection (v2.5 -- SHIPPED in 2.5.0-alpha.5 | prose -->
 - `NAC.diff(plugin, statePath, actionFn) -> Promise<{before, after, changed}>`
   状態を読み、`actionFn()` を待ち、もう一度状態を読みます。二つの写しと、
   JSON-stringify の比較で求めた真偽値 `changed` を返します (なので
   `undefined` と値の対比も、変わったと示されます)。読み取りの失敗は
   `undefined` に畳まれます。
 
-<!-- u 261f5079717f | 105 18. Effect detection (v2.5 -- SHIPPED in 2.5.0-alpha.5 | prose -->
+<!-- u 261f5079717f | 106 18. Effect detection (v2.5 -- SHIPPED in 2.5.0-alpha.5 | prose -->
 **組み合わせについての注意:** `diff` が捉えるのは始めと終わりの写し
 だけで、動作の内側の途中の状態は見**ません**。「状態がどこかの時点で
 ある特定の値を通る」ことが関心なら `expect` を使ってください。
 
-<!-- u 88a0b938d8fe | 106 19. Headless profile -- the manifest as the surface (v | heading -->
+<!-- u 88a0b938d8fe | 107 19. Headless profile -- the manifest as the surface (v | heading -->
 ## 19. 画面なしの輪郭 -- 面としてのマニフェスト (v2.7)
 
-<!-- u 928d9c18c8e6 | 106 19. Headless profile -- the manifest as the surface (v | prose -->
+<!-- u 928d9c18c8e6 | 107 19. Headless profile -- the manifest as the surface (v | prose -->
 1 から 14 までの節は節点を指す。15 節は節点が到達できない面を指す。
 どちらも、文書がまったくないときに何が起きるかを言っていない。
 15.12.7 はその場合をここへ送る。
 
-<!-- u b153ee5f21b3 | 106 19. Headless profile -- the manifest as the surface (v | prose -->
+<!-- u b153ee5f21b3 | 107 19. Headless profile -- the manifest as the surface (v | prose -->
 この節は原始機能もバックエンドも足さない。言っているのは、拡張
 コントラクトがすでに能力のインターフェースだということである。
 結びつきのすべてが文書なしで面に到達するプラグインは、文書なしで
@@ -3249,7 +3365,7 @@ sdk-call、dom-mirror、...)。
 は経路ではない。宣言と拒否と、そして本当に存在しなかった一つのもの
 -- DOM ではない出自の経路である。
 
-<!-- u fbfc9a592553 | 106 19. Headless profile -- the manifest as the surface (v | prose -->
+<!-- u fbfc9a592553 | 107 19. Headless profile -- the manifest as the surface (v | prose -->
 **これが protocol について決めること。**二つの言明は同時に真では
 ありえないからである。NAC3 は能力についてのコントラクトである。文書は
 その最も普通の姿であり、15 より前のすべての節が書いているのはその姿で
@@ -3257,17 +3373,17 @@ sdk-call、dom-mirror、...)。
 それは定義ではない。名前は、コントラクトが言うものに対して解決される。
 文書があれば節点に、なければ宣言された動詞・状態・イベントの経路に。
 
-<!-- u a674c817692d | 107 19.1 The profile is declared, and the predicate is mec | heading -->
+<!-- u a674c817692d | 108 19.1 The profile is declared, and the predicate is mec | heading -->
 ### 19.1 輪郭は宣言され、述語は機械的である
 
-<!-- u 469670229052 | 107 19.1 The profile is declared, and the predicate is mec | prose -->
+<!-- u 469670229052 | 108 19.1 The profile is declared, and the predicate is mec | prose -->
 マニフェストは、それを宣言することで輪郭に入る。
 
-<!-- u b882bf1557cc | 107 19.1 The profile is declared, and the predicate is mec | prose -->
+<!-- u b882bf1557cc | 108 19.1 The profile is declared, and the predicate is mec | prose -->
 15.4 の九つのバックエンドのうち、三つは文書なしで面に到達し、六つは
 しない。これは方針ではなく、それぞれが何をしているかという性質である。
 
-<!-- u ec9fd021b8d2 | 107 19.1 The profile is declared, and the predicate is mec | prose -->
+<!-- u ec9fd021b8d2 | 108 19.1 The profile is declared, and the predicate is mec | prose -->
 | バックエンド | 輪郭の中か | 理由 |
 |---|---|---|
 | `sdk-call` | はい | 登録された API ハンドル、または大域オブジェクトの上で点つなぎの経路をたどる |
@@ -3280,10 +3396,10 @@ sdk-call、dom-mirror、...)。
 | `same-origin-window` | いいえ | iframe の `contentWindow` の中を読む |
 | `synthetic-mutation` | いいえ | `MutationObserver` で DOM の変化を観察する |
 
-<!-- u 5b35c540a85e | 107 19.1 The profile is declared, and the predicate is mec | prose -->
+<!-- u 5b35c540a85e | 108 19.1 The profile is declared, and the predicate is mec | prose -->
 規則:
 
-<!-- u 8a1e772fc399 | 107 19.1 The profile is declared, and the predicate is mec | prose -->
+<!-- u 8a1e772fc399 | 108 19.1 The profile is declared, and the predicate is mec | prose -->
 1. **輪郭は決して推測されない。** `headless` がなければ外側であり、
    2.7 より前に書かれたすべてのマニフェストがそれである。宣言する場合
    は真偽値でなければならない。文字列の `"true"` は打ち間違いであり、
@@ -3311,15 +3427,15 @@ sdk-call、dom-mirror、...)。
    `headless` を見せるので、プラグインを見つけたエージェントは、頁が
    必要かどうかを知るために二度目の呼び出しをしなくてよい。
 
-<!-- u ec19aff6b030 | 108 19.2 Resolution without a document | heading -->
+<!-- u ec19aff6b030 | 109 19.2 Resolution without a document | heading -->
 ### 19.2 文書なしの解決
 
-<!-- u daaf45759601 | 108 19.2 Resolution without a document | prose -->
+<!-- u daaf45759601 | 109 19.2 Resolution without a document | prose -->
 この輪郭の識別子の空間は、マニフェスト自身の経路 -- 動詞、状態、
 イベント -- である。`data-nac-*` の属性はない。付ける先がないから
 である。
 
-<!-- u e6e17a367429 | 108 19.2 Resolution without a document | prose -->
+<!-- u e6e17a367429 | 109 19.2 Resolution without a document | prose -->
 したがってエージェントは三つの手順で解決し、三つともすでに存在して
 いた。見つけるための `plugins()`、形を読むための
 `describePlugin(slug)` (15.11 のラベル、ヒント、引数、単位がそれを口に
@@ -3328,20 +3444,20 @@ sdk-call、dom-mirror、...)。
 ないからである。マニフェストがスナップショットそのものであり、頁と
 違って、エージェントが読んでいる間に変わらない。
 
-<!-- u 9933f1bcf7dd | 109 19.3 The DOM primitives fail closed | heading -->
+<!-- u 9933f1bcf7dd | 110 19.3 The DOM primitives fail closed | heading -->
 ### 19.3 DOM の原始機能は閉じる側に倒れる
 
-<!-- u 825fa3a1083b | 109 19.3 The DOM primitives fail closed | prose -->
+<!-- u 825fa3a1083b | 110 19.3 The DOM primitives fail closed | prose -->
 文書がなければ、1 から 14 までの節の原始機能は `no_document` で拒否
 しなければならない -- `find`、`click`、`fill`、`describe`、
 `narrate`、`tree`、`context`、`validate_global`、そして文書に問い
 合わせて名前を解決するその他すべてである。拒否は、実際に存在する扉
 (`call` / `read` / `subscribe`) を名指しする。
 
-<!-- u 2634f287a6b2 | 109 19.3 The DOM primitives fail closed | prose -->
+<!-- u 2634f287a6b2 | 110 19.3 The DOM primitives fail closed | prose -->
 以前のふるまいは無益より悪かったので、二つ注記する。
 
-<!-- u e3670f12b4f6 | 109 19.3 The DOM primitives fail closed | prose -->
+<!-- u e3670f12b4f6 | 110 19.3 The DOM primitives fail closed | prose -->
 - 2.6 までこれらの原始機能は、たまたま最初に文書に触れた行から、
   生の `ReferenceError: document is not defined` を投げていた。これは
   呼び出し側が分岐できる符号ではなく、拒否ではなく実装の不具合のよう
@@ -3350,23 +3466,23 @@ sdk-call、dom-mirror、...)。
   いた。偽の緑は落ちるより悪い。頁がない場所で、適合した頁があると
   ビルドの工程が報告しえた。
 
-<!-- u 76d8e7cf4ac9 | 109 19.3 The DOM primitives fail closed | prose -->
+<!-- u 76d8e7cf4ac9 | 110 19.3 The DOM primitives fail closed | prose -->
 これが変えないこと。文書が存在しない場所で実装を読み込むこと --
 Node、ワーカー、SSR のビルド -- はこれまで通り支えられ、これまで通り
 静かである。2.2.1 からそうである。拒否するのは DOM の原始機能を呼んだ
 ときだけで、しかも名前で拒否する。
 
-<!-- u 5b328b845ae6 | 110 19.4 Confirmation and provenance without DOM events | heading -->
+<!-- u 5b328b845ae6 | 111 19.4 Confirmation and provenance without DOM events | heading -->
 ### 19.4 DOM のイベントなしでの確認と出自
 
-<!-- u 0d0942ab779e | 110 19.4 Confirmation and provenance without DOM events | prose -->
+<!-- u 0d0942ab779e | 111 19.4 Confirmation and provenance without DOM events | prose -->
 15.7 の `nac:plugin:*` の系列は `document` の上に送られる。文書が
 なければ、2.6 までのすべての版はそれを失っていた。送出が
 `try/catch` の中にあり、呼び出しは成功を報告し、行が捨てられたことは
 どこにも書かれなかった。監査できない動作は 7 節が取り除くために存在
 する静かな損害であり、実装自身がそれを犯していた。
 
-<!-- u 236c2060ddfe | 110 19.4 Confirmation and provenance without DOM events | prose -->
+<!-- u 236c2060ddfe | 111 19.4 Confirmation and provenance without DOM events | prose -->
 - **`setEventSink(fn)` は DOM ではない経路を据える。** 受け口は
   `{type, detail}` を、DOM の系列と同じ型の名前と同じ詳細の形で受け
   取る。変わるのは経路で、コントラクトは変わらない。これは加算的で
@@ -3393,10 +3509,10 @@ Node、ワーカー、SSR のビルド -- はこれまで通り支えられ、�
   状態を `expect` / `diff` (18 節) で読んで確認する。DOM のイベント
   では決して確認しない。そんなものはないからである。
 
-<!-- u 8183dcfa95b6 | 111 19.5 What the profile does not promise | heading -->
+<!-- u 8183dcfa95b6 | 112 19.5 What the profile does not promise | heading -->
 ### 19.5 輪郭が約束しないこと
 
-<!-- u f07821c994ac | 111 19.5 What the profile does not promise | prose -->
+<!-- u f07821c994ac | 112 19.5 What the profile does not promise | prose -->
 - **話し声は扱わない。** 認識と合成はこの仕様の外 (11 節) にあり、
   この輪郭はそれらを中に引き入れない。
 - **運搬は扱わない。** 画面なしのプラグインが自動的に遠隔になるわけ
@@ -3410,14 +3526,14 @@ Node、ワーカー、SSR のビルド -- はこれまで通り支えられ、�
   存在して印の付いた頁は、普通の場合であり、安い場合でもある。この
   輪郭は、頁がまったくない場合のためのものである。
 
-<!-- u 270cdfa98570 | 111 19.5 What the profile does not promise | prose -->
+<!-- u 270cdfa98570 | 112 19.5 What the profile does not promise | prose -->
 参照プラグインと受領証: `demos/v27-headless-voice/`。
 `scripts/run-demo-v27-headless-voice.mjs` が動かす。`document` も
 `window` もない処理の中で、公開された package の入口から実装を読み
 込み、予約を端から端まで取る。画面なしの一回の走行の受領証は、
 書き起こしと監査の跡であって、画面の写しではない。
 
-<!-- u c48006682db5 | 111 19.5 What the profile does not promise | prose -->
+<!-- u c48006682db5 | 112 19.5 What the profile does not promise | prose -->
 *この文書は NAC3 v2.5 の正規の仕様です。0-14 節は v2.4 安定版から
 変わっていません。15-18 節は v2.5 で、19 節は v2.7 で出ます。このファイルへの編集は
 仕様の変更にあたり、RFC が必要です。`CONTRIBUTING.md` を見てください。*

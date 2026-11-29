@@ -1,5 +1,5 @@
 ---
-translation_source_hash: aa9a3789ef026fee7e945ba70d1e4ffb8bfbee48405577b235822772849a0a98
+translation_source_hash: 0b33ab06962a12dbe9b1ac77f99a52373f867fa020be367c35a5d69cedd1b35e
 translation_quality: machine_v1
 translation_date: 2026-10-27
 translation_engine: anthropic/claude-opus-5 (Yujin Forge)
@@ -7,18 +7,18 @@ translation_normative: false
 translation_status: complete
 translation_lang: pt
 translation_source: SPEC.md
-translation_source_version: 2.10.0
+translation_source_version: 2.11.0
 translation_source_date: 2026-10-27
-translation_sections: 111
-translation_sections_canonical: 111
-translation_units: 534
-translation_units_canonical: 534
+translation_sections: 112
+translation_sections_canonical: 112
+translation_units: 549
+translation_units_canonical: 549
 translation_canonical_url: /nac-spec/SPEC.html
 ---
 
 <!-- translation-banner: produced by scripts/build-translation-banners.mjs -->
 
-> **Tradução automática, não normativa.** Traduz a versão em inglês tal como estava em 2026-10-27 (NAC3 v2.10.0) e cobre 111 das 111 seções do original de hoje. O texto normativo é o inglês: se esta tradução e o inglês divergirem, vale o inglês.
+> **Tradução automática, não normativa.** Traduz a versão em inglês tal como estava em 2026-10-27 (NAC3 v2.11.0) e cobre 112 das 112 seções do original de hoje. O texto normativo é o inglês: se esta tradução e o inglês divergirem, vale o inglês.
 >
 > *Non-normative machine translation. The normative text of NAC3 is the English one.*
 >
@@ -28,7 +28,7 @@ translation_canonical_url: /nac-spec/SPEC.html
 
 # NAC3 -- Native Agent Contract
 
-**Versão:** 2.10.0 (estável -- a superfície v2.5, os ganchos de extensão de plugin da v2.6 (descoberta, autodescrição, emitter-listen), a superfície de autenticidade da v2.7 (manifestos verificados com HMAC, procedência do despacho, o validador que sonda, as portas de superfície de 15.12, o perfil sem tela), o vocabulário da v2.8 (45 papéis de superfície, 7 apelidos declarados, a tabela completa de eventos de 6.4, e `register_role`), o vocabulário de documento da v2.9 e as folhas da v2.10: os oito papéis que completam uma família que este documento já tinha declarado, mais `declare_completion_event` -- a porta que deixa um hospedeiro dizer qual evento confirma um papel canônico que o protocolo declara sem nenhum)
+**Versão:** 2.11.0 (estável -- a superfície v2.5, os ganchos de extensão de plugin da v2.6 (descoberta, autodescrição, emitter-listen), a superfície de autenticidade da v2.7 (manifestos verificados com HMAC, procedência do despacho, o validador que sonda, as portas de superfície de 15.12, o perfil sem tela), o vocabulário da v2.8 (45 papéis de superfície, 7 apelidos declarados, a tabela completa de eventos de 6.4, e `register_role`), o vocabulário de documento da v2.9 e as folhas da v2.10: os oito papéis que completam uma família que este documento já tinha declarado, mais `declare_completion_event` -- a porta que deixa um hospedeiro dizer qual evento confirma um papel canônico que o protocolo declara sem nenhum, e a porta da v2.11 para o interior do canvas: a linha do canvas de desenho em 15.12 com o índice do interior de 15.12.8, e o raster declarado fora de alcance)
 **Status:** Versão estável. A tag de distribuição `latest` do npm aponta para cá; a seção 9.1 diz o que isso garante e o que uma pré-versão não garante. Este documento declara sua versão em exatamente um lugar, a linha acima. Os RFC publicados e sua evidência de Camada 2 + Camada 3 estão listados em `README.md` e `runtime/CHANGELOG.md`.
 **Licença:** Apache-2.0
 **Editor:** Yujin (yujin.app)
@@ -3159,10 +3159,15 @@ Há três portas e apenas três:
 | PDF embutido no visor interno do navegador | fora de alcance | 15.12.5 |
 | Cenas XR e 3D (WebXR, Three.js, Babylon, Unity WebGL) | fora de alcance | 15.12.6 |
 | Interfaces somente de voz sem documento (um IVR web, um assistente sem tela, um dispositivo de voz) | contrato de extensão, no perfil sem tela da seção 19 -- e o intermediário de 11.1 | 15.12.7 |
+| Canvas de desenho e de cena (Excalidraw, Figma, Miro, Collabora, um gráfico pintado num `<canvas>`) | contrato de extensão | 15.12.8 |
+| O raster de um canvas (ler o mapa de bits, OCR sobre ele, apontar por pixel) | fora de alcance | 15.12.8 |
 
-A última linha é a que esta tabela não pôde preencher quando foi
-publicada, e a razão pela qual levou a sua própria decisão está em
-15.12.7: nunca foi uma pergunta de roteamento.
+A linha de somente voz é a que esta tabela não conseguiu preencher
+quando foi publicada, e a razão por que levou a sua própria decisão
+está em 15.12.7: nunca foi uma pergunta de roteamento. As duas últimas
+linhas chegaram com a v2.11 e são uma só superfície vista pelos seus
+dois lados: os objetos de um canvas entram, os pixels de um canvas não
+(15.12.8).
 
 #### 15.12.1 Coleções virtualizadas
 
@@ -3414,6 +3419,125 @@ Plugin de referência e recibo: `demos/v27-headless-voice/`, conduzido
 por `scripts/run-demo-v27-headless-voice.mjs` -- sem navegador, sem
 rede e sem microfone, porque a ausência de tela é a superfície em
 teste.
+
+#### 15.12.8 Canvas de desenho e de cena (v2.11)
+
+A superfície que dá o nome a esta secção, e a linha que esta tabela
+não teve até à v2.11. Um editor de documentos, uma ferramenta de
+design, um quadro branco, um painel de diagramas, um gráfico pintado
+num `<canvas>`: o anfitrião é um nó, o seu interior é um grafo de
+cena, e nada desse interior está no documento. A decisão do dono D-38
+(2026-11-29) manda-a por este contrato.
+
+Foi a última linha por uma razão que vale a pena escrever, porque não
+é a que parece. **O roteamento nunca foi o difícil.** Um editor tem
+uma API, `sdk-call` alcança-a, e desde a v2.6 `registerApiHandle`
+alcança um objeto de API que nunca aterra em `window` --- que é a
+forma de um editor em React. O que faltava era a **enumeração**.
+`narrate`, `tree`, `context` e `snapshot` resolvem consultando o
+documento (secções 16 e 17), portanto um quadro com quinhentos
+objetos responde com nada, e um agente que pode chamar verbos sobre
+objetos que não consegue listar está a operar às cegas. A 15.12.1
+resolveu o caso vizinho declarando uma rota de estado por chave de
+linha --- o que funciona para dez mil linhas conhecidas de antemão, e
+não sobrevive a uma superfície onde cada traço cria um objeto que o
+manifesto nunca nomeou.
+
+Portanto a porta é este contrato mais uma convenção: **o índice do
+interior.**
+
+**1. Ao interior chega-se por uma rota de estado.** Um plugin cuja
+superfície tem interior declara `objects.index`, que responde com uma
+entrada por objeto que a aplicação considera endereçável. Um
+manifesto que marca um contentor como `canvas` (secção 1) e não
+declara nenhum índice declarou uma superfície que ninguém pode
+enumerar; é essa a condição que esta subsecção existe para eliminar.
+
+**2. O que uma entrada carrega.** `id`, `name` e `class` são
+OBRIGATÓRIOS. `label` e uma geometria DEVERIAM estar presentes quando
+a aplicação as tem: uma `box` no sistema de coordenadas PRÓPRIO da
+aplicação, cuja unidade é declarada no manifesto segundo 15.11 ---
+unidades de cena para um desenho, unidades de canvas para uma figura
+---, mais qualquer propriedade que a aplicação considere parte do
+objeto. Uma entrada PODE carregar `in_viewport` (ver a regra 5) e PODE
+nomear relações entre objetos, como uma seta nomeia os seus dois
+extremos.
+
+**3. A identidade vem dos DADOS, nunca do ecrã.** Esta é a regra 1 de
+15.12.1 aplicada a um objeto que nunca teve nó, e é a regra que
+sustenta toda a convenção: um nome que significa "a terceira forma a
+partir da esquerda" não é endereçável, porque a quarta forma passa a
+ser a terceira assim que alguma coisa se move. A aplicação PODE
+reconstruir um objeto --- um rótulo que já não cabe é remaquetado, e o
+identificador próprio da biblioteca muda --- e o NOME que um agente
+tem na mão TEM de sobreviver a isso. Um plugin que não consegue
+oferecer um nome estável di-lo no seu hint em vez de oferecer um que
+se desloca em silêncio.
+
+**4. As coordenadas viajam como argumentos, nunca como nomes**
+(15.12.2). Um verbo recebe `x` e `y` em unidades declaradas; nada é
+endereçado por onde está.
+
+**5. As duas recusas.** Um objeto que o índice não carrega é
+`plugin.object_not_found`. Um objeto que ESTÁ no índice e está fora
+daquilo que o utilizador consegue ver --- deslocado, passado de zoom,
+numa camada escondida ou numa série escondida --- é
+`plugin.object_offscreen`. São respostas diferentes pela mesma razão
+que leva a 15.12.1 a separar uma linha que não existe de uma linha que
+não está pintada: uma significa parar, a outra significa trazê-la à
+vista e tentar de novo, e um agente que não as distingue vai fazer a
+errada.
+
+**6. O raster fica de fora, declarado.** Nenhum primitivo lê o mapa de
+bits, nenhum verbo aponta por coordenada de pixel, nada disto faz OCR
+sobre o que foi pintado. É essa a linha entre este protocolo e um
+agente que trabalha a partir de capturas de ecrã, e um limite que está
+escrito é uma qualidade de um protocolo cuja afirmação inteira é que
+não danifica em silêncio. Uma aplicação cujo interior existe APENAS
+como pixels --- uma imagem rasterizada, uma página digitalizada, um
+fotograma de vídeo --- não tem índice para declarar e não entra por
+esta porta.
+
+**7. O que esta porta NÃO dá.** `narrate`, `tree`, `context` e
+`snapshot` continuam cegos ao interior: resolvem contra o documento, o
+interior não tem nós, e além disso exigem que haja um documento
+(secção 19.3). Um agente enumera um canvas lendo `objects.index`. Isto
+é declarado em vez de corrigido de propósito: ensinar três funções
+publicadas a responder pelos interiores de um plugin mudaria o
+comportamento de chamadas que hoje devolvem um vazio conhecido, e a
+promessa 3 da secção 12 vale mais do que a conveniência.
+
+**8. Não acrescenta nenhum primitivo, nenhum backend nem nenhum campo
+de manifesto.** Cada peça acima é uma convenção sobre o que 15.2 a
+15.9 já definem; um manifesto escrito contra a v2.6 continua a
+funcionar sem ser tocado. Isto importa para além da arrumação: a 15.4
+declara que acrescentar um backend sobe a versão do mecanismo, e nada
+disto o faz.
+
+**Os nomes de verbo que um plugin DEVERIA usar**, para que dois canvas
+escritos por duas equipas pareçam o mesmo a um agente:
+`object.create`, `object.connect`, `object.move`, `object.resize`,
+`object.style`, `object.label`, `object.select`, `object.delete`,
+`scene.clear`, `view.fit`, `view.scroll_to`. Uma superfície que só lê
+declara apenas o índice e os verbos que realmente tem; declarar um
+verbo que não está implementado é o dano silencioso, não omitir um.
+
+Plugins de referência e recibos, ambos contra bibliotecas que este
+projeto não controla:
+
+- `demos/v29-excalidraw-canvas/`, conduzido por
+  `scripts/run-demo-v29-excalidraw-canvas.mjs` --- um quadro
+  Excalidraw real: o agente desenha um diagrama de doze objetos,
+  enumera-o, e muda a cor, o tamanho, a posição, o rótulo e a seleção
+  dos objetos que desenhou. Verificado em cada execução: enquanto há
+  doze objetos no quadro, o editor contribui com zero nós endereçáveis
+  para o DOM e `NAC.tree()` não encontra nenhum deles.
+- `demos/v29-chartjs-canvas/`, conduzido por
+  `scripts/run-demo-v29-chartjs-canvas.mjs` --- uma figura Chart.js
+  real: um elemento `<canvas>` no documento, três séries e quinze
+  pontos no índice, cada um com o número que o gráfico pintou. As suas
+  classes são os papéis que a secção 1 já declara para os mesmos
+  conceitos, `chart-series` e `chart-point`.
 
 ---
 

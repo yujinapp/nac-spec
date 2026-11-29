@@ -1,7 +1,7 @@
 <!-- nac3-translation-store
 locale: zh
 source: SPEC.md
-source_version: 2.10.0
+source_version: 2.11.0
 pass_date: 2026-10-27
 engine: anthropic/claude-opus-5 (Yujin Forge)
 -->
@@ -9,12 +9,11 @@ engine: anthropic/claude-opus-5 (Yujin Forge)
 <!-- u 5e3e86e7f989 | 1 NAC3 -- Native Agent Contract | heading -->
 # NAC3 -- Native Agent Contract
 
-<!-- u cff378793dcd | 1 NAC3 -- Native Agent Contract | prose -->
-**版本：** 2.10.0（稳定版 -- v2.5 的表面、v2.6 的插件扩展挂钩（发现、自描述、emitter-listen）、v2.7 的真实性表面（HMAC 校验的清单、派发来源、会探查的校验器、15.12 的表面之门、无屏配置）、v2.8 的词汇（45 个表面角色、7 个声明的别名、6.4 的完整事件表，以及 `register_role`）、v2.9 的文档词汇，以及 v2.10 的叶子：补全本文档早已声明的一个族的八个角色，外加 `declare_completion_event` -- 这道门让宿主可以说出，对于协议声明没有完成事件的某个规范角色，哪个事件算作确认）
+<!-- u aac0633f2629 | 1 NAC3 -- Native Agent Contract | prose -->
+**版本：** 2.11.0（稳定版 -- v2.5 的表面、v2.6 的插件扩展挂钩（发现、自描述、emitter-listen）、v2.7 的真实性表面（HMAC 校验的清单、派发来源、会探查的校验器、15.12 的表面之门、无屏配置）、v2.8 的词汇（45 个表面角色、7 个声明的别名、6.4 的完整事件表，以及 `register_role`）、v2.9 的文档词汇，以及 v2.10 的叶子：补全本文档早已声明的一个族的八个角色，外加 `declare_completion_event` -- 这道门让宿主可以说出，对于协议声明没有完成事件的某个规范角色，哪个事件算作确认，以及 v2.11 通往画布内部的那道门：15.12 里作图画布那一行，连同 15.12.8 的内部索引，还有被声明为不在范围内的栅格）
 **状态：** 稳定发布。npm 的分发标签 `latest` 指向这里；9.1 节说明这保证了什么，以及预发布版不保证什么。本文档只在一个地方声明自己的版本，即上面那一行。已发布的 RFC 及其第 2 层 + 第 3 层证据列在 `README.md` 与 `runtime/CHANGELOG.md`。
 **许可：** Apache-2.0
 **编者：** Yujin (yujin.app)
-
 <!-- u 0b1780790faf | 2 0. Purpose | heading -->
 ## 0. 目的
 
@@ -507,17 +506,21 @@ lint 报告 `dom_role_legacy_spelling`（严重度 `warn`），好让一棵树�
 
 <!-- u 3a3ce6b9816d | 11 2.5 The attribute vocabulary (v2.10) | heading -->
 ## 2.5 属性词汇表 (v2.10)
+
 <!-- u 904c0d8ca09a | 11 2.5 The attribute vocabulary (v2.10) | prose -->
 `data-nac-*` 为本协议保留。下面两张表声明了参考运行时从文档读取以及写入
 文档的每一个属性,两者合起来就是本版本完整的属性词汇表 -- 与第 1 节是完
 整的角色词汇表是同一个意义。
+
 <!-- u a9bd535d3def | 11 2.5 The attribute vocabulary (v2.10) | prose -->
 不在这两张表里的属性不属于契约:运行时不会读取它,而后续版本可以占用这
 个名字。
+
 <!-- u a818a8bc19fe | 11 2.5 The attribute vocabulary (v2.10) | prose -->
 在一个可被代理解析的元素上,只有 `data-nac-id` (第 2 节) 和
 `data-nac-role` (第 1 节) 是必需的。其余属性都是可选的,由需要它的那一
 个原语读取,该原语写在它所在的行里。
+
 <!-- u 3d5da5dc2b7f | 11 2.5 The attribute vocabulary (v2.10) | prose -->
 **本节为何存在,以及它没有改变什么。** 在 2.10 之前,本文档只在零散的叙
 述中提到十一个 `data-nac-*` 属性,而运行时读取四十四个。于是一个写
@@ -526,8 +529,10 @@ lint 报告 `dom_role_legacy_spelling`（严重度 `warn`），好让一棵树�
 西。把运行时本来就读取的内容声明出来不改变任何行为:针对 2.9 写成的文档
 行为完全一致。`scripts/check-attribute-registries.mjs` 将这两张表与运行
 时源码、以及已发布契约 API 的 `attributes` 数组双向对照。
+
 <!-- u 25ff6d91687d | 12 2.5.1 Attributes the runtime reads | heading -->
 ### 2.5.1 运行时读取的属性
+
 <!-- u b078aed31ba3 | 12 2.5.1 Attributes the runtime reads | prose -->
 | 属性 | 它承载什么 |
 |---|---|
@@ -575,11 +580,14 @@ lint 报告 `dom_role_legacy_spelling`（严重度 `warn`），好让一棵树�
 | `data-nac-was-expanded` | 出现在手风琴节点上,表示在一次排他展开关闭了其他节点之后它要回到 `expanded`。 |
 | `data-nac-x` | 一个 `chart-point` 的 x 坐标。 |
 | `data-nac-y` | 一个 `chart-point` 的 y 坐标。 |
+
 <!-- u 3a526cc98331 | 13 2.5.2 Attributes the runtime writes | heading -->
 ### 2.5.2 运行时写入的属性
+
 <!-- u cedc1e1884c1 | 13 2.5.2 Attributes the runtime writes | prose -->
 保留。运行时把它们记录在文档上;作者不得写入它们,也没有任何原语会把它
 们读回。
+
 <!-- u 0d96eb56513a | 13 2.5.2 Attributes the runtime writes | prose -->
 | 属性 | 运行时用它记录什么 |
 |---|---|
@@ -590,6 +598,7 @@ lint 报告 `dom_role_legacy_spelling`（严重度 `warn`），好让一棵树�
 | `data-nac-section-visited` | 在 `go_to_section()` 之后设置 1500 毫秒,好让宿主的 CSS 在滚动毫无作用时也能突出显示一个区段。 |
 | `data-nac-view` | 日历正在显示的视图。 |
 | `data-nac-zoom` | 放置地图标记时所处的缩放级别。 |
+
 <!-- u 2a54888e0697 | 14 3. Verbs | heading -->
 ## 3. 动词
 
@@ -2535,6 +2544,7 @@ DOM 清单 (第 5 节), 找到外壳, 而 canvas 表面是看不见的。对于�
 -- 一个坐标与一个缩放级别, 时间轴上的一个瞬间, 一个页码与一个表单
 字段, 三维空间中的一个姿态 -- 而没有任何东西声明它的形状、单位或
 范围。一个语音执行器甚至无法把这个动词念出来。
+
 <!-- u 522e41246c77 | 94 15.11 Self-description (v2.6) | prose -->
 `label`、`hint`、`params` (动词), 以及 `label` / `hint` / `unit`
 (状态与事件) 补上了这一块。全部可选; 全部可以通过 15.10 读回。
@@ -2582,7 +2592,7 @@ DOM 清单 (第 5 节), 找到外壳, 而 canvas 表面是看不见的。对于�
 - **范围之外**, 但已声明。该表面作为一条公开的限制被点名, 协议选择拒绝而不是
   降级。一条被声明的限制, 是一个把"绝不无声损坏"当作全部主张的协议的优点。
 
-<!-- u 9ed5cfbcc3dc | 95 15.12 Which surface enters by which door (v2.7) | prose -->
+<!-- u 52a69f10082e | 95 15.12 Which surface enters by which door (v2.7) | prose -->
 | 表面 | 门 | 位置 |
 |---|---|---|
 | 虚拟化集合 (react-window, TanStack Virtual, ag-grid) | 扩展契约 | 15.12.1 |
@@ -2593,11 +2603,12 @@ DOM 清单 (第 5 节), 找到外壳, 而 canvas 表面是看不见的。对于�
 | 嵌入在浏览器内置阅读器中的 PDF | 范围之外 | 15.12.5 |
 | XR 与 3D 场景 (WebXR, Three.js, Babylon, Unity WebGL) | 范围之外 | 15.12.6 |
 | 没有文档的、只有语音的界面 (一个网页语音应答系统, 一个无屏助手, 一台语音设备) | 扩展契约, 走第 19 节的无屏剖面 -- 以及 11.1 的中间人 | 15.12.7 |
-
-<!-- u 8870dba27490 | 95 15.12 Which surface enters by which door (v2.7) | prose -->
-最后一行就是这张表发布时填不上的那一行, 而它为什么要带着自己的一次
-决定, 写在 15.12.7 里: 它从来不是一个路由问题。
-
+| 作图与场景画布（Excalidraw、Figma、Miro、Collabora，画进 `<canvas>` 的图表） | 扩展契约 | 15.12.8 |
+| 画布的栅格（读位图、对它做 OCR、按像素指点） | 不在范围内 | 15.12.8 |
+<!-- u f311d8b01d82 | 95 15.12 Which surface enters by which door (v2.7) | prose -->
+只有语音那一行，是这张表发布时填不上的那一行，它为什么要单独做一次决定，
+写在 15.12.7 里：那从来就不是路由问题。最后两行是 v2.11 加进来的，它们
+是同一种界面的两面——画布里的对象进来，画布的像素不进来（15.12.8）。
 <!-- u 1b08735f2960 | 96 15.12.1 Virtualised collections | heading -->
 #### 15.12.1 虚拟化集合
 
@@ -2816,23 +2827,107 @@ WebGL 各自暴露一棵不同的场景树, 而其中没有一棵是文档。
 `scripts/run-demo-v27-headless-voice.mjs` 驱动 -- 没有浏览器, 没有网络,
 也没有麦克风, 因为屏幕的缺席正是被测的那个界面。
 
-<!-- u f92a4c02f492 | 103 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5  | heading -->
+<!-- u 9e6b621e842e | 103 15.12.8 Drawing and scene canvases (v2.11) | heading -->
+#### 15.12.8 作图与场景画布（v2.11）
+<!-- u fff34013ca67 | 103 15.12.8 Drawing and scene canvases (v2.11) | prose -->
+给这一节起名字的那种界面，也是这张表直到 v2.11 才有的那一行。文档编辑
+器、设计工具、白板、画流程图的板子，还有画进 `<canvas>` 的图表：宿主是
+一个节点，它的内部是一张场景图，而那内部没有一点在文档里。所有者的决定
+D-38（2026-11-29）让它从这份契约进来。
+<!-- u 0524f4bbea80 | 103 15.12.8 Drawing and scene canvases (v2.11) | prose -->
+它成为最后一行是有原因的，而且值得写下来，因为原因并不是看上去那个。
+**难的从来不是路由。** 编辑器有自己的接口，`sdk-call` 够得着它，而且从
+v2.6 起 `registerApiHandle` 够得着一个从不落在 `window` 上的接口对象
+——React 写的编辑器正是这个形状。缺的是**枚举**。`narrate`、`tree`、
+`context` 和 `snapshot` 都是靠查询文档来解析的（第 16 和 17 节），所以一
+块放了五百个对象的板子什么也答不出来，而一个能对自己列不出来的对象调用
+动词的代理，是在盲操作。15.12.1 解决邻近的那个情形，靠的是按行键声明一
+条状态路径——这对事先已知的一万行管用，但撑不住这样一种界面：每画一笔就
+生出一个清单从未提过的对象。
+<!-- u 3e7af17d72d6 | 103 15.12.8 Drawing and scene canvases (v2.11) | prose -->
+所以这道门是这份契约加上一个约定：**内部的索引。**
+<!-- u 8e892c82e36e | 103 15.12.8 Drawing and scene canvases (v2.11) | prose -->
+**1. 内部要通过一条状态路径到达。** 界面有内部的插件声明
+`objects.index`，应用认为可被指认的每个对象在其中各占一条。把一个容器标
+成 `canvas`（第 1 节）却不声明索引的清单，等于声明了一个谁都无法枚举的
+界面；这一小节存在，就是为了消除这种情形。
+<!-- u c232402c86a9 | 103 15.12.8 Drawing and scene canvases (v2.11) | prose -->
+**2. 一条记录带什么。** `id`、`name` 和 `class` 是必需的。应用有的话，
+`label` 和几何信息应当带上：一个按应用**自己**的坐标系给出的 `box`，其
+单位依 15.11 在清单里声明——作图用场景单位，图表用画布单位——再加上应用
+认为属于该对象的任何属性。一条记录可以带 `in_viewport`（见规则 5），也
+可以像一根箭头指明它的两端那样，指明对象之间的关系。
+<!-- u 7dcfd659e5e9 | 103 15.12.8 Drawing and scene canvases (v2.11) | prose -->
+**3. 标识来自数据，绝不来自屏幕。** 这是 15.12.1 的规则 1，用在一个从来
+没有过节点的对象上，而且是整个约定的承重规则：一个意思是"从左数第三个
+形状"的名字不可被指认，因为只要有东西动一下，第四个就变成了第三个。应用
+可以重建一个对象——放不下的标签会重新排版，库自己的句柄也会变——而代理手
+里握着的那个名字必须活下来。给不出稳定名字的插件，应当在自己的 hint
+里说明，而不是给出一个会悄悄漂移的名字。
+<!-- u 3be607d2331d | 103 15.12.8 Drawing and scene canvases (v2.11) | prose -->
+**4. 坐标作为参数传递，绝不作为名字**（15.12.2）。动词接受声明过单位的
+`x` 和 `y`；没有任何东西靠它在哪里来被指认。
+<!-- u 3d996774dd97 | 103 15.12.8 Drawing and scene canvases (v2.11) | prose -->
+**5. 两种拒绝。** 索引里没有的对象是 `plugin.object_not_found`。在索引
+里、但不在用户此刻能看到的范围内的对象——滚走了、缩放过去了、在隐藏的图
+层或隐藏的系列里——是 `plugin.object_offscreen`。它们是两个不同的答案，
+理由和 15.12.1 把"不存在的行"与"没画出来的行"分开完全一样：一个意思是停
+下，另一个意思是把它带进视野再试一次，而分不清这两者的代理一定会做错那
+一个。
+<!-- u 902213e69c32 | 103 15.12.8 Drawing and scene canvases (v2.11) | prose -->
+**6. 栅格留在外面，并且写明。** 没有任何原语去读位图，没有任何动词按像
+素坐标指点，这里也没有任何东西对画出来的内容做 OCR。这就是本协议与靠截
+屏干活的代理之间的分界线，而一条写下来的界限，对一个全部主张就是"不悄悄
+造成损害"的协议来说是优点。内部只以像素形式存在的应用——一张位图、一页扫
+描件、一帧视频——没有索引可声明，也不从这道门进来。
+<!-- u a49fd849550f | 103 15.12.8 Drawing and scene canvases (v2.11) | prose -->
+**7. 这道门不给什么。** `narrate`、`tree`、`context` 和 `snapshot` 对内
+部仍然是盲的：它们对着文档解析，内部没有节点，而且它们本来就要求有文档
+（19.3 节）。代理靠读 `objects.index` 来枚举一块画布。这里是有意写明而不
+是动手去改：让三个已发布的函数去回答插件内部，会改变今天返回一个已知空
+值的那些调用的行为，而第 12 节的承诺 3 比这点方便更值钱。
+<!-- u f32add3398d1 | 103 15.12.8 Drawing and scene canvases (v2.11) | prose -->
+**8. 它不增加任何原语、任何后端、任何清单字段。** 上面每一条都是在 15.2
+到 15.9 已经定义的东西之上的约定；按 v2.6 写的清单原封不动继续工作。这
+一点的意义不止于整洁：15.4 声明过，增加一个后端会抬高机制的版本，而这里
+的一切都不会。
+<!-- u a1c401319e19 | 103 15.12.8 Drawing and scene canvases (v2.11) | prose -->
+**插件应当使用的动词名**，这样两个团队写的两块画布在代理眼里长得一样：
+`object.create`、`object.connect`、`object.move`、`object.resize`、
+`object.style`、`object.label`、`object.select`、`object.delete`、
+`scene.clear`、`view.fit`、`view.scroll_to`。只读的界面只声明索引和它真
+正有的动词；声明一个没有实现的动词才是悄悄的损害，少声明一个不是。
+<!-- u 47276f86f4b1 | 103 15.12.8 Drawing and scene canvases (v2.11) | prose -->
+参考插件与凭据，两个都是对着本项目并不控制的库做的：
+<!-- u e501c20de79b | 103 15.12.8 Drawing and scene canvases (v2.11) | prose -->
+- `demos/v29-excalidraw-canvas/`，由
+  `scripts/run-demo-v29-excalidraw-canvas.mjs` 驱动——一块真正的
+  Excalidraw 画板：代理画出一张十二个对象的图，把它枚举出来，再改掉自己
+  画的那些对象的颜色、大小、位置、标签和选中状态。每次运行都断言：画板
+  上有十二个对象时，编辑器向 DOM 贡献的可指认节点为零，`NAC.tree()` 一
+  个也找不到。
+- `demos/v29-chartjs-canvas/`，由
+  `scripts/run-demo-v29-chartjs-canvas.mjs` 驱动——一张真正的 Chart.js
+  图：文档里只有一个 `<canvas>` 元素，索引里有三个系列和十五个点，每个点
+  都带着图上画出的那个数字。它的类别就是第 1 节已经为同样概念声明过的角
+  色，`chart-series` 和 `chart-point`。
+<!-- u f92a4c02f492 | 104 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5  | heading -->
 ## 16. 树状导航 (v2.5 -- 已在 2.5.0-alpha.5 发布 / RFC V25-02)
 
-<!-- u 7a50acadcc20 | 103 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
+<!-- u 7a50acadcc20 | 104 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
 面向辅助流程与语音执行器的分层命令导航原语, 它们需要描述从当前焦点
 出发能做什么。
 
-<!-- u 726350183f41 | 103 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
+<!-- u 726350183f41 | 104 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
 **API 表面:**
 
-<!-- u c57b2345c081 | 103 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
+<!-- u c57b2345c081 | 104 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
 - `NAC.context(plugin) -> { breadcrumb: [{nac_id, label}, ...] }`
   从 `document.activeElement` 出发, 沿带有 `data-nac-id` 的祖先元素
   向上走, 在插件的根处停下。若插件内部没有任何东西获得焦点, 返回一条
   空的面包屑。每一级的 `label` 来自 `narrate` (第 17 节)。
 
-<!-- u 9345bb2ecfe1 | 103 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
+<!-- u 9345bb2ecfe1 | 104 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
 - `NAC.tree(plugin, rootId?) -> [{nac_id, label, opens?, leaf?}, ...]`
   列举 `rootId` (省略则为插件的根) 的**直接**可寻址子元素。"直接"
   意思是起点与该子元素之间没有另一个带 `data-nac-id` 的元素。对每一
@@ -2841,32 +2936,32 @@ WebGL 各自暴露一棵不同的场景树, 而其中没有一棵是文档。
   - `opens` 在 `data-nac-opens` 属性存在时镜像它
   - `leaf` 在 `data-nac-leaf` 存在时为 `true`
 
-<!-- u b19ace6221f6 | 103 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
+<!-- u b19ace6221f6 | 104 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
 **给编写者的属性:**
 
-<!-- u 8c4475faabe9 | 103 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
+<!-- u 8c4475faabe9 | 104 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
 - `data-nac-opens="<target-nac-id>"`: 声明这个节点会打开 / 下钻到由
   目标 id 指明的那个元素。它让代理可以顺着导航链走下去, 而不必猜
   名字。
 - `data-nac-leaf`: 明确的终端标记; 下游的代理由此知道不可能再下钻。
 
-<!-- u 6a2e330ae9a8 | 103 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
+<!-- u 6a2e330ae9a8 | 104 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
 **错误:** 对未知的 rootId, `tree` 返回 `[]` (静默为空, 不是错误)。
 对未知的插件, `context` 始终返回 `{ breadcrumb: [] }`。
 
-<!-- u 7a9670811789 | 104 17. Assistive labels (v2.5 -- SHIPPED in 2.5.0-alpha.5 | heading -->
+<!-- u 7a9670811789 | 105 17. Assistive labels (v2.5 -- SHIPPED in 2.5.0-alpha.5 | heading -->
 ## 17. 辅助标签 (v2.5 -- 已在 2.5.0-alpha.5 发布 / RFC V25-03)
 
-<!-- u e6e2f1eecf4e | 104 17. Assistive labels (v2.5 -- SHIPPED in 2.5.0-alpha.5 | prose -->
+<!-- u e6e2f1eecf4e | 105 17. Assistive labels (v2.5 -- SHIPPED in 2.5.0-alpha.5 | prose -->
 人类可读标签的规范解析。一个函数, 服务于屏幕阅读器、语音合成、语音
 流程、审计日志, 以及移动端的辅助表面。
 
-<!-- u 2ee6d3c1ba46 | 104 17. Assistive labels (v2.5 -- SHIPPED in 2.5.0-alpha.5 | prose -->
+<!-- u 2ee6d3c1ba46 | 105 17. Assistive labels (v2.5 -- SHIPPED in 2.5.0-alpha.5 | prose -->
 - `NAC.narrate(plugin, nac_id) -> string | null`
   若找不到该插件或该 nac_id, 返回 `null`。否则返回按下面这个严格优先
   顺序得到的标签:
 
-<!-- u d1332c239eaf | 104 17. Assistive labels (v2.5 -- SHIPPED in 2.5.0-alpha.5 | prose -->
+<!-- u d1332c239eaf | 105 17. Assistive labels (v2.5 -- SHIPPED in 2.5.0-alpha.5 | prose -->
   1. **`aria-label`** -- 无障碍优先; 除非它只有空白, 否则一律尊重。
   2. **可见文本** -- 该元素的 `textContent`, 但排除任何嵌套的带
      `data-nac-id` 的子树 (那些有自己的 narrate 解析; 把它们排除掉,
@@ -2875,58 +2970,58 @@ WebGL 各自暴露一棵不同的场景树, 而其中没有一棵是文档。
      字形或 i18n 键时很有用。
   4. **退回到 `nac_id`** -- 最坏的情况; 它示意"没有人写过标签"。
 
-<!-- u ca12e3704975 | 104 17. Assistive labels (v2.5 -- SHIPPED in 2.5.0-alpha.5 | prose -->
+<!-- u ca12e3704975 | 105 17. Assistive labels (v2.5 -- SHIPPED in 2.5.0-alpha.5 | prose -->
   任何一层上只含空白的值, 都会落到下一层。
 
-<!-- u 05527df57e48 | 104 17. Assistive labels (v2.5 -- SHIPPED in 2.5.0-alpha.5 | prose -->
+<!-- u 05527df57e48 | 105 17. Assistive labels (v2.5 -- SHIPPED in 2.5.0-alpha.5 | prose -->
 **校验:** 对于形如序号的 nac_id (`btn-1`、`btn-2`、...) 而缺少上述
 任一较高层标签的情况, `validate_global()` 可能在
 `plugin_instance_violations` 这个分组里发出警告。
 
-<!-- u 8352032c85cd | 105 18. Effect detection (v2.5 -- SHIPPED in 2.5.0-alpha.5 | heading -->
+<!-- u 8352032c85cd | 106 18. Effect detection (v2.5 -- SHIPPED in 2.5.0-alpha.5 | heading -->
 ## 18. 效果检测 (v2.5 -- 已在 2.5.0-alpha.5 发布 / RFC V25-04)
 
-<!-- u 229a636ff25c | 105 18. Effect detection (v2.5 -- SHIPPED in 2.5.0-alpha.5 | prose -->
+<!-- u 229a636ff25c | 106 18. Effect detection (v2.5 -- SHIPPED in 2.5.0-alpha.5 | prose -->
 它补上"静默损害"这个缺口: 代理确认的是一个动作的效果, 而不仅是命令
 已被发出。两个原语都与 `NAC.read()` 组合, 所以 V25-01 的任何 backend
 都能用 (postmessage、sdk-call、dom-mirror、...)。
 
-<!-- u fbede61e05ec | 105 18. Effect detection (v2.5 -- SHIPPED in 2.5.0-alpha.5 | prose -->
+<!-- u fbede61e05ec | 106 18. Effect detection (v2.5 -- SHIPPED in 2.5.0-alpha.5 | prose -->
 - `NAC.expect(plugin, statePath, value, opts?) -> Promise<value>`
   它轮询 `NAC.read(plugin, statePath)`, 直到比较器返回真值, 或者期限
   到达。它以解析出的值解决; 到期则以 `NacError('timeout', ...)`
   拒绝。
 
-<!-- u 2f8b051e6a19 | 105 18. Effect detection (v2.5 -- SHIPPED in 2.5.0-alpha.5 | prose -->
+<!-- u 2f8b051e6a19 | 106 18. Effect detection (v2.5 -- SHIPPED in 2.5.0-alpha.5 | prose -->
   轮询过程中的读取失败会一直重试到期限 (被当作"还看不到", 而不是硬
   错误)。
 
-<!-- u 31222acebd2a | 105 18. Effect detection (v2.5 -- SHIPPED in 2.5.0-alpha.5 | prose -->
+<!-- u 31222acebd2a | 106 18. Effect detection (v2.5 -- SHIPPED in 2.5.0-alpha.5 | prose -->
   可选项:
   - `timeout_ms` (默认 `5000`)
   - `poll_ms` (默认 `100`)
   - `comparator` (默认 `(cur, want) => cur === want`)
     它接收 `(current, expected)`, 返回布尔值。
 
-<!-- u bfe42d1abbb0 | 105 18. Effect detection (v2.5 -- SHIPPED in 2.5.0-alpha.5 | prose -->
+<!-- u bfe42d1abbb0 | 106 18. Effect detection (v2.5 -- SHIPPED in 2.5.0-alpha.5 | prose -->
 - `NAC.diff(plugin, statePath, actionFn) -> Promise<{before, after, changed}>`
   它读状态, 等待 `actionFn()`, 再读一次状态。返回两份快照, 以及一个
   用 JSON-stringify 比较算出的布尔值 `changed` (所以 `undefined` 对比
   一个值也会被标记为已改变)。读取失败会折叠为 `undefined`。
 
-<!-- u 261f5079717f | 105 18. Effect detection (v2.5 -- SHIPPED in 2.5.0-alpha.5 | prose -->
+<!-- u 261f5079717f | 106 18. Effect detection (v2.5 -- SHIPPED in 2.5.0-alpha.5 | prose -->
 **关于组合的说明:** `diff` 只捕捉起点和终点这两份快照; 它**不**观察
 动作内部的中间状态。如果你关心的是"状态在某个时刻经过某个特定的值",
 请用 `expect`。
 
-<!-- u 88a0b938d8fe | 106 19. Headless profile -- the manifest as the surface (v | heading -->
+<!-- u 88a0b938d8fe | 107 19. Headless profile -- the manifest as the surface (v | heading -->
 ## 19. 无屏剖面 -- 清单就是界面 (v2.7)
 
-<!-- u 928d9c18c8e6 | 106 19. Headless profile -- the manifest as the surface (v | prose -->
+<!-- u 928d9c18c8e6 | 107 19. Headless profile -- the manifest as the surface (v | prose -->
 第 1 到 14 节寻址的是节点。第 15 节寻址的是节点到不了的界面。两者都
 没有说, 当根本没有文档时会怎样, 而 15.12.7 把那种情形送到这里。
 
-<!-- u b153ee5f21b3 | 106 19. Headless profile -- the manifest as the surface (v | prose -->
+<!-- u b153ee5f21b3 | 107 19. Headless profile -- the manifest as the surface (v | prose -->
 本节不增加任何原语, 也不增加任何后端。它说的是: 扩展契约本来就已经
 是一套能力接口 -- 一个插件, 只要它的每个绑定都能在没有文档的情况下
 到达自己的界面, 它就能在没有文档的情况下被操作, 而 `plugins()` 加
@@ -2934,24 +3029,24 @@ WebGL 各自暴露一棵不同的场景树, 而其中没有一棵是文档。
 缺的从来不是路由。缺的是声明、拒绝, 以及一样真正不存在的东西: 一条
 不属于 DOM 的来源通道。
 
-<!-- u fbfc9a592553 | 106 19. Headless profile -- the manifest as the surface (v | prose -->
+<!-- u fbfc9a592553 | 107 19. Headless profile -- the manifest as the surface (v | prose -->
 **这件事对协议本身决定了什么** -- 因为那两句话不可能同时为真: NAC3 是
 一份关于能力的契约。文档是它最常见的化身, 是第 15 节之前所有章节所
 书写的那一种, 也是在有页面时采用者仍然应该去用的那一种 -- 但它不是
 定义。一个名字是对着契约所说的东西被解析的: 有文档时对着节点; 没有
 文档时对着声明过的动词、状态或事件路径。
 
-<!-- u a674c817692d | 107 19.1 The profile is declared, and the predicate is mec | heading -->
+<!-- u a674c817692d | 108 19.1 The profile is declared, and the predicate is mec | heading -->
 ### 19.1 剖面是被声明的, 而判定是机械的
 
-<!-- u 469670229052 | 107 19.1 The profile is declared, and the predicate is mec | prose -->
+<!-- u 469670229052 | 108 19.1 The profile is declared, and the predicate is mec | prose -->
 一份清单通过声明进入这个剖面:
 
-<!-- u b882bf1557cc | 107 19.1 The profile is declared, and the predicate is mec | prose -->
+<!-- u b882bf1557cc | 108 19.1 The profile is declared, and the predicate is mec | prose -->
 15.4 里那九个后端, 有三个能在没有文档的情况下到达自己的界面, 六个
 不能。这是每个后端做了什么所带来的性质, 不是一条政策:
 
-<!-- u ec9fd021b8d2 | 107 19.1 The profile is declared, and the predicate is mec | prose -->
+<!-- u ec9fd021b8d2 | 108 19.1 The profile is declared, and the predicate is mec | prose -->
 | 后端 | 在剖面里吗 | 为什么 |
 |---|---|---|
 | `sdk-call` | 是 | 在一个已注册的 API 句柄上, 或在全局对象上, 走一条点号路径 |
@@ -2964,10 +3059,10 @@ WebGL 各自暴露一棵不同的场景树, 而其中没有一棵是文档。
 | `same-origin-window` | 否 | 读进一个 iframe 的 `contentWindow` |
 | `synthetic-mutation` | 否 | 用 `MutationObserver` 观察 DOM 的变动 |
 
-<!-- u 5b35c540a85e | 107 19.1 The profile is declared, and the predicate is mec | prose -->
+<!-- u 5b35c540a85e | 108 19.1 The profile is declared, and the predicate is mec | prose -->
 规则如下:
 
-<!-- u 8a1e772fc399 | 107 19.1 The profile is declared, and the predicate is mec | prose -->
+<!-- u 8a1e772fc399 | 108 19.1 The profile is declared, and the predicate is mec | prose -->
 1. **剖面从不被推断。** 没有 `headless` 就是在剖面之外, 2.7 之前写下
    的每一份清单都是如此。一旦声明, 它必须是布尔值: 字符串 `"true"` 是
    一个打字错误, 会把插件悄悄留在它本想进入的剖面之外, 所以它被拒绝,
@@ -2991,33 +3086,33 @@ WebGL 各自暴露一棵不同的场景树, 而其中没有一棵是文档。
    `headless`, 所以一个已经发现了插件的智能体, 不需要第二次调用就知道
    它是否需要页面。
 
-<!-- u ec19aff6b030 | 108 19.2 Resolution without a document | heading -->
+<!-- u ec19aff6b030 | 109 19.2 Resolution without a document | heading -->
 ### 19.2 没有文档时的解析
 
-<!-- u daaf45759601 | 108 19.2 Resolution without a document | prose -->
+<!-- u daaf45759601 | 109 19.2 Resolution without a document | prose -->
 这个剖面的标识符空间, 就是清单自己的路径 -- 动词、状态、事件。没有
 `data-nac-*` 属性, 因为没有地方可以放它们。
 
-<!-- u e6e17a367429 | 108 19.2 Resolution without a document | prose -->
+<!-- u e6e17a367429 | 109 19.2 Resolution without a document | prose -->
 于是智能体用三步来解析, 而这三步原本就存在: 用 `plugins()` 发现, 用
 `describePlugin(slug)` 读出形状 (15.11 的标签、提示、参数和单位正是让
 它可以被说出来的东西), 再用 `call` / `read` / `subscribe` 去动手。
 没有 `describe()` 的快照, 因为没有什么可拍照: 清单本身就是那份快照,
 而且和页面不同, 它不会在智能体读它的时候变动。
 
-<!-- u 9933f1bcf7dd | 109 19.3 The DOM primitives fail closed | heading -->
+<!-- u 9933f1bcf7dd | 110 19.3 The DOM primitives fail closed | heading -->
 ### 19.3 DOM 原语向关闭的一侧失败
 
-<!-- u 825fa3a1083b | 109 19.3 The DOM primitives fail closed | prose -->
+<!-- u 825fa3a1083b | 110 19.3 The DOM primitives fail closed | prose -->
 没有文档时, 第 1 到 14 节的原语必须以 `no_document` 拒绝 --
 `find`、`click`、`fill`、`describe`、`narrate`、`tree`、`context`、
 `validate_global`, 以及任何通过查询文档来解析名字的其他原语。这个拒绝
 会点出那扇确实存在的门 (`call` / `read` / `subscribe`)。
 
-<!-- u 2634f287a6b2 | 109 19.3 The DOM primitives fail closed | prose -->
+<!-- u 2634f287a6b2 | 110 19.3 The DOM primitives fail closed | prose -->
 两点说明, 因为之前的行为比没用还糟:
 
-<!-- u e3670f12b4f6 | 109 19.3 The DOM primitives fail closed | prose -->
+<!-- u e3670f12b4f6 | 110 19.3 The DOM primitives fail closed | prose -->
 - 直到 2.6, 那些原语抛出的是一个生的
   `ReferenceError: document is not defined`, 从碰巧最先接触文档的那一行
   抛出。那不是调用方可以据以分支的代码, 而且读起来像运行时的缺陷, 而
@@ -3026,21 +3121,21 @@ WebGL 各自暴露一棵不同的场景树, 而其中没有一棵是文档。
   绿色比崩溃更糟: 一个构建步骤可以在根本没有页面的地方报告一个合规的
   页面。
 
-<!-- u 76d8e7cf4ac9 | 109 19.3 The DOM primitives fail closed | prose -->
+<!-- u 76d8e7cf4ac9 | 110 19.3 The DOM primitives fail closed | prose -->
 这件事没有改变的是: 在没有文档的地方导入运行时 -- Node、一个 worker、
 一次 SSR 构建 -- 仍然受支持, 也仍然安静, 自 2.2.1 以来一直如此。只有
 调用 DOM 原语才会拒绝, 而且是按名字拒绝。
 
-<!-- u 5b328b845ae6 | 110 19.4 Confirmation and provenance without DOM events | heading -->
+<!-- u 5b328b845ae6 | 111 19.4 Confirmation and provenance without DOM events | heading -->
 ### 19.4 没有 DOM 事件时的确认与来源
 
-<!-- u 0d0942ab779e | 110 19.4 Confirmation and provenance without DOM events | prose -->
+<!-- u 0d0942ab779e | 111 19.4 Confirmation and provenance without DOM events | prose -->
 15.7 的 `nac:plugin:*` 这一族是派发到 `document` 上的。没有文档时,
 直到 2.6 的每一个版本都把它丢了: 派发写在一个 `try/catch` 里面, 调用
 报告成功, 而任何地方都没有说有一条记录被丢掉了。一个无法审计的动作,
 正是第 7 节存在要消除的那种静默损害, 而运行时自己正在犯它。
 
-<!-- u 236c2060ddfe | 110 19.4 Confirmation and provenance without DOM events | prose -->
+<!-- u 236c2060ddfe | 111 19.4 Confirmation and provenance without DOM events | prose -->
 - **`setEventSink(fn)` 装上一条不属于 DOM 的通道。** 接收口拿到的是
   `{type, detail}`, 类型名字和细节形状都和 DOM 那一族完全相同: 变的是
   通道, 不是契约。它是叠加的 -- 有文档的地方事件照样到达文档, 所以为了
@@ -3062,10 +3157,10 @@ WebGL 各自暴露一棵不同的场景树, 而其中没有一棵是文档。
   `diff` (第 18 节) 读取已声明的状态来确认。绝不用 DOM 事件: 这里没有
   DOM 事件。
 
-<!-- u 8183dcfa95b6 | 111 19.5 What the profile does not promise | heading -->
+<!-- u 8183dcfa95b6 | 112 19.5 What the profile does not promise | heading -->
 ### 19.5 这个剖面不承诺什么
 
-<!-- u f07821c994ac | 111 19.5 What the profile does not promise | prose -->
+<!-- u f07821c994ac | 112 19.5 What the profile does not promise | prose -->
 - **不管说话。** 识别和合成在本规范之外 (第 11 节), 这个剖面也不把
   它们拉进来。
 - **不管传输。** 一个无屏插件并不会自动变成远程的。智能体和应用怎样
@@ -3077,14 +3172,14 @@ WebGL 各自暴露一棵不同的场景树, 而其中没有一棵是文档。
   才是常见的情形, 也是更便宜的那一种。这个剖面是给根本没有页面的那种
   情形用的。
 
-<!-- u 270cdfa98570 | 111 19.5 What the profile does not promise | prose -->
+<!-- u 270cdfa98570 | 112 19.5 What the profile does not promise | prose -->
 参考插件和凭据: `demos/v27-headless-voice/`, 由
 `scripts/run-demo-v27-headless-voice.mjs` 驱动。它在一个既没有
 `document` 也没有 `window` 的进程里, 从包已发布的入口加载运行时, 端
 到端地订下一次预约; 一次无屏运行的凭据是一份转写和一条审计轨迹, 而不是
 一张截图。
 
-<!-- u c48006682db5 | 111 19.5 What the profile does not promise | prose -->
+<!-- u c48006682db5 | 112 19.5 What the profile does not promise | prose -->
 *本文档是 NAC3 v2.5 的规范性规范。第 0-14 节与 v2.4 稳定版相比没有
 变化。第 15-18 节在 v2.5 发布, 第 19 节在 v2.7 发布。对本文件的编辑构成规范的变更, 需要一个
 RFC; 见 `CONTRIBUTING.md`。*

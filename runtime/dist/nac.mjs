@@ -7,7 +7,7 @@ const _g = typeof globalThis !== 'undefined' ? globalThis : (typeof window !== '
    =====================================================================
 
    AUTHORITATIVE VERSION CONSTANT: see the global.NAC export at the
-   bottom of this file. `version: '2.10.0', spec_version: '2.10'`
+   bottom of this file. `version: '2.11.0', spec_version: '2.11'`
    is the normative declaration. The dated changelog sections below are
    historical notes; if they ever drift from the export, the export
    wins.
@@ -3715,7 +3715,7 @@ const _g = typeof globalThis !== 'undefined' ? globalThis : (typeof window !== '
     const host_click_events = {};
     _HOST_COMPLETION_EVENTS.forEach(function (v, k) { host_click_events[k] = v.slice(); });
     return {
-      spec_version:       '2.10',
+      spec_version:       '2.11',
       canonical:          Array.from(_KNOWN_ROLES_V22),
       aliases:            Object.assign({}, _ROLE_ALIASES),
       registered:         registered,
@@ -10518,8 +10518,8 @@ const _g = typeof globalThis !== 'undefined' ? globalThis : (typeof window !== '
 
   global.NAC = {
     __nac_v1_installed: true,
-    version:      '2.10.0',
-    spec_version: '2.10',
+    version:      '2.11.0',
+    spec_version: '2.11',
     /* v2.2.0 (V22-01) -- strict validation toggle. When true,
        NAC.register throws on findings (manifest_role_unknown,
        tab_id_manifest_role_drift, manifest_dom_role_mismatch).

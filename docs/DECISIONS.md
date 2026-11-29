@@ -2407,3 +2407,74 @@ D-35 ---, si el changelog del runtime debería corregir su anuncio de
 propio archivo ya dice que ante una divergencia gana el export), y si las
 referencias a *"sec 3.1"* que ese changelog usa deberían re-numerarse a la
 numeración de hoy.
+
+---
+
+## D-38 -- El lienzo de dibujo entra por el contrato de extension, y la tarjeta de limites de la portada se reescribe en diez idiomas
+
+**Fecha:** 2026-11-29.
+**Frase textual del dueno:** *"1) el lienzo de dibujo entra por el contrato de
+extension y la tarjeta de la portada se reescribe en diez idiomas. Avanza con
+todo el plan"*. Y, en el mismo turno, mientras el trabajo ya estaba en curso:
+*"Una vez que canvas y sus dibujos internos puedan ser accesibles por NAC3 haz
+un demo en el cual se acceda a canvas, se cree un lienzo y via NAC3 manipule las
+propiedades de los objetos creados en el lienzo. Debe ser espectacular o nada."*
+
+**Que decidio.** Las dos discrepancias que la medicion del 2026-11-29 dejo
+abiertas ---**D-21** (el rol `canvas` afirma que 15.12 le asigno una puerta, y
+la tabla no tiene su fila) y **D-22** (la portada publica que el dibujo **no** se
+puede nombrar mientras el rol publica que si)--- se cierran por la **misma**
+salida, que era la opcion (a) de cada una: la superficie **entra**, y la punta
+que cede es la de la portada.
+
+**Lo que se construyo, en el orden del plan ---el recibo primero y el texto
+despues, que es el metodo que esta casa ya uso en la 2.9.1 y en la 2.10.0.**
+
+* **Dos recibos contra libreria que este proyecto no controla.**
+  `demos/v29-excalidraw-canvas/` ---un **Excalidraw 0.17.6** real: el agente
+  dibuja un diagrama de doce objetos, lo enumera, y cambia color, tamano,
+  posicion, etiqueta y seleccion de los objetos que dibujo--- da **47 de 47**, y
+  `demos/v29-chartjs-canvas/` ---un **Chart.js 4.4.7** real: tres series y
+  quince puntos, cada uno con el numero que el grafico pinto--- da **26 de 26**.
+  Cada efecto se verifica **dos veces**: por el protocolo y contra la API de la
+  propia libreria, asi que un verde quiere decir que la cosa paso en la
+  aplicacion y no en nuestra contabilidad.
+* **El indice del interior, como CONVENCION y no como primitivo nuevo**
+  (`SPEC.md` **15.12.8**). Una ruta de estado `objects.index` que contesta una
+  entrada por objeto ---identidad, nombre, clase, etiqueta, caja en las
+  coordenadas de la aplicacion---, dos negaciones (`plugin.object_not_found` y
+  `plugin.object_offscreen`) y una lista de verbos que un plugin **deberia**
+  usar para que dos lienzos escritos por dos equipos se parezcan. **No agrega
+  ni un primitivo, ni un backend, ni un campo de manifiesto**: 15.4 declara que
+  agregar un backend sube la version del mecanismo, y nada de esto lo hace. Un
+  manifiesto escrito contra la 2.6 sigue andando sin tocarlo.
+* **Dos filas nuevas en la tabla de 15.12, no una.** El lienzo de dibujo entra
+  por el contrato de extension; **el raster de un lienzo** ---leer el mapa de
+  bits, OCR sobre el, apuntar por coordenada de pantalla--- queda **fuera de
+  alcance, declarado**. Es la misma superficie vista de sus dos lados, y es lo
+  que separa esto de un agente por captura de pantalla.
+* **La tarjeta L1 de la portada reescrita en los diez idiomas**, mas una quinta
+  tarjeta de superficie con su recibo. L1 dejaba al lector con *"el dibujo no"*
+  y ahora dice cual es el limite de verdad: el raster. El candado refusa la
+  vuelta de la frase vieja, igual que D-26 hizo con las tres frases que definian
+  el protocolo como marcado del DOM.
+* **El candado**: `scripts/check-surface-doors.mjs` gana las dos filas y los dos
+  recibos, con su rojo al lado.
+
+**Lo que la medicion corrigio sobre la marcha, y vale conservar.** Dos cosas
+aparecieron construyendo y ninguna se podia razonar desde afuera: **Excalidraw
+publica su cambio como un callback de prop, no como un emisor**, asi que la
+fachada del adoptante convierte `onChange` en un `EventTarget` y el manifiesto
+lo escucha declarativamente ---esta escrito en el demo en vez de escondido---; y
+**`updateScene` aplica la escena de inmediato pero el estado de la aplicacion
+---scroll y seleccion--- recien en el proximo render**: un `select` emitido
+justo despues de un `scroll_to` leia el scroll **anterior** y reportaba un exito
+que nadie podia ver. Los tres verbos que tocan estado de aplicacion ahora
+vuelven cuando la aplicacion lo aplico de verdad.
+
+**Lo que esta decision NO decidio.** Si `narrate`, `tree` y `context` deberian
+contestar por el interior de un plugin: 15.12.8 **declara** que siguen ciegas y
+el recibo lo mide, porque ensenarles a contestar cambiaria la conducta de tres
+funciones publicadas que hoy devuelven un vacio conocido, y las tres exigen
+documento igual (19.3). Y si el raster deberia tener alguna vez una puerta: hoy
+es limite declarado, con candado.

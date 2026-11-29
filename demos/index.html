@@ -63,6 +63,20 @@ a:hover{text-decoration:underline;}
 
 <div class="demos">
 
+  <a class="demo" href="v29-excalidraw-canvas/">
+    <div class="meta">RFC V29-01 -- SPEC 15.12.8, layer 2</div>
+    <h2>An agent draws, names and rearranges a diagram it cannot see</h2>
+    <p>A real <strong>Excalidraw 0.17.6</strong> board. Twelve <code style="font-size:.82em">NAC.call</code> dispatches draw a flow chart, <code style="font-size:.82em">objects.index</code> enumerates it, and then the agent changes the colour, size, position, label and selection of the objects it drew. No pixel is read and no coordinate is clicked: while twelve objects are on the board, the editor contributes zero addressable nodes to the DOM. 47 of 47.</p>
+    <span class="arrow">Open demo &rarr;</span>
+  </a>
+
+  <a class="demo" href="v29-chartjs-canvas/">
+    <div class="meta">RFC V29-02 -- SPEC 15.12.8, layer 2</div>
+    <h2>Eighteen numbers painted into a bitmap, read back as data</h2>
+    <p>A real <strong>Chart.js 4.4.7</strong> figure: one <code style="font-size:.82em">&lt;canvas&gt;</code> element in the document, three series and fifteen points in the index, each with the number the chart painted. A point whose series is hidden answers <code style="font-size:.82em">plugin.object_offscreen</code>, not <code style="font-size:.82em">not_found</code>. 26 of 26.</p>
+    <span class="arrow">Open demo &rarr;</span>
+  </a>
+
   <a class="demo" href="react/">
     <div class="meta">React 18 + Vite</div>
     <h2>React adoption demo</h2>

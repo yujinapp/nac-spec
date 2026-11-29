@@ -844,8 +844,12 @@ que no prometa una asignación que la tabla no hizo. Una de las dos puntas tiene
 que ceder. El candado que lo sostendría ya existe y es una lista literal:
 `SURFACE_DOORS` en `scripts/check-surface-doors.mjs`.
 
-**Estado:** ABIERTA. Registrada el 2026-11-29 con la medición de
-`docs/internal/CANVAS_FACTIBILIDAD_2026-11-29.html`. No se tocó nada.
+**Estado:** **CERRADA el 2026-11-29 por decisión del dueño D-38**, por la
+salida (a): la tabla de 15.12 gana la fila que le faltaba (`15.12.8`, lienzos
+de dibujo y de escena -> contrato de extensión) más una segunda fila que deja
+el **raster** fuera de alcance, declarado. La frase del rol `canvas` **no se
+tocó**: hoy es verdadera. Recibos: 47 de 47 contra Excalidraw 0.17.6 y 26 de
+26 contra Chart.js 4.4.7. Candado: las dos filas entran a `SURFACE_DOORS`.
 
 ---
 
@@ -868,7 +872,11 @@ extensión, L1 se reescribe en los diez idiomas con el candado que refusa su vue
 (el antecedente exacto de D-26); si se queda como límite, L1 queda como está y
 cede la frase del rol.
 
-**Estado:** ABIERTA. Registrada el 2026-11-29. No se tocó nada.
+**Estado:** **CERRADA el 2026-11-29 por decisión del dueño D-38.** Cedió la
+punta de la portada: `limits.l1` se reescribió en los **diez** idiomas y ya no
+dice que el dibujo no se puede nombrar --- dice cuál es el límite de verdad, el
+raster --- y la portada suma una quinta tarjeta de superficie con su recibo. El
+candado refusa la vuelta de la frase vieja, igual que en D-26.
 
 ---
 

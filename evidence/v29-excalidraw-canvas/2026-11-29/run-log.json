@@ -1,0 +1,425 @@
+{
+  "runner": "run-demo-v29-excalidraw-canvas.mjs",
+  "rfc": "V29-01",
+  "spec_section": "15.12.8",
+  "run_at": "2026-11-29T15:26:18.864Z",
+  "runtime_version": "2.11.0",
+  "spec_version": "2.11",
+  "third_party": {
+    "library": "excalidraw",
+    "version": "0.17.6",
+    "source": "unpkg (pinned SRI)"
+  },
+  "url": "http://127.0.0.1:8871/demos/v29-excalidraw-canvas/index.html",
+  "assertions": [
+    {
+      "name": "the page pins the version of the editor it claims (@excalidraw/excalidraw@0.17.6)",
+      "ok": true,
+      "detail": "@excalidraw/excalidraw@0.17.6"
+    },
+    {
+      "name": "the live editor exposes the four API calls this plugin routes to",
+      "ok": true,
+      "detail": [
+        "updateScene",
+        "getSceneElements",
+        "getAppState",
+        "scrollToContent"
+      ]
+    },
+    {
+      "name": "and the four library exports the facade uses",
+      "ok": true,
+      "detail": [
+        "Excalidraw",
+        "convertToExcalidrawElements",
+        "newElementWith",
+        "getSceneVersion"
+      ]
+    },
+    {
+      "name": "the page is running a runtime with the v2.6 plugin contract (>= 2.6)",
+      "ok": true,
+      "detail": {
+        "v": "2.11.0",
+        "s": "2.11"
+      }
+    },
+    {
+      "name": "the board starts with no objects",
+      "ok": true,
+      "detail": 0
+    },
+    {
+      "name": "the editor surface really is a canvas",
+      "ok": true,
+      "detail": 2
+    },
+    {
+      "name": "an agent that never read the plugin file finds it",
+      "ok": true,
+      "detail": [
+        "excalidraw.scene"
+      ]
+    },
+    {
+      "name": "the manifest declares the eleven verbs of the surface",
+      "ok": true,
+      "detail": [
+        "object.connect",
+        "object.create",
+        "object.delete",
+        "object.label",
+        "object.move",
+        "object.resize",
+        "object.select",
+        "object.style",
+        "scene.clear",
+        "view.fit",
+        "view.scroll_to"
+      ]
+    },
+    {
+      "name": "every verb carries a label (15.11)",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "object.create declares the classes it accepts, as an enum",
+      "ok": true,
+      "detail": [
+        "rectangle",
+        "ellipse",
+        "diamond",
+        "text"
+      ]
+    },
+    {
+      "name": "object.move declares that its coordinates are SCENE units, not pixels",
+      "ok": true,
+      "detail": "scene units"
+    },
+    {
+      "name": "the manifest declares objects.index -- the index of the interior",
+      "ok": true,
+      "detail": [
+        "objects.count",
+        "objects.index",
+        "scene.version",
+        "selection.names"
+      ]
+    },
+    {
+      "name": "twelve calls put twelve objects on the board",
+      "ok": true,
+      "detail": 12
+    },
+    {
+      "name": "and the protocol count agrees with the index",
+      "ok": true,
+      "detail": 12
+    },
+    {
+      "name": "the library itself holds more elements than the index addresses (labels are not objects)",
+      "ok": true,
+      "detail": {
+        "own": 20,
+        "addressable": 12
+      }
+    },
+    {
+      "name": "every object carries a name that is unique in the scene",
+      "ok": true,
+      "detail": [
+        "intake",
+        "triage",
+        "decision",
+        "approve",
+        "reject",
+        "archive",
+        "title",
+        "intake_to_triage",
+        "triage_to_decision",
+        "decision_to_approve",
+        "decision_to_reject",
+        "reject_to_archive"
+      ]
+    },
+    {
+      "name": "the diamond, the ellipse and the text the agent asked for are there",
+      "ok": true,
+      "detail": [
+        "rectangle",
+        "rectangle",
+        "diamond",
+        "rectangle",
+        "rectangle",
+        "ellipse",
+        "text",
+        "arrow",
+        "arrow",
+        "arrow",
+        "arrow",
+        "arrow"
+      ]
+    },
+    {
+      "name": "every entry of the index carries a box in scene units",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "the labels the agent wrote are readable back from the index",
+      "ok": true,
+      "detail": [
+        "Intake",
+        "Triage",
+        "Eligible?",
+        "Approve",
+        "Reject",
+        "Archive",
+        "Claims flow -- drawn by an agent",
+        "yes",
+        "no"
+      ]
+    },
+    {
+      "name": "the arrows declare the two objects they join",
+      "ok": true,
+      "detail": [
+        "intake->triage",
+        "triage->decision",
+        "decision->approve",
+        "decision->reject",
+        "reject->archive"
+      ]
+    },
+    {
+      "name": "the interior contributes ZERO addressable nodes to the DOM",
+      "ok": true,
+      "detail": 0
+    },
+    {
+      "name": "and NAC.tree() -- which resolves against the document -- sees none of them",
+      "ok": true,
+      "detail": {
+        "hits": 0,
+        "total": 12
+      }
+    },
+    {
+      "name": "object.style repaints the object through the protocol",
+      "ok": true,
+      "detail": [
+        "#e8590c",
+        "#2f9e44"
+      ]
+    },
+    {
+      "name": "and the library itself carries the new stroke and width",
+      "ok": true,
+      "detail": {
+        "stroke": "#2f9e44",
+        "width": 4
+      }
+    },
+    {
+      "name": "object.move puts the object where the agent asked, in scene units",
+      "ok": true,
+      "detail": {
+        "x": 620,
+        "y": 470,
+        "width": 190,
+        "height": 80
+      }
+    },
+    {
+      "name": "and the library itself agrees on the new position",
+      "ok": true,
+      "detail": {
+        "x": 620,
+        "y": 470
+      }
+    },
+    {
+      "name": "the arrow that ends in the moved object was re-routed with it",
+      "ok": true,
+      "detail": [
+        {
+          "x": 612,
+          "y": 370,
+          "width": 84,
+          "height": 105
+        },
+        {
+          "x": 612,
+          "y": 510,
+          "width": -84,
+          "height": -35
+        }
+      ]
+    },
+    {
+      "name": "object.resize changes the box the index reports",
+      "ok": true,
+      "detail": {
+        "x": 60,
+        "y": 60,
+        "width": 260,
+        "height": 110
+      }
+    },
+    {
+      "name": "and the library itself holds the new size",
+      "ok": true,
+      "detail": {
+        "w": 260,
+        "h": 110
+      }
+    },
+    {
+      "name": "object.label rewrites the label of an object",
+      "ok": true,
+      "detail": "Triage (24h)"
+    },
+    {
+      "name": "the name survives the application rebuilding the object",
+      "ok": true,
+      "detail": {
+        "name": "triage",
+        "id_changed": true
+      }
+    },
+    {
+      "name": "object.select selects through the protocol",
+      "ok": true,
+      "detail": [
+        "approve"
+      ]
+    },
+    {
+      "name": "and the editor itself reports that very element as selected",
+      "ok": true,
+      "detail": {
+        "names": [
+          "approve"
+        ],
+        "own_selected": true,
+        "flagged": true
+      }
+    },
+    {
+      "name": "an object the index does not carry is plugin.object_not_found",
+      "ok": true,
+      "detail": {
+        "code": "plugin.object_not_found",
+        "msg": "no object named \"no_such_object\" in this scene; read objects.index for what is here"
+      }
+    },
+    {
+      "name": "a class the application does not have is `invalid` -- a contract error from the closed list",
+      "ok": true,
+      "detail": {
+        "code": "invalid",
+        "msg": "class must be one of rectangle, ellipse, diamond, text; got \"hologram\""
+      }
+    },
+    {
+      "name": "a name already taken is refused in the plugin code space",
+      "ok": true,
+      "detail": {
+        "code": "plugin.name_taken",
+        "msg": "this scene already has an object named \"intake\""
+      }
+    },
+    {
+      "name": "a style call with nothing to change is refused, not silently ignored",
+      "ok": true,
+      "detail": {
+        "code": "invalid",
+        "msg": "object.style was called with nothing to change"
+      }
+    },
+    {
+      "name": "an object out of view is plugin.object_offscreen, NOT not_found",
+      "ok": true,
+      "detail": {
+        "code": "plugin.object_offscreen",
+        "msg": "the object \"intake\" is in the scene but outside the viewport; call view.fit first"
+      }
+    },
+    {
+      "name": "and it is still in the index while it is not visible -- the 15.12.1 distinction",
+      "ok": true,
+      "detail": {
+        "refused": {
+          "code": "plugin.object_offscreen",
+          "msg": "the object \"intake\" is in the scene but outside the viewport; call view.fit first"
+        },
+        "still_indexed": 12,
+        "visible": 0
+      }
+    },
+    {
+      "name": "view.fit brings the drawing back and the same call then succeeds",
+      "ok": true,
+      "detail": {
+        "visible": 12,
+        "ok": {
+          "object": "intake",
+          "selected": true
+        }
+      }
+    },
+    {
+      "name": "subscribing to the editor own change event delivers",
+      "ok": true,
+      "detail": 1
+    },
+    {
+      "name": "and the event carries the observed state the manifest declared",
+      "ok": true,
+      "detail": {
+        "objects.count": 13,
+        "scene.version": 51
+      }
+    },
+    {
+      "name": "the thirteenth object is on the board",
+      "ok": true,
+      "detail": 13
+    },
+    {
+      "name": "object.delete removes it and the index agrees",
+      "ok": true,
+      "detail": 12
+    },
+    {
+      "name": "provenance recorded the sdk-call dispatches",
+      "ok": true,
+      "detail": 28
+    },
+    {
+      "name": "provenance recorded the emitter-listen event",
+      "ok": true,
+      "detail": 2
+    },
+    {
+      "name": "zero console errors from the page or the contract",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "passed": 47,
+  "failed": 0,
+  "console_errors": [],
+  "external_resource_failures": [],
+  "screenshots": [
+    "01-empty-board.png",
+    "02-drawn-by-the-protocol.png",
+    "03-restyled-moved-relabelled.png",
+    "04-selected.png",
+    "05-scrolled-away.png",
+    "06-final.png"
+  ]
+}

@@ -1,5 +1,102 @@
 # Changelog
 
+## 2.11.0 -- 2026-11-29
+
+A MINOR release, and additive from end to end: the surface that gives
+section 15 its name finally gets its row in the doors table, and the
+interior of a canvas gets a convention for being enumerated. **No
+primitive, no backend and no manifest field is added**, nothing is
+renamed, nothing is deprecated and no default moves. A page or a
+manifest written against 2.10.0 behaves identically on 2.11.0.
+
+### The row the table did not have: drawing and scene canvases (SPEC 15.12.8)
+
+Section 15 is called *"Plugin extension contract -- canvas + API
+surfaces"* and its motivation has named Collabora, Figma, Excalidraw
+and Miro since v2.5. The table of 15.12, which exists so that an
+evaluator *"finds their own case named instead of inferring it from
+the silence"*, had eight rows and none of them was a drawing editor --
+while the `canvas` role asserted that 15.12 had assigned it a door.
+Owner decision **D-38** closes that by sending the surface in, and by
+splitting it into the two rows it really is:
+
+| Surface | Door |
+|---|---|
+| Drawing and scene canvases (Excalidraw, Figma, Miro, Collabora, a chart painted into a `<canvas>`) | extension contract |
+| The raster of a canvas (reading the bitmap, OCR over it, pointing by pixel) | out of scope, declared |
+
+### The index of the interior -- a convention, not a primitive
+
+Routing into a canvas was never the hard part: an editor has an API,
+`sdk-call` reaches it, and since 2.6 `registerApiHandle` reaches an
+API object that never lands on `window`. What was missing was
+**enumeration**: `narrate`, `tree`, `context` and `snapshot` resolve
+by querying the document, so a board with five hundred objects
+answered with nothing.
+
+15.12.8 declares the convention that closes it. A plugin whose surface
+has an interior declares a state path `objects.index`, answering one
+entry per object with `id`, `name` and `class` required, and `label`
+plus a `box` in the application's own declared units where it has
+them. Three rules carry the weight:
+
+* **Identity comes from the data, never from the screen.** The
+  application may rebuild an object -- the library's own handle
+  changes -- and the name an agent holds survives.
+* **An object the index does not carry is `plugin.object_not_found`;
+  an object that is in the index and out of view is
+  `plugin.object_offscreen`.** The same distinction 15.12.1 draws
+  between a row that does not exist and a row that is not painted.
+* **The raster stays out.** No verb points by pixel, no state returns
+  the bitmap, nothing does OCR.
+
+It also names the verbs a canvas plugin SHOULD use -- `object.create`,
+`object.connect`, `object.move`, `object.resize`, `object.style`,
+`object.label`, `object.select`, `object.delete`, `scene.clear`,
+`view.fit`, `view.scroll_to` -- so two canvases written by two teams
+look the same to an agent.
+
+What 15.12.8 **declares rather than fixes**: the four document-resolving
+functions stay blind to plugin interiors. Teaching them to answer
+would change the behaviour of published calls that today return a
+known empty, and section 12 promise 3 is worth more than the
+convenience.
+
+### Two receipts, against libraries this project does not control
+
+* `demos/v29-excalidraw-canvas/` -- a real **Excalidraw 0.17.6**. The
+  agent draws a twelve-object diagram through `NAC.call`, enumerates
+  it, and then changes the colour, size, position, label and selection
+  of the objects it drew. **47 of 47** assertions, each effect checked
+  twice: through the protocol and against the library's own API.
+  Asserted on every run: while twelve objects are on the board, the
+  editor contributes **zero** addressable nodes to the DOM and
+  `NAC.tree()` finds none of them.
+* `demos/v29-chartjs-canvas/` -- a real **Chart.js 4.4.7**. One
+  `<canvas>` element in the document, three series and fifteen points
+  in the index, each with the number the chart painted. **26 of 26**.
+  Its classes are the roles section 1 already declares for the same
+  concepts, `chart-series` and `chart-point`.
+
+Both are in the release chain, so a demo that stops passing stops the
+delivery.
+
+### The landing page, rewritten in ten languages
+
+The limit card said *"the toolbar around the drawing can be named; the
+drawing cannot"*, which contradicted the `canvas` role in the
+normative text -- in ten languages. It now states the limit that is
+real: the raster. The surfaces section gains its fifth card with both
+receipts quoted, and `scripts/check-surface-doors.mjs` refuses a tree
+where the old sentence comes back, where the two new rows disagree
+with the table, or where a quoted receipt is a number no runner
+produced. Its red is `scripts/test-surface-doors.mjs`, 39 cases.
+
+### No API change
+
+`NAC.version` is `2.11.0` and `NAC.spec_version` is `2.11`. Nothing
+else in the public surface moved.
+
 ## 2.10.0 -- 2026-11-29
 
 A MINOR release, and additive from end to end: eight roles join the

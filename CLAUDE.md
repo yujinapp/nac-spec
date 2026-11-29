@@ -42,10 +42,9 @@ NAC3 es un **protocolo** y su **presentación web**. No es un proyecto nuevo: ya
 publicado, ya tiene adoptantes, y cada cambio sale a producción.
 
 * **La versión se declara una sola vez:** la constante `version:` del export `NAC` al final
-  de `js/nac.js` (en el árbol `2.10.0`, especificación `2.10`; lo último **publicado a npm**
-  es `2.9.1`, publicado el 2026-11-28 23:08 UTC con la etiqueta `latest` y verificado de
-  vuelta desde el registro: 29 de 29 archivos idénticos al árbol, 0 líneas distintas,
-  bytes del tarball coincidiendo con la integridad que el registro declara (704402 bytes)). Todo lo demás la **deriva** o la
+  de `js/nac.js` (en el árbol `2.11.0`, especificación `2.11`; lo último **publicado a npm**
+  es `2.10.0`, publicado el 2026-11-29 14:40 UTC con la etiqueta `latest` y verificado de
+  vuelta desde el registro: 29 de 29 archivos idénticos al árbol, 0 líneas distintas. Todo lo demás la **deriva** o la
   **declara**, y un gate
   rechaza el build si alguien discrepa (`npm run check:version`). Subir la versión = editar
   ese archivo y correr los generadores; nunca escribirla a mano en otro lado.
@@ -203,6 +202,40 @@ publicado, ya tiene adoptantes, y cada cambio sale a producción.
   (`scripts/check-attribute-registries.mjs`, rojo de 17 casos). Un pedido de que el
   runtime **deje de leer** un atributo de 2.5.1 contradice esta decisión: declarar no
   cambia conducta, dejar de leer sí, en 44 lugares de un runtime publicado.
+* **La 2.11.0 es la fila que le faltaba a la tabla de puertas, y una convención
+  para enumerar el interior de un lienzo --- decisión del dueño D-38, 2026-11-29**
+  (textual: *"1) el lienzo de dibujo entra por el contrato de extensión y la tarjeta
+  de la portada se reescribe en diez idiomas. Avanza con todo el plan"*). La sección
+  15 se llama *"canvas + API surfaces"* y su motivación nombra Excalidraw desde la
+  2.5; la tabla de 15.12 tenía ocho filas y **ninguna** era un editor de dibujo,
+  mientras el rol `canvas` afirmaba que 15.12 le había asignado una puerta. Ahora son
+  **dos filas**, que es la forma real de la decisión: los **objetos** de un lienzo
+  entran por el contrato de extensión, y el **raster** ---leer el mapa de bits, OCR
+  sobre él, apuntar por píxel--- queda **fuera de alcance, declarado**. Eso cerró las
+  dos discrepancias abiertas del día (D-21 y D-22) por la misma salida, y la punta que
+  cedió fue la de la portada: la tarjeta de límites decía *"el dibujo no [se puede
+  nombrar]"* en diez idiomas y hoy dice cuál es el límite de verdad. Lo que lo hace
+  posible es **el índice del interior** (`SPEC.md` **15.12.8**): una ruta de estado
+  `objects.index` con identidad, nombre, clase y caja por objeto, dos negaciones
+  separadas (`plugin.object_not_found` contra `plugin.object_offscreen`, la misma
+  distinción que 15.12.1 hace entre una fila que no existe y una que no está pintada),
+  y la identidad sacada **de los datos y nunca de la pantalla**. **No agrega ni un
+  primitivo, ni un backend, ni un campo de manifiesto** --- es una convención sobre lo
+  que 15.2 a 15.9 ya definen, y 15.4 declara que agregar un backend subiría la versión
+  del mecanismo. Dos recibos contra librería que no controlamos, los dos en la cadena:
+  `demos/v29-excalidraw-canvas/` (Excalidraw 0.17.6 real; el agente **dibuja** un
+  diagrama de doce objetos y después cambia color, tamaño, posición, etiqueta y
+  selección de lo que dibujó --- **47 de 47**, y en cada corrida se afirma que con doce
+  objetos en el tablero el editor aporta **cero** nodos direccionables al DOM) y
+  `demos/v29-chartjs-canvas/` (Chart.js 4.4.7 real, **26 de 26**). Dos cosas que
+  conviene no perder, las dos medidas construyendo: Excalidraw publica su cambio como
+  **callback de prop y no como emisor**, así que la fachada del adoptante lo convierte
+  en un `EventTarget` y el manifiesto lo escucha declarativamente; y `updateScene`
+  aplica la escena de inmediato pero el **estado de la aplicación** ---scroll y
+  selección--- recién en el próximo render, así que un `select` emitido justo después
+  de un `scroll_to` leía el scroll anterior y reportaba un éxito invisible. Lo que
+  15.12.8 **declara en vez de arreglar**: `narrate`, `tree` y `context` siguen ciegas
+  al interior de un plugin, y el recibo lo mide.
 * **La colección virtualizada entra por UNA puerta, y `declareVirtual` es el camino
   anterior --- decisión del dueño, 2026-11-27** (D-30, textual: *"PND-136 bendecir la
   2.7"*). La puerta es el **contrato de extensión de la sección 15**, el que la 15.12.1
@@ -237,7 +270,7 @@ publicado, ya tiene adoptantes, y cada cambio sale a producción.
 Un cambio **no está entregado** hasta que las dos puertas coinciden con el árbol:
 
 * **Paquete:** `npm install @nac3/runtime` — se publica desde `runtime/` (publicado
-  `2.9.1` el 2026-11-28 23:08 UTC, Apache-2.0; antes `2.9.0` esa misma madrugada).
+  `2.10.0` el 2026-11-29 14:40 UTC, Apache-2.0; antes `2.9.1` la noche anterior).
   **La distancia entre lo publicado y el árbol es cero**, y las dos puertas coinciden: el
   dueño firmó el índice del contrato las dos veces (clave cifrada con passphrase, D-33) y
   la 2.9.1 salió por las dos, verificada desde afuera la misma noche --- el registro sirve
@@ -380,7 +413,7 @@ entera **antes** del paso que despliega.
   defectos de inyección de la `2.9.1` sólo se pueden ver en un motor real, y cada aserción
   corre además contra el runtime con **ese** arreglo revertido en memoria, así que una
   mutación que no cambia nada pone el paso en rojo. (b) Los cinco scripts de etapa que nadie
-  ejecutaba entraron a la batería (TF-C02 / C05 / C06). Hoy `check:release` tiene **69 pasos** y
+  ejecutaba entraron a la batería (TF-C02 / C05 / C06). Hoy `check:release` tiene **71 pasos** y
   `check-chain-coherence.mjs` **refuse** un arbol donde las dos listas de la bateria
   ---la de `package.json` y la del workflow--- discrepen, asi que agregar un candado a una
   sola de las dos ya no es posible. **Re-medido el 2026-11-27**, despues de publicar la

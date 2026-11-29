@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>V29-02 Chart.js plugin -- NAC3 v2.11 reads the numbers inside a canvas</title>
+<meta name="description" content="Live demo of NAC3 v2.11 SPEC 15.12.8. A real Chart.js 4.4.7 bar chart is enumerated and driven through the plugin extension contract: every series and every point is addressable, with its value, without reading one pixel.">
+<style>
+:root{
+  --cp:#F8F7F4;--cs:#FFFFFF;--cm:#EAE8E2;--cb:#DEDAD2;
+  --ct:#2C2927;--ct2:#615E58;--ct3:#888480;
+  --ci:#2D3A8C;--ca:#9B6A05;--ctl:#0F6E66;--cred:#a14545;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:"DM Sans",system-ui,sans-serif;color:var(--ct);background:var(--cp);line-height:1.5;padding:24px;min-height:100vh;}
+header{max-width:1240px;margin:0 auto 18px;}
+.eyebrow{font-size:.72rem;font-weight:500;letter-spacing:.16em;text-transform:uppercase;color:var(--ci);margin-bottom:.4rem;}
+h1{font-size:1.4rem;font-weight:500;letter-spacing:-.01em;margin-bottom:.3rem;}
+.lede{font-size:.92rem;color:var(--ct2);max-width:82ch;}
+.lede code{font-family:ui-monospace,monospace;font-size:.86em;background:var(--cm);padding:1px 4px;border-radius:3px;}
+.layout{display:grid;grid-template-columns:300px 1fr 340px;gap:18px;max-width:1240px;margin:0 auto;align-items:start;}
+.panel{background:var(--cs);border:.5px solid var(--cb);border-radius:8px;padding:14px;}
+.panel h2{font-size:.78rem;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--ct2);margin-bottom:10px;border-bottom:.5px solid var(--cm);padding-bottom:6px;}
+.hook{margin-bottom:14px;padding-bottom:12px;border-bottom:.5px dashed var(--cm);}
+.hook:last-child{border-bottom:none;padding-bottom:0;margin-bottom:0;}
+.hook-name{font-family:ui-monospace,monospace;font-size:.72rem;color:var(--ca);margin-bottom:6px;font-weight:500;}
+.btn-row{display:flex;gap:4px;flex-wrap:wrap;}
+button{font-family:inherit;font-size:.78rem;padding:6px 10px;border:.5px solid var(--cb);background:var(--cs);color:var(--ct);border-radius:4px;cursor:pointer;transition:all 120ms;}
+button:hover{border-color:var(--ci);color:var(--ci);}
+button.primary{background:var(--ci);color:white;border-color:var(--ci);}
+#figure-box{height:420px;border-radius:8px;border:.5px solid var(--cb);background:#fff;padding:12px;}
+.state-grid{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:.78rem;margin-top:10px;}
+.state-grid dt{color:var(--ct3);font-size:.74rem;}
+.state-grid dd{font-family:ui-monospace,monospace;}
+ul.rows{list-style:none;margin-top:8px;min-height:60px;max-height:200px;overflow-y:auto;}
+li.object-row{font-size:.72rem;font-family:ui-monospace,monospace;padding:3px 6px;background:var(--cm);border-radius:3px;margin-bottom:3px;}
+.log{background:#0e0e0e;color:#d6d3c9;font-family:ui-monospace,monospace;font-size:.7rem;padding:10px;border-radius:6px;height:560px;overflow-y:auto;line-height:1.45;}
+.log .entry{padding:3px 0;border-bottom:.5px dashed #2a2a2a;}
+.log .entry.ok{color:#a3c794;}
+.log .entry.err{color:#d68a8a;}
+.log .entry .ts{color:#666;margin-right:6px;}
+.log .entry .kind{color:#7ea3d6;margin-right:6px;}
+.mirror{font-size:0;}
+.note{font-size:.74rem;color:var(--ct3);margin-top:8px;line-height:1.45;}
+footer{max-width:1240px;margin:18px auto 0;font-size:.74rem;color:var(--ct3);line-height:1.6;}
+footer a{color:var(--ci);}
+</style>
+</head>
+<body data-nac-plugin="chartjs-demo">
+
+<header>
+  <div class="eyebrow">NAC3 v2.11 -- SPEC 15.12.8 demo</div>
+  <h1>Eighteen numbers painted into a bitmap, read back as data</h1>
+  <p class="lede">
+    The figure in the centre is a real <strong>Chart.js 4.4.7</strong>,
+    loaded from unpkg with a pinned hash. The DOM carries
+    <strong>one</strong> element for it -- a <code>&lt;canvas&gt;</code>
+    -- and every series, every bar and every value is inside the
+    bitmap. The plugin turns the figure back into data:
+    <code>objects.index</code> enumerates three series and fifteen
+    points with their labels and their values, and the verbs activate,
+    recolour, hide and rewrite them through the chart's own API.
+  </p>
+</header>
+
+<div class="layout">
+
+  <div class="panel" data-nac-id="panel.verbs" data-nac-role="panel" data-nac-label="Verb exercises">
+    <h2>Drive the figure</h2>
+
+    <div class="hook">
+      <div class="hook-name">the index of the interior</div>
+      <div class="btn-row">
+        <button class="primary" data-nac-id="verb.read_index" data-nac-role="button"
+                data-nac-action="read_index" data-nac-label="Read the object index">objects.index</button>
+        <button data-nac-id="verb.discover" data-nac-role="button"
+                data-nac-action="discover_plugins" data-nac-label="Discover plugins">NAC.plugins()</button>
+      </div>
+      <p class="note">Three series and fifteen points, each with its
+      label and its number. None of them is a node.</p>
+    </div>
+
+    <div class="hook">
+      <div class="hook-name">operate the objects</div>
+      <div class="btn-row">
+        <button data-nac-id="verb.highlight" data-nac-role="button"
+                data-nac-action="highlight_point" data-nac-label="Highlight a datum">point.highlight</button>
+        <button data-nac-id="verb.set_value" data-nac-role="button"
+                data-nac-action="set_value" data-nac-label="Rewrite a value">point.set_value</button>
+        <button data-nac-id="verb.restyle" data-nac-role="button"
+                data-nac-action="restyle_series" data-nac-label="Recolour a series">series.restyle</button>
+        <button data-nac-id="verb.toggle" data-nac-role="button"
+                data-nac-action="toggle_series" data-nac-label="Hide a series">series.toggle</button>
+      </div>
+    </div>
+
+    <div class="hook">
+      <div class="hook-name">the two refusals of 15.12.8</div>
+      <div class="btn-row">
+        <button data-nac-id="verb.missing" data-nac-role="button"
+                data-nac-action="call_missing" data-nac-label="Address a point that is not there">not_found</button>
+        <button data-nac-id="verb.hidden" data-nac-role="button"
+                data-nac-action="call_hidden" data-nac-label="Highlight a point in a hidden series">offscreen</button>
+      </div>
+      <p class="note">A point that does not exist and a point whose
+      series is hidden are different answers.</p>
+    </div>
+  </div>
+
+  <div>
+    <div id="figure-box" data-nac-id="figure.surface" data-nac-role="canvas"
+         data-nac-label="Quarterly units by region"
+         data-nac-a11y-hint="Not addressable as DOM: its interior is driven through the plugin contract">
+      <canvas id="figure"></canvas>
+    </div>
+    <div class="panel" style="margin-top:14px;" data-grid="figure-mirror">
+      <h2>What the chrome mirrors</h2>
+      <dl class="state-grid">
+        <dt>objects.count</dt>
+        <dd><span class="mirror" data-mirror="objects" data-value="0"></span><span data-nac-id="figure.state.count" data-nac-role="status" id="out-count">--</span></dd>
+        <dt>active.names</dt>
+        <dd><span data-nac-id="figure.state.active" data-nac-role="status" id="out-active">--</span></dd>
+        <dt>chart.type</dt>
+        <dd><span data-nac-id="figure.state.type" data-nac-role="status" id="out-type">--</span></dd>
+      </dl>
+      <ul class="rows" data-nac-id="figure.objects" data-nac-role="list"
+          data-nac-label="The index of the interior" id="object-rows"></ul>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>nac:plugin:* provenance</h2>
+    <div class="log" id="log" data-nac-id="panel.log" data-nac-role="log" data-nac-label="Provenance log"></div>
+  </div>
+</div>
+
+<footer>
+  Chart.js is MIT, loaded from unpkg with a pinned SRI hash; no
+  Chart.js byte is vendored here. The plugin file and this page are
+  Apache-2.0, like the runtime. Spec: <code>SPEC.md</code> sections
+  15.4, 15.9, 15.10, 15.11 and <strong>15.12.8</strong>. Runner:
+  <code>scripts/run-demo-v29-chartjs-canvas.mjs</code>.
+</footer>
+
+<script src="https://unpkg.com/chart.js@4.4.7/dist/chart.umd.js"
+        integrity="sha384-zYPBGXwO4633CABX/5Spf6emCKUJCfoOkhOMYyxMsatqQZPnDblmmOewfjsIVWCM"
+        crossorigin="anonymous"></script>
+<script src="../../runtime/dist/nac.browser.js"></script>
+<script src="chartjs-nac-plugin.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  var logEl = document.getElementById('log');
+  function log(kind, text, cls) {
+    var e = document.createElement('div');
+    e.className = 'entry ' + (cls || '');
+    e.innerHTML = '<span class="ts"></span><span class="kind"></span><span class="body"></span>';
+    e.querySelector('.ts').textContent = new Date().toISOString().slice(11, 19);
+    e.querySelector('.kind').textContent = kind;
+    e.querySelector('.body').textContent = text;
+    logEl.insertBefore(e, logEl.firstChild);
+  }
+
+  function logProvenance(ev) {
+    var d = ev.detail || {};
+    var e = document.createElement('div');
+    e.className = 'entry ' + (d.ok === false ? 'err' : 'ok');
+    e.innerHTML = '<span class="ts"></span><span class="kind"></span>' +
+                  '<span class="backend"></span> <span class="body"></span>';
+    e.querySelector('.ts').textContent = new Date().toISOString().slice(11, 19);
+    e.querySelector('.kind').textContent = ev.type.replace('nac:plugin:', '');
+    e.querySelector('.backend').textContent = d.backend || '';
+    e.querySelector('.body').textContent = (d.verb || d.path || '') +
+      (d.error ? ' -- ' + d.error : '');
+    logEl.insertBefore(e, logEl.firstChild);
+  }
+  ['nac:plugin:invoked', 'nac:plugin:event', 'nac:plugin:failed'].forEach(function (n) {
+    document.addEventListener(n, logProvenance);
+  });
+
+  var bus = new EventTarget();
+
+  /* Chart.js publishes its lifecycle through its own plugin hooks.
+     This is the library's extension point, not a patch of it. */
+  var busPlugin = {
+    id: 'nac-bus',
+    afterUpdate: function () { bus.dispatchEvent(new CustomEvent('figure-updated')); refreshMirror(); }
+  };
+
+  var chart = new Chart(document.getElementById('figure').getContext('2d'), {
+    type: 'bar',
+    data: {
+      labels: ['Q1', 'Q2', 'Q3', 'Q4', 'Q5'],
+      datasets: [
+        { label: 'North', data: [120, 190, 140, 220, 170], backgroundColor: '#1971c2' },
+        { label: 'South', data: [80, 130, 180, 110, 160], backgroundColor: '#2f9e44' },
+        { label: 'Coast', data: [40, 60, 95, 70, 125], backgroundColor: '#6741d9' }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false, animation: false,
+      plugins: { legend: { position: 'bottom' },
+                 title: { display: true, text: 'Units sold by region' } }
+    },
+    plugins: [busPlugin]
+  });
+
+  var glue = ChartJsNacPlugin.install(chart, bus);
+  window.__demo = { chart: chart, glue: glue, bus: bus };
+
+  function refreshMirror() {
+    /* The chart repaints once while it is being constructed, before
+       the facade exists; the hook has to survive that first call. */
+    if (!glue) return;
+    var index = glue.index();
+    var mirror = document.querySelector('[data-mirror="objects"]');
+    if (mirror && mirror.getAttribute('data-value') !== String(index.length)) {
+      mirror.setAttribute('data-value', String(index.length));
+    }
+    document.getElementById('out-count').textContent = index.length;
+    document.getElementById('out-active').textContent = glue.active().join(', ') || '(none)';
+    document.getElementById('out-type').textContent = glue.type();
+    var rows = document.getElementById('object-rows');
+    rows.textContent = '';
+    index.forEach(function (o) {
+      var li = document.createElement('li');
+      li.className = 'object-row';
+      li.setAttribute('data-object-row', o.name);
+      li.setAttribute('data-nac-id', 'figure.object.' + o.name);
+      li.setAttribute('data-nac-role', o['class'] === 'chart-series' ? 'chart-series' : 'chart-point');
+      li.setAttribute('data-nac-label', o.label || o.name);
+      li.textContent = o.name + '  ' + o['class'] +
+        (o.value !== undefined ? '  = ' + o.value : '  (' + o.points + ' points)') +
+        (o.in_viewport ? '' : '  [hidden]');
+      rows.appendChild(li);
+    });
+  }
+  refreshMirror();
+  window.__demo_ready = true;
+  log('boot', 'plugin chartjs.figure registered over Chart.js ' + Chart.version);
+
+  function call(verb, args) {
+    return NAC.call('chartjs.figure', verb, args).then(function (r) {
+      log('call', verb + ' ' + JSON.stringify(r), 'ok');
+      refreshMirror();
+      return r;
+    }).catch(function (e) {
+      log('refused', verb + ' -- ' + (e && e.code ? e.code : '') + ' ' + (e && e.message), 'err');
+      refreshMirror();
+      throw e;
+    });
+  }
+  window.__call = call;
+
+  var ACTIONS = {
+    read_index: function () {
+      return NAC.read('chartjs.figure', 'objects.index').then(function (ix) {
+        log('read', 'objects.index -- ' + ix.length + ' objects, ' +
+          ix.filter(function (o) { return o['class'] === 'chart-point'; }).length + ' of them points', 'ok');
+      });
+    },
+    discover_plugins: function () {
+      log('discover', JSON.stringify(NAC.plugins().map(function (x) { return x.slug; })), 'ok');
+      return Promise.resolve();
+    },
+    highlight_point: function () { return call('point.highlight', { object: 'coast_q5' }); },
+    set_value: function () { return call('point.set_value', { object: 'north_q3', value: 260 }); },
+    restyle_series: function () { return call('series.restyle', { series: 'south', colour: 'amber' }); },
+    toggle_series: function () { return call('series.toggle', { series: 'coast' }); },
+    call_missing: function () { return call('point.highlight', { object: 'nowhere_q9' }).catch(function () {}); },
+    call_hidden: function () {
+      return call('series.toggle', { series: 'coast', visible: false })
+        .then(function () { return call('point.highlight', { object: 'coast_q5' }); })
+        .catch(function () {});
+    }
+  };
+
+  document.addEventListener('click', function (ev) {
+    var btn = ev.target.closest('[data-nac-action]');
+    if (!btn) return;
+    var fn = ACTIONS[btn.getAttribute('data-nac-action')];
+    if (fn) { try { fn(); } catch (e) { log('error', String(e && e.message), 'err'); } }
+  });
+})();
+</script>
+</body>
+</html>

@@ -159,6 +159,48 @@ export const SURFACE_DOORS = [
     receipt: { assertions: 35, i18n_key: 'surf.s4.p', re: /Receipt: (\d+) of (\d+)/ },
   },
   {
+    /* The surface that gives section 15 its name, and the row this
+       table did not have until v2.11. It enters by TWO rows, which is
+       the shape of the decision: its objects come in, its pixels stay
+       out. Owner decision D-38, textual: "1) el lienzo de dibujo entra
+       por el contrato de extension y la tarjeta de la portada se
+       reescribe en diez idiomas." */
+    slug: 'drawing-canvases',
+    door: 'extension-contract',
+    decision_id: 'D-38',
+    spec: '15.12.8',
+    spec_row: /Drawing and scene canvases.*extension contract/,
+    landing_id: 'nac_landing.surface.drawing',
+    i18n: ['surf.s5.h', 'surf.s5.p'],
+    demo: 'demos/v29-excalidraw-canvas',
+    runner: 'scripts/run-demo-v29-excalidraw-canvas.mjs',
+    /* The convention was designed against TWO surfaces rather than
+       one and hoped for, so the second one is checked like the first. */
+    also: [{ demo: 'demos/v29-chartjs-canvas',
+             runner: 'scripts/run-demo-v29-chartjs-canvas.mjs' }],
+    decision_word: 'lienzo de dibujo',
+    receipts: [
+      { assertions: 47, i18n_key: 'surf.s5.p',
+        re: /Receipt: (\d+) of (\d+) against Excalidraw/,
+        runner: 'scripts/run-demo-v29-excalidraw-canvas.mjs' },
+      { assertions: 26, i18n_key: 'surf.s5.p',
+        re: /and (\d+) of (\d+) against Chart\.js/,
+        runner: 'scripts/run-demo-v29-chartjs-canvas.mjs' },
+    ],
+  },
+  {
+    /* The other half of D-38, and the reason the landing card changed:
+       what is refused is the RASTER, not the drawing. */
+    slug: 'canvas-raster',
+    door: 'out-of-scope',
+    decision_id: 'D-38',
+    spec: '15.12.8',
+    spec_row: /raster of a canvas.*out of scope/,
+    landing_id: 'nac_landing.limit.canvas',
+    i18n: ['limits.l1.h', 'limits.l1.p'],
+    decision_word: 'raster',
+  },
+  {
     slug: 'screenshot-agents',
     door: 'measured-comparison',
     spec: null,
@@ -175,6 +217,7 @@ export const SPEC_SECTION = '### 15.12 Which surface enters by which door';
 export const BENCH_FILE = 'bench/screenshot-vs-protocol.json';
 export const DECISION_ID = 'D-25';
 export const DECISION_ID_VOICE = 'D-26';
+export const DECISION_ID_CANVAS = 'D-38';
 
 /* The figures the English comparison paragraphs quote. Each one names
    where the measured value lives in the bench data, so the prose cannot
@@ -188,6 +231,12 @@ export const OLD_FRAMES = [
   'NAC3 names what lives in the DOM',
   'Markup names what lives in the document',
   'Three surfaces people actually bring',
+  /* D-38 rewrote the limit card in ten languages: the limit is the
+     raster, not the drawing. The sentence below told an evaluator the
+     opposite of what the `canvas` role says, and a tree that brings it
+     back says two different things about the same surface. */
+  'the drawing cannot',
+  'Four surfaces people actually bring',
 ];
 
 export const QUOTED_FIGURES = [
@@ -304,42 +353,57 @@ for (const lang of Object.keys(cats)) {
 
 /* ---- 5: the decision log ---- */
 check('docs/DECISIONS.md carries ' + DECISION_ID, !!decisions && decisions.includes(DECISION_ID));
+check('docs/DECISIONS.md carries ' + DECISION_ID_CANVAS,
+  !!decisions && decisions.includes(DECISION_ID_CANVAS));
 if (decisions && decisions.includes(DECISION_ID)) {
-  const block = decisions.slice(decisions.indexOf(DECISION_ID));
   /* The decision log is the owner's Spanish, accents included; this
      file is ASCII. Compare without diacritics so a word written
      "solo voz" here matches "solo voz" written properly there. */
-  const flat = deaccent(block.toLowerCase());
   for (const s of SURFACE_DOORS) {
-    check(DECISION_ID + ' names the surface ' + s.slug,
+    /* A surface names its own decision when a later one added it;
+       everything else is D-25, where the reparto was decided. */
+    const id = s.decision_id || DECISION_ID;
+    const at = decisions.indexOf(id);
+    if (at === -1) { check(id + ' is in the decision log', false, s.slug); continue; }
+    const flat = deaccent(decisions.slice(at).toLowerCase());
+    check(id + ' names the surface ' + s.slug,
       flat.includes(deaccent(s.decision_word.toLowerCase())), s.decision_word);
   }
 }
 
 /* ---- 6: the reference plugins and their receipts ---- */
 for (const s of SURFACE_DOORS.filter((x) => !!x.demo)) {
-  check(s.slug + ' has its demo on disk', fs.existsSync(path.join(ROOT, s.demo)), s.demo);
-  check(s.slug + ' demo carries a README',
-    fs.existsSync(path.join(ROOT, s.demo, 'README.md')));
-  check(s.slug + ' has its runner on disk', fs.existsSync(path.join(ROOT, s.runner)), s.runner);
-  if (spec) {
-    check('SPEC 15.12 cites the runner of ' + s.slug, spec.includes(s.runner), s.runner);
+  /* A surface may carry more than one reference plugin -- a
+     convention designed against two libraries is checked against
+     both. The extra ones are held exactly to the same bar. */
+  const pairs = [{ demo: s.demo, runner: s.runner }].concat(s.also || []);
+  for (const p of pairs) {
+    check(s.slug + ' has its demo on disk', fs.existsSync(path.join(ROOT, p.demo)), p.demo);
+    check(s.slug + ' demo carries a README',
+      fs.existsSync(path.join(ROOT, p.demo, 'README.md')), p.demo);
+    check(s.slug + ' has its runner on disk', fs.existsSync(path.join(ROOT, p.runner)), p.runner);
+    if (spec) {
+      check('SPEC 15.12 cites the runner of ' + s.slug, spec.includes(p.runner), p.runner);
+    }
   }
 }
 
 /* ---- 6b: a receipt the landing quotes is a number a runner produced ---- */
-for (const s of SURFACE_DOORS.filter((x) => x.receipt)) {
-  const text = String((cats.en || {})[s.receipt.i18n_key] || '');
-  const m = s.receipt.re.exec(text);
-  check('the landing quotes a receipt for ' + s.slug, !!m, s.receipt.i18n_key);
-  if (m) {
-    check('the receipt of ' + s.slug + ' is complete and is the measured count',
-      Number(m[1]) === s.receipt.assertions && Number(m[2]) === s.receipt.assertions,
-      'prose ' + m[1] + '/' + m[2] + ' vs declared ' + s.receipt.assertions);
+for (const s of SURFACE_DOORS.filter((x) => x.receipt || x.receipts)) {
+  const receipts = s.receipts || [s.receipt];
+  for (const r of receipts) {
+    const text = String((cats.en || {})[r.i18n_key] || '');
+    const m = r.re.exec(text);
+    check('the landing quotes a receipt for ' + s.slug, !!m, r.i18n_key + ' ' + r.re.source);
+    if (m) {
+      check('the receipt of ' + s.slug + ' is complete and is the measured count',
+        Number(m[1]) === r.assertions && Number(m[2]) === r.assertions,
+        'prose ' + m[1] + '/' + m[2] + ' vs declared ' + r.assertions);
+    }
+    const runner = read(r.runner || s.runner);
+    check('the runner of ' + s.slug + ' is the one that produces it',
+      !!runner && runner.includes('assertions passed'), r.runner || s.runner);
   }
-  const runner = read(s.runner);
-  check('the runner of ' + s.slug + ' is the one that produces it',
-    !!runner && runner.includes('assertions passed'), s.runner);
 }
 
 /* ---- 7: the quoted figures against the measured data ---- */
@@ -398,9 +462,11 @@ if (findings.length) {
   console.log('DECISION itself changed -- and then bring the other four along in the same commit.');
   process.exit(1);
 }
+const plugins = SURFACE_DOORS.filter((s) => !!s.demo)
+  .reduce((n, s) => n + 1 + (s.also || []).length, 0);
 console.log('OK -- the surface doors agree across SPEC 15.12 + 19 + 11.1, the landing, ten');
-console.log('catalogues, the decision log, four reference plugins and the measured bench ('
-  + checks + ' checks).');
+console.log('catalogues, the decision log, ' + plugins +
+  ' reference plugins and the measured bench (' + checks + ' checks).');
 process.exit(0);
 }
 

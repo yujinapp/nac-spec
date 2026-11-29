@@ -31,7 +31,7 @@ The repo ships two families of runnable demos:
 | `example-v23-shadow-open.php` / `example-v23-shadow-closed.php` | v2.3 | Shadow-DOM resolution for open and (voluntarily exposed) closed roots. |
 | `example-v24-disambiguation.php` | v2.4 | Strict resolution + disambiguation: `err.candidates`, `nac:disambiguation_requested`, and the "silent damage" anti-pattern (SPEC sec 5.4). |
 
-## Framework + RFC demos (`demos/`) -- 15 dirs
+## Framework + RFC demos (`demos/`) -- 17 dirs
 
 | Dir | What it shows |
 |---|---|
@@ -50,6 +50,8 @@ The repo ships two families of runnable demos:
 | `demos/v27-media-player/` | V27-02 sections 15.12.2 + 15.12.4: the instant as a declared argument, the `seeked` event as the confirmation, and the browser's own control bar measured at zero addressable nodes. 25 of 25. |
 | `demos/v27-headless-voice/` | V27-03 sections 19 + 11.1: a voice line with no document at all -- the manifest is the surface. The only demo that must NOT run in a browser. 35 of 35. |
 | `demos/v28-register-role/` | V28-01 section 1.4: a page declares a role the protocol does not have with `NAC.register_role`, and the same fact in `nac3.roles.json` so the static validator can read it. 32 of 32. |
+| `demos/v29-excalidraw-canvas/` | V29-01 section 15.12.8: a real Excalidraw 0.17.6 board. The agent draws a twelve-object diagram, enumerates it through `objects.index`, and changes the properties of what it drew -- while the editor contributes zero addressable nodes to the DOM. 47 of 47. |
+| `demos/v29-chartjs-canvas/` | V29-02 section 15.12.8: a real Chart.js 4.4.7 figure. One `<canvas>` in the document, three series and fifteen points in the index with the numbers the chart painted. 26 of 26. |
 
 Plus the **Atlas Pro voice ad** under `ads-demo/atlas-pro/` -- a
 voice-driven advertisement that closes its own sale via NAC3.

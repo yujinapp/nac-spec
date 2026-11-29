@@ -756,6 +756,26 @@ jobs:
         # the five refusals refuse. 32 assertions, no network.
         run: node scripts/run-demo-v28-register-role.mjs
 
+      - name: An agent draws and edits inside a real Excalidraw board
+        # D-38 / SPEC 15.12.8. The row the doors table did not have
+        # until 2.11, and the receipt that keeps it from being a
+        # promise: the agent draws a twelve-object diagram through
+        # NAC.call, enumerates it with objects.index, and changes
+        # the colour, size, position, label and selection of what it
+        # drew -- every effect checked twice, once through the
+        # protocol and once against the library's own API. Needs the
+        # network for Excalidraw and React, from unpkg with pinned
+        # SRI hashes, for the same reason the Leaflet demo does.
+        run: node scripts/run-demo-v29-excalidraw-canvas.mjs
+
+      - name: The numbers inside a real Chart.js canvas, read back as data
+        # The second receipt for 15.12.8, and the reason the index of
+        # the interior was designed against two surfaces rather than
+        # one: one <canvas> element in the document, three series and
+        # fifteen points in the index, and a hidden series that
+        # answers plugin.object_offscreen instead of not_found.
+        run: node scripts/run-demo-v29-chartjs-canvas.mjs
+
       - name: The published install snippet actually works
         run: node e2e/snippet-install-check.mjs
 

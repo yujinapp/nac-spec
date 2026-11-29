@@ -1,7 +1,7 @@
 <!-- nac3-translation-store
 locale: fr
 source: SPEC.md
-source_version: 2.10.0
+source_version: 2.11.0
 pass_date: 2026-10-27
 engine: anthropic/claude-opus-5 (Yujin Forge)
 -->
@@ -9,12 +9,11 @@ engine: anthropic/claude-opus-5 (Yujin Forge)
 <!-- u 5e3e86e7f989 | 1 NAC3 -- Native Agent Contract | heading -->
 # NAC3 -- Native Agent Contract
 
-<!-- u cff378793dcd | 1 NAC3 -- Native Agent Contract | prose -->
-**Version :** 2.10.0 (stable -- la surface v2.5, les points d'extension de plugin de la v2.6 (découverte, autodescription, emitter-listen), la surface d'authenticité de la v2.7 (manifestes vérifiés par HMAC, provenance de la répartition, le validateur qui sonde, les portes de surface de 15.12, le profil sans écran), le vocabulaire de la v2.8 (45 rôles de surface, 7 alias déclarés, la table complète des événements de 6.4, et `register_role`), le vocabulaire de document de la v2.9 et les feuilles de la v2.10 : les huit rôles qui complètent une famille que ce document avait déjà déclarée, plus `declare_completion_event` -- la porte qui laisse un hôte dire quel événement accuse un rôle canonique que le protocole déclare sans aucun)
+<!-- u aac0633f2629 | 1 NAC3 -- Native Agent Contract | prose -->
+**Version :** 2.11.0 (stable -- la surface v2.5, les points d'extension de plugin de la v2.6 (découverte, autodescription, emitter-listen), la surface d'authenticité de la v2.7 (manifestes vérifiés par HMAC, provenance de la répartition, le validateur qui sonde, les portes de surface de 15.12, le profil sans écran), le vocabulaire de la v2.8 (45 rôles de surface, 7 alias déclarés, la table complète des événements de 6.4, et `register_role`), le vocabulaire de document de la v2.9 et les feuilles de la v2.10 : les huit rôles qui complètent une famille que ce document avait déjà déclarée, plus `declare_completion_event` -- la porte qui laisse un hôte dire quel événement accuse un rôle canonique que le protocole déclare sans aucun, et la porte de la v2.11 pour l'intérieur du canvas : la ligne du canvas de dessin en 15.12 avec l'index de l'intérieur de 15.12.8, et le raster déclaré hors périmètre)
 **État :** Version stable. L'étiquette de distribution `latest` de npm pointe ici ; la section 9.1 dit ce que cela garantit et ce qu'une préversion ne garantit pas. Ce document déclare sa version en exactement un endroit, la ligne ci-dessus. Les RFC publiés et leurs preuves de Couche 2 + Couche 3 sont listés dans `README.md` et `runtime/CHANGELOG.md`.
 **Licence :** Apache-2.0
 **Éditeur :** Yujin (yujin.app)
-
 <!-- u 0b1780790faf | 2 0. Purpose | heading -->
 ## 0. Objet
 
@@ -611,20 +610,24 @@ Préfixes d'id réservés (depuis 2.1) :
 
 <!-- u 3a3ce6b9816d | 11 2.5 The attribute vocabulary (v2.10) | heading -->
 ## 2.5 Le vocabulaire d'attributs (v2.10)
+
 <!-- u 904c0d8ca09a | 11 2.5 The attribute vocabulary (v2.10) | prose -->
 `data-nac-*` est réservé à ce protocole. Les deux tableaux ci-dessous
 déclarent tous les attributs que le runtime de référence lit sur un
 document ou écrit sur un document, et ensemble ils constituent le
 vocabulaire d'attributs complet de cette version -- au même sens où la
 section 1 est le vocabulaire de rôles complet.
+
 <!-- u a9bd535d3def | 11 2.5 The attribute vocabulary (v2.10) | prose -->
 Un attribut absent de ces tableaux ne fait pas partie du contrat : le
 runtime ne le lit pas, et une version ultérieure PEUT prendre ce nom.
+
 <!-- u a818a8bc19fe | 11 2.5 The attribute vocabulary (v2.10) | prose -->
 Seuls `data-nac-id` (section 2) et `data-nac-role` (section 1) sont
 obligatoires sur un élément résoluble par un agent. Tous les autres
 attributs sont optionnels et lus par la seule primitive qui en a
 besoin, nommée dans sa ligne.
+
 <!-- u 3d5da5dc2b7f | 11 2.5 The attribute vocabulary (v2.10) | prose -->
 **Pourquoi cette section existe, et ce qu'elle ne change pas.**
 Jusqu'à la 2.10 ce document nommait onze attributs `data-nac-*` dans
@@ -637,8 +640,10 @@ comportement : un document écrit contre la 2.9 se comporte à
 l'identique. `scripts/check-attribute-registries.mjs` confronte ces
 tableaux avec la source du runtime et avec le tableau `attributes` de
 l'API de contrat publiée, dans les deux sens.
+
 <!-- u 25ff6d91687d | 12 2.5.1 Attributes the runtime reads | heading -->
 ### 2.5.1 Attributs que le runtime lit
+
 <!-- u b078aed31ba3 | 12 2.5.1 Attributes the runtime reads | prose -->
 | Attribut | Ce qu'il porte |
 |---|---|
@@ -686,11 +691,14 @@ l'API de contrat publiée, dans les deux sens.
 | `data-nac-was-expanded` | Présent sur un noeud d'accordéon qui revient à `expanded` après qu'une ouverture exclusive a fermé les autres. |
 | `data-nac-x` | La coordonnée x d'un `chart-point`. |
 | `data-nac-y` | La coordonnée y d'un `chart-point`. |
+
 <!-- u 3a526cc98331 | 13 2.5.2 Attributes the runtime writes | heading -->
 ### 2.5.2 Attributs que le runtime écrit
+
 <!-- u cedc1e1884c1 | 13 2.5.2 Attributes the runtime writes | prose -->
 Réservés. Le runtime les inscrit sur le document ; un auteur NE DOIT
 PAS les écrire, et aucune primitive ne les relit.
+
 <!-- u 0d96eb56513a | 13 2.5.2 Attributes the runtime writes | prose -->
 | Attribut | Ce que le runtime y inscrit |
 |---|---|
@@ -701,6 +709,7 @@ PAS les écrire, et aucune primitive ne les relit.
 | `data-nac-section-visited` | Posé pendant 1500 ms après `go_to_section()` pour que le CSS de l'hôte puisse mettre en valeur une section même quand le défilement ne fait rien. |
 | `data-nac-view` | La vue qu'affiche un calendrier. |
 | `data-nac-zoom` | Le zoom auquel un marqueur de carte a été placé. |
+
 <!-- u 2a54888e0697 | 14 3. Verbs | heading -->
 ## 3. Verbes
 
@@ -2987,6 +2996,7 @@ l'actionnable EST l'argument -- une coordonnée et un zoom, un instant
 sur une frise, une page et un champ de formulaire, une pose en trois
 dimensions -- et rien ne déclarait sa forme, son unité ni sa plage. Un
 exécuteur vocal ne pouvait même pas nommer le verbe à voix haute.
+
 <!-- u 522e41246c77 | 94 15.11 Self-description (v2.6) | prose -->
 `label`, `hint`, `params` (verbes), `label` / `hint` / `unit` (état et
 événements) comblent cela. Tous optionnels ; tous relus via 15.10.
@@ -3048,7 +3058,7 @@ Il y a trois portes et seulement trois :
   déclarée est une qualité d'un protocole dont toute l'affirmation est
   qu'il ne fait pas de dégât en silence.
 
-<!-- u 9ed5cfbcc3dc | 95 15.12 Which surface enters by which door (v2.7) | prose -->
+<!-- u 52a69f10082e | 95 15.12 Which surface enters by which door (v2.7) | prose -->
 | Surface | Porte | Où |
 |---|---|---|
 | Collections virtualisées (react-window, TanStack Virtual, ag-grid) | contrat d'extension | 15.12.1 |
@@ -3059,12 +3069,15 @@ Il y a trois portes et seulement trois :
 | PDF embarqué dans le lecteur intégré du navigateur | hors de portée | 15.12.5 |
 | Scènes XR et 3D (WebXR, Three.js, Babylon, Unity WebGL) | hors de portée | 15.12.6 |
 | Interfaces uniquement vocales sans document (un IVR web, un assistant sans écran, un appareil vocal) | contrat d'extension, dans le profil sans écran de la section 19 -- et l'intermédiaire de 11.1 | 15.12.7 |
-
-<!-- u 8870dba27490 | 95 15.12 Which surface enters by which door (v2.7) | prose -->
-La dernière ligne est celle que ce tableau n'a pas pu remplir à sa
-sortie, et la raison pour laquelle elle a emporté sa propre décision
-est en 15.12.7 : ce n'a jamais été une question de routage.
-
+| Canvas de dessin et de scène (Excalidraw, Figma, Miro, Collabora, un graphique peint dans un `<canvas>`) | contrat d'extension | 15.12.8 |
+| Le raster d'un canvas (lire la trame, OCR par-dessus, pointer au pixel) | hors périmètre | 15.12.8 |
+<!-- u f311d8b01d82 | 95 15.12 Which surface enters by which door (v2.7) | prose -->
+La ligne « voix seule » est celle que ce tableau n'a pas pu remplir à
+sa publication, et la raison pour laquelle elle a eu sa propre
+décision est en 15.12.7 : ce n'a jamais été une question de routage.
+Les deux dernières lignes sont arrivées avec la v2.11 et sont une
+seule surface vue de ses deux côtés : les objets d'un canvas entrent,
+les pixels d'un canvas non (15.12.8).
 <!-- u 1b08735f2960 | 96 15.12.1 Virtualised collections | heading -->
 #### 15.12.1 Collections virtualisées
 
@@ -3366,25 +3379,146 @@ Plugin de référence et reçu : `demos/v27-headless-voice/`, piloté par
 réseau et sans microphone, parce que l'absence d'écran est la surface
 mise à l'épreuve.
 
-<!-- u f92a4c02f492 | 103 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5  | heading -->
+<!-- u 9e6b621e842e | 103 15.12.8 Drawing and scene canvases (v2.11) | heading -->
+#### 15.12.8 Canvas de dessin et de scène (v2.11)
+<!-- u fff34013ca67 | 103 15.12.8 Drawing and scene canvases (v2.11) | prose -->
+La surface qui donne son nom à cette section, et la ligne que ce
+tableau n'a pas eue jusqu'à la v2.11. Un éditeur de documents, un
+outil de design, un tableau blanc, un plan de diagrammes, un graphique
+peint dans un `<canvas>` : l'hôte est un nœud, son intérieur est un
+graphe de scène, et rien de cet intérieur n'est dans le document. La
+décision du propriétaire D-38 (2026-11-29) l'envoie par ce contrat.
+<!-- u 0524f4bbea80 | 103 15.12.8 Drawing and scene canvases (v2.11) | prose -->
+Ce fut la dernière ligne pour une raison qui mérite d'être écrite,
+parce que ce n'est pas celle qu'on croit. **Le routage n'a jamais été
+le difficile.** Un éditeur a une API, `sdk-call` l'atteint, et depuis
+la v2.6 `registerApiHandle` atteint un objet d'API qui n'atterrit
+jamais sur `window` --- c'est la forme qu'a un éditeur React. Ce qui
+manquait, c'était l'**énumération**. `narrate`, `tree`, `context` et
+`snapshot` résolvent en interrogeant le document (sections 16 et 17),
+donc un tableau de cinq cents objets répond par rien, et un agent qui
+peut appeler des verbes sur des objets qu'il ne peut pas lister
+travaille à l'aveugle. La 15.12.1 a résolu le cas voisin en déclarant
+une route d'état par clé de ligne --- ce qui marche pour dix mille
+lignes connues d'avance, et ne survit pas à une surface où chaque
+trait crée un objet que le manifeste n'a jamais nommé.
+<!-- u 3e7af17d72d6 | 103 15.12.8 Drawing and scene canvases (v2.11) | prose -->
+La porte est donc ce contrat plus une convention : **l'index de
+l'intérieur.**
+<!-- u 8e892c82e36e | 103 15.12.8 Drawing and scene canvases (v2.11) | prose -->
+**1. On atteint l'intérieur par une route d'état.** Un greffon dont la
+surface a un intérieur déclare `objects.index`, qui répond par une
+entrée par objet que l'application considère adressable. Un manifeste
+qui marque un conteneur `canvas` (section 1) et ne déclare aucun index
+a déclaré une surface que personne ne peut énumérer ; c'est la
+condition que cette sous-section existe pour supprimer.
+<!-- u c232402c86a9 | 103 15.12.8 Drawing and scene canvases (v2.11) | prose -->
+**2. Ce que porte une entrée.** `id`, `name` et `class` sont
+OBLIGATOIRES. `label` et une géométrie DEVRAIENT y être quand
+l'application les a : une `box` dans le système de coordonnées PROPRE
+à l'application, dont l'unité est déclarée dans le manifeste selon
+15.11 --- unités de scène pour un dessin, unités de canvas pour une
+figure ---, plus toute propriété que l'application considère comme
+faisant partie de l'objet. Une entrée PEUT porter `in_viewport` (voir
+la règle 5) et PEUT nommer des relations entre objets, comme une
+flèche nomme ses deux extrémités.
+<!-- u 7dcfd659e5e9 | 103 15.12.8 Drawing and scene canvases (v2.11) | prose -->
+**3. L'identité vient des DONNÉES, jamais de l'écran.** C'est la règle
+1 de 15.12.1 appliquée à un objet qui n'a jamais eu de nœud, et c'est
+la règle porteuse de toute la convention : un nom qui veut dire « la
+troisième forme en partant de la gauche » n'est pas adressable, parce
+que la quatrième devient la troisième dès que quelque chose bouge.
+L'application PEUT reconstruire un objet --- une étiquette qui ne tient
+plus est remise en page, et l'identifiant propre de la bibliothèque
+change --- et le NOM que tient un agent DOIT survivre à cela. Un
+greffon qui ne peut pas offrir un nom stable le dit dans son hint
+plutôt que d'en offrir un qui dérive en silence.
+<!-- u 3be607d2331d | 103 15.12.8 Drawing and scene canvases (v2.11) | prose -->
+**4. Les coordonnées voyagent comme arguments, jamais comme noms**
+(15.12.2). Un verbe prend `x` et `y` dans des unités déclarées ; rien
+n'est adressé par l'endroit où il se trouve.
+<!-- u 3d996774dd97 | 103 15.12.8 Drawing and scene canvases (v2.11) | prose -->
+**5. Les deux refus.** Un objet que l'index ne porte pas est
+`plugin.object_not_found`. Un objet qui EST dans l'index et se trouve
+hors de ce que l'utilisateur peut voir --- défilé, dépassé par le
+zoom, sur un calque masqué ou dans une série masquée --- est
+`plugin.object_offscreen`. Ce sont des réponses différentes pour la
+même raison qui fait que 15.12.1 sépare une ligne qui n'existe pas
+d'une ligne qui n'est pas peinte : l'une veut dire arrête, l'autre
+veut dire amène-la dans la vue et réessaie, et un agent incapable de
+les distinguer fera la mauvaise.
+<!-- u 902213e69c32 | 103 15.12.8 Drawing and scene canvases (v2.11) | prose -->
+**6. Le raster reste dehors, déclaré.** Aucun primitif ne lit la
+trame, aucun verbe ne pointe par coordonnée de pixel, rien ici ne fait
+d'OCR sur ce qui a été peint. C'est la ligne entre ce protocole et un
+agent qui travaille à partir de captures d'écran, et une limite écrite
+est une qualité d'un protocole dont toute la revendication est qu'il
+n'abîme pas en silence. Une application dont l'intérieur n'existe QUE
+comme pixels --- une image matricielle, une page scannée, une image de
+vidéo --- n'a pas d'index à déclarer et n'entre pas par cette porte.
+<!-- u a49fd849550f | 103 15.12.8 Drawing and scene canvases (v2.11) | prose -->
+**7. Ce que cette porte ne donne PAS.** `narrate`, `tree`, `context`
+et `snapshot` restent aveugles à l'intérieur : ils résolvent contre le
+document, l'intérieur n'a pas de nœuds, et ils exigent de toute façon
+un document (section 19.3). Un agent énumère un canvas en lisant
+`objects.index`. C'est déclaré plutôt que corrigé, à dessein :
+apprendre à trois fonctions publiées à répondre pour l'intérieur d'un
+greffon changerait le comportement d'appels qui renvoient aujourd'hui
+un vide connu, et la promesse 3 de la section 12 vaut plus que la
+commodité.
+<!-- u f32add3398d1 | 103 15.12.8 Drawing and scene canvases (v2.11) | prose -->
+**8. Cela n'ajoute aucun primitif, aucun backend et aucun champ de
+manifeste.** Chaque pièce ci-dessus est une convention par-dessus ce
+que 15.2 à 15.9 définissent déjà ; un manifeste écrit contre la v2.6
+continue de marcher sans y toucher. Cela compte au-delà de la
+propreté : la 15.4 déclare qu'ajouter un backend augmente la version
+du mécanisme, et rien ici ne le fait.
+<!-- u a1c401319e19 | 103 15.12.8 Drawing and scene canvases (v2.11) | prose -->
+**Les noms de verbes qu'un greffon DEVRAIT utiliser**, pour que deux
+canvas écrits par deux équipes se ressemblent aux yeux d'un agent :
+`object.create`, `object.connect`, `object.move`, `object.resize`,
+`object.style`, `object.label`, `object.select`, `object.delete`,
+`scene.clear`, `view.fit`, `view.scroll_to`. Une surface qui ne fait
+que lire ne déclare que l'index et les verbes qu'elle a vraiment ;
+déclarer un verbe qui n'est pas implémenté est le dommage silencieux,
+pas en omettre un.
+<!-- u 47276f86f4b1 | 103 15.12.8 Drawing and scene canvases (v2.11) | prose -->
+Greffons de référence et reçus, tous deux contre des bibliothèques que
+ce projet ne contrôle pas :
+<!-- u e501c20de79b | 103 15.12.8 Drawing and scene canvases (v2.11) | prose -->
+- `demos/v29-excalidraw-canvas/`, piloté par
+  `scripts/run-demo-v29-excalidraw-canvas.mjs` --- un vrai tableau
+  Excalidraw : l'agent dessine un diagramme de douze objets,
+  l'énumère, puis change la couleur, la taille, la position,
+  l'étiquette et la sélection des objets qu'il a dessinés. Vérifié à
+  chaque exécution : pendant que douze objets sont sur le tableau,
+  l'éditeur apporte zéro nœud adressable au DOM et `NAC.tree()` n'en
+  trouve aucun.
+- `demos/v29-chartjs-canvas/`, piloté par
+  `scripts/run-demo-v29-chartjs-canvas.mjs` --- une vraie figure
+  Chart.js : un élément `<canvas>` dans le document, trois séries et
+  quinze points dans l'index, chacun avec le nombre que le graphique a
+  peint. Ses classes sont les rôles que la section 1 déclare déjà pour
+  les mêmes concepts, `chart-series` et `chart-point`.
+<!-- u f92a4c02f492 | 104 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5  | heading -->
 ## 16. Navigation en arbre (v2.5 -- LIVRÉ en 2.5.0-alpha.5 / RFC V25-02)
 
-<!-- u 7a50acadcc20 | 103 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
+<!-- u 7a50acadcc20 | 104 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
 Primitives de navigation hiérarchique des commandes, pour les parcours
 d'assistance et les exécuteurs vocaux qui ont besoin de décrire ce
 qu'ils peuvent faire depuis le focus courant.
 
-<!-- u 726350183f41 | 103 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
+<!-- u 726350183f41 | 104 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
 **Surface d'API :**
 
-<!-- u c57b2345c081 | 103 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
+<!-- u c57b2345c081 | 104 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
 - `NAC.context(plugin) -> { breadcrumb: [{nac_id, label}, ...] }`
   Remonte depuis `document.activeElement` à travers les éléments
   ancêtres qui portent `data-nac-id`, en s'arrêtant à la racine du
   plugin. Renvoie un fil d'Ariane vide si rien n'a le focus dans le
   plugin. Le `label` de chaque maillon vient de `narrate` (section 17).
 
-<!-- u 9345bb2ecfe1 | 103 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
+<!-- u 9345bb2ecfe1 | 104 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
 - `NAC.tree(plugin, rootId?) -> [{nac_id, label, opens?, leaf?}, ...]`
   Énumère les enfants adressables IMMÉDIATS de `rootId` (ou de la
   racine du plugin si omis). « Immédiat » signifie qu'aucun autre
@@ -3394,35 +3528,35 @@ qu'ils peuvent faire depuis le focus courant.
   - `opens` reflète l'attribut `data-nac-opens` quand il est présent
   - `leaf` vaut `true` quand `data-nac-leaf` est présent
 
-<!-- u b19ace6221f6 | 103 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
+<!-- u b19ace6221f6 | 104 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
 **Attributs pour l'auteur :**
 
-<!-- u 8c4475faabe9 | 103 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
+<!-- u 8c4475faabe9 | 104 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
 - `data-nac-opens="<target-nac-id>"` : déclare que ce nœud ouvre /
   descend vers l'élément identifié par l'id cible. Permet aux agents de
   suivre la chaîne de navigation sans deviner de noms.
 - `data-nac-leaf` : marqueur terminal explicite ; les agents en aval
   savent qu'aucune descente supplémentaire n'est possible.
 
-<!-- u 6a2e330ae9a8 | 103 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
+<!-- u 6a2e330ae9a8 | 104 16. Tree navigation (v2.5 -- SHIPPED in 2.5.0-alpha.5  | prose -->
 **Erreurs :** `tree` renvoie `[]` pour un rootId inconnu (vide
 silencieux, pas une erreur). `context` renvoie toujours
 `{ breadcrumb: [] }` pour les plugins inconnus.
 
-<!-- u 7a9670811789 | 104 17. Assistive labels (v2.5 -- SHIPPED in 2.5.0-alpha.5 | heading -->
+<!-- u 7a9670811789 | 105 17. Assistive labels (v2.5 -- SHIPPED in 2.5.0-alpha.5 | heading -->
 ## 17. Libellés d'assistance (v2.5 -- LIVRÉ en 2.5.0-alpha.5 / RFC V25-03)
 
-<!-- u e6e2f1eecf4e | 104 17. Assistive labels (v2.5 -- SHIPPED in 2.5.0-alpha.5 | prose -->
+<!-- u e6e2f1eecf4e | 105 17. Assistive labels (v2.5 -- SHIPPED in 2.5.0-alpha.5 | prose -->
 Résolution canonique des libellés lisibles par un humain. Une seule
 fonction pour les lecteurs d'écran, la synthèse vocale, les parcours
 vocaux, les journaux d'audit, les surfaces d'assistance mobiles.
 
-<!-- u 2ee6d3c1ba46 | 104 17. Assistive labels (v2.5 -- SHIPPED in 2.5.0-alpha.5 | prose -->
+<!-- u 2ee6d3c1ba46 | 105 17. Assistive labels (v2.5 -- SHIPPED in 2.5.0-alpha.5 | prose -->
 - `NAC.narrate(plugin, nac_id) -> string | null`
   Renvoie `null` si le plugin ou le nac_id est introuvable. Sinon, le
   libellé suivant cet ordre de priorité strict :
 
-<!-- u d1332c239eaf | 104 17. Assistive labels (v2.5 -- SHIPPED in 2.5.0-alpha.5 | prose -->
+<!-- u d1332c239eaf | 105 17. Assistive labels (v2.5 -- SHIPPED in 2.5.0-alpha.5 | prose -->
   1. **`aria-label`** -- l'accessibilité d'abord ; respecté sauf s'il
      n'est que des espaces.
   2. **le texte visible** -- le `textContent` de l'élément, en
@@ -3435,66 +3569,66 @@ vocaux, les journaux d'audit, les surfaces d'assistance mobiles.
   4. **le `nac_id` en dernier recours** -- le pire cas ; il signale
      « aucun libellé n'a été écrit ».
 
-<!-- u ca12e3704975 | 104 17. Assistive labels (v2.5 -- SHIPPED in 2.5.0-alpha.5 | prose -->
+<!-- u ca12e3704975 | 105 17. Assistive labels (v2.5 -- SHIPPED in 2.5.0-alpha.5 | prose -->
   Les valeurs qui ne sont que des espaces, à n'importe quel niveau,
   retombent au niveau suivant.
 
-<!-- u 05527df57e48 | 104 17. Assistive labels (v2.5 -- SHIPPED in 2.5.0-alpha.5 | prose -->
+<!-- u 05527df57e48 | 105 17. Assistive labels (v2.5 -- SHIPPED in 2.5.0-alpha.5 | prose -->
 **Validation :** `validate_global()` peut émettre des avertissements
 dans le groupe `plugin_instance_violations` pour les nac_id de forme
 ordinale (`btn-1`, `btn-2`, ...) auxquels manque l'un quelconque des
 libellés des niveaux supérieurs.
 
-<!-- u 8352032c85cd | 105 18. Effect detection (v2.5 -- SHIPPED in 2.5.0-alpha.5 | heading -->
+<!-- u 8352032c85cd | 106 18. Effect detection (v2.5 -- SHIPPED in 2.5.0-alpha.5 | heading -->
 ## 18. Détection de l'effet (v2.5 -- LIVRÉ en 2.5.0-alpha.5 / RFC V25-04)
 
-<!-- u 229a636ff25c | 105 18. Effect detection (v2.5 -- SHIPPED in 2.5.0-alpha.5 | prose -->
+<!-- u 229a636ff25c | 106 18. Effect detection (v2.5 -- SHIPPED in 2.5.0-alpha.5 | prose -->
 Comble le manque du « dommage silencieux » : un agent confirme l'EFFET
 d'une action, pas seulement que la commande a été émise. Les deux
 primitives se composent avec `NAC.read()`, donc n'importe quel backend
 de V25-01 fonctionne (postmessage, sdk-call, dom-mirror, ...).
 
-<!-- u fbede61e05ec | 105 18. Effect detection (v2.5 -- SHIPPED in 2.5.0-alpha.5 | prose -->
+<!-- u fbede61e05ec | 106 18. Effect detection (v2.5 -- SHIPPED in 2.5.0-alpha.5 | prose -->
 - `NAC.expect(plugin, statePath, value, opts?) -> Promise<value>`
   Interroge `NAC.read(plugin, statePath)` jusqu'à ce que le
   comparateur renvoie une valeur vraie ou que l'échéance tombe. Se
   résout avec la valeur résolue ; rejette avec
   `NacError('timeout', ...)` à l'échéance.
 
-<!-- u 2f8b051e6a19 | 105 18. Effect detection (v2.5 -- SHIPPED in 2.5.0-alpha.5 | prose -->
+<!-- u 2f8b051e6a19 | 106 18. Effect detection (v2.5 -- SHIPPED in 2.5.0-alpha.5 | prose -->
   Les échecs de lecture pendant l'interrogation sont réessayés jusqu'à
   l'échéance (traités comme « pas encore observable », pas comme une
   erreur dure).
 
-<!-- u 31222acebd2a | 105 18. Effect detection (v2.5 -- SHIPPED in 2.5.0-alpha.5 | prose -->
+<!-- u 31222acebd2a | 106 18. Effect detection (v2.5 -- SHIPPED in 2.5.0-alpha.5 | prose -->
   Options :
   - `timeout_ms` (`5000` par défaut)
   - `poll_ms` (`100` par défaut)
   - `comparator` (`(cur, want) => cur === want` par défaut)
     Reçoit `(current, expected)` et renvoie un booléen.
 
-<!-- u bfe42d1abbb0 | 105 18. Effect detection (v2.5 -- SHIPPED in 2.5.0-alpha.5 | prose -->
+<!-- u bfe42d1abbb0 | 106 18. Effect detection (v2.5 -- SHIPPED in 2.5.0-alpha.5 | prose -->
 - `NAC.diff(plugin, statePath, actionFn) -> Promise<{before, after, changed}>`
   Lit l'état, attend `actionFn()`, relit l'état. Renvoie les deux
   instantanés et un booléen `changed` calculé par comparaison
   JSON-stringify (donc `undefined` face à une valeur est aussi signalé
   comme changé). Les échecs de lecture se replient sur `undefined`.
 
-<!-- u 261f5079717f | 105 18. Effect detection (v2.5 -- SHIPPED in 2.5.0-alpha.5 | prose -->
+<!-- u 261f5079717f | 106 18. Effect detection (v2.5 -- SHIPPED in 2.5.0-alpha.5 | prose -->
 **Notes de composition :** `diff` ne capture que l'instantané de DÉBUT
 et celui de FIN ; il n'observe PAS les états intermédiaires à
 l'intérieur de l'action. Utilisez `expect` si votre souci est « l'état
 passe par telle valeur précise à un moment donné ».
 
-<!-- u 88a0b938d8fe | 106 19. Headless profile -- the manifest as the surface (v | heading -->
+<!-- u 88a0b938d8fe | 107 19. Headless profile -- the manifest as the surface (v | heading -->
 ## 19. Profil sans écran -- le manifeste comme surface (v2.7)
 
-<!-- u 928d9c18c8e6 | 106 19. Headless profile -- the manifest as the surface (v | prose -->
+<!-- u 928d9c18c8e6 | 107 19. Headless profile -- the manifest as the surface (v | prose -->
 Les sections 1 à 14 adressent des nœuds. La section 15 adresse une
 surface qu'un nœud ne peut pas atteindre. Aucune ne dit ce qui se passe
 quand il n'y a AUCUN document, et la 15.12.7 envoie ce cas ici.
 
-<!-- u b153ee5f21b3 | 106 19. Headless profile -- the manifest as the surface (v | prose -->
+<!-- u b153ee5f21b3 | 107 19. Headless profile -- the manifest as the surface (v | prose -->
 Cette section n'ajoute aucun primitif et aucun backend. Ce qu'elle dit,
 c'est que le contrat d'extension EST DÉJÀ une interface de capacités :
 un plugin dont toutes les liaisons atteignent leur surface sans
@@ -3504,7 +3638,7 @@ le manifeste et jamais la page. Ce qui manquait n'était pas le routage.
 C'était la déclaration, les refus, et une chose qui était vraiment
 absente : un canal de provenance qui ne soit pas le DOM.
 
-<!-- u fbfc9a592553 | 106 19. Headless profile -- the manifest as the surface (v | prose -->
+<!-- u fbfc9a592553 | 107 19. Headless profile -- the manifest as the surface (v | prose -->
 **Ce que cela décide au sujet du protocole**, parce que les deux
 affirmations ne peuvent pas être vraies ensemble : NAC3 est un contrat
 sur des CAPACITÉS. Le document est son incarnation la plus courante,
@@ -3514,18 +3648,18 @@ existe -- mais ce n'est pas la définition. Un nom se résout contre ce
 que le contrat dit : un nœud, là où il y a un document ; une route
 déclarée de verbe, d'état ou d'événement, là où il n'y en a pas.
 
-<!-- u a674c817692d | 107 19.1 The profile is declared, and the predicate is mec | heading -->
+<!-- u a674c817692d | 108 19.1 The profile is declared, and the predicate is mec | heading -->
 ### 19.1 Le profil est déclaré, et le prédicat est mécanique
 
-<!-- u 469670229052 | 107 19.1 The profile is declared, and the predicate is mec | prose -->
+<!-- u 469670229052 | 108 19.1 The profile is declared, and the predicate is mec | prose -->
 Un manifeste entre dans le profil en le déclarant :
 
-<!-- u b882bf1557cc | 107 19.1 The profile is declared, and the predicate is mec | prose -->
+<!-- u b882bf1557cc | 108 19.1 The profile is declared, and the predicate is mec | prose -->
 Des neuf backends de 15.4, trois atteignent leur surface sans document
 et six non. C'est une propriété de ce que chacun fait, pas une
 politique :
 
-<!-- u ec9fd021b8d2 | 107 19.1 The profile is declared, and the predicate is mec | prose -->
+<!-- u ec9fd021b8d2 | 108 19.1 The profile is declared, and the predicate is mec | prose -->
 | Backend | Dans le profil ? | Pourquoi |
 |---|---|---|
 | `sdk-call` | oui | parcourt une route pointée sur un handle d'API enregistré, ou sur l'objet global |
@@ -3538,10 +3672,10 @@ politique :
 | `same-origin-window` | non | lit dans le `contentWindow` d'une iframe |
 | `synthetic-mutation` | non | observe les mutations du DOM avec un `MutationObserver` |
 
-<!-- u 5b35c540a85e | 107 19.1 The profile is declared, and the predicate is mec | prose -->
+<!-- u 5b35c540a85e | 108 19.1 The profile is declared, and the predicate is mec | prose -->
 Les règles :
 
-<!-- u 8a1e772fc399 | 107 19.1 The profile is declared, and the predicate is mec | prose -->
+<!-- u 8a1e772fc399 | 108 19.1 The profile is declared, and the predicate is mec | prose -->
 1. **Le profil n'est jamais inféré.** `headless` absent signifie en
    dehors, ce qui est le cas de tout manifeste écrit avant la 2.7.
    Déclaré, il DOIT être un booléen : la chaîne `"true"` est une faute
@@ -3571,15 +3705,15 @@ Les règles :
    exposent `headless`, de sorte qu'un agent qui a découvert un plugin
    n'a pas besoin d'un second appel pour savoir s'il lui faut une page.
 
-<!-- u ec19aff6b030 | 108 19.2 Resolution without a document | heading -->
+<!-- u ec19aff6b030 | 109 19.2 Resolution without a document | heading -->
 ### 19.2 Résolution sans document
 
-<!-- u daaf45759601 | 108 19.2 Resolution without a document | prose -->
+<!-- u daaf45759601 | 109 19.2 Resolution without a document | prose -->
 L'espace d'identifiants de ce profil, ce sont les routes propres du
 manifeste -- verbes, état, événements. Il n'y a pas d'attributs
 `data-nac-*`, parce qu'il n'y a nulle part où les mettre.
 
-<!-- u e6e17a367429 | 108 19.2 Resolution without a document | prose -->
+<!-- u e6e17a367429 | 109 19.2 Resolution without a document | prose -->
 Un agent résout donc en trois étapes, et les trois existaient déjà :
 `plugins()` pour découvrir, `describePlugin(slug)` pour lire la forme
 (les étiquettes, les indices, les paramètres et les unités de 15.11
@@ -3588,21 +3722,21 @@ agir. Il n'y a pas d'instantané de `describe()`, parce qu'il n'y a rien
 à photographier : le manifeste EST l'instantané, et contrairement à une
 page il ne change pas pendant que l'agent le lit.
 
-<!-- u 9933f1bcf7dd | 109 19.3 The DOM primitives fail closed | heading -->
+<!-- u 9933f1bcf7dd | 110 19.3 The DOM primitives fail closed | heading -->
 ### 19.3 Les primitifs du DOM refusent en fermé
 
-<!-- u 825fa3a1083b | 109 19.3 The DOM primitives fail closed | prose -->
+<!-- u 825fa3a1083b | 110 19.3 The DOM primitives fail closed | prose -->
 Sans document, les primitifs des sections 1 à 14 DOIVENT refuser avec
 `no_document` -- `find`, `click`, `fill`, `describe`, `narrate`,
 `tree`, `context`, `validate_global` et tout autre qui résout un nom
 en interrogeant le document. Le refus nomme la porte qui, elle, existe
 (`call` / `read` / `subscribe`).
 
-<!-- u 2634f287a6b2 | 109 19.3 The DOM primitives fail closed | prose -->
+<!-- u 2634f287a6b2 | 110 19.3 The DOM primitives fail closed | prose -->
 Deux notes, parce que le comportement précédent était pire
 qu'inutile :
 
-<!-- u e3670f12b4f6 | 109 19.3 The DOM primitives fail closed | prose -->
+<!-- u e3670f12b4f6 | 110 19.3 The DOM primitives fail closed | prose -->
 - Jusqu'à la 2.6, ces primitifs lançaient un
   `ReferenceError: document is not defined` brut, depuis la ligne qui
   touchait le document la première. Ce n'est pas un code sur lequel un
@@ -3613,16 +3747,16 @@ qu'inutile :
   compilation pouvait rapporter une page conforme là où il n'y avait
   pas de page.
 
-<!-- u 76d8e7cf4ac9 | 109 19.3 The DOM primitives fail closed | prose -->
+<!-- u 76d8e7cf4ac9 | 110 19.3 The DOM primitives fail closed | prose -->
 Ce que cela ne change PAS : importer le runtime là où aucun document
 n'existe -- Node, un worker, une compilation SSR -- reste pris en
 charge et reste silencieux, comme depuis la 2.2.1. Seul APPELER un
 primitif du DOM refuse, et il refuse par son nom.
 
-<!-- u 5b328b845ae6 | 110 19.4 Confirmation and provenance without DOM events | heading -->
+<!-- u 5b328b845ae6 | 111 19.4 Confirmation and provenance without DOM events | heading -->
 ### 19.4 Confirmation et provenance sans événements du DOM
 
-<!-- u 0d0942ab779e | 110 19.4 Confirmation and provenance without DOM events | prose -->
+<!-- u 0d0942ab779e | 111 19.4 Confirmation and provenance without DOM events | prose -->
 La famille `nac:plugin:*` de 15.7 est distribuée sur `document`. Sans
 document, toutes les versions jusqu'à la 2.6 la perdaient : la
 distribution était dans un `try/catch`, l'appel rapportait un succès,
@@ -3630,7 +3764,7 @@ et nulle part il n'était dit qu'une ligne avait été jetée. Une action
 non auditable est le dommage silencieux que la section 7 existe pour
 supprimer, et le runtime était en train de le commettre.
 
-<!-- u 236c2060ddfe | 110 19.4 Confirmation and provenance without DOM events | prose -->
+<!-- u 236c2060ddfe | 111 19.4 Confirmation and provenance without DOM events | prose -->
 - **`setEventSink(fn)` installe un canal qui n'est pas le DOM.** Le
   récepteur reçoit `{type, detail}` avec les MÊMES noms de type et les
   MÊMES formes de détail que la famille du DOM : le canal change, le
@@ -3660,10 +3794,10 @@ supprimer, et le runtime était en train de le commettre.
   `expect` / `diff` (section 18). Jamais par un événement du DOM : il
   n'y en a aucun.
 
-<!-- u 8183dcfa95b6 | 111 19.5 What the profile does not promise | heading -->
+<!-- u 8183dcfa95b6 | 112 19.5 What the profile does not promise | heading -->
 ### 19.5 Ce que le profil ne promet pas
 
-<!-- u f07821c994ac | 111 19.5 What the profile does not promise | prose -->
+<!-- u f07821c994ac | 112 19.5 What the profile does not promise | prose -->
 - **Pas de parole.** La reconnaissance et la synthèse sont en dehors de
   cette spécification (section 11) et ce profil ne les y fait pas
   entrer.
@@ -3678,7 +3812,7 @@ supprimer, et le runtime était en train de le commettre.
   Une page qui existe et qui est balisée est le cas courant et le moins
   cher. Ce profil est pour le cas où il n'y a aucune page.
 
-<!-- u 270cdfa98570 | 111 19.5 What the profile does not promise | prose -->
+<!-- u 270cdfa98570 | 112 19.5 What the profile does not promise | prose -->
 Plugin de référence et reçu : `demos/v27-headless-voice/`, piloté par
 `scripts/run-demo-v27-headless-voice.mjs`. Il prend un rendez-vous de
 bout en bout dans un processus sans `document` et sans `window`, en
@@ -3686,7 +3820,7 @@ chargeant le runtime depuis l'entrée publiée du paquet ; le reçu d'une
 exécution sans écran est une transcription et une piste d'audit, pas
 une capture.
 
-<!-- u c48006682db5 | 111 19.5 What the profile does not promise | prose -->
+<!-- u c48006682db5 | 112 19.5 What the profile does not promise | prose -->
 *Ce document est la spécification canonique de NAC3 v2.5. Les sections
 0-14 sont inchangées par rapport à la v2.4 stable. Les sections 15-18
 sont livrées en v2.5 ; la section 19, en v2.7. Les modifications de ce fichier constituent des

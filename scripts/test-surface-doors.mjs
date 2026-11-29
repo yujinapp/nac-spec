@@ -3,9 +3,10 @@
    test-surface-doors.mjs -- behaviour tests for
    scripts/check-surface-doors.mjs.
 
-   WHY. The gate it tests carries two owner decisions of the same day
-   (D-25: which surface enters by which door, and D-26: the seventh
-   surface, which enters by two) that live in five places at once. A lock for a rule that has never been seen refusing is just a
+   WHY. The gate it tests carries three owner decisions (D-25: which
+   surface enters by which door; D-26: the seventh surface, which
+   enters by two; D-38: the drawing canvas, whose objects come in and
+   whose raster stays out) that live in five places at once. A lock for a rule that has never been seen refusing is just a
    second way of writing the rule down -- so every case below plants ONE
    real violation in a throwaway tree and asserts the gate refuses it
    AND names what it refused.
@@ -14,7 +15,7 @@
    about a MUTATION of this tree and not about a hand-written fixture
    that will rot the next time the landing page changes. The control
    case asserts the untouched copy is green, which is what makes the
-   other eighteen mean something.
+   other thirty-eight mean something.
 
    Usage:  node scripts/test-surface-doors.mjs
    Exit:   0 every case behaved, 1 any case did not
@@ -29,7 +30,7 @@ import { spawnSync } from 'node:child_process';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const GATE = 'scripts/check-surface-doors.mjs';
-const EXPECTED_CASES = 29;
+const EXPECTED_CASES = 39;
 
 let passed = 0;
 const failures = [];
@@ -64,13 +65,18 @@ function sandbox() {
   mkdirSync(join(dir, dirname(BENCH)), { recursive: true });
   copyFileSync(join(ROOT, BENCH), join(dir, BENCH));
   for (const s of DOORS.filter((x) => !!x.demo)) {
-    mkdirSync(join(dir, s.demo), { recursive: true });
-    copyFileSync(join(ROOT, s.demo, 'README.md'), join(dir, s.demo, 'README.md'));
-    /* Reduced to the two things the gate reads out of a runner: that it
-       exists, and that it is the thing that reports a count. */
-    writeFileSync(join(dir, s.runner),
-      '/* the runner, reduced to what the gate reads */\n'
-      + "console.log('0 of 0 assertions passed');\n");
+    /* A surface may carry more than one reference plugin (D-38): the
+       sandbox copies every pair the gate will look for, not only the
+       first one. */
+    for (const p of [{ demo: s.demo, runner: s.runner }].concat(s.also || [])) {
+      mkdirSync(join(dir, p.demo), { recursive: true });
+      copyFileSync(join(ROOT, p.demo, 'README.md'), join(dir, p.demo, 'README.md'));
+      /* Reduced to the two things the gate reads out of a runner: that it
+         exists, and that it is the thing that reports a count. */
+      writeFileSync(join(dir, p.runner),
+        '/* the runner, reduced to what the gate reads */\n'
+        + "console.log('0 of 0 assertions passed');\n");
+    }
   }
   return dir;
 }
@@ -169,10 +175,10 @@ testCase('SPEC.md loses the broker half of the decision (11.1)', 'red',
 
 testCase('the SPEC goes back to calling the voice surface undecided', 'red',
   (d) => patch(d, 'SPEC.md',
-    'The last row is the one this table could not fill when it shipped,',
+    'The voice-only row is the one this table could not fill when it',
     'One surface is deliberately absent from that table: a voice-only\n'
     + 'interface with no nodes to mark at all, and it is undecided.\n'
-    + 'The last row is the one this table could not fill when it shipped,'),
+    + 'The voice-only row is the one this table could not fill when it'),
   /undecided/);
 
 testCase('the SPEC stops citing the runner of a reference plugin', 'red',
@@ -291,6 +297,67 @@ testCase('the prose quotes a coverage the bench never measured', 'red',
       (m, a, b) => (Number(a) - 6) + ' of ' + b + ' interactive elements');
   }),
   /coverage, named elements/);
+
+/* ---------------- D-38: the canvas rows (v2.11) ---------------- */
+
+testCase('the 15.12 table sends the drawing canvas out of scope', 'red',
+  (d) => patch(d, 'SPEC.md',
+    '| Drawing and scene canvases (Excalidraw, Figma, Miro, Collabora, a chart painted into a `<canvas>`) | extension contract | 15.12.8 |',
+    '| Drawing and scene canvases (Excalidraw, Figma, Miro, Collabora, a chart painted into a `<canvas>`) | out of scope | 15.12.8 |'),
+  /drawing-canvases/);
+
+testCase('the 15.12 table lets the RASTER in', 'red',
+  (d) => patch(d, 'SPEC.md',
+    '| The raster of a canvas (reading the bitmap, OCR over it, pointing by pixel) | out of scope | 15.12.8 |',
+    '| The raster of a canvas (reading the bitmap, OCR over it, pointing by pixel) | extension contract | 15.12.8 |'),
+  /canvas-raster/);
+
+testCase('SPEC.md loses subsection 15.12.8', 'red',
+  (d) => patch(d, 'SPEC.md', '#### 15.12.8 Drawing and scene canvases', '#### 15.12.9 Removed'),
+  /subsection 15\.12\.8/);
+
+testCase('the landing goes back to saying the drawing cannot be named', 'red',
+  (d) => patch(d, 'index.html',
+    'What stays outside is the raster itself.',
+    'the toolbar around the drawing can be named; the drawing cannot.'),
+  /the drawing cannot/);
+
+testCase('the landing still says four surfaces after the fifth arrived', 'red',
+  (d) => patch(d, 'index.html',
+    'Five surfaces people actually bring',
+    'Four surfaces people actually bring'),
+  /Four surfaces people actually bring/);
+
+testCase('the fifth surface card is painted but not declared in the manifest', 'red',
+  (d) => patch(d, 'index.html',
+    "{ id: 'nac_landing.surface.drawing', role: 'region',",
+    "{ id: 'nac_landing.surface.drawing_renamed', role: 'region',"),
+  /declares nac_landing\.surface\.drawing/);
+
+testCase('the SECOND reference plugin of the canvas row loses its README', 'red',
+  (d) => rmSync(join(d, 'demos/v29-chartjs-canvas/README.md')),
+  /demo carries a README/);
+
+testCase('the SECOND receipt quotes a count its runner never produced', 'red',
+  (d) => patchJson(d, 'i18n/en.json', (o) => {
+    o['surf.s5.p'] = o['surf.s5.p'].replace(/and (\d+) of (\d+) against Chart\.js/,
+      'and 26 of 31 against Chart.js');
+  }),
+  /is complete and is the measured count/);
+
+testCase('the decision log loses D-38', 'red',
+  (d) => {
+    const p = join(d, 'docs/DECISIONS.md');
+    writeFileSync(p, readFileSync(p, 'utf8').split('D-38').join('D-99'), 'utf8');
+  },
+  /D-38/);
+
+testCase('D-38 stops naming the surface it decided', 'red',
+  (d) => {
+    const p = join(d, 'docs/DECISIONS.md');
+    writeFileSync(p, readFileSync(p, 'utf8').split('lienzo de dibujo').join('esa superficie'), 'utf8');
+  },
+  /names the surface drawing-canvases/);
 
 console.log('');
 console.log(passed + ' passed, ' + failures.length + ' failed');

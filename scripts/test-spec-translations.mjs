@@ -126,8 +126,20 @@ ok('every line of SPEC.md lands in exactly one block (round trip)',
                      commit: 11 new units each -- the three headings, the
                      five paragraphs, the two tables, and the 15.11
                      paragraph the correction reworded -- translated, with
-                     the one orphan dropped. 534 units per locale. */
-const CANONICAL_SECTIONS = 111;
+                     the one orphan dropped. 534 units per locale.
+    112  2026-11-29  v2.11 (owner decision D-38). One new section,
+                     15.12.8 Drawing and scene canvases: the row the
+                     doors table of 15.12 never had, and the convention
+                     that makes it reachable -- the index of the
+                     interior. The nine stores followed in the same
+                     commit: 18 new units each -- the heading, the
+                     thirteen paragraphs of the new subsection, and the
+                     four the release reworded (the version line, the
+                     doors table with its two new rows, the paragraph
+                     under it, and the list of reference plugins) --
+                     translated, with the three orphans dropped. 549
+                     units per locale. */
+const CANONICAL_SECTIONS = 112;
 ok('the canonical spec splits into the ' + CANONICAL_SECTIONS + ' sections every other gate counts',
   U.coverage(BLOCKS, new Map()).sectionsTotal === CANONICAL_SECTIONS,
   'got ' + U.coverage(BLOCKS, new Map()).sectionsTotal);

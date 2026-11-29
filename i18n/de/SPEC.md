@@ -1,5 +1,5 @@
 ---
-translation_source_hash: aa9a3789ef026fee7e945ba70d1e4ffb8bfbee48405577b235822772849a0a98
+translation_source_hash: 0b33ab06962a12dbe9b1ac77f99a52373f867fa020be367c35a5d69cedd1b35e
 translation_quality: machine_v1
 translation_date: 2026-10-27
 translation_engine: anthropic/claude-opus-5 (Yujin Forge)
@@ -7,18 +7,18 @@ translation_normative: false
 translation_status: complete
 translation_lang: de
 translation_source: SPEC.md
-translation_source_version: 2.10.0
+translation_source_version: 2.11.0
 translation_source_date: 2026-10-27
-translation_sections: 111
-translation_sections_canonical: 111
-translation_units: 534
-translation_units_canonical: 534
+translation_sections: 112
+translation_sections_canonical: 112
+translation_units: 549
+translation_units_canonical: 549
 translation_canonical_url: /nac-spec/SPEC.html
 ---
 
 <!-- translation-banner: produced by scripts/build-translation-banners.mjs -->
 
-> **Maschinelle Übersetzung, nicht normativ.** Sie übersetzt die englische Fassung vom 2026-10-27 (NAC3 v2.10.0) und deckt 111 von 111 Abschnitten des heutigen Originals ab. Der normative Text ist der englische: bei Abweichungen gilt der englische Text.
+> **Maschinelle Übersetzung, nicht normativ.** Sie übersetzt die englische Fassung vom 2026-10-27 (NAC3 v2.11.0) und deckt 112 von 112 Abschnitten des heutigen Originals ab. Der normative Text ist der englische: bei Abweichungen gilt der englische Text.
 >
 > *Non-normative machine translation. The normative text of NAC3 is the English one.*
 >
@@ -28,7 +28,7 @@ translation_canonical_url: /nac-spec/SPEC.html
 
 # NAC3 -- Native Agent Contract
 
-**Version:** 2.10.0 (stabil -- die v2.5-Oberfläche, die Plugin-Erweiterungshaken der v2.6 (Entdeckung, Selbstbeschreibung, emitter-listen), die Authentizitätsoberfläche der v2.7 (HMAC-geprüfte Manifeste, Herkunft der Zustellung, der sondierende Validator, die Oberflächentüren von 15.12, das Profil ohne Bildschirm), das Vokabular der v2.8 (45 Oberflächenrollen, 7 deklarierte Aliasse, die vollständige Ereignistabelle von 6.4 und `register_role`), das Dokumentvokabular der v2.9 und die Blätter der v2.10: die acht Rollen, die eine Familie vervollständigen, die dieses Dokument bereits deklariert hatte, dazu `declare_completion_event` -- die Tür, durch die ein Host sagen kann, welches Ereignis eine kanonische Rolle bestätigt, für die das Protokoll keines deklariert)
+**Version:** 2.11.0 (stabil -- die v2.5-Oberfläche, die Plugin-Erweiterungshaken der v2.6 (Entdeckung, Selbstbeschreibung, emitter-listen), die Authentizitätsoberfläche der v2.7 (HMAC-geprüfte Manifeste, Herkunft der Zustellung, der sondierende Validator, die Oberflächentüren von 15.12, das Profil ohne Bildschirm), das Vokabular der v2.8 (45 Oberflächenrollen, 7 deklarierte Aliasse, die vollständige Ereignistabelle von 6.4 und `register_role`), das Dokumentvokabular der v2.9 und die Blätter der v2.10: die acht Rollen, die eine Familie vervollständigen, die dieses Dokument bereits deklariert hatte, dazu `declare_completion_event` -- die Tür, durch die ein Host sagen kann, welches Ereignis eine kanonische Rolle bestätigt, für die das Protokoll keines deklariert, und die Tür der v2.11 für das Innere der Zeichenfläche: die Zeile der Zeichenfläche in 15.12 mit dem Verzeichnis des Inneren aus 15.12.8, und das Raster als ausserhalb des Umfangs erklärt)
 **Status:** Stabile Version. Das npm-Dist-Tag `latest` zeigt hierher; Abschnitt 9.1 sagt, was das garantiert und was eine Vorabversion nicht garantiert. Dieses Dokument deklariert seine Version an genau einer Stelle, der Zeile oben. Die veröffentlichten RFCs und ihre Belege aus Schicht 2 + Schicht 3 sind in `README.md` und `runtime/CHANGELOG.md` aufgeführt.
 **Lizenz:** Apache-2.0
 **Herausgeber:** Yujin (yujin.app)
@@ -3302,10 +3302,16 @@ Es gibt drei Türen und nur drei:
 | Eingebettetes PDF im eingebauten Viewer des Browsers | außerhalb | 15.12.5 |
 | XR- und 3D-Szenen (WebXR, Three.js, Babylon, Unity WebGL) | außerhalb | 15.12.6 |
 | Nur-Sprache-Oberflächen ohne Dokument (ein Web-IVR, ein Assistent ohne Bildschirm, ein Sprachgerät) | Erweiterungsvertrag, im bildschirmlosen Profil von Abschnitt 19 -- und der Vermittler aus 11.1 | 15.12.7 |
+| Zeichen- und Szenenflächen (Excalidraw, Figma, Miro, Collabora, ein in ein `<canvas>` gemaltes Schaubild) | Erweiterungsvertrag | 15.12.8 |
+| Das Raster einer Zeichenfläche (die Rasterdaten lesen, OCR darüber, auf einen Bildpunkt zeigen) | ausserhalb des Umfangs | 15.12.8 |
 
-Die letzte Zeile ist die, die diese Tabelle beim Erscheinen nicht
-füllen konnte, und der Grund, warum sie ihre eigene Entscheidung
-mitgenommen hat, steht in 15.12.7: es war nie eine Frage des Routings.
+Die Zeile für reine Stimme ist die, die diese Tabelle bei ihrer
+Veröffentlichung nicht füllen konnte, und warum sie eine eigene
+Entscheidung bekam, steht in 15.12.7: es war nie eine Frage des
+Routings. Die letzten beiden Zeilen kamen mit der v2.11 und sind eine
+Oberfläche von ihren zwei Seiten gesehen --- die Objekte einer
+Zeichenfläche treten ein, die Bildpunkte einer Zeichenfläche nicht
+(15.12.8).
 
 #### 15.12.1 Virtualisierte Sammlungen
 
@@ -3579,6 +3585,133 @@ Referenz-Plugin und Beleg: `demos/v27-headless-voice/`, gesteuert von
 `scripts/run-demo-v27-headless-voice.mjs` -- ohne Browser, ohne Netz
 und ohne Mikrofon, weil die Abwesenheit eines Bildschirms die geprüfte
 Oberfläche ist.
+
+#### 15.12.8 Zeichen- und Szenenflächen (v2.11)
+
+Die Oberfläche, die diesem Abschnitt den Namen gibt, und die Zeile,
+die diese Tabelle bis zur v2.11 nicht hatte. Ein Dokumenteneditor, ein
+Entwurfswerkzeug, ein Whiteboard, eine Diagrammtafel, ein in ein
+`<canvas>` gemaltes Schaubild: der Wirt ist ein Knoten, sein Inneres
+ist ein Szenengraph, und nichts von diesem Inneren steht im Dokument.
+Die Entscheidung des Eigentümers D-38 (2026-11-29) schickt sie durch
+diesen Vertrag.
+
+Sie war die letzte Zeile aus einem Grund, der aufgeschrieben gehört,
+denn es ist nicht der Grund, nach dem es aussieht. **Das Routing war
+nie das Schwere.** Ein Editor hat eine Schnittstelle, `sdk-call`
+erreicht sie, und seit der v2.6 erreicht `registerApiHandle` ein
+API-Objekt, das nie auf `window` landet --- genau die Form, die ein
+React-Editor hat. Was fehlte, war die **Aufzählung**. `narrate`,
+`tree`, `context` und `snapshot` lösen über Abfragen am Dokument auf
+(Abschnitte 16 und 17), also antwortet eine Tafel mit fünfhundert
+Objekten mit nichts, und ein Agent, der Verben auf Objekten aufrufen
+kann, die er nicht auflisten kann, arbeitet blind. 15.12.1 löste den
+Nachbarfall, indem sie je Zeilenschlüssel einen Zustandspfad
+deklarierte --- was für zehntausend im Voraus bekannte Zeilen
+funktioniert und eine Oberfläche nicht überlebt, auf der jeder Strich
+ein Objekt erzeugt, das das Manifest nie genannt hat.
+
+Die Tür ist also dieser Vertrag plus eine Konvention: **das
+Verzeichnis des Inneren.**
+
+**1. Das Innere wird über einen Zustandspfad erreicht.** Ein
+Zusatzmodul, dessen Oberfläche ein Inneres hat, deklariert
+`objects.index`, das je Objekt, das die Anwendung für adressierbar
+hält, einen Eintrag liefert. Ein Manifest, das einen Container als
+`canvas` markiert (Abschnitt 1) und kein Verzeichnis deklariert, hat
+eine Oberfläche deklariert, die niemand aufzählen kann; das ist der
+Zustand, den dieser Unterabschnitt beseitigen soll.
+
+**2. Was ein Eintrag trägt.** `id`, `name` und `class` sind
+ERFORDERLICH. `label` und eine Geometrie SOLLTEN da sein, wenn die
+Anwendung sie hat: eine `box` im EIGENEN Koordinatensystem der
+Anwendung, deren Einheit nach 15.11 im Manifest deklariert wird ---
+Szeneneinheiten für eine Zeichnung, Zeichenflächeneinheiten für ein
+Schaubild ---, dazu jede Eigenschaft, die die Anwendung als Teil des
+Objekts behandelt. Ein Eintrag KANN `in_viewport` tragen (siehe Regel
+5) und KANN Beziehungen zwischen Objekten benennen, so wie ein Pfeil
+seine zwei Enden benennt.
+
+**3. Die Identität kommt aus den DATEN, nie vom Bildschirm.** Das ist
+Regel 1 aus 15.12.1, angewandt auf ein Objekt, das nie einen Knoten
+hatte, und sie trägt die ganze Konvention: ein Name, der "die dritte
+Form von links" bedeutet, ist nicht adressierbar, denn die vierte Form
+wird zur dritten, sobald sich etwas bewegt. Die Anwendung DARF ein
+Objekt neu aufbauen --- eine Beschriftung, die nicht mehr passt, wird
+neu gesetzt, und der eigene Bezeichner der Bibliothek ändert sich ---
+und der NAME, den ein Agent hält, MUSS das überleben. Ein Zusatzmodul,
+das keinen stabilen Namen anbieten kann, sagt das in seinem hint,
+statt einen anzubieten, der still verrutscht.
+
+**4. Koordinaten reisen als Argumente, nie als Namen** (15.12.2). Ein
+Verb nimmt `x` und `y` in deklarierten Einheiten; nichts wird darüber
+adressiert, wo es gerade liegt.
+
+**5. Die zwei Absagen.** Ein Objekt, das das Verzeichnis nicht trägt,
+ist `plugin.object_not_found`. Ein Objekt, das IM Verzeichnis steht
+und ausserhalb dessen liegt, was der Nutzer sehen kann ---
+weggescrollt, weggezoomt, auf einer verborgenen Ebene oder in einer
+verborgenen Reihe ---, ist `plugin.object_offscreen`. Es sind
+verschiedene Antworten, aus demselben Grund, aus dem 15.12.1 eine
+Zeile, die es nicht gibt, von einer Zeile trennt, die nicht gezeichnet
+ist: eine heisst anhalten, die andere heisst in den Blick holen und
+erneut versuchen, und ein Agent, der sie nicht unterscheiden kann,
+wird das Falsche tun.
+
+**6. Das Raster bleibt draussen, erklärt.** Kein Primitiv liest die
+Rasterdaten, kein Verb zeigt auf eine Bildpunktkoordinate, nichts hier
+macht OCR über das Gemalte. Das ist die Linie zwischen diesem
+Protokoll und einem Agenten, der von Bildschirmfotos arbeitet, und
+eine aufgeschriebene Grenze ist eine Eigenschaft eines Protokolls,
+dessen ganzer Anspruch ist, nicht still zu beschädigen. Eine
+Anwendung, deren Inneres NUR als Bildpunkte existiert --- ein
+Rasterbild, eine gescannte Seite, ein Videobild --- hat kein
+Verzeichnis zu deklarieren und tritt nicht durch diese Tür ein.
+
+**7. Was diese Tür NICHT gibt.** `narrate`, `tree`, `context` und
+`snapshot` bleiben blind für das Innere: sie lösen gegen das Dokument
+auf, das Innere hat keine Knoten, und sie verlangen ohnehin ein
+Dokument (Abschnitt 19.3). Ein Agent zählt eine Zeichenfläche auf,
+indem er `objects.index` liest. Das wird absichtlich erklärt statt
+behoben: drei veröffentlichten Funktionen beizubringen, für das Innere
+eines Zusatzmoduls zu antworten, würde das Verhalten von Aufrufen
+ändern, die heute ein bekanntes Nichts zurückgeben, und Versprechen 3
+aus Abschnitt 12 ist mehr wert als die Bequemlichkeit.
+
+**8. Es fügt kein Primitiv, kein Backend und kein Manifestfeld
+hinzu.** Jedes Stück oben ist eine Konvention über dem, was 15.2 bis
+15.9 bereits festlegen; ein gegen die v2.6 geschriebenes Manifest
+funktioniert unverändert weiter. Das zählt über Ordentlichkeit hinaus:
+15.4 erklärt, dass ein neues Backend die Version des Mechanismus
+anhebt, und nichts hiervon tut das.
+
+**Die Verbnamen, die ein Zusatzmodul verwenden SOLLTE**, damit zwei
+von zwei Teams geschriebene Zeichenflächen für einen Agenten gleich
+aussehen: `object.create`, `object.connect`, `object.move`,
+`object.resize`, `object.style`, `object.label`, `object.select`,
+`object.delete`, `scene.clear`, `view.fit`, `view.scroll_to`. Eine
+Oberfläche, die nur liest, deklariert nur das Verzeichnis und die
+Verben, die sie wirklich hat; ein Verb zu deklarieren, das nicht
+umgesetzt ist, ist der stille Schaden, nicht eines wegzulassen.
+
+Referenz-Zusatzmodule und Belege, beide gegen Bibliotheken, die dieses
+Projekt nicht kontrolliert:
+
+- `demos/v29-excalidraw-canvas/`, gefahren von
+  `scripts/run-demo-v29-excalidraw-canvas.mjs` --- eine echte
+  Excalidraw-Tafel: der Agent zeichnet ein Diagramm aus zwölf
+  Objekten, zählt es auf und ändert Farbe, Grösse, Position,
+  Beschriftung und Auswahl der Objekte, die er gezeichnet hat. Bei
+  jedem Lauf geprüft: während zwölf Objekte auf der Tafel liegen,
+  steuert der Editor null adressierbare Knoten zum DOM bei und
+  `NAC.tree()` findet keines davon.
+- `demos/v29-chartjs-canvas/`, gefahren von
+  `scripts/run-demo-v29-chartjs-canvas.mjs` --- ein echtes
+  Chart.js-Schaubild: ein `<canvas>`-Element im Dokument, drei Reihen
+  und fünfzehn Punkte im Verzeichnis, jeder mit der Zahl, die das
+  Schaubild gemalt hat. Seine Klassen sind die Rollen, die Abschnitt 1
+  für dieselben Begriffe bereits erklärt, `chart-series` und
+  `chart-point`.
 
 ---
 

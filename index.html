@@ -204,7 +204,7 @@ body[data-chat-open="1"] .chat{transform:translateX(0)}
   <div class="kanji-big">楽</div>
   <p class="eyebrow"><span class="dot"></span><span data-i18n="hero.eyebrow">Native Agent Contract</span></p>
   <h1 data-i18n-html="hero.h1">Stable names for the things an <em>agent</em> wants to act on.</h1>
-  <p class="vbadge"><span data-i18n="hero.version">v2.10.0 &middot; stable</span></p>
+  <p class="vbadge"><span data-i18n="hero.version">v2.11.0 &middot; stable</span></p>
   <p class="lede" data-i18n="hero.lede">NAC3 is a small, free contract that lets a web UI you already shipped be driven by AI assistants, voice runners, RPA bots, accessibility tools and test runners — by name, not by brittle selectors. Where there is a page, you add a few HTML attributes; where there is none — a voice line with no screen — the manifest alone is the surface. Agents resolve names, click buttons, fill fields and switch tabs the way a person would, and the contract itself is published as data, with a hash you recompute.</p>
   <div class="cta-row">
     <a class="btn btn-p" href="SPEC.md" data-nac-id="nac_landing.cta.spec" data-nac-role="action" data-nac-action="open_spec" data-i18n="hero.cta1">Read the spec →</a>
@@ -238,12 +238,12 @@ body[data-chat-open="1"] .chat{transform:translateX(0)}
 await NAC.click(<span class="string">'invoice.save'</span>);              <span class="comment">// by id</span>
 await NAC.click_by_verb(<span class="string">'invoice'</span>, <span class="string">'save'</span>);  <span class="comment">// by verb</span></code></pre>
   <h3 style="font-size:1rem;margin:1.6rem 0 .5rem" data-i18n="what.runtime.h">Add the runtime once — and pin it</h3>
-  <p class="lede" style="font-size:.93rem" data-i18n-html="what.runtime.p">Production pins the immutable path and lets the browser verify the bytes. <code>js/2.10.0/nac.js</code> never changes; <code>js/nac.js</code> is a moving alias for trying things, never for pinning.</p>
+  <p class="lede" style="font-size:.93rem" data-i18n-html="what.runtime.p">Production pins the immutable path and lets the browser verify the bytes. <code>js/2.11.0/nac.js</code> never changes; <code>js/nac.js</code> is a moving alias for trying things, never for pinning.</p>
 <pre><code>npm install @nac3/runtime
 
 <span class="comment">// or via CDN, pinned and verified:</span>
-&lt;script src=<span class="string">"https://yujin.app/nac-spec/js/2.10.0/nac.js"</span>
-        integrity=<span class="string">"sha384-8SxExb1vYGUqnrTg4HwZMatlolsHH/u1AxLshnTzBtpIw3hUbO/C6Vgug0nYHcbk"</span>
+&lt;script src=<span class="string">"https://yujin.app/nac-spec/js/2.11.0/nac.js"</span>
+        integrity=<span class="string">"sha384-75aaz/bx2QFkpDz0kZ3JxpZo8pgdaZAMcbTgLoU2tjBcylGvPUWH00WR7kuEHQit"</span>
         crossorigin=<span class="string">"anonymous"</span>&gt;&lt;/script&gt;
 
 <span class="comment"># do not take that hash on faith — recompute it. One line, no dependencies:</span>
@@ -330,8 +330,8 @@ node -e "const c=require('crypto'),f=require('fs');console.log('sha384-'+c.creat
   <div class="grid g4">
     <div class="card"><span class="tag teal" data-i18n="api.c1.t">directory</span><h4><code>api/index.json</code></h4><p data-i18n="api.c1.p">What exists, with the append-only hash record.</p></div>
     <div class="card"><span class="tag teal" data-i18n="api.c2.t">pointers</span><h4><code>api/latest.json</code></h4><p data-i18n="api.c2.p">Which version is stable and which is preview.</p></div>
-    <div class="card"><span class="tag teal" data-i18n="api.c3.t">contract</span><h4><code>api/v/2.10.0/contract.json</code></h4><p data-i18n="api.c3.p">Roles, attributes, verbs, events.</p></div>
-    <div class="card"><span class="tag teal" data-i18n="api.c4.t">levels</span><h4><code>api/v/2.10.0/levels.json</code></h4><p data-i18n="api.c4.p">Conformance levels and what each one requires. The finding catalogue sits next to it.</p></div>
+    <div class="card"><span class="tag teal" data-i18n="api.c3.t">contract</span><h4><code>api/v/2.11.0/contract.json</code></h4><p data-i18n="api.c3.p">Roles, attributes, verbs, events.</p></div>
+    <div class="card"><span class="tag teal" data-i18n="api.c4.t">levels</span><h4><code>api/v/2.11.0/levels.json</code></h4><p data-i18n="api.c4.p">Conformance levels and what each one requires. The finding catalogue sits next to it.</p></div>
   </div>
 </div></section>
 
@@ -402,7 +402,7 @@ node -e "const c=require('crypto'),f=require('fs');console.log('sha384-'+c.creat
     <p class="lede" data-i18n="limits.lede">We would rather you read this before you migrate than discover it after.</p>
   </div>
   <div class="grid g2">
-    <div class="card" data-nac-id="nac_landing.limit.canvas" data-nac-role="region"><h4 data-i18n="limits.l1.h">Canvas and WebGL</h4><p data-i18n="limits.l1.p">NAC3 does not read pixels. In a document editor or a design tool the toolbar around the drawing can be named; the drawing cannot. A plugin can declare how its verbs route to the app's own API — somebody still has to write it.</p></div>
+    <div class="card" data-nac-id="nac_landing.limit.canvas" data-nac-role="region"><h4 data-i18n="limits.l1.h">The raster of a canvas</h4><p data-i18n="limits.l1.p">NAC3 does not read pixels: not the bitmap, not OCR over it, and nothing is ever addressed by a screen coordinate. The objects inside a drawing, a diagram or a chart painted into a canvas are a different question, and since 2.11 they enter by the extension contract: the application declares an index of its interior, and every object has a name, a class and a box (15.12.8). What stays outside is the raster itself.</p></div>
     <div class="card" data-nac-id="nac_landing.limit.shadow" data-nac-role="region"><h4 data-i18n="limits.l2.h">Closed shadow roots</h4><p data-i18n="limits.l2.p">A component mounted closed is unreachable unless its author exposes a resolver. That is a browser security boundary, not our decision, and the runtime reports it instead of guessing. Open roots are covered, nested.</p></div>
     <div class="card" data-nac-id="nac_landing.limit.cross_origin" data-nac-role="region"><h4 data-i18n="limits.l3.h">Cross-origin frames</h4><p data-i18n="limits.l3.p">An embedded page from another origin cannot be driven unless it cooperates. When it does not, the runtime fails closed rather than pretending the click landed.</p></div>
     <div class="card" data-nac-id="nac_landing.limit.native" data-nac-role="region"><h4 data-i18n="limits.l4.h">Anything that is not the web</h4><p data-i18n="limits.l4.p">NAC3 is HTML attributes. Desktop, mobile-native and terminal applications are out of scope.</p></div>
@@ -416,14 +416,15 @@ node -e "const c=require('crypto'),f=require('fs');console.log('sha384-'+c.creat
 
   <div class="sec-h" style="margin-top:2.4rem">
     <p class="eyebrow"><span class="dot"></span><span data-i18n="surf.eyebrow">Reachable, but not by markup alone</span></p>
-    <h2 data-i18n="surf.h2">Four surfaces people actually bring, and the door each one enters by.</h2>
-    <p class="lede" data-i18n="surf.lede">A document is the common case, not the definition. These four surfaces are not markup, and the extension contract says exactly how each one is reached — each with a reference plugin and a run receipt, not a promise.</p>
+    <h2 data-i18n="surf.h2">Five surfaces people actually bring, and the door each one enters by.</h2>
+    <p class="lede" data-i18n="surf.lede">A document is the common case, not the definition. These five surfaces are not markup, and the extension contract says exactly how each one is reached — each with a reference plugin and a run receipt, not a promise.</p>
   </div>
   <div class="grid g3">
     <div class="card" data-nac-id="nac_landing.surface.grid" data-nac-role="region"><h4 data-i18n="surf.s1.h">Virtualised grids</h4><p data-i18n="surf.s1.p">Row 4000 of a ten thousand row list is not in the DOM, so no name can resolve to it. The protocol answers “it exists and is not painted” with a different code from “there is no such row”, because an agent has to tell scroll-and-retry from stop. Receipt: 29 of 29 assertions.</p></div>
     <div class="card" data-nac-id="nac_landing.surface.map" data-nac-role="region"><h4 data-i18n="surf.s2.h">Map canvases</h4><p data-i18n="surf.s2.p">The controls are ordinary DOM, the tiles are always images, and the markers are DOM in Leaflet and pixels in Mapbox. A view is set with a coordinate and a zoom declared in degrees, and the move is confirmed by the library's own event. Receipt: 38 of 38 against Leaflet 1.9.4, which we do not control.</p></div>
     <div class="card" data-nac-id="nac_landing.surface.player" data-nac-role="region"><h4 data-i18n="surf.s3.h">Video and audio</h4><p data-i18n="surf.s3.p">A player reachable by script is in, because a media element is an API. The browser's own control bar is out, and we measured that it exposes zero nodes rather than asserting it. An instant travels as an argument in seconds, confirmed by the player's own seeked event. Receipt: 25 of 25.</p></div>
     <div class="card" data-nac-id="nac_landing.surface.voice" data-nac-role="region"><h4 data-i18n="surf.s4.h">Voice-only, with no page</h4><p data-i18n="surf.s4.p">A voice line has nothing to mark: no page, no node, no attribute. The manifest itself becomes the surface — declared headless, every binding reaching the application's own API — and the provenance that used to vanish without a document now travels on a bus that is not the DOM. Receipt: 35 of 35, in a process with no document at all.</p></div>
+    <div class="card" data-nac-id="nac_landing.surface.drawing" data-nac-role="region"><h4 data-i18n="surf.s5.h">Drawing and chart canvases</h4><p data-i18n="surf.s5.p">A board, a design tool or a chart paints its content into a bitmap: the document carries one node and the hundreds of objects inside it carry none. The application declares an index of its interior — identity, class, label and box, never a pixel — and an agent enumerates, draws and edits through it. Receipt: 47 of 47 against Excalidraw 0.17.6, and 26 of 26 against Chart.js 4.4.7.</p></div>
   </div>
   <p style="margin-top:.9rem"><a href="SPEC.html#1512-which-surface-enters-by-which-door-v27" data-nac-id="nac_landing.surface.spec" data-nac-role="action" data-nac-action="open" data-i18n="surf.link">Read section 15.12: which surface enters by which door →</a></p>
   <p style="margin-top:.3rem"><a href="SPEC.html#19-headless-profile-the-manifest-as-the-surface-v27" data-nac-id="nac_landing.surface.spec19" data-nac-role="action" data-nac-action="open" data-i18n="surf.link2">Read section 19: the headless profile →</a></p>
@@ -661,7 +662,7 @@ node -e "const c=require('crypto'),f=require('fs');console.log('sha384-'+c.creat
   </div>
 </aside>
 
-<script src="js/2.10.0/nac.js" integrity="sha384-8SxExb1vYGUqnrTg4HwZMatlolsHH/u1AxLshnTzBtpIw3hUbO/C6Vgug0nYHcbk" crossorigin="anonymous"></script>
+<script src="js/2.11.0/nac.js" integrity="sha384-75aaz/bx2QFkpDz0kZ3JxpZo8pgdaZAMcbTgLoU2tjBcylGvPUWH00WR7kuEHQit" crossorigin="anonymous"></script>
 <script src="js/nac-v2-extensions.js" integrity="sha384-XbGYc9/EJ57NlYlzQQuIpyzLN+4NPr53iwyi2xL+pGCbUszyGrQwSLlzUFuMyb/w" crossorigin="anonymous"></script>
 <script src="js/nac-chat-client.js" integrity="sha384-6Mr9JY1z+wEtfGDlPMgZYNfC/qIqbk02UEBKfRQLiZoljo3hPVcdWy+pVWhT7OL2" crossorigin="anonymous"></script>
 <script src="i18n.js" defer></script>
@@ -712,7 +713,7 @@ node -e "const c=require('crypto'),f=require('fs');console.log('sha384-'+c.creat
 
     NAC.register({
       plugin_slug: 'nac_landing',
-      version: '2.10.0',
+      version: '2.11.0',
       nac_version: '2.5',
       elements: [
         { id: 'nac_landing.topbar', role: 'region',
@@ -777,6 +778,8 @@ node -e "const c=require('crypto'),f=require('fs');console.log('sha384-'+c.creat
           label_i18n: li('Video y audio','Video and audio','Video e audio','Video et audio','Video e audio','Video und Audio','動画と音声','视频与音频','video aur audio','الفيديو والصوت') },
         { id: 'nac_landing.surface.voice', role: 'region',
           label_i18n: li('Solo voz, sin pagina','Voice-only, with no page','Somente voz, sem pagina','Voix seule, sans page','Solo voce, senza pagina','Nur Stimme, ohne Seite','画面のない音声だけ','只有语音，没有页面','keval awaaz, koi panna nahin','صوت فقط، بلا صفحة') },
+        { id: 'nac_landing.surface.drawing', role: 'region',
+          label_i18n: li('Lienzos de dibujo y de graficos','Drawing and chart canvases','Telas de desenho e de graficos','Canvas de dessin et de graphiques','Canvas di disegno e di grafici','Zeichen- und Diagrammflaechen','作図とグラフのキャンバス','作图与图表画布','drawing aur chart canvases','لوحات الرسم والرسوم البيانية') },
         { id: 'nac_landing.surface.spec', role: 'action', actions: [{ verb: 'open' }],
           label_i18n: li('Leer la seccion 15.12','Read section 15.12','Ler a secao 15.12','Lire la section 15.12','Leggi la sezione 15.12','Abschnitt 15.12 lesen','15.12 を読む','阅读 15.12 节','section 15.12 padhen','اقرأ القسم 15.12') },
         { id: 'nac_landing.surface.spec19', role: 'action', actions: [{ verb: 'open' }],
@@ -921,7 +924,7 @@ node -e "const c=require('crypto'),f=require('fs');console.log('sha384-'+c.creat
        finding) and makes click() name the gate when it refuses. */
     NAC.register({
       plugin_slug: 'chat',
-      version: '2.10.0',
+      version: '2.11.0',
       nac_version: '2.5',
       elements: [
         { id: 'chat.lang', role: 'field',

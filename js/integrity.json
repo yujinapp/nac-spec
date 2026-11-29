@@ -1,13 +1,13 @@
 {
   "generated_by": "scripts/build-integrity.mjs",
-  "version": "2.10.0",
-  "immutable_path": "js/2.10.0/nac.js",
+  "version": "2.11.0",
+  "immutable_path": "js/2.11.0/nac.js",
   "mutable_alias": "js/nac.js",
   "files": [
     {
       "path": "js/nac.js",
       "bytes": 487679,
-      "sha384": "sha384-8SxExb1vYGUqnrTg4HwZMatlolsHH/u1AxLshnTzBtpIw3hUbO/C6Vgug0nYHcbk"
+      "sha384": "sha384-75aaz/bx2QFkpDz0kZ3JxpZo8pgdaZAMcbTgLoU2tjBcylGvPUWH00WR7kuEHQit"
     },
     {
       "path": "js/nac-v2-extensions.js",

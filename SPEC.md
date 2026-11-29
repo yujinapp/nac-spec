@@ -1,6 +1,6 @@
 # NAC3 -- Native Agent Contract
 
-**Version:** 2.10.0 (stable -- the v2.5 surface, the v2.6 plugin extension hooks (discovery, self-description, emitter-listen), the v2.7 authenticity surface (HMAC-verified manifests, dispatch provenance, the probing validator, the surface doors of 15.12, the headless profile), the v2.8 vocabulary (45 surface roles, 7 declared aliases, the complete event table of 6.4, and `register_role`), the v2.9 document vocabulary and the v2.10 leaves: the eight roles that complete a family this document had already declared, plus `declare_completion_event` -- the door that lets a host say which event acknowledges a canonical role the protocol declares has none)
+**Version:** 2.11.0 (stable -- the v2.5 surface, the v2.6 plugin extension hooks (discovery, self-description, emitter-listen), the v2.7 authenticity surface (HMAC-verified manifests, dispatch provenance, the probing validator, the surface doors of 15.12, the headless profile), the v2.8 vocabulary (45 surface roles, 7 declared aliases, the complete event table of 6.4, and `register_role`), the v2.9 document vocabulary and the v2.10 leaves: the eight roles that complete a family this document had already declared, plus `declare_completion_event` -- the door that lets a host say which event acknowledges a canonical role the protocol declares has none, and the v2.11 door for the canvas interior: the drawing-canvas row of 15.12 with the index of the interior of 15.12.8, and the raster declared out of scope)
 **Status:** Stable release. The npm dist-tag `latest` points here; section 9.1 states what that guarantees and what a prerelease does not. This document states its version in exactly one place, the line above. The shipped RFCs and their Layer 2 + Layer 3 evidence are listed in `README.md` and `runtime/CHANGELOG.md`.
 **License:** Apache-2.0
 **Editor:** Yujin (yujin.app)
@@ -3107,10 +3107,14 @@ There are three doors and only three:
 | Embedded PDF in the browser's built-in viewer | out of scope | 15.12.5 |
 | XR and 3D scenes (WebXR, Three.js, Babylon, Unity WebGL) | out of scope | 15.12.6 |
 | Voice-only interfaces with no document (a web IVR, a screenless assistant, a voice device) | extension contract, in the headless profile of section 19 -- and the intermediary of 11.1 | 15.12.7 |
+| Drawing and scene canvases (Excalidraw, Figma, Miro, Collabora, a chart painted into a `<canvas>`) | extension contract | 15.12.8 |
+| The raster of a canvas (reading the bitmap, OCR over it, pointing by pixel) | out of scope | 15.12.8 |
 
-The last row is the one this table could not fill when it shipped, and
-the reason it took its own decision is in 15.12.7: it was never a
-routing question.
+The voice-only row is the one this table could not fill when it
+shipped, and the reason it took its own decision is in 15.12.7: it was
+never a routing question. The last two rows arrived with v2.11 and are
+one surface seen from its two sides -- the objects of a canvas enter,
+the pixels of a canvas do not (15.12.8).
 
 #### 15.12.1 Virtualised collections
 
@@ -3355,6 +3359,120 @@ implement, and 15.12 exists to stop exactly that.
 Reference plugin and receipt: `demos/v27-headless-voice/`, driven by
 `scripts/run-demo-v27-headless-voice.mjs` -- no browser, no network, no
 microphone, because the absence of a screen is the surface under test.
+
+#### 15.12.8 Drawing and scene canvases (v2.11)
+
+The surface that gives this section its name, and the row this table
+did not have until v2.11. A document editor, a design tool, a
+whiteboard, a diagramming board, a chart painted into a `<canvas>`:
+the host is a node, its interior is a scene graph, and none of that
+interior is in the document. Owner decision D-38 (2026-11-29) sends it
+through this contract.
+
+It was the last row for a reason worth writing down, because it is not
+the reason it looks like. **Routing was never the hard part.** An
+editor has an API, `sdk-call` reaches it, and since v2.6
+`registerApiHandle` reaches an API object that never lands on `window`
+-- which is the shape a React editor has. What was missing was
+**enumeration**. `narrate`, `tree`, `context` and `snapshot` resolve
+by querying the document (sections 16 and 17), so a board with five
+hundred objects answers with nothing, and an agent that can call verbs
+on objects it cannot list is operating blind. 15.12.1 solved the
+neighbouring case by declaring one state path per row key -- which
+works for ten thousand rows known in advance, and does not survive a
+surface where every stroke creates an object the manifest never
+mentioned.
+
+So the door is this contract plus one convention: **the index of the
+interior.**
+
+**1. The interior is reached through a state path.** A plugin whose
+surface has an interior declares `objects.index`, which answers with
+one entry per object the application considers addressable. A manifest
+that marks a container `canvas` (section 1) and declares no index has
+declared a surface nobody can enumerate; that is the condition this
+subsection exists to remove.
+
+**2. What an entry carries.** `id`, `name` and `class` are REQUIRED.
+`label` and a geometry SHOULD be there when the application has them:
+a `box` in the application's OWN coordinate system, whose unit is
+declared in the manifest per 15.11 -- scene units for a drawing,
+canvas units for a figure -- plus whatever properties the application
+treats as part of the object. An entry MAY carry `in_viewport` (see
+rule 5) and MAY name relations between objects, as an arrow names its
+two ends.
+
+**3. Identity comes from the DATA, never from the screen.** This is
+rule 1 of 15.12.1 applied to an object that never had a node, and it
+is the load-bearing rule of the whole convention: a name that means
+"the third shape from the left" is not addressable, because the fourth
+shape becomes the third as soon as anything moves. The application MAY
+rebuild an object -- a label that no longer fits is re-laid out, and
+the library's own handle changes -- and the NAME an agent holds MUST
+survive that. A plugin that cannot offer a stable name says so in its
+hint rather than offering one that silently drifts.
+
+**4. Coordinates travel as arguments, never as names** (15.12.2). A
+verb takes `x` and `y` in declared units; nothing is addressed by
+where it is.
+
+**5. The two refusals.** An object the index does not carry is
+`plugin.object_not_found`. An object that IS in the index and is
+outside what the user can see -- scrolled away, zoomed past, on a
+hidden layer or in a hidden series -- is `plugin.object_offscreen`.
+They are different answers for the same reason 15.12.1 separates a row
+that does not exist from a row that is not painted: one means stop,
+the other means bring it into view and retry, and an agent that cannot
+tell them apart will do the wrong one.
+
+**6. The raster stays out, declared.** No primitive reads the bitmap,
+no verb points by pixel coordinate, nothing here does OCR over what
+was painted. That is the line between this protocol and an agent
+working from screenshots, and a limit that is written down is a
+feature of a protocol whose whole claim is that it does not damage
+silently. An application whose interior exists ONLY as pixels -- a
+raster image, a scanned page, a video frame -- has no index to declare
+and does not enter by this door.
+
+**7. What this door does NOT give.** `narrate`, `tree`, `context` and
+`snapshot` stay blind to the interior: they resolve against the
+document, the interior has no nodes, and they require a document at
+all (section 19.3). An agent enumerates a canvas by reading
+`objects.index`. This is declared rather than fixed on purpose --
+teaching three published functions to answer for plugin interiors
+would change the behaviour of calls that today return a known empty,
+and section 12 promise 3 is worth more than the convenience.
+
+**8. It adds no primitive, no backend and no manifest field.** Every
+piece above is a convention over what 15.2 to 15.9 already define; a
+manifest written against v2.6 keeps working untouched. This matters
+beyond tidiness: 15.4 declares that adding a backend raises the
+mechanism version, and nothing here does.
+
+**The verb names a plugin SHOULD use**, so that two canvases written
+by two teams look the same to an agent: `object.create`,
+`object.connect`, `object.move`, `object.resize`, `object.style`,
+`object.label`, `object.select`, `object.delete`, `scene.clear`,
+`view.fit`, `view.scroll_to`. A surface that only reads declares only
+the index and the verbs it really has; declaring a verb that is not
+implemented is the silent damage, not omitting one.
+
+Reference plugins and receipts, both against libraries this project
+does not control:
+
+- `demos/v29-excalidraw-canvas/`, driven by
+  `scripts/run-demo-v29-excalidraw-canvas.mjs` -- a real Excalidraw
+  board: the agent draws a twelve-object diagram, enumerates it, and
+  changes the colour, size, position, label and selection of the
+  objects it drew. Asserted on every run: while twelve objects are on
+  the board, the editor contributes zero addressable nodes to the DOM
+  and `NAC.tree()` finds none of them.
+- `demos/v29-chartjs-canvas/`, driven by
+  `scripts/run-demo-v29-chartjs-canvas.mjs` -- a real Chart.js figure:
+  one `<canvas>` element in the document, three series and fifteen
+  points in the index, each with the number the chart painted. Its
+  classes are the roles section 1 already declares for the same
+  concepts, `chart-series` and `chart-point`.
 
 ---
 

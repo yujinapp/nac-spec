@@ -116,7 +116,7 @@ red('a new demo lands with a page and nobody adds its card',
     writeFileSync(join(d, 'demos/v29-brand-new/index.html'), '<!doctype html><title>new</title>', 'utf8');
     patch(d, 'README_DEMOS.md', '| `demos/v28-register-role/` |',
       '| `demos/v29-brand-new/` | the new one. |\n| `demos/v28-register-role/` |');
-    patch(d, 'README_DEMOS.md', '(`demos/`) -- 15 dirs', '(`demos/`) -- 16 dirs');
+    patch(d, 'README_DEMOS.md', '(`demos/`) -- 17 dirs', '(`demos/`) -- 18 dirs');
   },
   ['FAIL', 'v29-brand-new', 'A demo nobody lists']);
 
@@ -148,11 +148,11 @@ red('a demo on disk is missing from README_DEMOS.md',
   ['FAIL', 'v27-media-player', 'README_DEMOS.md']);
 
 red('README_DEMOS.md declares a stale directory count',
-  (d) => patch(d, 'README_DEMOS.md', '(`demos/`) -- 15 dirs', '(`demos/`) -- 10 dirs'),
+  (d) => patch(d, 'README_DEMOS.md', '(`demos/`) -- 17 dirs', '(`demos/`) -- 10 dirs'),
   ['FAIL', 'stale count', '10']);
 
 red('the heading that carries the count is gone',
-  (d) => patch(d, 'README_DEMOS.md', '## Framework + RFC demos (`demos/`) -- 15 dirs',
+  (d) => patch(d, 'README_DEMOS.md', '## Framework + RFC demos (`demos/`) -- 17 dirs',
     '## Framework and RFC demos'),
   ['FAIL', 'how many demo directories']);
 

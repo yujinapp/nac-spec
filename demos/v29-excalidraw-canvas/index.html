@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>V29-01 Excalidraw plugin -- NAC3 v2.11 drives the interior of a drawing canvas</title>
+<meta name="description" content="Live demo of NAC3 v2.11 SPEC 15.12.8. A real Excalidraw 0.17.6 board is driven through the plugin extension contract: the agent draws the diagram, names every object, reads the index of the interior, moves, restyles, relabels and selects -- without reading one pixel.">
+<style>
+:root{
+  --cp:#F8F7F4;--cs:#FFFFFF;--cm:#EAE8E2;--cb:#DEDAD2;
+  --ct:#2C2927;--ct2:#615E58;--ct3:#888480;
+  --ci:#2D3A8C;--ca:#9B6A05;--ctl:#0F6E66;--cred:#a14545;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:"DM Sans",system-ui,sans-serif;color:var(--ct);background:var(--cp);line-height:1.5;padding:24px;min-height:100vh;}
+header{max-width:1240px;margin:0 auto 18px;}
+.eyebrow{font-size:.72rem;font-weight:500;letter-spacing:.16em;text-transform:uppercase;color:var(--ci);margin-bottom:.4rem;}
+h1{font-size:1.4rem;font-weight:500;letter-spacing:-.01em;margin-bottom:.3rem;}
+.lede{font-size:.92rem;color:var(--ct2);max-width:82ch;}
+.lede code{font-family:ui-monospace,monospace;font-size:.86em;background:var(--cm);padding:1px 4px;border-radius:3px;}
+.layout{display:grid;grid-template-columns:300px 1fr 340px;gap:18px;max-width:1240px;margin:0 auto;align-items:start;}
+.panel{background:var(--cs);border:.5px solid var(--cb);border-radius:8px;padding:14px;}
+.panel h2{font-size:.78rem;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--ct2);margin-bottom:10px;border-bottom:.5px solid var(--cm);padding-bottom:6px;}
+.hook{margin-bottom:14px;padding-bottom:12px;border-bottom:.5px dashed var(--cm);}
+.hook:last-child{border-bottom:none;padding-bottom:0;margin-bottom:0;}
+.hook-name{font-family:ui-monospace,monospace;font-size:.72rem;color:var(--ca);margin-bottom:6px;font-weight:500;}
+.btn-row{display:flex;gap:4px;flex-wrap:wrap;}
+button{font-family:inherit;font-size:.78rem;padding:6px 10px;border:.5px solid var(--cb);background:var(--cs);color:var(--ct);border-radius:4px;cursor:pointer;transition:all 120ms;}
+button:hover{border-color:var(--ci);color:var(--ci);}
+button.primary{background:var(--ci);color:white;border-color:var(--ci);}
+#board{height:560px;border-radius:8px;border:.5px solid var(--cb);overflow:hidden;background:#fff;}
+.state-grid{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:.78rem;margin-top:10px;}
+.state-grid dt{color:var(--ct3);font-size:.74rem;}
+.state-grid dd{font-family:ui-monospace,monospace;}
+ul.rows{list-style:none;margin-top:8px;min-height:60px;max-height:180px;overflow-y:auto;}
+li.object-row{font-size:.74rem;font-family:ui-monospace,monospace;padding:3px 6px;background:var(--cm);border-radius:3px;margin-bottom:3px;}
+.log{background:#0e0e0e;color:#d6d3c9;font-family:ui-monospace,monospace;font-size:.7rem;padding:10px;border-radius:6px;height:560px;overflow-y:auto;line-height:1.45;}
+.log .entry{padding:3px 0;border-bottom:.5px dashed #2a2a2a;}
+.log .entry.ok{color:#a3c794;}
+.log .entry.err{color:#d68a8a;}
+.log .entry .ts{color:#666;margin-right:6px;}
+.log .entry .kind{color:#7ea3d6;margin-right:6px;}
+.mirror{font-size:0;}
+.note{font-size:.74rem;color:var(--ct3);margin-top:8px;line-height:1.45;}
+footer{max-width:1240px;margin:18px auto 0;font-size:.74rem;color:var(--ct3);line-height:1.6;}
+footer a{color:var(--ci);}
+</style>
+</head>
+<body data-nac-plugin="excalidraw-demo">
+
+<header>
+  <div class="eyebrow">NAC3 v2.11 -- SPEC 15.12.8 demo</div>
+  <h1>An agent draws, names and rearranges a diagram it cannot see</h1>
+  <p class="lede">
+    The board in the centre is a real <strong>Excalidraw 0.17.6</strong>,
+    loaded from unpkg with a pinned hash. Its interior is a scene graph
+    painted into a canvas: <strong>not one object in it is a DOM node</strong>.
+    Everything below happens through the plugin extension contract --
+    <code>NAC.call</code> to draw, move, restyle and relabel, and
+    <code>NAC.read('excalidraw.scene', 'objects.index')</code> to
+    enumerate what is there. No pixel is read, no coordinate is clicked:
+    every object is addressed by the name it carries in the drawing.
+  </p>
+</header>
+
+<div class="layout">
+
+  <!-- ============ LEFT: the verbs ============ -->
+  <div class="panel" data-nac-id="panel.verbs" data-nac-role="panel" data-nac-label="Verb exercises">
+    <h2>Drive the interior</h2>
+
+    <div class="hook">
+      <div class="hook-name">the whole diagram, drawn by the protocol</div>
+      <div class="btn-row">
+        <button class="primary" data-nac-id="verb.draw_flow" data-nac-role="button"
+                data-nac-action="draw_flow" data-nac-label="Draw the flow">Draw the flow</button>
+        <button data-nac-id="verb.clear" data-nac-role="button"
+                data-nac-action="clear_scene" data-nac-label="Empty the board">scene.clear</button>
+      </div>
+      <p class="note">Eleven <code>object.create</code> and
+      <code>object.connect</code> calls. Nothing is clicked and no tool
+      is picked: the drawing is built from the manifest.</p>
+    </div>
+
+    <div class="hook">
+      <div class="hook-name">the index of the interior</div>
+      <div class="btn-row">
+        <button data-nac-id="verb.read_index" data-nac-role="button"
+                data-nac-action="read_index" data-nac-label="Read the object index">objects.index</button>
+        <button data-nac-id="verb.discover" data-nac-role="button"
+                data-nac-action="discover_plugins" data-nac-label="Discover plugins">NAC.plugins()</button>
+      </div>
+    </div>
+
+    <div class="hook">
+      <div class="hook-name">manipulate one object's properties</div>
+      <div class="btn-row">
+        <button data-nac-id="verb.style" data-nac-role="button"
+                data-nac-action="style_object" data-nac-label="Recolour the decision">object.style</button>
+        <button data-nac-id="verb.move" data-nac-role="button"
+                data-nac-action="move_object" data-nac-label="Move the reject box">object.move</button>
+        <button data-nac-id="verb.resize" data-nac-role="button"
+                data-nac-action="resize_object" data-nac-label="Resize the intake box">object.resize</button>
+        <button data-nac-id="verb.label" data-nac-role="button"
+                data-nac-action="label_object" data-nac-label="Rewrite a label">object.label</button>
+        <button data-nac-id="verb.select" data-nac-role="button"
+                data-nac-action="select_object" data-nac-label="Select an object">object.select</button>
+        <button data-nac-id="verb.delete" data-nac-role="button"
+                data-nac-action="delete_object" data-nac-label="Delete an object">object.delete</button>
+      </div>
+    </div>
+
+    <div class="hook">
+      <div class="hook-name">the two refusals of 15.12.8</div>
+      <div class="btn-row">
+        <button data-nac-id="verb.missing" data-nac-role="button"
+                data-nac-action="call_missing" data-nac-label="Address an object that is not there">not_found</button>
+        <button data-nac-id="verb.offscreen" data-nac-role="button"
+                data-nac-action="call_offscreen" data-nac-label="Select an object out of view">offscreen</button>
+      </div>
+      <p class="note">An object the index does not carry and an object
+      that exists but is out of view are different answers, like a row
+      that does not exist and a row that is not painted (15.12.1).</p>
+    </div>
+
+    <div class="hook">
+      <div class="hook-name">the application's own event</div>
+      <div class="btn-row">
+        <button data-nac-id="verb.subscribe" data-nac-role="button"
+                data-nac-action="subscribe_changed" data-nac-label="Subscribe to scene changes">subscribe scene.changed</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ CENTRE: the real library ============ -->
+  <div>
+    <div id="board" data-nac-id="scene.surface" data-nac-role="canvas"
+         data-nac-label="Excalidraw drawing surface"
+         data-nac-a11y-hint="Not addressable as DOM: its interior is driven through the plugin contract"></div>
+    <div class="panel" style="margin-top:14px;" data-grid="scene-mirror">
+      <h2>What the chrome mirrors</h2>
+      <dl class="state-grid">
+        <dt>objects.count</dt>
+        <dd><span class="mirror" data-mirror="objects" data-value="0"></span><span data-nac-id="scene.state.count" data-nac-role="status" id="out-count">--</span></dd>
+        <dt>selection.names</dt>
+        <dd><span data-nac-id="scene.state.selection" data-nac-role="status" id="out-selection">--</span></dd>
+        <dt>scene.version</dt>
+        <dd><span data-nac-id="scene.state.version" data-nac-role="status" id="out-version">--</span></dd>
+      </dl>
+      <ul class="rows" data-nac-id="scene.objects" data-nac-role="list"
+          data-nac-label="The index of the interior" id="object-rows"></ul>
+      <p class="note">This list is the plugin's index rendered as text.
+      It is a convenience for a human reader: an agent reads the same
+      thing through <code>NAC.read</code> and never needs the page to
+      paint it.</p>
+    </div>
+  </div>
+
+  <!-- ============ RIGHT: provenance ============ -->
+  <div class="panel">
+    <h2>nac:plugin:* provenance</h2>
+    <div class="log" id="log" data-nac-id="panel.log" data-nac-role="log" data-nac-label="Provenance log"></div>
+  </div>
+</div>
+
+<footer>
+  Excalidraw is MIT, loaded from unpkg with a pinned SRI hash; no
+  Excalidraw byte is vendored here. React 18.3.1 likewise. The plugin
+  file and this page are Apache-2.0, like the runtime. Spec:
+  <code>SPEC.md</code> sections 15.4, 15.9, 15.10, 15.11 and
+  <strong>15.12.8</strong>. Runner:
+  <code>scripts/run-demo-v29-excalidraw-canvas.mjs</code>.
+</footer>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"
+        integrity="sha384-DGyLxAyjq0f9SPpVevD6IgztCFlnMF6oW/XQGmfe+IsZ8TqEiDrcHkMLKI6fiB/Z"
+        crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js"
+        integrity="sha384-gTGxhz21lVGYNMcdJOyq01Edg0jhn/c22nsx0kyqP0TxaV5WVdsSH1fSDUf5YJj1"
+        crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@excalidraw/excalidraw@0.17.6/dist/excalidraw.production.min.js"
+        integrity="sha384-2RnaDBiRrWXqT5k4HtP4X4gh/ukRFg9zn1Sjt+JeYQOUWSYYnN1tKE4FL9QA3Wdl"
+        crossorigin="anonymous"></script>
+<script src="../../runtime/dist/nac.browser.js"></script>
+<script src="excalidraw-nac-plugin.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  var logEl = document.getElementById('log');
+  function log(kind, text, cls) {
+    var e = document.createElement('div');
+    e.className = 'entry ' + (cls || '');
+    e.innerHTML = '<span class="ts"></span><span class="kind"></span><span class="body"></span>';
+    e.querySelector('.ts').textContent = new Date().toISOString().slice(11, 19);
+    e.querySelector('.kind').textContent = kind;
+    e.querySelector('.body').textContent = text;
+    logEl.insertBefore(e, logEl.firstChild);
+  }
+
+  /* The provenance the runtime publishes for every dispatch. The
+     backend is recorded in its own span so a runner can read which
+     backend answered without parsing prose. */
+  function logProvenance(ev) {
+    var d = ev.detail || {};
+    var e = document.createElement('div');
+    e.className = 'entry ' + (d.ok === false ? 'err' : 'ok');
+    e.innerHTML = '<span class="ts"></span><span class="kind"></span>' +
+                  '<span class="backend"></span> <span class="body"></span>';
+    e.querySelector('.ts').textContent = new Date().toISOString().slice(11, 19);
+    e.querySelector('.kind').textContent = ev.type.replace('nac:plugin:', '');
+    e.querySelector('.backend').textContent = d.backend || '';
+    e.querySelector('.body').textContent = (d.verb || d.path || '') +
+      (d.error ? ' -- ' + d.error : '');
+    logEl.insertBefore(e, logEl.firstChild);
+  }
+  ['nac:plugin:invoked', 'nac:plugin:event', 'nac:plugin:failed'].forEach(function (n) {
+    document.addEventListener(n, logProvenance);
+  });
+
+  var container = document.getElementById('board');
+  var bus = new EventTarget();
+  var api = null, glue = null;
+
+  /* Excalidraw hands its API over through a prop, not through a
+     global: exactly the shape registerApiHandle exists for. */
+  var element = React.createElement(ExcalidrawLib.Excalidraw, {
+    excalidrawAPI: function (a) { api = a; boot(a); },
+    onChange: function () {
+      /* The library's change callback, turned into an event the
+         manifest can listen to declaratively. */
+      bus.dispatchEvent(new CustomEvent('scene-changed'));
+      refreshMirror();
+    },
+    UIOptions: { canvasActions: { loadScene: false, saveToActiveFile: false } }
+  });
+  ReactDOM.createRoot(container).render(element);
+
+  var booted = false;
+  function boot(a) {
+    if (booted) return;
+    booted = true;
+    glue = ExcalidrawNacPlugin.install(a, ExcalidrawLib, container, bus);
+    window.__demo = { api: a, glue: glue, lib: ExcalidrawLib, bus: bus };
+    log('boot', 'plugin excalidraw.scene registered: ' +
+      Object.keys(NAC.plugins()[0] ? NAC.plugins()[0].verbs || {} : {}).length + ' verbs');
+    refreshMirror();
+    window.__demo_ready = true;
+  }
+
+  function refreshMirror() {
+    if (!glue) return;
+    var index = glue.index();
+    var mirror = document.querySelector('[data-mirror="objects"]');
+    if (mirror.getAttribute('data-value') !== String(index.length)) {
+      mirror.setAttribute('data-value', String(index.length));
+    }
+    document.getElementById('out-count').textContent = index.length;
+    document.getElementById('out-selection').textContent =
+      glue.selection().join(', ') || '(none)';
+    document.getElementById('out-version').textContent = glue.sceneVersion();
+    var rows = document.getElementById('object-rows');
+    rows.textContent = '';
+    index.forEach(function (o) {
+      var li = document.createElement('li');
+      li.className = 'object-row';
+      li.setAttribute('data-object-row', o.name);
+      li.setAttribute('data-nac-id', 'scene.object.' + o.name);
+      li.setAttribute('data-nac-role', 'row');
+      li.setAttribute('data-nac-label', o.label || o.name);
+      li.textContent = o.name + '  ' + o['class'] + '  (' + o.box.x + ',' + o.box.y + ')' +
+        (o.in_viewport ? '' : '  [out of view]');
+      rows.appendChild(li);
+    });
+  }
+
+  /* ---------------- the diagram the protocol draws ---------------- */
+
+  var FLOW = [
+    ['object.create', { name: 'intake',   'class': 'rectangle', label: 'Intake',          x: 60,  y: 60,  width: 190, height: 80, colour: 'blue' }],
+    ['object.create', { name: 'triage',   'class': 'rectangle', label: 'Triage',          x: 330, y: 60,  width: 190, height: 80, colour: 'violet' }],
+    ['object.create', { name: 'decision', 'class': 'diamond',   label: 'Eligible?',       x: 330, y: 220, width: 190, height: 120, colour: 'amber' }],
+    ['object.create', { name: 'approve',  'class': 'rectangle', label: 'Approve',         x: 620, y: 200, width: 190, height: 80, colour: 'green' }],
+    ['object.create', { name: 'reject',   'class': 'rectangle', label: 'Reject',          x: 620, y: 330, width: 190, height: 80, colour: 'red' }],
+    ['object.create', { name: 'archive',  'class': 'ellipse',   label: 'Archive',         x: 330, y: 430, width: 190, height: 90, colour: 'grey' }],
+    ['object.create', { name: 'title',    'class': 'text',      label: 'Claims flow -- drawn by an agent', x: 60, y: 10 }],
+    ['object.connect', { from: 'intake',   to: 'triage' }],
+    ['object.connect', { from: 'triage',   to: 'decision' }],
+    ['object.connect', { from: 'decision', to: 'approve', label: 'yes' }],
+    ['object.connect', { from: 'decision', to: 'reject',  label: 'no' }],
+    ['object.connect', { from: 'reject',   to: 'archive' }]
+  ];
+
+  function drawFlow() {
+    var chain = Promise.resolve();
+    FLOW.forEach(function (step) {
+      chain = chain.then(function () {
+        return NAC.call('excalidraw.scene', step[0], step[1]);
+      });
+    });
+    return chain.then(function () {
+      return NAC.call('excalidraw.scene', 'view.fit', {});
+    }).then(function () {
+      log('flow', 'the diagram is on the board: ' + FLOW.length + ' calls, zero clicks');
+      refreshMirror();
+    });
+  }
+  window.__drawFlow = drawFlow;
+
+  /* ---------------- the buttons ---------------- */
+
+  function call(verb, args, label) {
+    return NAC.call('excalidraw.scene', verb, args).then(function (r) {
+      log('call', verb + ' ' + JSON.stringify(r), 'ok');
+      refreshMirror();
+      return r;
+    }).catch(function (e) {
+      log('refused', verb + ' -- ' + (e && e.code ? e.code : '') + ' ' + (e && e.message), 'err');
+      refreshMirror();
+      throw e;
+    });
+  }
+  window.__call = call;
+
+  var ACTIONS = {
+    draw_flow: function () { return drawFlow(); },
+    clear_scene: function () { return call('scene.clear', {}); },
+    read_index: function () {
+      return NAC.read('excalidraw.scene', 'objects.index').then(function (ix) {
+        log('read', 'objects.index -- ' + ix.length + ' objects: ' +
+          ix.map(function (o) { return o.name; }).join(', '), 'ok');
+      });
+    },
+    discover_plugins: function () {
+      var p = NAC.plugins();
+      log('discover', JSON.stringify(p.map(function (x) { return x.slug; })), 'ok');
+      return Promise.resolve();
+    },
+    style_object: function () { return call('object.style', { object: 'decision', colour: 'green', stroke_width: 4 }); },
+    move_object: function () { return call('object.move', { object: 'reject', x: 620, y: 420 }); },
+    resize_object: function () { return call('object.resize', { object: 'intake', width: 260, height: 110 }); },
+    label_object: function () { return call('object.label', { object: 'triage', text: 'Triage (24h)' }); },
+    select_object: function () { return call('object.select', { object: 'approve' }); },
+    delete_object: function () { return call('object.delete', { object: 'archive' }); },
+    call_missing: function () { return call('object.move', { object: 'no_such_object', x: 10, y: 10 }).catch(function () {}); },
+    call_offscreen: function () {
+      return call('view.scroll_to', { x: 4000, y: 4000 })
+        .then(function () { return call('object.select', { object: 'intake' }); })
+        .catch(function () {});
+    },
+    subscribe_changed: function () {
+      return NAC.subscribe('excalidraw.scene', 'scene.changed', function (payload) {
+        log('event', 'scene.changed ' + JSON.stringify(payload && payload.values || {}), 'ok');
+      }).then(function () { log('subscribe', 'scene.changed is live', 'ok'); });
+    }
+  };
+
+  document.addEventListener('click', function (ev) {
+    var btn = ev.target.closest('[data-nac-action]');
+    if (!btn) return;
+    var fn = ACTIONS[btn.getAttribute('data-nac-action')];
+    if (fn) { try { fn(); } catch (e) { log('error', String(e && e.message), 'err'); } }
+  });
+})();
+</script>
+</body>
+</html>

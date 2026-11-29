@@ -821,6 +821,57 @@ las referencias son a la numeración vigente al momento de cada entrada, (c) nad
 
 ---
 
+### D-21 -- El rol `canvas` dice que 15.12 le asignó una puerta, y la tabla de 15.12 no tiene su fila
+
+| Punta | Qué dice | Evidencia |
+|---|---|---|
+| El texto normativo, sección 1.2 | el rol `canvas` es *"un anfitrión cuyo interior **no está en el DOM**... su interior se alcanza por el contrato de extensión de la sección 15, **que es la puerta que 15.12 le asignó a esta superficie**"* | `SPEC.md` línea 241, leído el 2026-11-29 |
+| El texto normativo, sección 15.12 | la tabla reparte **ocho** filas ---grillas virtualizadas, lienzos de **mapa**, reproductores, la barra nativa, PDF en visor DOM, PDF en visor nativo, XR/3D, voz sin documento--- y **ninguna** es un editor de dibujo. El rango 3060-3360 no menciona *drawing*, *design tool*, *whiteboard*, Excalidraw, Figma, tldraw, Konva, Fabric, Collabora ni office: **cero coincidencias en diez términos** | `sed -n '3060,3360p' SPEC.md \| grep -niE '...'` -> vacío, el 2026-11-29 |
+
+**Por qué importa, y no es un detalle de redacción.** La sección 15 se llama
+literalmente *"Plugin extension contract -- **canvas** + API surfaces"* y su
+motivación (15.1) nombra Collabora, Figma, Excalidraw y Miro. El lienzo de dibujo
+es la superficie que le **da el nombre** a la sección, y es la única que la tabla
+de puertas ---cuyo propósito declarado es que un evaluador *"encuentre su propio
+caso nombrado en vez de inferirlo del silencio"*--- no reparte. Un adoptante que
+llega con un editor de dibujo está exactamente en el lugar que D-25 existe para
+eliminar.
+
+**Qué hay que decidir.** Dos salidas, sin recomendar: (a) una fila `15.12.8` que
+mande el lienzo de dibujo por el contrato de extensión ---y entonces L1 de la
+portada se reescribe, ver D-22---, o (b) atenuar la frase del rol `canvas` para
+que no prometa una asignación que la tabla no hizo. Una de las dos puntas tiene
+que ceder. El candado que lo sostendría ya existe y es una lista literal:
+`SURFACE_DOORS` en `scripts/check-surface-doors.mjs`.
+
+**Estado:** ABIERTA. Registrada el 2026-11-29 con la medición de
+`docs/internal/CANVAS_FACTIBILIDAD_2026-11-29.html`. No se tocó nada.
+
+---
+
+### D-22 -- La portada publica que el dibujo **no** se puede nombrar; el rol `canvas` publica que sí
+
+| Punta | Qué dice | Evidencia |
+|---|---|---|
+| La portada, tarjeta de límites L1 | *"NAC3 no lee píxeles. En un editor de documentos o una herramienta de diseño, la barra de herramientas alrededor del dibujo se puede nombrar; **el dibujo no**. Un plugin puede declarar cómo rutean sus verbos a la API de la aplicación --- alguien lo tiene que escribir igual."* | `index.html` línea 405 (`nac_landing.limit.canvas`), y sus diez traducciones por `limits.l1.p` |
+| El texto normativo, sección 1.2 | el interior de un `canvas` **sí** se alcanza, por el contrato de extensión de la sección 15 | `SPEC.md` línea 241 |
+
+**Consecuencia medible.** Las dos frases están publicadas y traducidas a diez
+idiomas. No se contradicen de plano ---la última oración de L1 ofrece la salida---
+pero el orden de lectura las enfrenta: un evaluador lee *"el dibujo no"* en la
+tarjeta de límites y abandona la evaluación antes de llegar al rol que dice lo
+contrario. Es el mismo modo de falla que D-26 resolvió para las tres frases que
+definían el protocolo como marcado del DOM.
+
+**Qué hay que decidir.** Va atada a D-21: si el lienzo entra por el contrato de
+extensión, L1 se reescribe en los diez idiomas con el candado que refusa su vuelta
+(el antecedente exacto de D-26); si se queda como límite, L1 queda como está y
+cede la frase del rol.
+
+**Estado:** ABIERTA. Registrada el 2026-11-29. No se tocó nada.
+
+---
+
 ## 2. Hallazgos que **no** son discrepancias (una sola punta tiene razón)
 
 Van al registro de pendientes con su evidencia, por la regla 9. No se arreglaron
@@ -851,22 +902,24 @@ perdido. Verificado hoy.
 Vale escribirlo: son los lugares donde alguien ya puso el candado y funciona.
 
 * El catálogo de roles del texto normativo y el del contrato publicado coinciden
-  en **70**, y cada entrada del catálogo trae la marca `declared_in_spec_table`
+  en **78**, y cada entrada del catálogo trae la marca `declared_in_spec_table`
   para que una divergencia futura se vea como dato y no como opinión. Re-medido
-  el **2026-11-28** con `node scripts/check-role-registries.mjs`:
-  *"api/latest/contract.json: every published role is declared in the spec table
-  / 70 roles"*. **Este renglón decía 20** --- era el número del 2026-10-30, y
-  quedó viejo el 2026-11-25 cuando D-28 declaró los 45 de superficie y la 2.9.0
-  agregó los 5 de documento. Se reemplaza en vez de redondearse (regla 14).
+  el **2026-11-29** con `node scripts/check-role-registries.mjs`:
+  *"SPEC.md section 1 == _KNOWN_ROLES_V22 / 78 roles, both directions"* y
+  *"api/latest/contract.json: every published role is declared in the spec
+  table"*. **Este renglón decía 70** --- era el número del 2026-11-28, y quedó
+  viejo al día siguiente cuando D-36 declaró las ocho hojas de la 2.10.0 (antes
+  decía 20, el número del 2026-10-30). Se reemplaza en vez de redondearse
+  (regla 14).
 * El vocabulario de roles coincide en **nueve** registros, no en dos, y lo que el
-  candado verifica es la **partición**: `24 con evento de finalización + 46
-  declarados sin uno = 70`, más **7** alias que concuerdan en los tres lugares
-  donde viven. Medido el 2026-11-28, gate PASSED, con su rojo de 29 divergencias
-  plantadas. Y en la **segunda dirección** la deriva es **0**: cada uno de los 70
+  candado verifica es la **partición**: `25 con evento de finalización + 53
+  declarados sin uno = 78`, más **7** alias que concuerdan en los tres lugares
+  donde viven. Medido el 2026-11-29, gate PASSED, con su rojo de 29 divergencias
+  plantadas. Y en la **segunda dirección** la deriva es **0**: cada uno de los 78
   roles declarados se usa en algún lugar del árbol, incluidos los 50 que agregó
-  la 2.8.
+  la 2.8 y las 8 hojas de la 2.10.
 * El `Set CANONICAL_ROLES` del lint publicado (`runtime/dist/cli-lint.mjs`) tiene
-  **70** entradas, idénticas al conjunto del texto normativo **y en el mismo
+  **78** entradas, idénticas al conjunto del texto normativo **y en el mismo
   orden**; y `.baseline-cli-lint.mjs` tiene **20** y es un **prefijo** exacto de
   la lista de hoy, que es lo que lo vuelve un testigo del crecimiento y no una
   segunda opinión. Medido el 2026-11-28. **Esto cierra la primera mitad de H-9**

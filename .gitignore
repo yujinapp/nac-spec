@@ -50,3 +50,10 @@ _htaccess_probe/
 # this tree (the 2.8.0 vocabulary pass used it heavily). Never committed:
 # a throwaway script that survives reads like a tool nobody maintains.
 .tmpwork/
+
+# The canvas studio build. NOT committed, unlike demos/react/: its bundle
+# is 1.5 MB of minified Excalidraw and React, and this repository's claim
+# is that no byte of either is vendored here. It is a dev tool you run
+# locally (npm run studio); the published receipt for the same surface is
+# demos/v29-excalidraw-canvas/, which vendors nothing.
+packages/nac-canvas-studio/dist/

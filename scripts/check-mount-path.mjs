@@ -88,6 +88,11 @@ const OFF_MOUNT_EXCEPTIONS = new Map([
     'CLI level fixture for scripts/test-cli-levels.mjs, served from the repo root by that test; not linked from the site (measured 2026-10-30)'],
   ['packages/nac-react-demo/index.html',
     'Vite dev entry for the React demo SOURCE; the built demo is demos/react/ (measured 2026-10-30)'],
+  ['packages/nac-canvas-studio/index.html',
+    'Vite dev entry for the canvas studio, which is run locally (npm run studio) and never '
+    + 'built into the tree: its bundle would vendor 1.5 MB of Excalidraw. Unlike the two '
+    + 'entries above it does not reach the server either -- the deploy excludes /packages/ '
+    + 'by directory (measured 2026-11-30)'],
 ]);
 
 /* Every place that repeats the mount literal, measured 2026-10-30. A

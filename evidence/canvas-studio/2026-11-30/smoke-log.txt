@@ -1,0 +1,26 @@
+plugins [{"slug":"excalidraw.scene","verbs":11,"states":4},{"slug":"studio.workbench","verbs":6,"states":3}]
+PASS both plugins are registered
+PASS the scene plugin routes the interior
+PASS the workbench plugin routes tools and the drawer
+PASS the runtime is the published package
+PASS the editor painted its canvases
+index after the autopilot ["approve","approve_to_archive","archive","intake","intake_to_triage","reject","reject_to_archive","triage","triage_to_approve","triage_to_reject"]
+PASS the drawing still carries approve
+PASS the drawing still carries archive
+PASS the drawing still carries intake
+PASS the drawing still carries triage
+PASS the reject box was deleted by nobody
+PASS the arrows are in the index too
+PASS the relabelled box kept its name and took the new text
+PASS the board really was wiped
+PASS every name survived the round trip
+PASS a reopened object answers to its name
+PASS the editor contributes no addressable node under the board
+PASS NAC.tree() cannot see one object of the drawing
+PASS tool.select put the diamond in the editor hand
+PASS the editor own toolbar is where the change shows
+PASS an object that is not there refuses by name
+PASS an object out of view refuses differently
+PASS an empty slot refuses by name
+PASS no human pointer went down on the drawing surface
+PASS the studio chrome validates against its own protocol

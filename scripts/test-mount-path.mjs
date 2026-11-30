@@ -94,6 +94,7 @@ function sandbox() {
   mkdirSync(join(dir, 'js'), { recursive: true });
   mkdirSync(join(dir, 'e2e', 'fixtures'), { recursive: true });
   mkdirSync(join(dir, 'packages', 'nac-react-demo'), { recursive: true });
+  mkdirSync(join(dir, 'packages', 'nac-canvas-studio'), { recursive: true });
   mkdirSync(join(dir, '.github', 'workflows'), { recursive: true });
   cpSync(join(ROOT, GATE), join(dir, GATE));
 
@@ -112,11 +113,14 @@ function sandbox() {
   writeFileSync(join(dir, 'js', 'nac.js'), 'window.NAC = {};\n', 'utf8');
   writeFileSync(join(dir, 'SPEC.html'), page(SHIPPED_TAG), 'utf8');
   writeFileSync(join(dir, 'index.html'), page('<script src="js/nac.js"></script>'), 'utf8');
-  /* The two exceptions have to be present and still off-mount, or the
-     gate refuses them as stale -- which is itself a case below. */
+  /* Every declared exception has to be present and still off-mount, or
+     the gate refuses it as stale -- which is itself a case below. Three
+     since 2026-11-30, when the canvas studio added its Vite dev entry. */
   writeFileSync(join(dir, 'e2e', 'fixtures', 'level-2-page.html'), page(OFF_MOUNT_TAG), 'utf8');
   writeFileSync(join(dir, 'packages', 'nac-react-demo', 'index.html'),
     page('<script type="module" src="/src/main.tsx"></script>'), 'utf8');
+  writeFileSync(join(dir, 'packages', 'nac-canvas-studio', 'index.html'),
+    page('<script type="module" src="/src/main.jsx"></script>'), 'utf8');
   return dir;
 }
 
@@ -264,6 +268,7 @@ testCase('a tree with no page at all is refused, not passed over', 'red',
     rmSync(join(dir, 'index.html'));
     rmSync(join(dir, 'e2e', 'fixtures', 'level-2-page.html'));
     rmSync(join(dir, 'packages', 'nac-react-demo', 'index.html'));
+    rmSync(join(dir, 'packages', 'nac-canvas-studio', 'index.html'));
   },
   'empty scan is not a pass');
 

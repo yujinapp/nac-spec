@@ -1,0 +1,143 @@
+/* =====================================================================
+   index.css -- the Yujin look of the rest of this project: washi paper,
+   half-pixel borders, one indigo for anything the agent is doing.
+
+   Same tokens as the demo pages under demos/, so the studio does not
+   look like a different product. No webfont is fetched from a third
+   party (that was removed from this project's pages on purpose): the
+   faces fall back to the local stacks.
+   ===================================================================== */
+
+:root {
+  --cp: #F8F7F4; --cs: #FFFFFF; --cm: #EAE8E2; --cb: #DEDAD2;
+  --ct: #2C2927; --ct2: #615E58; --ct3: #888480;
+  --ci: #2D3A8C; --ca: #9B6A05; --ctl: #0F6E66; --cred: #a14545;
+  --font-sans: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, "Cascadia Mono", "Consolas", monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: var(--font-sans);
+  color: var(--ct);
+  background: var(--cp);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+.studio { padding: 16px 18px 24px; max-width: 1760px; margin: 0 auto; }
+
+/* ---------------- header ---------------- */
+.top { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px;
+  flex-wrap: wrap; margin-bottom: 12px; }
+.eyebrow { font-size: .7rem; font-weight: 500; letter-spacing: .16em; text-transform: uppercase;
+  color: var(--ci); display: block; margin-bottom: .25rem; }
+.top h1 { font-size: 1.3rem; font-weight: 500; letter-spacing: -.01em; }
+.strip { display: flex; gap: 18px; flex-wrap: wrap; }
+.strip > div { min-width: 92px; }
+.strip dt { font-size: .66rem; letter-spacing: .1em; text-transform: uppercase; color: var(--ct3); }
+.strip dd { font-family: var(--font-mono); font-size: .9rem; color: var(--ct); }
+.strip .hand dd { color: var(--ctl); }
+.strip .hand.warn dd { color: var(--cred); }
+.mirrors { font-size: 0; height: 0; overflow: hidden; }
+
+/* ---------------- the caption a human reads ---------------- */
+.caption { background: var(--cs); border: .5px solid var(--cb); border-left: 3px solid var(--ci);
+  border-radius: 8px; padding: 12px 16px; margin-bottom: 14px; min-height: 92px; }
+.caption.done { border-left-color: var(--ctl); }
+.caption-head { display: flex; align-items: center; gap: 12px; margin-bottom: 4px; }
+.caption-head .act { font-size: .66rem; letter-spacing: .14em; text-transform: uppercase;
+  color: var(--ci); font-weight: 500; }
+.caption-head .count { font-family: var(--font-mono); font-size: .72rem; color: var(--ct3); }
+.caption-head code { font-family: var(--font-mono); font-size: .72rem; color: var(--ca);
+  background: var(--cm); padding: 1px 6px; border-radius: 3px; }
+.caption .say { font-size: 1.08rem; font-weight: 500; }
+.caption .note { font-size: .86rem; color: var(--ct2); max-width: 110ch; margin-top: 3px; }
+
+/* ---------------- layout ---------------- */
+.layout { display: grid; grid-template-columns: 330px minmax(520px, 1fr) 400px;
+  gap: 16px; align-items: start; }
+@media (max-width: 1500px) { .layout { grid-template-columns: 300px 1fr; }
+  .right { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; } }
+
+.panel { background: var(--cs); border: .5px solid var(--cb); border-radius: 8px; padding: 14px; }
+.panel h2 { font-size: .76rem; font-weight: 500; letter-spacing: .12em; text-transform: uppercase;
+  color: var(--ct2); margin-bottom: 10px; padding-bottom: 6px; border-bottom: .5px solid var(--cm);
+  display: flex; align-items: center; gap: 8px; }
+.badge { font-family: var(--font-mono); font-size: .68rem; background: var(--cm); color: var(--ct2);
+  border-radius: 10px; padding: 1px 7px; letter-spacing: 0; }
+
+/* ---------------- left panel ---------------- */
+.left { max-height: calc(100vh - 180px); overflow-y: auto; }
+.group { padding-bottom: 12px; margin-bottom: 12px; border-bottom: .5px dashed var(--cm); }
+.group:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+.group h3 { font-size: .74rem; font-weight: 500; letter-spacing: .1em; text-transform: uppercase;
+  color: var(--ca); margin-bottom: 4px; }
+.group .hint, .panel .hint { font-size: .74rem; color: var(--ct3); line-height: 1.45;
+  margin-bottom: 8px; }
+.row { display: flex; gap: 4px; flex-wrap: wrap; align-items: center; }
+
+button { font-family: inherit; font-size: .76rem; padding: 5px 9px; border: .5px solid var(--cb);
+  background: var(--cs); color: var(--ct); border-radius: 4px; cursor: pointer;
+  transition: border-color 120ms, color 120ms, background 120ms; }
+button:hover:not(:disabled) { border-color: var(--ci); color: var(--ci); }
+button:disabled { opacity: .42; cursor: not-allowed; }
+button.primary { background: var(--ci); color: #fff; border-color: var(--ci); }
+button.primary:hover:not(:disabled) { background: #1A2260; color: #fff; }
+button.on { background: var(--ca); color: #fff; border-color: var(--ca); }
+button.on:hover { color: #fff; }
+
+label.speed, label.target, label.text { display: flex; align-items: center; gap: 6px;
+  width: 100%; margin: 4px 0; }
+label span { font-size: .68rem; letter-spacing: .08em; text-transform: uppercase;
+  color: var(--ct3); min-width: 46px; }
+select, input { font-family: inherit; font-size: .76rem; padding: 4px 6px; flex: 1;
+  border: .5px solid var(--cb); border-radius: 4px; background: var(--cs); color: var(--ct); }
+
+ul.saves { list-style: none; width: 100%; margin-top: 8px; }
+ul.saves li { display: flex; align-items: center; gap: 6px; font-size: .72rem;
+  padding: 4px 0; border-top: .5px dashed var(--cm); }
+ul.saves li.empty { color: var(--ct3); border-top: none; }
+ul.saves code { font-family: var(--font-mono); color: var(--ci); }
+ul.saves span { color: var(--ct3); flex: 1; }
+
+/* ---------------- centre ---------------- */
+.centre { min-width: 0; }
+.board { height: calc(100vh - 290px); min-height: 480px; border: .5px solid var(--cb);
+  border-radius: 8px; overflow: hidden; background: #fff; }
+.board .excalidraw { --zIndex-layerUI: 4; }
+.under { font-size: .78rem; color: var(--ct3); margin-top: 10px; line-height: 1.5; }
+.under code { font-family: var(--font-mono); font-size: .9em; background: var(--cm);
+  padding: 1px 4px; border-radius: 3px; }
+.boot-error { margin-top: 10px; font-size: .82rem; color: var(--cred);
+  background: #fdf5f5; border: .5px solid #e7cccc; border-radius: 6px; padding: 8px 10px; }
+
+/* ---------------- right column ---------------- */
+.right { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+ul.index { list-style: none; max-height: 40vh; overflow-y: auto; }
+ul.index li { display: grid; grid-template-columns: 1fr .7fr 1fr .9fr 14px;
+  gap: 6px; align-items: center; font-size: .72rem; padding: 4px 6px; border-radius: 4px;
+  cursor: pointer; }
+ul.index li:nth-child(odd) { background: #fbfaf8; }
+ul.index li:hover { background: var(--cm); }
+ul.index li.on { outline: .5px solid var(--ci); }
+ul.index li.sel { background: #eef1fb; }
+ul.index .nm { font-family: var(--font-mono); color: var(--ci); }
+ul.index .cl { color: var(--ct3); }
+ul.index .lb { color: var(--ct2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+ul.index .bx { font-family: var(--font-mono); color: var(--ct3); font-size: .66rem; }
+ul.index .sw { width: 12px; height: 12px; border-radius: 3px; border: 1px solid; }
+ul.index .off, ul.index .on-tag { grid-column: 1 / -1; font-size: .64rem;
+  letter-spacing: .08em; text-transform: uppercase; }
+ul.index .off { color: var(--ca); }
+ul.index .on-tag { color: var(--ctl); }
+
+.log-panel { flex: 1; min-height: 0; }
+.log { background: #0e0e0e; color: #d6d3c9; font-family: var(--font-mono); font-size: .68rem;
+  padding: 10px; border-radius: 6px; height: 34vh; overflow-y: auto; line-height: 1.45; }
+.log .entry { padding: 3px 0; border-bottom: .5px dashed #2a2a2a; word-break: break-word; }
+.log .entry.ok { color: #a3c794; }
+.log .entry.err { color: #d68a8a; }
+.log .entry .ts { color: #666; margin-right: 6px; }
+.log .entry .kind { color: #7ea3d6; margin-right: 6px; }

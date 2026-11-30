@@ -85,6 +85,7 @@
     "demo:v28-register-role": "node scripts/run-demo-v28-register-role.mjs",
     "demo:v29-excalidraw": "node scripts/run-demo-v29-excalidraw-canvas.mjs",
     "demo:v29-chartjs": "node scripts/run-demo-v29-chartjs-canvas.mjs",
+    "studio": "node scripts/run-canvas-studio.mjs",
     "check:witness": "node scripts/check-release-witness.mjs",
     "test:witness": "node scripts/test-release-witness.mjs",
     "test:mirror": "node scripts/test-deploy-mirror.mjs",

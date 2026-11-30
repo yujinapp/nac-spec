@@ -481,6 +481,7 @@ entera **antes** del paso que despliega.
 | Candados, generadores y sus pruebas en rojo | `scripts/*.mjs` |
 | Pruebas del runtime y de punta a punta | `runtime/test/`, `e2e/` |
 | Portada y demos | `index.html`, `demos/`, `example-*.php` |
+| Apps de adopción que se corren local (no se publican: el deploy excluye el directorio) | `packages/` --- `npm run studio` levanta la del lienzo |
 | Documentos de proceso | `docs/` |
 | Normas de programación (RFC, estilo, doctrina de pruebas) | `PROJECT.md` |
 

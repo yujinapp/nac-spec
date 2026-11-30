@@ -21,7 +21,7 @@
 
 import { createServer } from 'node:http';
 import { spawn } from 'node:child_process';
-import { readFileSync, mkdtempSync, rmSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdtempSync, rmSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
@@ -176,6 +176,120 @@ function run(args, env) {
     'the token leaked into the log');
 }
 
+/* ---- 9. npm really STARTS ----------------------------------------- */
+{
+  /* The eight cases above all stop before the spawn, and that is how a
+     publisher that could not run npm at all stayed green for three days
+     (PND-184, 2026-11-30): on Windows it spawned the .cmd shim without a
+     shell, node refused it with EINVAL since 20.12, and the program
+     reported "exited null" -- a sentence that sends the reader to an npm
+     output that never existed.
+
+     So this case lets the program reach the spawn, with a SHIM named npm
+     first on PATH. Nothing is published: the shim prints a marker and
+     exits 0. What is asserted is that the real spawn line of the real
+     program ran a real executable -- on this platform, whichever it is. */
+  const bin = mkdtempSync(join(tmpdir(), 'nac3-npmshim-'));
+  const win = process.platform === 'win32';
+  if (win) {
+    writeFileSync(join(bin, 'npm.cmd'), '@echo off\r\necho SHIM_NPM_RAN %*\r\nexit /b 0\r\n');
+  } else {
+    writeFileSync(join(bin, 'npm'), '#!/bin/sh\necho "SHIM_NPM_RAN $@"\nexit 0\n', { mode: 0o755 });
+  }
+  /* Windows spells it Path and node keeps the spelling it found; setting
+     PATH as well would leave the child with two of them. Reuse the key. */
+  const pathKey = Object.keys(process.env).find((k) => k.toLowerCase() === 'path') || 'PATH';
+  const reg = await serve(['2.8.0']);
+  const env = { NODE_AUTH_TOKEN: 'npm_shimtoken_not_a_real_credential' };
+  env[pathKey] = bin + (process.platform === 'win32' ? ';' : ':') + process.env[pathKey];
+  const r = await run(['--registry', reg.base], env);
+  await reg.close();
+  rmSync(bin, { recursive: true, force: true });
+  check('9a npm is actually started -- the spawn line runs an executable',
+    /SHIM_NPM_RAN/.test(r.out), 'exit ' + r.code + '\n' + r.out.slice(-800));
+  check('9b and it never reports a spawn that failed as an exit status',
+    !/exited null/.test(r.out) && !/EINVAL/.test(r.out), r.out.slice(-800));
+  check('9c the arguments reach it, registry included',
+    /SHIM_NPM_RAN[^\n]*publish[^\n]*--registry/.test(r.out), r.out.slice(-800));
+  check('9d and the program reports the publication it just made',
+    r.code === 0 && /^PUBLISHED/m.test(r.out), 'exit ' + r.code + '\n' + r.out.slice(-800));
+}
+
+/* ---- 10. a registry that would become a command ------------------- */
+{
+  /* The shell of case 9 is the reason this refusal exists: a shell joins
+     arguments with spaces and quotes none of them, and the registry is
+     the one argument this program does not write itself. */
+  const r = await run(['--registry', 'http://127.0.0.1:1 & calc.exe', '--dry-run']);
+  check('10a a registry carrying a shell metacharacter is a refusal', r.code === 1, 'exit ' + r.code);
+  check('10b it is named as not a plain URL, and nothing was published',
+    /not a plain http\(s\) URL/.test(r.out) && !/would publish/.test(r.out), r.out.slice(0, 600));
+  const ok = await run(['--registry', 'http://127.0.0.1:9/', '--dry-run']);
+  check('10c and an ordinary URL still passes that guard',
+    !/not a plain http\(s\) URL/.test(ok.out), ok.out.slice(0, 400));
+}
+
+/* ---- 11. npm cannot be run at all -------------------------------- */
+{
+  /* The other half of PND-184: a spawn that never happened used to be
+     reported as "npm publish exited null", which reads as a refusal BY
+     npm and sends the reader to an output that does not exist. Forced
+     here by taking away everything the spawn needs -- PATH, and on
+     Forced by putting a shim named npm first on PATH that exists and
+     cannot be executed: the spawn fails with EACCES before npm runs.
+     PATH itself stays otherwise intact, because the witness step above
+     runs git through it and emptying it refuses three steps earlier --
+     measured while writing this case.
+
+     ONLY ON POSIX, and the limit is declared rather than worked around.
+     On Windows the spawn goes through a shell, and a shell that cannot
+     find or run npm reports it as ITS OWN exit status, not as a spawn
+     error -- so the branch below cannot be reached from there without
+     breaking the shell itself, which on this machine made node fall
+     back to cmd.exe and run a real publish (two minutes, and the wrong
+     thing measured). The CI chain runs on ubuntu, so the branch is
+     covered there on every push; on Windows it is not, and that is
+     printed below instead of being quietly skipped. */
+  if (process.platform === 'win32') {
+    console.log('SKIP  11 "npm never started" is not forceable on win32 -- covered by the');
+    console.log('      ubuntu run of this same file in CI. See the note in case 11.');
+  } else {
+    const empty = mkdtempSync(join(tmpdir(), 'nac3-nonpm-'));
+    const pathKey = Object.keys(process.env).find((k) => k.toLowerCase() === 'path') || 'PATH';
+    const reg = await serve(['2.8.0']);
+    writeFileSync(join(empty, 'npm'), '#!/bin/sh\nexit 0\n', { mode: 0o444 });
+    /* PATH is REPLACED, not prepended, and the reason matters: execvp
+       does not stop at a file it may not execute -- it remembers the
+       EACCES and keeps walking PATH, so the real npm further down would
+       be found and a real publish would run. The only entry kept is the
+       one that carries git, which the witness step above needs. */
+    const gitDir = (process.env[pathKey] || '').split(':')
+      .find((d) => d && existsSync(join(d, 'git')));
+    if (!gitDir) {
+      /* No git on PATH means the witness step refuses three steps before
+         the spawn, and this case would be red for a reason that has
+         nothing to do with what it asserts. Say that it did not measure
+         -- the alternative is the failure shape PND-157 was closed for:
+         reporting "could not look" as "it is broken". */
+      await reg.close();
+      rmSync(empty, { recursive: true, force: true });
+      console.log('SKIP  11 no git on PATH, so the witness step refuses before the spawn and');
+      console.log('      this case cannot measure what it asserts. Nothing was verified by it.');
+    } else {
+    const env = { NODE_AUTH_TOKEN: 'npm_shimtoken_not_a_real_credential' };
+    env[pathKey] = empty + ':' + gitDir;
+    const r = await run(['--registry', reg.base], env);
+    await reg.close();
+    rmSync(empty, { recursive: true, force: true });
+    check('11a a publish that could not start is a refusal', r.code === 1,
+      'exit ' + r.code + '\n' + r.out.slice(-600));
+    check('11b it is named as npm never having started, not as an exit status',
+      /npm never started/.test(r.out) && !/exited null/.test(r.out), r.out.slice(-600));
+    check('11c and it does not claim a publication', !/^PUBLISHED/m.test(r.out), r.out.slice(-600));
+    }
+  }
+}
+
 console.log('');
 if (failures.length) {
   console.log('FAIL  ' + failures.length + ' assertion(s) of ' + (passed + failures.length));
@@ -184,6 +298,7 @@ if (failures.length) {
   process.exit(1);
 }
 console.log('PASS  ' + passed + ' assertions -- the publisher refuses an unreachable registry, a');
-console.log('      registry ahead of the tree, a missing release commit and a missing token,');
-console.log('      and is NOT red on a push that has nothing to publish.');
+console.log('      registry ahead of the tree, a missing release commit, a missing token and a');
+console.log('      registry that would become a shell command; it is NOT red on a push that has');
+console.log('      nothing to publish; and it really starts npm on this platform.');
 console.log('');

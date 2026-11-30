@@ -43,10 +43,10 @@ publicado, ya tiene adoptantes, y cada cambio sale a producción.
 
 * **La versión se declara una sola vez:** la constante `version:` del export `NAC` al final
   de `js/nac.js` (en el árbol `2.11.1`, especificación `2.11`; lo último **publicado a npm**
-  sigue siendo `2.11.0`, publicado el 2026-11-29 23:04 UTC con la etiqueta `latest` y
+  es `2.11.1`, publicado el 2026-11-30 16:23:50 UTC con la etiqueta `latest` y
   verificado de vuelta desde el registro: 29 de 29 archivos idénticos al árbol de *esa*
-  versión, 0 líneas distintas. La `2.11.1` está cortada en el árbol y **todavía no salió por
-  ninguna de las dos puertas**. Todo lo demás la **deriva** o la
+  versión, 0 líneas distintas. La `2.11.1` **salió por las dos puertas** la tarde del
+  2026-11-30. Todo lo demás la **deriva** o la
   **declara**, y un gate
   rechaza el build si alguien discrepa (`npm run check:version`). Subir la versión = editar
   ese archivo y correr los generadores; nunca escribirla a mano en otro lado.
@@ -307,7 +307,7 @@ publicado, ya tiene adoptantes, y cada cambio sale a producción.
 Un cambio **no está entregado** hasta que las dos puertas coinciden con el árbol:
 
 * **Paquete:** `npm install @nac3/runtime` — se publica desde `runtime/` (publicado
-  `2.11.0` el 2026-11-29 23:04 UTC, Apache-2.0; antes `2.10.0` esa misma tarde).
+  `2.11.1` el 2026-11-30 16:23 UTC, Apache-2.0; antes `2.11.0` la noche anterior).
   **La distancia entre lo publicado y el árbol es cero**, y las dos puertas coinciden: el
   dueño firmó el índice del contrato las dos veces (clave cifrada con passphrase, D-33) y
   la 2.9.1 salió por las dos, verificada desde afuera la misma noche --- el registro sirve
@@ -318,7 +318,15 @@ Un cambio **no está entregado** hasta que las dos puertas coinciden con el árb
   archivos idénticos al árbol (724404 bytes, servida 2 min 45 s después del `publish`, en
   el intento 11 de los 40 del candado), y el sitio sirve la cadena del contrato con **12
   entradas**, 36 artefactos coincidiendo byte a byte sobre los bytes que manda el
-  servidor, y la firma del dueño verificando sobre ese índice. **La 2.9.1
+  servidor, y la firma del dueño verificando sobre ese índice. **La 2.11.1 salió por las
+  dos la tarde del 2026-11-30**, y las dos se leyeron desde afuera: npm sirve `2.11.1`
+  desde las 16:23:50 UTC con 29 de 29 archivos idénticos al árbol del commit de release
+  (726870 bytes, servida en el intento 11 de los 40 del candado, los mismos 2 min 45 s que
+  la anterior), y el sitio sirve `v2.11.1 · stable` con el camino inmutable
+  `js/2.11.1/nac.js` respondiendo 200, la cadena del contrato con **13 entradas**, 39
+  artefactos coincidiendo byte a byte sobre los bytes que manda el servidor, y la firma del
+  dueño verificando sobre ese índice contra el testigo del repositorio ---provenance, no
+  sólo auto-consistencia---. **La 2.9.1
   también se publicó a mano**, por la misma razón que la 2.9.0 y con otro diagnóstico:
   ver `PND-067` abajo. Dato operativo
   que conviene no perder: npm **acepta** una publicación y la procesa de forma asincrónica,
@@ -344,7 +352,35 @@ Un cambio **no está entregado** hasta que las dos puertas coinciden con el árb
   toca el deploy del sitio**: corre después. **Y volvió a pasar idéntico en la entrega de
   la 2.11.0** (run 46320300999, 2026-11-29 23:00 UTC): `E401` sobre `whoami`, el mismo
   diagnóstico por tercera vez, con el deploy en verde y sólo el job de npm en rojo ---
-  que es la forma que D-32 pidió. Queda abierto en **PND-067**.
+  que es la forma que D-32 pidió. **Y la quinta vez, en la entrega de la 2.11.1, fue la
+  primera que no pudo ser un salteo** (run 46457488574, 2026-11-30 16:03 UTC): con 2.11.1
+  en el árbol y 2.11.0 en el registro el job tenía que publicar de verdad, y murió igual en
+  la sonda, `E401` sobre `whoami`, con un token que el dueño había rehecho esa mañana ---el
+  cuarto, y el tercero consecutivo que el registro no acepta--- mientras la credencial de su
+  máquina publicaba la 2.11.1 esa misma tarde. Eso deja una sola hipótesis en pie, y la
+  receta siguiente **cambia** en vez de repetir el intento: un token *Automation* clásico,
+  que no tiene campo de rango de IP, guardado sin prompt interactivo
+  (`gh secret set NPM_TOKEN --repo yujinapp/nac-spec --body "<token>"`). Queda abierto en
+  **PND-067**. Y esa entrega midió algo que el item daba por disponible: **el camino a mano
+  que PND-067 guarda como escape no funciona en Windows**. `scripts/npm-publish-if-new.mjs`
+  spawnea `npm.cmd` sin `shell:true`, y Node >= 20.12 refusa eso con `EINVAL`, así que el
+  programa reporta `exited null` ---nunca arrancó--- y ningún candado lo vio porque sus 23
+  aserciones cubren las decisiones, que terminan **antes** del spawn. La 2.11.1 se publicó
+  con `npm publish --access public` directo en `runtime/`, o sea sin el decididor y sus
+  cuatro refuses. **Arreglado esa misma noche (PND-184, cerrado):** el spawn va por shell
+  en Windows ---el mismo patrón que `scripts/run-canvas-studio.mjs` ya documentaba--- y un
+  spawn que nunca arrancó dejó de reportarse como un `exited null` de npm, que mandaba al
+  lector a una salida inexistente. El rojo pasó de 23 aserciones a **30** y la nueva
+  **llega al spawn**: corre el programa de verdad con un `npm` shim primero en el PATH, así
+  que afirma que la línea arranca un ejecutable en esta plataforma ---con la mitad del
+  arreglo revertida en los bytes, 4 de 30 en rojo con el `EINVAL` medido---. Dos cosas que
+  conviene no perder: el shell trajo su propia negación, porque el registro es el único
+  argumento que ese archivo no escribe él mismo y un shell no entrecomilla lo que une
+  (hoy un registro con whitespace o un metacarácter es un refuse); y la rama *"npm nunca
+  arrancó"* **no es forzable en Windows** ---romper el shell hizo que node cayera a
+  `cmd.exe` y corriera una publicación real---, así que su caso corre sólo en POSIX, lo
+  cubre la corrida de ubuntu de CI, y en Windows el archivo **imprime** que no lo cubre en
+  vez de saltearlo en silencio.
   Lo que ese sondeo **no** prueba está dicho en el propio paso: que el token pueda
   *escribir*. npm no ofrece ninguna sonda de sólo lectura del permiso de publicación, y eso
   está **medido**, no supuesto: las dos candidatas se probaron el 2026-11-28 desde una

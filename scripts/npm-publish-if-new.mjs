@@ -82,6 +82,21 @@ const DRY = process.argv.includes('--dry-run');
 const REGISTRY = arg('--registry', 'https://registry.npmjs.org').replace(/\/+$/, '');
 const TIMEOUT_MS = Number(arg('--timeout', '30000'));
 
+/* On Windows the publish below runs through a shell (see the note at the
+   spawn), and there the registry is the one argument this file does not
+   write itself. A shell joins arguments with spaces and does not quote
+   them, so a registry carrying whitespace or a shell metacharacter
+   would stop being an argument and start being a command. Refuse it
+   here, at the single place the value is produced -- a publication is
+   irreversible, so an unusable registry is a refusal and never a guess. */
+if (!/^https?:\/\/[^\s"'`;&|<>()$]+$/.test(REGISTRY)) {
+  console.error('FAIL  --registry is not a plain http(s) URL: ' + JSON.stringify(REGISTRY));
+  console.error('      the publish runs through a shell on Windows, so a registry with');
+  console.error('      whitespace or a shell metacharacter is refused instead of passed on.');
+  console.error('      Nothing was published.');
+  process.exit(1);
+}
+
 function die(msg, ...more) {
   console.error('FAIL  ' + msg);
   for (const m of more) console.error('      ' + m);
@@ -244,9 +259,28 @@ async function main() {
   console.log('     this runs prepublishOnly -- build, version coherence, the whole battery --');
   console.log('     and postpublish, which brings the tarball back and compares it.');
   console.log('');
+  /* `shell: true` on Windows, and it is not optional: since Node 20.12 a
+     .cmd shim cannot be spawned without a shell and the attempt dies with
+     EINVAL before npm starts. Measured on node 22.16.0 the afternoon of
+     2026-11-30 (PND-184), when the manual escape this program is supposed
+     to BE could not run on the owner's machine: it reported "exited null"
+     -- npm had never started -- and the 2.11.1 went out with a bare
+     `npm publish` instead, so without any of the four refusals above.
+     The arguments are literals of this file plus REGISTRY, which is
+     validated at the top. */
   const r = spawnSync(process.platform === 'win32' ? 'npm.cmd' : 'npm', args, {
     cwd: PKG_DIR, stdio: 'inherit', env: process.env,
+    shell: process.platform === 'win32',
   });
+  /* A spawn that never started is not a publish that failed, and saying
+     "exited null" for it sends the reader to npm's output -- which does
+     not exist. Name the two apart. */
+  if (r.error || r.status === null) {
+    die('npm never started: ' + (r.error && r.error.message ? r.error.message : 'no exit status'),
+        'this is NOT a refusal by npm -- the command could not be run at all,',
+        'so nothing was published and there is no npm output above to read.',
+        'Report it as a defect of this program, naming your platform and node version.');
+  }
   if (r.status !== 0) {
     die('npm publish exited ' + r.status,
         'read its output above: prepublishOnly refuses before anything leaves this machine,',

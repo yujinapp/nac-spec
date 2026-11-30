@@ -884,6 +884,36 @@ jobs:
           node scripts/check-attribute-registries.mjs
           node scripts/test-attribute-registries.mjs
 
+      - name: The section numbers the runtime cites against the index of SPEC.md
+        # v2.11.1 (PND-176, owner decision D-39, 2026-11-30). Nothing in
+        # this tree had ever confronted the "(sec N.N)" references inside
+        # js/nac.js against the headings SPEC.md actually has. Measured:
+        # 18 of the 19 references in the header changelog name a heading
+        # the document no longer carries, and sec 3.1 -- cited five times
+        # -- lives today in section 17 AND in section 2.5, one old
+        # reference pointing at two current ones. So renumbering those
+        # entries would rewrite a historical record, which is what the
+        # errata of D-28 decided this project does not do.
+        #
+        # The owner chose instead that the changelog DECLARES its
+        # numbering at its entrance, and this gate is what keeps that
+        # from being a comment somebody deletes. The two populations are
+        # held apart on purpose: the changelog is frozen (it stops at
+        # v1.9.0) and must not move, while the 57 references in LIVE code
+        # comments are ratcheted -- PND-181 holds them for the owner, and
+        # this gate refuses the 58th rather than demanding the 57.
+        #
+        # Its red is scripts/test-changelog-references.mjs, 8 cases, and
+        # three of them are about the gate's own failure modes rather
+        # than the tree's: a heading index that comes back empty, and a
+        # boundary between the changelog and the live code that cannot be
+        # found. That third case earned its place -- it caught the gate
+        # reporting a boundary 300 lines inside the live code as if it
+        # were the end of the changelog.
+        run: |
+          node scripts/check-changelog-references.mjs
+          node scripts/test-changelog-references.mjs
+
       - name: Every event the runtime emits is named in the specification
         # v2.8.0 (C19). Measured on 2026-11-25: the runtime emitted 121
         # distinct nac:* events and the normative text named 16. The other

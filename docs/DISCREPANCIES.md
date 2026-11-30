@@ -31,12 +31,33 @@ entradas nuevas son lo que la medición dejó esperando una decisión del dueño
 lo que no coincidió --- eso está en `docs/STATUS.md` sección 2 con su comando. Y
 una cuarta cosa que esa ronda midió salió **verde** y por eso no es una entrada:
 el candado del rol desconocido **sí** tiene su prueba en rojo al lado, en cinco
-lugares distintos, y están nombrados al final de la sección 3. Total hoy:
-**20 entradas, 11 decididas** --- las tres nuevas del 2026-11-29 son **D-18 a
-D-20**, las tres del vocabulario de ATRIBUTOS, que hasta ese día no tenía ningún
-registro enfrentado; dos quedaron decididas el mismo día por **D-37** y la
-tercera (D-20) sigue esperando su palabra. Las nuevas se registraron también como pendientes
-(**PND-169**, **PND-170**, **PND-171**) porque ninguna se tocó.
+lugares distintos, y están nombrados al final de la sección 3. Las tres nuevas del
+2026-11-29 son **D-18 a D-20**, las tres del vocabulario de ATRIBUTOS, que hasta
+ese día no tenía ningún registro enfrentado; dos quedaron decididas el mismo día
+por **D-37** y la tercera (D-20) el 2026-11-30 por **D-39**. Las nuevas se
+registraron también como pendientes (**PND-169**, **PND-170**, **PND-171**) porque
+ninguna se tocó.
+
+**Agregadas el 2026-11-30:** dos, las dos salidas de la ronda de D-39 y D-40 ---
+**D-23** (los 57 comentarios **vivos** de `js/nac.js` que citan secciones que no
+existen, que es una población distinta de la de D-20 y la única que quedó
+ABIERTA, como **PND-181**) y **D-24** (el índice del interior devolvía la etiqueta
+maquetada, cerrada el mismo día por **D-40**).
+
+**El total de este documento se mide, no se lleva de memoria, y desde el
+2026-11-30 el estado de cada entrada también.** Hoy:
+`grep -c '^### D-' docs/DISCREPANCIES.md` -> **24 entradas**,
+`grep -c '^**Estado:** CERRADA' docs/DISCREPANCIES.md` -> **21 cerradas** y
+`grep -c '^**Estado:** ABIERTA' docs/DISCREPANCIES.md` -> **3 abiertas**.
+Los tres números están enfrentados contra el archivo por
+`scripts/check-prose-numbers.mjs`, que además **refusa** una entrada cuya línea
+de estado no arranque con una de las dos palabras --- así que una entrada nueva
+sin estado legible no puede entrar, que es lo que hacía incontable este
+documento. Lo que PND-183 había medido el 2026-11-30 se corrige acá en una
+punta: la línea estaba en cuatro formas, pero **no faltaba en ocho entradas**
+---las veinticuatro la llevaban--- sino que ocho la escribían con el marcador
+adentro de la negrita (`**Estado: CERRADA ...**`), que es lo que un `grep` por
+`^**Estado:**` no ve. El efecto medido era el mismo y la causa era otra.
 
 **Agregada el 2026-11-27:** una más, **D-14** --- las dos puertas de una colección
 virtualizada ---, y queda CERRADA el mismo día por la decisión **D-30** del dueño.
@@ -102,7 +123,7 @@ escrito al lado sin destruir nada. Lo que sí hay que hacer es corregir lo viejo
 porque un documento que dice "la cadena todavía no existe" en un proyecto donde
 la cadena es la única puerta a producción desinforma a quien lo lee primero.
 
-**Estado:** **DECIDIDA** por el dueño el 2026-10-30, textual: *"Se queda como
+**Estado:** CERRADA por la decisión del dueño del 2026-10-30, textual: *"Se queda como
 está"* -- la opción 2. `PROJECT.md` sigue siendo el manual de normas; el mapa es
 `docs/SEMANTIC_TREE.md` y la puerta de entrada de cada sesión es `CLAUDE.md`.
 Escrita en `docs/DECISIONS.md` y como **regla confirmada** al lado del nodo
@@ -159,7 +180,7 @@ en nueve idiomas, que es superficie publicada moviéndose por un beneficio sin
 adoptante. Lo que sí hace falta es que esté escrito y verificado, porque hoy se
 descubre levantando el árbol en otra raíz y viendo dos 404.
 
-**Estado: DECIDIDA** por el dueño el 2026-10-30, opción A, textual en
+**Estado:** CERRADA por la decisión del dueño del 2026-10-30, opción A, textual en
 `docs/DECISIONS.md` D-02: *"se escribe que este sistema se sirve bajo /nac-spec/
 y no en otra raíz, y se le pone un candado que lo verifique"*. El comportamiento
 actual **es** la especificación; el candado es `scripts/check-mount-path.mjs`
@@ -198,7 +219,7 @@ mantener verde.
 incorporarlas es cero y lo que se gana es que dejen de poder romperse sin que
 nadie se entere. Si alguna resulta frágil, esa de por sí es información.
 
-**Estado: CERRADA el 2026-11-27 por medición, no por decisión.** La
+**Estado:** CERRADA el 2026-11-27 **por medición, no por decisión**. La
 recomendación ("entran al candado") es lo que ocurrió, y ocurrió sin que esta
 entrada se enterara: las cinco etapas están dentro del `test` de
 `runtime/package.json`, que la cadena corre entera vía
@@ -233,7 +254,7 @@ secundarios a nueve idiomas es un costo grande para material que no es
 normativo; lo que no se puede dejar así es ofrecer un idioma y entregar otra
 cosa.
 
-**Estado: CERRADA el 2026-11-27** bajo la delegación del dueño del 2026-11-26,
+**Estado:** CERRADA el 2026-11-27 bajo la delegación del dueño del 2026-11-26,
 con la recomendación escrita arriba ---**declarar el alcance de la regla del 100%
 y congelar `docs/` como está**--- y con una medición que cambió la segunda mitad
 de esa recomendación: **el candado que pedía ya existe y ya está en la cadena.**
@@ -289,7 +310,7 @@ ninguna otra página, y lo que está en juego es la credibilidad del argumento
 central del proyecto: un sistema que promete no fallar en silencio tiene una
 página de ejemplo que falla al cargar.
 
-**Estado: CERRADA el 2026-11-27 por medición, no por decisión.** La página
+**Estado:** CERRADA el 2026-11-27 **por medición, no por decisión**. La página
 ya no rompe al cargar, y no porque se la haya tocado: la decisión **D-28**
 (2026-11-25) declaró `textbox` como uno de los **siete alias** de `SPEC.md`
 1.5 ---la ortografía de ARIA para lo que NAC3 llama `field`---, y el runtime
@@ -329,7 +350,7 @@ referencia trae dos idiomas, el adoptante trae dos. Pero no lo haría ahora: es
 trabajo de traducción sobre páginas publicadas, y conviene que entre como un
 bloque propio con su candado, no "de paso" (regla 3).
 
-**Estado:** no traída todavía.
+**Estado:** ABIERTA --- no traída todavía.
 
 ---
 
@@ -357,7 +378,7 @@ corrida: ponerla en cada push no es sostenible, y una regla que no se cumple es
 peor que una regla más chica que sí. Lo que no puede quedar es la frase
 "ninguna es opcional" al lado de una cadena que no corre dos de las tres.
 
-**Estado: CERRADA el 2026-11-27** bajo la delegación del dueño del 2026-11-26
+**Estado:** CERRADA el 2026-11-27 bajo la delegación del dueño del 2026-11-26
 ("toma tú las decisiones que consideres más apropiadas en cada caso"), con la
 recomendación escrita arriba y una corrección que la medición de hoy impuso:
 la punta que decía "la cadena no llama a **ninguno** de los 16" **ya era falsa**
@@ -394,7 +415,7 @@ peldaño 20), o se corrige la lista para que nombre lo que existe.
 el método los pida.** Una lista que nombra documentos inexistentes se vuelve
 ruido y se deja de leer entera, que es lo que le pasó a esta.
 
-**Estado: CERRADA el 2026-11-27** bajo la delegación del dueño de ese día
+**Estado:** CERRADA el 2026-11-27 bajo la delegación del dueño de ese día
 ("avanza con todas las tareas que puedas autónomamente hacer decidiendo todo sin
 mi palabra"), **por la recomendación escrita arriba**: se corrigieron las
 referencias y los manuales se crearán cuando el método los pida.
@@ -437,7 +458,7 @@ cumplido), o se corrige 15.7 para que no prometa un mecanismo que no existe.
 mecanismo como pendiente** -- implementar una API nueva sin adoptante que la
 pida es construir de más; prometerla por escrito ya es deuda.
 
-**Estado: CERRADA el 2026-11-25 por la decisión D-17**, bajo la delegación del
+**Estado:** CERRADA el 2026-11-25 por la decisión **D-17**, bajo la delegación del
 dueño del 2026-11-24 (`docs/DECISIONS.md` D-14), y **al revés de esa
 recomendación**: se implementó `NAC.set_source(...)`. La razón del cambio de
 criterio, que es el dato útil: la recomendación trataba la promesa como deuda de
@@ -493,7 +514,7 @@ confirmación.
 **Qué hay que decidir.** El código honra los 1000 ms de las lecturas, o el
 texto pasa a declarar 5000 para las dos cosas.
 
-**Estado: CERRADA el 2026-11-25 por la decisión D-16**, bajo la delegación del
+**Estado:** CERRADA el 2026-11-25 por la decisión **D-16**, bajo la delegación del
 dueño del 2026-11-24 (`docs/DECISIONS.md` D-14): **gana el código**, el texto de
 15.9 pasa a declarar 5000 para las dos cosas y nombra el `timeout_ms` por
 binding como la forma de pedir menos. Lo que decidió la dirección: bajar el
@@ -789,7 +810,7 @@ barrido que producía esa lista contaba las apariciones en **comentarios**. O se
 que la única consecuencia real del anuncio era que un consumidor del contrato
 creyera que el atributo existe.
 
-**Estado:** CERRADA EN PARTE el 2026-11-29 por **D-37**. Por la regla 10 lo que
+**Estado:** ABIERTA --- cerrada en parte el 2026-11-29 por **D-37**. Por la regla 10 lo que
 manda es lo que el código hace: **deja de publicarse** (el barrido ahora clasifica
 cada aparición en vez de contar nombres) y **no se declara** en 2.5 --- declararlo
 sería prometer un atributo sin consumidor, que es exactamente D-18 de nuevo. Lo
@@ -817,7 +838,81 @@ las referencias de sección del changelog contra el índice del documento.
 la numeración de hoy, (b) dejarlas y agregar una línea al encabezado diciendo que
 las referencias son a la numeración vigente al momento de cada entrada, (c) nada.
 
-**Estado:** ABIERTA. Registrada el 2026-11-29, también como pendiente **PND-176**, porque no se tocó nada.
+**Re-medida el 2026-11-30, y el número de este título quedó corto.** No son doce
+referencias: acotado al changelog propiamente dicho ---de su primera entrada
+fechada al cierre del comentario de cabecera--- son **18 apariciones sobre 13
+secciones distintas** que no resuelven, de 19 sobre 14. Comando:
+`node scripts/check-changelog-references.mjs`, línea *"the historical
+changelog"*. El dato no cambió la decisión, cambió el precio de la opción (a):
+re-numerar pasa de doce ediciones a dieciocho sobre un registro histórico, y
+`sec 3.1` ---citado cinco veces--- mapea a **dos** secciones de hoy, así que no
+sería re-numerar sino reescribir.
+
+**Estado:** CERRADA el 2026-11-30 por la decisión **D-39** del dueño (textual:
+*"PND-176 la linea en la entrada. OK."*), que eligió la opción (b). La
+declaración vive en la entrada del changelog de `js/nac.js`, viaja en el paquete
+(entra en tres archivos de `runtime/dist/`) y salió como la versión **2.11.1**.
+Candado: `scripts/check-changelog-references.mjs`, con su rojo de 8 casos
+---tres de ellos sobre los modos de falla del propio candado. **PND-176** cerrado.
+
+---
+
+### D-23 -- El **cuerpo** de `js/nac.js` cita 57 secciones que `SPEC.md` no tiene, y ésas no son históricas
+
+| Punta | Qué dice | Evidencia |
+|---|---|---|
+| Los comentarios vivos del runtime | 152 referencias de sección en el cuerpo del archivo ---debajo de la cabecera---, de las cuales **57 sobre 22 secciones distintas** no resuelven: `sec 3.1` x7, `13.4` x5, `7.4` x5, `13.11` x4, `13.4.1` x4, y dieciocho más | `node scripts/check-changelog-references.mjs`, línea *"the live code comments"*, el 2026-11-30 |
+| El texto normativo | 90 encabezados numerados, y ninguno de esos 22 está entre ellos | el mismo comando, que imprime el total del índice |
+
+**Por qué es una entrada aparte de D-20 y no la misma.** Apareció midiendo D-20
+(regla 9) y la diferencia es la que decide todo: el changelog es un **registro
+histórico** congelado ---termina en la v1.9.0--- y por eso D-39 pudo decidir que
+se declara en vez de corregirse. Estos 57 son comentarios **al lado del código
+tal como está hoy**: un lector del fuente actual los sigue y llega a una sección
+que no existe. El argumento de "no se edita hacia atrás" no los cubre.
+
+**Qué hay que decidir.** Tres opciones, sin recomendar: (a) re-numerar las 57,
+decidiendo de a una a qué sección de hoy corresponde cada una de las 22 ---y ya
+se sabe que al menos `sec 3.1` mapea a dos; (b) sacar el número de sección de los
+comentarios y dejar sólo el nombre de la API, que es lo que no envejece; (c) nada,
+y que el ratchet del candado sea el registro.
+
+**Lo que ya está puesto mientras espera.**
+`scripts/check-changelog-references.mjs` **ratchea** esta población: 57 es el
+número grabado y el candado se pone rojo en las **dos** direcciones ---más es un
+defecto nuevo (refusa la 58va), menos es un número que dejó de ser cierto (pide
+bajarlo en el mismo commit).
+
+**Punto ciego:** sólo se midió `js/nac.js`. Los tres archivos compañeros del
+runtime, las referencias cruzadas de `SPEC.md` consigo mismo y los documentos de
+`docs/` son poblaciones que nadie contó.
+
+**Estado:** ABIERTA. Registrada el 2026-11-30, también como pendiente
+**PND-181**, porque no se tocó nada.
+
+---
+
+### D-24 -- `objects.index` devolvía la etiqueta **maquetada** y el agente comparaba contra la que había escrito
+
+| Punta | Qué dice | Evidencia |
+|---|---|---|
+| El plugin de referencia de 15.12.8 | `labelOf()` publicaba `element.text`, que es la forma que Excalidraw re-maqueta al ancho de la caja: `Approved + notified` en una caja de 200 unidades volvía con un salto de línea donde había estado el segundo espacio | medido el 2026-11-30 construyendo `packages/nac-canvas-studio/`, cuya comparación normalizaba los espacios con el motivo escrito al lado |
+| `SPEC.md` 15.12.8 | regla 2: una entrada lleva `label` cuando la aplicación lo tiene, y la **regla 3** dice que la identidad sale de los datos y nunca de la pantalla | `SPEC.md` 15.12.8, reglas 2 y 3 |
+
+**Por qué era una discrepancia y no un bug a parchear de paso.** Reportar lo que
+la aplicación tiene puede ser lo **correcto**: el dibujo de verdad lleva el texto
+maquetado, y 15.12.8 dice que el índice describe el estado de la aplicación y no
+la intención del agente. Pero lo tipeado es lo único que un agente puede
+comparar, y la lectura del índice alimentaba además el **nombre** derivado ---que
+la regla 3 dice que no puede depender de la pantalla. Las dos lecturas eran
+ciertas, así que cuál publicar era del dueño.
+
+**Estado:** CERRADA el 2026-11-30 por la decisión **D-40** (textual: *"PND-179
+publicar los dos campos"*): el índice publica `label` ---lo tipeado, el dato--- y
+`label_wrapped` sólo cuando la aplicación lo maquetó distinto; el nombre derivado
+lee lo tipeado. Recibo: `demos/v29-excalidraw-canvas/` de 47 a **52 de 52** en
+Chromium real, con las dos mitades del arreglo revertidas en los bytes del plugin
+y las aserciones nuevas en rojo. **PND-179** cerrado.
 
 ---
 
@@ -844,7 +939,7 @@ que no prometa una asignación que la tabla no hizo. Una de las dos puntas tiene
 que ceder. El candado que lo sostendría ya existe y es una lista literal:
 `SURFACE_DOORS` en `scripts/check-surface-doors.mjs`.
 
-**Estado:** **CERRADA el 2026-11-29 por decisión del dueño D-38**, por la
+**Estado:** CERRADA el 2026-11-29 por decisión del dueño **D-38**, por la
 salida (a): la tabla de 15.12 gana la fila que le faltaba (`15.12.8`, lienzos
 de dibujo y de escena -> contrato de extensión) más una segunda fila que deja
 el **raster** fuera de alcance, declarado. La frase del rol `canvas` **no se
@@ -872,7 +967,7 @@ extensión, L1 se reescribe en los diez idiomas con el candado que refusa su vue
 (el antecedente exacto de D-26); si se queda como límite, L1 queda como está y
 cede la frase del rol.
 
-**Estado:** **CERRADA el 2026-11-29 por decisión del dueño D-38.** Cedió la
+**Estado:** CERRADA el 2026-11-29 por decisión del dueño **D-38**. Cedió la
 punta de la portada: `limits.l1` se reescribió en los **diez** idiomas y ya no
 dice que el dibujo no se puede nombrar --- dice cuál es el límite de verdad, el
 raster --- y la portada suma una quinta tarjeta de superficie con su recibo. El

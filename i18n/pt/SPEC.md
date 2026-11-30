@@ -1,5 +1,5 @@
 ---
-translation_source_hash: 0b33ab06962a12dbe9b1ac77f99a52373f867fa020be367c35a5d69cedd1b35e
+translation_source_hash: e97f19a4db01700b646ff4bf5e21857bcc68feb08991afaccb8f44adabf24ed7
 translation_quality: machine_v1
 translation_date: 2026-10-27
 translation_engine: anthropic/claude-opus-5 (Yujin Forge)
@@ -7,7 +7,7 @@ translation_normative: false
 translation_status: complete
 translation_lang: pt
 translation_source: SPEC.md
-translation_source_version: 2.11.0
+translation_source_version: 2.11.1
 translation_source_date: 2026-10-27
 translation_sections: 112
 translation_sections_canonical: 112
@@ -18,7 +18,7 @@ translation_canonical_url: /nac-spec/SPEC.html
 
 <!-- translation-banner: produced by scripts/build-translation-banners.mjs -->
 
-> **Tradução automática, não normativa.** Traduz a versão em inglês tal como estava em 2026-10-27 (NAC3 v2.11.0) e cobre 112 das 112 seções do original de hoje. O texto normativo é o inglês: se esta tradução e o inglês divergirem, vale o inglês.
+> **Tradução automática, não normativa.** Traduz a versão em inglês tal como estava em 2026-10-27 (NAC3 v2.11.1) e cobre 112 das 112 seções do original de hoje. O texto normativo é o inglês: se esta tradução e o inglês divergirem, vale o inglês.
 >
 > *Non-normative machine translation. The normative text of NAC3 is the English one.*
 >
@@ -28,7 +28,7 @@ translation_canonical_url: /nac-spec/SPEC.html
 
 # NAC3 -- Native Agent Contract
 
-**Versão:** 2.11.0 (estável -- a superfície v2.5, os ganchos de extensão de plugin da v2.6 (descoberta, autodescrição, emitter-listen), a superfície de autenticidade da v2.7 (manifestos verificados com HMAC, procedência do despacho, o validador que sonda, as portas de superfície de 15.12, o perfil sem tela), o vocabulário da v2.8 (45 papéis de superfície, 7 apelidos declarados, a tabela completa de eventos de 6.4, e `register_role`), o vocabulário de documento da v2.9 e as folhas da v2.10: os oito papéis que completam uma família que este documento já tinha declarado, mais `declare_completion_event` -- a porta que deixa um hospedeiro dizer qual evento confirma um papel canônico que o protocolo declara sem nenhum, e a porta da v2.11 para o interior do canvas: a linha do canvas de desenho em 15.12 com o índice do interior de 15.12.8, e o raster declarado fora de alcance)
+**Versão:** 2.11.1 (estável -- a superfície v2.5, os ganchos de extensão de plugin da v2.6 (descoberta, autodescrição, emitter-listen), a superfície de autenticidade da v2.7 (manifestos verificados com HMAC, procedência do despacho, o validador que sonda, as portas de superfície de 15.12, o perfil sem tela), o vocabulário da v2.8 (45 papéis de superfície, 7 apelidos declarados, a tabela completa de eventos de 6.4, e `register_role`), o vocabulário de documento da v2.9 e as folhas da v2.10: os oito papéis que completam uma família que este documento já tinha declarado, mais `declare_completion_event` -- a porta que deixa um hospedeiro dizer qual evento confirma um papel canônico que o protocolo declara sem nenhum, e a porta da v2.11 para o interior do canvas: a linha do canvas de desenho em 15.12 com o índice do interior de 15.12.8, e o raster declarado fora de alcance)
 **Status:** Versão estável. A tag de distribuição `latest` do npm aponta para cá; a seção 9.1 diz o que isso garante e o que uma pré-versão não garante. Este documento declara sua versão em exatamente um lugar, a linha acima. Os RFC publicados e sua evidência de Camada 2 + Camada 3 estão listados em `README.md` e `runtime/CHANGELOG.md`.
 **Licença:** Apache-2.0
 **Editor:** Yujin (yujin.app)

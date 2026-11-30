@@ -1,8 +1,8 @@
 {
   "demo": "V28-01 register_role (SPEC 1.4)",
-  "run_at": "2026-11-30T10:27:40.646Z",
+  "run_at": "2026-11-30T12:39:43.798Z",
   "runtime": {
-    "v": "2.11.0",
+    "v": "2.11.1",
     "s": "2.11"
   },
   "url": "http://127.0.0.1:8873/demos/v28-register-role/index.html",
@@ -21,7 +21,7 @@
       "name": "the page runs a runtime with the role registry (>= 2.8)",
       "ok": true,
       "detail": {
-        "v": "2.11.0",
+        "v": "2.11.1",
         "s": "2.11"
       }
     },
@@ -165,7 +165,7 @@
           "plugin_instance_violations": [],
           "plugin_count": 1,
           "total_ids": 3,
-          "timestamp": 1796034460315,
+          "timestamp": 1796042383218,
           "tolerated": [],
           "has_errors": false
         }
@@ -185,7 +185,7 @@
         "seen": [
           "nac:gantt:bar_moved"
         ],
-        "ms": 3,
+        "ms": 9,
         "error": null
       }
     },
@@ -199,7 +199,7 @@
     {
       "name": "fast, not after the action-family timeout: the fallback is gone",
       "ok": true,
-      "detail": "3 ms"
+      "detail": "9 ms"
     },
     {
       "name": "and the APPLICATION state really changed -- the bar moved one day",
@@ -210,7 +210,7 @@
         "seen": [
           "nac:gantt:bar_moved"
         ],
-        "ms": 3,
+        "ms": 9,
         "error": null
       }
     },

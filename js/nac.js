@@ -5,10 +5,24 @@
    =====================================================================
 
    AUTHORITATIVE VERSION CONSTANT: see the global.NAC export at the
-   bottom of this file. `version: '2.11.0', spec_version: '2.11'`
+   bottom of this file. `version: '2.11.1', spec_version: '2.11'`
    is the normative declaration. The dated changelog sections below are
    historical notes; if they ever drift from the export, the export
    wins.
+
+   SECTION REFERENCES BELOW ARE THE SPEC NUMBERING THAT WAS IN FORCE
+   WHEN EACH ENTRY WAS WRITTEN, not today's. SPEC.md is renumbered as
+   it grows: what the v1.9.0 entry calls `sec 3.1` lives today in
+   section 17 (assistive labels) and, since 2.10, in section 2.5 (the
+   attribute vocabulary) -- one old reference pointing at two current
+   ones, which is why renumbering these entries would be rewriting the
+   record rather than correcting an index. Measured 2026-11-30: 18 of
+   the 19 references in this changelog name a heading SPEC.md no
+   longer has. The entries are NOT edited. To read one, take the API
+   names beside it to the current SPEC.md index. Owner decision D-39
+   (2026-11-30), closing PND-176. Locked by
+   scripts/check-changelog-references.mjs, which also refuses a NEW
+   reference that does not resolve.
 
    v1.9.0 (2026-05-08) -- MINOR release. The v2.0 patch round closing
    every gap the five-AI panel of v1.8 (Microsoft Copilot, DeepSeek,
@@ -10516,7 +10530,7 @@
 
   global.NAC = {
     __nac_v1_installed: true,
-    version:      '2.11.0',
+    version:      '2.11.1',
     spec_version: '2.11',
     /* v2.2.0 (V22-01) -- strict validation toggle. When true,
        NAC.register throws on findings (manifest_role_unknown,

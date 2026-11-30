@@ -120,7 +120,7 @@
   "hero.t2": "· Neutral respecto del marco de trabajo",
   "hero.t3": "· Diez idiomas",
   "hero.t4": "· Ruta inmutable del runtime, verificada por huella",
-  "hero.version": "v2.11.0 · estable",
+  "hero.version": "v2.11.1 · estable",
   "limits.eyebrow": "Lo que no cubre",
   "limits.gov.link": "Leerlo en Gobernanza, más abajo →",
   "surf.eyebrow": "Alcanzables, pero no solo con marcado",
@@ -286,7 +286,7 @@
   "what.h2": "Un botón que ya publicaste, con tres atributos más.",
   "what.lede": "Ese es todo el costo de adopción de un elemento. Ningún marco de trabajo que adoptar, ningún paso de compilación que agregar, ningún runtime alrededor del cual reescribir tu aplicación. Y donde no hay botón ninguno —una línea sólo de voz— el mismo contrato se declara como manifiesto, y no cambia nada más.",
   "what.runtime.h": "Agregá el runtime una vez, y fijalo",
-  "what.runtime.p": "En producción se fija la ruta inmutable y se deja que el navegador verifique los bytes. <code>js/2.11.0/nac.js</code> nunca cambia; <code>js/nac.js</code> es un alias móvil para probar cosas, nunca para fijar.",
+  "what.runtime.p": "En producción se fija la ruta inmutable y se deja que el navegador verifique los bytes. <code>js/2.11.1/nac.js</code> nunca cambia; <code>js/nac.js</code> es un alias móvil para probar cosas, nunca para fijar.",
   "surf.s5.h": "Lienzos de dibujo y de gráficos",
   "surf.s5.p": "Una pizarra, una herramienta de diseño o un gráfico pintan su contenido en un mapa de bits: el documento lleva un solo nodo y los cientos de objetos de adentro no llevan ninguno. La aplicación declara un índice de su interior —identidad, clase, etiqueta y caja, nunca un píxel— y un agente enumera, dibuja y edita a través de él. Recibo: 47 de 47 contra Excalidraw 0.17.6, y 26 de 26 contra Chart.js 4.4.7."
 }

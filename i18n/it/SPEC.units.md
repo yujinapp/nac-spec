@@ -1,7 +1,7 @@
 <!-- nac3-translation-store
 locale: it
 source: SPEC.md
-source_version: 2.11.0
+source_version: 2.11.1
 pass_date: 2026-10-27
 engine: anthropic/claude-opus-5 (Yujin Forge)
 -->
@@ -9,8 +9,8 @@ engine: anthropic/claude-opus-5 (Yujin Forge)
 <!-- u 5e3e86e7f989 | 1 NAC3 -- Native Agent Contract | heading -->
 # NAC3 -- Native Agent Contract
 
-<!-- u aac0633f2629 | 1 NAC3 -- Native Agent Contract | prose -->
-**Versione:** 2.11.0 (stabile -- la superficie v2.5, i ganci di estensione di plugin della v2.6 (scoperta, autodescrizione, emitter-listen), la superficie di autenticità della v2.7 (manifest verificati con HMAC, provenienza dello smistamento, il validatore che sonda, le porte di superficie di 15.12, il profilo senza schermo), il vocabolario della v2.8 (45 ruoli di superficie, 7 alias dichiarati, la tabella completa degli eventi di 6.4, e `register_role`), il vocabolario di documento della v2.9 e le foglie della v2.10: gli otto ruoli che completano una famiglia che questo documento aveva già dichiarato, più `declare_completion_event` -- la porta che permette a un host di dire quale evento conferma un ruolo canonico che il protocollo dichiara senza nessuno, e la porta della v2.11 per l'interno del canvas: la riga del canvas di disegno in 15.12 con l'indice dell'interno di 15.12.8, e il raster dichiarato fuori ambito)
+<!-- u e96ffc9e0c01 | 1 NAC3 -- Native Agent Contract | prose -->
+**Versione:** 2.11.1 (stabile -- la superficie v2.5, i ganci di estensione di plugin della v2.6 (scoperta, autodescrizione, emitter-listen), la superficie di autenticità della v2.7 (manifest verificati con HMAC, provenienza dello smistamento, il validatore che sonda, le porte di superficie di 15.12, il profilo senza schermo), il vocabolario della v2.8 (45 ruoli di superficie, 7 alias dichiarati, la tabella completa degli eventi di 6.4, e `register_role`), il vocabolario di documento della v2.9 e le foglie della v2.10: gli otto ruoli che completano una famiglia che questo documento aveva già dichiarato, più `declare_completion_event` -- la porta che permette a un host di dire quale evento conferma un ruolo canonico che il protocollo dichiara senza nessuno, e la porta della v2.11 per l'interno del canvas: la riga del canvas di disegno in 15.12 con l'indice dell'interno di 15.12.8, e il raster dichiarato fuori ambito)
 **Stato:** Versione stabile. L'etichetta di distribuzione `latest` di npm punta qui; la sezione 9.1 dice cosa garantisce e cosa non garantisce una preversione. Questo documento dichiara la sua versione in esattamente un posto, la riga sopra. Gli RFC pubblicati e la loro evidenza di Livello 2 + Livello 3 sono elencati in `README.md` e `runtime/CHANGELOG.md`.
 **Licenza:** Apache-2.0
 **Editore:** Yujin (yujin.app)

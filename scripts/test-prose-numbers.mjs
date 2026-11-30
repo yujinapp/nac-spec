@@ -27,7 +27,10 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { audit, CLAIMS, wordToNumber } from './check-prose-numbers.mjs';
+import {
+  audit, CLAIMS, wordToNumber,
+  DISCREPANCY_CLAIMS, DISCREPANCIES_DOC, auditDiscrepancyStatus, discrepancyEntries,
+} from './check-prose-numbers.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -119,6 +122,7 @@ console.log('scripts/test-prose-numbers.mjs -- the red of the prose numbers gate
 
 /* ---- 6. the positive control: the real document passes ----------- */
 const DOC = fs.readFileSync(path.join(ROOT, 'CLAUDE.md'), 'utf8');
+const DISC = fs.readFileSync(path.join(ROOT, DISCREPANCIES_DOC), 'utf8');
 {
   const res = audit(DOC, CLAIMS);
   ok('GREEN the real CLAUDE.md agrees with every producer',
@@ -165,6 +169,103 @@ const DOC = fs.readFileSync(path.join(ROOT, 'CLAUDE.md'), 'utf8');
   }
   ok('every entry of the CLAIMS table bites', bitten === CLAIMS.length,
     bitten + ' of ' + CLAIMS.length);
+}
+
+/* ---- 9. the second document: its three numbers agree ------------- */
+{
+  const res = audit(DISC, DISCREPANCY_CLAIMS);
+  ok('GREEN the real ' + DISCREPANCIES_DOC + ' agrees with every producer',
+    res.problems.length === 0, res.problems.map((p) => p.detail).join(' | '));
+  ok('GREEN and every claim of the second table was read',
+    res.notes.length === DISCREPANCY_CLAIMS.length,
+    res.notes.length + ' of ' + DISCREPANCY_CLAIMS.length);
+}
+
+/* ---- 10. every entry of the second table bites ------------------- */
+{
+  let bitten = 0;
+  for (const claim of DISCREPANCY_CLAIMS) {
+    const m = claim.locate.exec(DISC);
+    if (!m) { ok('MUTATION ' + claim.label, false, 'the anchor no longer matches the document'); continue; }
+    const raw = m[1];
+    const other = String(Number(raw) + 1);
+    const mutated = DISC.slice(0, m.index) + m[0].replace(raw, other)
+      + DISC.slice(m.index + m[0].length);
+    const res = audit(mutated, [claim]);
+    const refused = res.problems.length === 1
+      && /live number the tree contradicts/.test(res.problems[0].what);
+    ok('MUTATION ' + claim.label + ' (' + raw + ' -> ' + other + ')', refused,
+      refused ? '' : JSON.stringify(res.problems));
+    if (refused) bitten += 1;
+  }
+  ok('every entry of the DISCREPANCY_CLAIMS table bites',
+    bitten === DISCREPANCY_CLAIMS.length, bitten + ' of ' + DISCREPANCY_CLAIMS.length);
+}
+
+/* ---- 11. the SHAPE of the status lines, which is what makes the
+       numbers countable at all (PND-183) ----------------------------- */
+{
+  /* the positive control first: the real document is readable */
+  const live = auditDiscrepancyStatus(DISC);
+  ok('GREEN every entry of the real document carries a state',
+    live.problems.length === 0, live.problems.map((p) => p.detail).join(' | '));
+  ok('GREEN and the reader found all of them',
+    live.entries.length === (DISC.match(/^### D-/gm) || []).length,
+    live.entries.length + ' vs ' + (DISC.match(/^### D-/gm) || []).length);
+
+  /* RED 1: an entry whose status line is deleted. This is the one
+     that matters -- it is how the document got uncountable, one
+     entry at a time. */
+  const firstStatus = /^\*\*Estado:\*\* [A-Z]+/m.exec(DISC);
+  ok('the status line was found to mutate', !!firstStatus, 'no status line in the document');
+  if (firstStatus) {
+    const gone = DISC.slice(0, firstStatus.index) + '**Nota:** sin estado'
+      + DISC.slice(firstStatus.index + firstStatus[0].length);
+    const res = auditDiscrepancyStatus(gone);
+    const bit = res.problems.some((p) => /no machine-readable status/.test(p.what));
+    ok('RED an entry with its status line deleted', bit, JSON.stringify(res.problems.slice(0, 1)));
+    ok('RED and the refusal names the entry by its id',
+      bit && /D-\d+/.test(res.problems[0].detail), JSON.stringify(res.problems.slice(0, 1)));
+
+    /* RED 2: the four shapes that used to be in this document. The
+       marker inside the bold is the one eight entries carried. */
+    const shaped = DISC.slice(0, firstStatus.index) + '**Estado: CERRADA** el dia tal'
+      + DISC.slice(firstStatus.index + firstStatus[0].length);
+    const res2 = auditDiscrepancyStatus(shaped);
+    ok('RED the old shape, marker inside the bold, is refused',
+      res2.problems.some((p) => /no machine-readable status/.test(p.what)),
+      JSON.stringify(res2.problems.slice(0, 1)));
+
+    /* RED 3: present, well-formed marker, word that is not a state. */
+    const worded = DISC.slice(0, firstStatus.index) + '**Estado:** no traida todavia'
+      + DISC.slice(firstStatus.index + firstStatus[0].length);
+    const res3 = auditDiscrepancyStatus(worded);
+    const bit3 = res3.problems.some((p) => /does not start with a state/.test(p.what));
+    ok('RED a status that is prose instead of a state', bit3, JSON.stringify(res3.problems.slice(0, 1)));
+    ok('RED and the refusal quotes the word it found',
+      bit3 && /"no"/.test(res3.problems.find((p) => /does not start with a state/.test(p.what)).detail),
+      JSON.stringify(res3.problems.slice(0, 1)));
+
+    /* RED 4: two status lines in one entry -- the count over the
+       document would disagree with the count over its entries. */
+    const doubled = DISC.slice(0, firstStatus.index) + firstStatus[0] + '\n**Estado:** ABIERTA'
+      + DISC.slice(firstStatus.index + firstStatus[0].length);
+    const res4 = auditDiscrepancyStatus(doubled);
+    ok('RED an entry with two status lines',
+      res4.problems.some((p) => /two status lines/.test(p.what)),
+      JSON.stringify(res4.problems.slice(0, 1)));
+  }
+
+  /* RED 5: a reader that finds nothing must refuse, never report
+     agreement over an empty file. That is the failure mode this
+     repository has paid for twice (PND-157, PND-158). */
+  const res5 = auditDiscrepancyStatus('# a document that changed shape\n\nno entries here\n');
+  ok('RED a document with no entries is a refusal, not a pass',
+    res5.problems.length === 1 && /could not read/.test(res5.problems[0].what),
+    JSON.stringify(res5.problems));
+  ok('and the reader is pure over its text',
+    discrepancyEntries('### D-99 -- x\n**Estado:** ABIERTA.\n')[0].status === 'ABIERTA',
+    JSON.stringify(discrepancyEntries('### D-99 -- x\n**Estado:** ABIERTA.\n')));
 }
 
 console.log(failures ? 'FAILURES: ' + failures : 'the prose numbers gate refuses every planted drift');

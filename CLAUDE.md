@@ -42,9 +42,11 @@ NAC3 es un **protocolo** y su **presentación web**. No es un proyecto nuevo: ya
 publicado, ya tiene adoptantes, y cada cambio sale a producción.
 
 * **La versión se declara una sola vez:** la constante `version:` del export `NAC` al final
-  de `js/nac.js` (en el árbol `2.11.0`, especificación `2.11`; lo último **publicado a npm**
-  es `2.11.0`, publicado el 2026-11-29 23:04 UTC con la etiqueta `latest` y verificado de
-  vuelta desde el registro: 29 de 29 archivos idénticos al árbol, 0 líneas distintas. Todo lo demás la **deriva** o la
+  de `js/nac.js` (en el árbol `2.11.1`, especificación `2.11`; lo último **publicado a npm**
+  sigue siendo `2.11.0`, publicado el 2026-11-29 23:04 UTC con la etiqueta `latest` y
+  verificado de vuelta desde el registro: 29 de 29 archivos idénticos al árbol de *esa*
+  versión, 0 líneas distintas. La `2.11.1` está cortada en el árbol y **todavía no salió por
+  ninguna de las dos puertas**. Todo lo demás la **deriva** o la
   **declara**, y un gate
   rechaza el build si alguien discrepa (`npm run check:version`). Subir la versión = editar
   ese archivo y correr los generadores; nunca escribirla a mano en otro lado.
@@ -236,6 +238,41 @@ publicado, ya tiene adoptantes, y cada cambio sale a producción.
   de un `scroll_to` leía el scroll anterior y reportaba un éxito invisible. Lo que
   15.12.8 **declara en vez de arreglar**: `narrate`, `tree` y `context` siguen ciegas
   al interior de un plugin, y el recibo lo mide.
+* **La `2.11.1` es un PATCH que no cambia ninguna conducta: corrige un documento y un
+  campo que un recibo reportaba mal --- decisiones del dueño D-39 y D-40, 2026-11-30**
+  (textual: *"PND-176 la linea en la entrada. OK. PND-179 publicar los dos campos"*). No
+  agrega, quita ni renombra un primitivo, un rol, un evento, un atributo ni un campo de
+  manifiesto; una página escrita contra la `2.11.0` se comporta idéntico. **D-39** cierra
+  lo que nunca se había confrontado: el changelog de la cabecera de `js/nac.js` cita el
+  texto normativo por número de sección y **18 de sus 19 referencias nombran un encabezado
+  que `SPEC.md` ya no tiene**. El caso que decidió la salida es `sec 3.1`, citado cinco
+  veces: lo que la entrada de la v1.9.0 llamaba así vive hoy en la 17 y, desde la 2.10, en
+  la 2.5 --- **una referencia vieja apuntando a dos de hoy**, así que renumerar no sería
+  corregir un índice sino reescribir un registro histórico, que es lo que la errata de D-28
+  decidió no hacer. Las entradas se quedan y el changelog lo **declara en su entrada**, y
+  eso viaja en el paquete: un adoptante que lee la cabecera del runtime que instaló se
+  entera de por qué una referencia no resuelve, en vez de descubrirlo contra el documento.
+  **D-40** arregla el plugin de referencia de 15.12.8: `object.label` escribía una etiqueta
+  y `objects.index` la devolvía **distinta**, porque Excalidraw re-maqueta el texto al ancho
+  de su caja y guarda la forma maquetada en `text` mientras lo tipeado queda en
+  `originalText` --- el verbo reportaba ok y el índice contestaba una cadena que el agente
+  nunca escribió. Ahora el índice publica **los dos campos** y `label` lleva el dato. Qué de
+  los dos alimenta el **nombre** no es preferencia: la regla 3 de 15.12.8 dice que la
+  identidad sale de los datos y nunca de la pantalla, así que el nombre derivado lee lo
+  tipeado --- leer la forma maquetada haría que el nombre automático de un objeto dependa
+  del ancho de su propia caja la primera vez que una palabra sola sea más ancha que la caja.
+  Dos cosas que conviene no perder. La primera, medida construyendo: el editor **no
+  reemplaza** el espacio donde corta, le **agrega** un salto, así que las dos formas no se
+  derivan una de otra por ninguna regla que a un agente se le pueda contar. La segunda: lo
+  que apareció midiendo D-39 es una población **distinta** --- 57 referencias en comentarios
+  **vivos** del cuerpo de `js/nac.js`, que no son históricas y las sigue un lector del
+  fuente de hoy. No se arreglaron (son 22 decisiones sobre el texto normativo): quedan en
+  **PND-181** y **ratcheadas** por `scripts/check-changelog-references.mjs`, que refusa la
+  58va y refusa también que el número baje sin actualizarse. Recibos: el demo de Excalidraw
+  pasó de 47 a **52 de 52** en Chromium real, cinco de ellas sobre este defecto y la primera
+  afirmando que el editor de verdad partió el texto (una etiqueta que entrara en la caja no
+  afirmaría nada), con las dos mitades del arreglo revertidas en los bytes del plugin y las
+  aserciones nuevas en rojo (3 de 52, después 2 de 52).
 * **La colección virtualizada entra por UNA puerta, y `declareVirtual` es el camino
   anterior --- decisión del dueño, 2026-11-27** (D-30, textual: *"PND-136 bendecir la
   2.7"*). La puerta es el **contrato de extensión de la sección 15**, el que la 15.12.1
@@ -427,7 +464,7 @@ entera **antes** del paso que despliega.
   defectos de inyección de la `2.9.1` sólo se pueden ver en un motor real, y cada aserción
   corre además contra el runtime con **ese** arreglo revertido en memoria, así que una
   mutación que no cambia nada pone el paso en rojo. (b) Los cinco scripts de etapa que nadie
-  ejecutaba entraron a la batería (TF-C02 / C05 / C06). Hoy `check:release` tiene **71 pasos** y
+  ejecutaba entraron a la batería (TF-C02 / C05 / C06). Hoy `check:release` tiene **73 pasos** y
   `check-chain-coherence.mjs` **refuse** un arbol donde las dos listas de la bateria
   ---la de `package.json` y la del workflow--- discrepen, asi que agregar un candado a una
   sola de las dos ya no es posible. **Re-medido el 2026-11-27**, despues de publicar la
@@ -456,7 +493,26 @@ entera **antes** del paso que despliega.
   misma frase). Y los tres que la llevaron de **66 a 69** son del 2026-11-29 (D-37):
   el rojo del **productor único de literales del runtime** (PND-174) y el candado de los
   **tres registros del vocabulario de atributos** con su rojo (PND-175) --- el segundo
-  vocabulario de este protocolo que queda enfrentado, después del de roles.
+  vocabulario de este protocolo que queda enfrentado, después del de roles. Y los **dos
+  últimos** son del 2026-11-30 (D-39): el candado de las **referencias de sección del
+  changelog** y su rojo (PND-176) --- la primera vez que los números de sección que el
+  runtime cita quedan enfrentados contra el índice del texto normativo. Su rojo encontró un
+  defecto del propio candado en la primera corrida: con el terminador del encabezado
+  borrado, la búsqueda seguía y encontraba una línea reglada 300 líneas adentro del código
+  vivo, así que reportaba un límite inventado como si fuera una medición. Hoy refusa.
+  **Y el final de esta serie quedó enfrentado el 2026-11-30** (PND-182, cerrado): hoy
+  la cadena nombra **72 scripts** y corre **73 pasos** ---la diferencia es
+  `npm --prefix runtime test`, que es un paso y no un script---, y los dos números los mide
+  `scripts/check-prose-numbers.mjs` contra `package.json`. Los tramos fechados de la serie
+  quedan **como se escribieron**, porque son mediciones de su día, y por eso la cuenta de
+  arriba cierra en 71 mientras los scripts son 72: uno entró sin que la serie lo registrara,
+  que es justo el defecto que PND-182 nombraba. Lo que ya no puede pasar es que el final se
+  quede viejo sin que nada avise. En la misma ronda ese candado pasó a mirar **dos**
+  documentos: `docs/DISCREPANCIES.md` declara en su encabezado cuántas entradas tiene,
+  cuántas cerradas y cuántas abiertas, los tres medidos, y el candado **refusa** una entrada
+  cuya línea de estado no arranque con `ABIERTA` o `CERRADA` ---el estado de una entrada no
+  era legible por máquina, así que *"cuántas están decididas"* sólo se podía contestar
+  leyendo las veinticuatro (PND-183, cerrado).
 * **La cadena corre en las dos plataformas desde el 2026-11-27** (PND-148). Era el punto
   ciego que costo un deploy ese mismo dia: la bateria del runtime daba 45/45 en Windows y
   44/45 en Linux, y la diferencia no era el test sino un defecto real del paquete

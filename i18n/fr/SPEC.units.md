@@ -1,7 +1,7 @@
 <!-- nac3-translation-store
 locale: fr
 source: SPEC.md
-source_version: 2.11.0
+source_version: 2.11.1
 pass_date: 2026-10-27
 engine: anthropic/claude-opus-5 (Yujin Forge)
 -->
@@ -9,8 +9,8 @@ engine: anthropic/claude-opus-5 (Yujin Forge)
 <!-- u 5e3e86e7f989 | 1 NAC3 -- Native Agent Contract | heading -->
 # NAC3 -- Native Agent Contract
 
-<!-- u aac0633f2629 | 1 NAC3 -- Native Agent Contract | prose -->
-**Version :** 2.11.0 (stable -- la surface v2.5, les points d'extension de plugin de la v2.6 (découverte, autodescription, emitter-listen), la surface d'authenticité de la v2.7 (manifestes vérifiés par HMAC, provenance de la répartition, le validateur qui sonde, les portes de surface de 15.12, le profil sans écran), le vocabulaire de la v2.8 (45 rôles de surface, 7 alias déclarés, la table complète des événements de 6.4, et `register_role`), le vocabulaire de document de la v2.9 et les feuilles de la v2.10 : les huit rôles qui complètent une famille que ce document avait déjà déclarée, plus `declare_completion_event` -- la porte qui laisse un hôte dire quel événement accuse un rôle canonique que le protocole déclare sans aucun, et la porte de la v2.11 pour l'intérieur du canvas : la ligne du canvas de dessin en 15.12 avec l'index de l'intérieur de 15.12.8, et le raster déclaré hors périmètre)
+<!-- u e96ffc9e0c01 | 1 NAC3 -- Native Agent Contract | prose -->
+**Version :** 2.11.1 (stable -- la surface v2.5, les points d'extension de plugin de la v2.6 (découverte, autodescription, emitter-listen), la surface d'authenticité de la v2.7 (manifestes vérifiés par HMAC, provenance de la répartition, le validateur qui sonde, les portes de surface de 15.12, le profil sans écran), le vocabulaire de la v2.8 (45 rôles de surface, 7 alias déclarés, la table complète des événements de 6.4, et `register_role`), le vocabulaire de document de la v2.9 et les feuilles de la v2.10 : les huit rôles qui complètent une famille que ce document avait déjà déclarée, plus `declare_completion_event` -- la porte qui laisse un hôte dire quel événement accuse un rôle canonique que le protocole déclare sans aucun, et la porte de la v2.11 pour l'intérieur du canvas : la ligne du canvas de dessin en 15.12 avec l'index de l'intérieur de 15.12.8, et le raster déclaré hors périmètre)
 **État :** Version stable. L'étiquette de distribution `latest` de npm pointe ici ; la section 9.1 dit ce que cela garantit et ce qu'une préversion ne garantit pas. Ce document déclare sa version en exactement un endroit, la ligne ci-dessus. Les RFC publiés et leurs preuves de Couche 2 + Couche 3 sont listés dans `README.md` et `runtime/CHANGELOG.md`.
 **Licence :** Apache-2.0
 **Éditeur :** Yujin (yujin.app)

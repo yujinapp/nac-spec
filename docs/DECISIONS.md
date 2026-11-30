@@ -2478,3 +2478,127 @@ el recibo lo mide, porque ensenarles a contestar cambiaria la conducta de tres
 funciones publicadas que hoy devuelven un vacio conocido, y las tres exigen
 documento igual (19.3). Y si el raster deberia tener alguna vez una puerta: hoy
 es limite declarado, con candado.
+
+---
+
+## D-39 -- El changelog del runtime declara su propia numeracion; sus entradas no se renumeran
+
+**Fecha:** 2026-11-30.
+**Frase textual del dueno:** *"PND-176 la linea en la entrada. OK."*
+
+**Que decidio.** La opcion (b) de **PND-176**: las referencias de seccion del
+changelog de la cabecera de `js/nac.js` **se quedan como estan**, y el changelog
+**declara en su entrada** que sus numeros son los que regian cuando se escribio
+cada entrada. Ninguna entrada historica se edita.
+
+**La medicion que lo justifica, corrida el 2026-11-30.** El changelog cita el
+texto normativo por numero de seccion ---`(sec 3.1)`, `(sec 6.2.32)`--- y nada en
+este arbol habia confrontado nunca esos numeros contra los encabezados que
+`SPEC.md` tiene. **18 de sus 19 referencias nombran un encabezado que el
+documento ya no tiene.**
+
+El caso que decidio la salida es `sec 3.1`, citado **cinco** veces: lo que la
+entrada de la v1.9.0 llamaba asi ---las pistas de accesibilidad, la etiqueta
+braille, el motivo de salteo--- vive hoy en la **17** y, desde la 2.10, en la
+**2.5**. Es **una referencia vieja apuntando a dos de hoy**, asi que renumerarla
+no seria corregir un indice: seria **reescribir el registro**, que es lo que la
+errata de D-28 ya decidio que esta casa no hace.
+
+**Que se construyo.**
+
+* **La declaracion viaja en el paquete.** No es una nota de repositorio: la
+  cabecera de `js/nac.js` entra en tres de los archivos de `runtime/dist/`, asi
+  que un adoptante que lee el runtime que instalo se entera de por que una
+  referencia no resuelve, en vez de descubrirlo contra el documento. Por eso
+  esta decision salio como la version **2.11.1** y no como un cambio de
+  documentacion suelto: cambiar los bytes de `js/nac.js` sin subir la version
+  dejaria al sitio sirviendo un runtime que no es el que npm declara para la
+  2.11.0, y la cadena del contrato grabo el hash de ESE archivo.
+* **Un candado, porque una regla que vive en un comentario que cualquiera borra
+  no es una regla.** `scripts/check-changelog-references.mjs` exige la frase
+  declaratoria y confronta las referencias contra el indice de `SPEC.md`. Su
+  rojo es `scripts/test-changelog-references.mjs`, **8 casos**, y **tres son
+  sobre los modos de falla del propio candado** y no del arbol: un indice de
+  encabezados que vuelve vacio, y un limite entre el changelog historico y el
+  codigo vivo que no se puede encontrar. El tercero se gano el lugar: agarro al
+  candado reportando un limite **300 lineas adentro del codigo vivo** como si
+  fuera el final del changelog.
+* **Dos poblaciones, separadas a proposito.** El changelog termina en la v1.9.0
+  y esta congelado por naturaleza: el candado exige que su cuenta **no se mueva**
+  (un cambio ahi quiere decir que se edito una entrada, y eso es justo lo que
+  esta decision no eligio). El cuerpo del archivo es otra cosa.
+
+**Lo que esta decision NO decidio, y aparecio midiendola.** El cuerpo de
+`js/nac.js` ---comentarios al lado del codigo tal como esta hoy, no un registro
+historico--- tiene **57 referencias sobre 22 secciones distintas** que tampoco
+resuelven. Esas las sigue un lector del fuente de hoy, asi que no las cubre el
+mismo argumento. **No se arreglaron** (decidir que quiere decir cada una de las
+22 es trabajo sobre el texto normativo, y el alcance de esta ronda era el
+changelog): quedan en **PND-181** esperando la palabra del dueno, y **ratcheadas**
+por el mismo candado, que refusa la 58va ---y refusa tambien que el numero baje
+sin que alguien lo actualice, para que no se podrido en silencio.
+
+---
+
+## D-40 -- `objects.index` publica la etiqueta tal como se tipeo Y tal como quedo maquetada, y el nombre sale de la primera
+
+**Fecha:** 2026-11-30.
+**Frase textual del dueno:** *"PND-179 publicar los dos campos."*
+
+**Que decidio.** La opcion de los dos campos de **PND-179**: el indice del
+interior del plugin de referencia de 15.12.8 publica `label` ---**lo que se
+tipeo**, que es el dato--- y `label_wrapped`, que aparece **solo cuando** la
+aplicacion lo maqueto distinto.
+
+**El defecto, medido el 2026-11-30 construyendo el estudio del lienzo.**
+`object.label` escribia una etiqueta y `objects.index` la devolvia **distinta**.
+Excalidraw re-maqueta el texto de una etiqueta ligada al ancho de su contenedor
+y guarda la forma **maquetada** en `text`, dejando lo tipeado en `originalText`;
+el plugin publicaba `text`. Asi que una etiqueta escrita como
+`Approved + notified` en una caja de 200 unidades volvia con un salto de linea
+donde habia estado el segundo espacio: **el verbo reportaba ok, el indice
+contestaba una cadena que el agente nunca escribio, y la comparacion de las dos
+fallaba por un motivo que el contrato no nombra en ninguna parte**. Es la misma
+familia que el defecto de scroll/seleccion que la propia 2.11.0 arreglo: la
+forma de un exito que nadie puede verificar.
+
+**Por que los dos campos y no uno.** Reportar lo que la aplicacion tiene puede
+ser lo correcto ---15.12.8 dice que el indice describe el estado de la
+aplicacion, no la intencion del agente--- y lo tipeado es lo que un agente puede
+comparar. Las dos lecturas son ciertas, asi que el indice lleva las dos. Lo que
+**no** es preferencia es cual de las dos alimenta el **nombre**: la **regla 3**
+de 15.12.8 dice que la identidad sale de los datos y nunca de la pantalla, asi
+que el nombre derivado lee lo tipeado. Leer la forma maquetada haria que el
+nombre automatico de un objeto dependa **del ancho de su propia caja** la
+primera vez que una palabra sola sea mas ancha que la caja, que es exactamente
+la deriva que esa regla prohibe.
+
+**Un dato que aparecio construyendo y no razonando.** El editor **no reemplaza**
+el espacio donde corta: le **agrega** un salto de linea, asi que la forma
+maquetada lleva los dos caracteres. O sea que las dos formas **no se derivan una
+de otra por ninguna regla que a un agente se le pueda contar** ---que es la
+razon por la que el segundo campo es informacion y no ruido.
+
+**El alcance, dicho con precision.** Esto es el **plugin de referencia** del
+demo, no el paquete publicado: llega a un adoptante por el sitio y no por
+`npm install`. `SPEC.md` 15.12.8 **no se toco**: su regla 2 ya dice que una
+entrada lleva `label` cuando la aplicacion lo tiene y que PUEDE llevar las
+propiedades que la aplicacion considere parte del objeto, asi que el campo nuevo
+es una convencion del plugin y no vocabulario nuevo del protocolo.
+
+**Recibos.** `demos/v29-excalidraw-canvas/` paso de **47** a **52 de 52** en un
+Chromium real, cinco aserciones sobre este defecto ---y la **primera de las
+cinco afirma que el editor de verdad partio el texto**, porque una etiqueta que
+entrara en la caja no afirmaria nada. Las dos mitades del arreglo se revirtieron
+en los bytes del plugin y las aserciones nuevas se pusieron en rojo: **3 de 52**
+con el indice volviendo a publicar la forma maquetada, **2 de 52** sin el segundo
+campo, y el archivo quedo byte a byte igual al de antes de la prueba. El estudio
+(`packages/nac-canvas-studio/`) da **48 de 48** y su comparacion, que antes
+normalizaba los espacios **a proposito y con el motivo escrito al lado**, ahora
+es **exacta**: normalizarla otra vez taparia el defecto si volviera.
+
+**Lo que esta decision NO cubrio, declarado.** El caso del corte **dentro de una
+palabra** ---el unico que movia el nombre derivado--- no se reprodujo en
+navegador. El arreglo lo vuelve imposible por construccion (el nombre lee lo
+tipeado, y hay un solo productor), pero eso es una lectura del codigo y no una
+corrida.

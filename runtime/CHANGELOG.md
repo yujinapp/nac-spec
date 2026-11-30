@@ -1,5 +1,77 @@
 # Changelog
 
+## 2.11.1 -- 2026-11-30
+
+A PATCH release that **changes no behaviour at all**. One document is
+corrected and one reference plugin reports a field it was reporting
+wrong. No primitive, no role, no event, no attribute and no manifest
+field is added, removed or renamed; a page written against 2.11.0
+behaves identically here.
+
+### The changelog of the runtime declares its own numbering (PND-176)
+
+The header of `js/nac.js` carries the v1.x changelog, and its entries
+cite the normative text by section number -- `(sec 3.1)`,
+`(sec 6.2.32)`. Nothing in this project had ever confronted those
+numbers against the headings `SPEC.md` has. Measured on 2026-11-30:
+**18 of the 19** name a heading the document no longer carries.
+
+`sec 3.1` is the case that decided the outcome. It is cited five
+times, and what the v1.9.0 entry called 3.1 -- the accessibility
+hints, the braille label, the skip reason -- lives today in section 17
+and, since 2.10, in section 2.5: **one old reference pointing at two
+current ones**. Renumbering that is not correcting an index, it is
+rewriting a historical record, which is what the errata of D-28
+decided this project does not do.
+
+Owner decision **D-39** (2026-11-30): the entries stay, and the
+changelog says so at its entrance. That declaration ships in this
+release, so an adopter reading the header of the runtime they
+installed is told why a reference does not resolve instead of
+discovering it against the document.
+
+It is locked rather than left to goodwill
+(`scripts/check-changelog-references.mjs`, red in
+`scripts/test-changelog-references.mjs`, 8 cases). The lock holds two
+populations apart on purpose: the changelog is frozen -- it stops at
+v1.9.0 -- and must not move, while the **57** references in live code
+comments below the header are *ratcheted*. Those are not historical
+and are registered as PND-181 for the owner; the gate refuses the
+58th rather than demanding the 57.
+
+### `objects.index` reports a label as it was typed (PND-179)
+
+In the Excalidraw reference plugin of SPEC 15.12.8
+(`demos/v29-excalidraw-canvas/`), `object.label` wrote a label and
+`objects.index` read it back **different**. Excalidraw re-lays out the
+text of a bound label to the width of its container and keeps the
+laid-out form in `text`, the typed one in `originalText`; the plugin
+published `text`. So a label written as `Approved + notified` into a
+200-unit-wide box read back with a newline where the second space had
+been: the verb reported ok, the index answered with a string the agent
+had never written, and the comparison of the two failed for a reason
+the contract never named.
+
+Owner decision **D-40** (2026-11-30): the index publishes **both**.
+`label` carries what was typed -- the data -- and `label_wrapped`
+appears only when the application laid it out differently.
+
+Which of the two feeds the NAME is not a preference: 15.12.8 rule 3
+says identity comes from the data and never from the screen, so the
+derived name reads the typed form. Reading the laid-out form would
+make an object's automatic name depend on the width of its own box the
+first time a single word is wider than the box.
+
+Receipt: `demos/v29-excalidraw-canvas/` now runs **52 of 52** in a
+real Chromium (was 47), five of them on this defect, and the first of
+the five asserts that the editor really did break the text -- a label
+that happened to fit would assert nothing. Both halves of the fix were
+reverted in the plugin's bytes and the new assertions went red
+(3 of 52, then 2 of 52).
+
+This is a demo plugin and not part of the published package: it
+reaches adopters through the site, not through `npm install`.
+
 ## 2.11.0 -- 2026-11-29
 
 A MINOR release, and additive from end to end: the surface that gives

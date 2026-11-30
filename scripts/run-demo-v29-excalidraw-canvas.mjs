@@ -348,6 +348,52 @@ async function main() {
     relabelled.after.name === 'triage' && relabelled.after.id !== relabelled.before.id,
     { name: relabelled.after.name, id_changed: relabelled.after.id !== relabelled.before.id });
 
+  /* PND-179 / D-40. A label does not survive the trip unchanged: the
+     editor re-lays it out to the width of its box and keeps the
+     laid-out form in `text`, the typed one in `originalText`. Until
+     2026-11-30 the index published `text`, so object.label reported
+     ok and objects.index answered with a string the agent had never
+     written -- the shape of a success nobody can verify. The index
+     now publishes BOTH, `label` carrying the DATA. The text below is
+     chosen to be wider than the 260-unit box the resize left behind,
+     so the editor MUST break it; a label that happened to fit would
+     assert nothing. */
+  const NL = String.fromCharCode(10);
+  const wrapped = await page.evaluate(async () => {
+    const TYPED = 'Triage within twenty four hours of intake';
+    await NAC.call('excalidraw.scene', 'object.label',
+      { object: 'triage', text: TYPED });
+    const o = (await NAC.read('excalidraw.scene', 'objects.index'))
+      .filter((x) => x.name === 'triage')[0];
+    const own = window.__demo.api.getSceneElements()
+      .filter((e) => e.type === 'text' && e.containerId === o.id)[0] || null;
+    return {
+      typed: TYPED, label: o.label, wrapped: o.label_wrapped,
+      name: o.name,
+      library_text: own ? own.text : null,
+      library_original: own ? own.originalText : null
+    };
+  });
+  assert('the editor really did break the label (otherwise the three below assert nothing)',
+    typeof wrapped.library_text === 'string' && wrapped.library_text.indexOf(NL) !== -1,
+    wrapped.library_text);
+  assert('objects.index reports label exactly as the agent typed it',
+    wrapped.label === wrapped.typed, { typed: wrapped.typed, label: wrapped.label });
+  assert('label_wrapped carries the form the application laid out',
+    wrapped.wrapped === wrapped.library_text && wrapped.wrapped !== wrapped.label,
+    wrapped.wrapped);
+  /* Measured while writing this: the editor does not REPLACE the space
+     it breaks on, it ADDS a newline after it, so the laid-out form
+     carries "within \n" -- space and newline together. Collapsing runs
+     of whitespace is therefore part of the comparison and not a
+     convenience, and it is the reason the two fields cannot be derived
+     from one another by any rule an agent could be told. */
+  assert('the laid-out form lost no word: it is the typed text plus line breaks',
+    String(wrapped.wrapped).split(NL).join(' ').replace(/ +/g, ' ').trim() === wrapped.typed,
+    wrapped.wrapped);
+  assert('and the name did not move because the text was re-laid out (15.12.8 rule 3)',
+    wrapped.name === 'triage', wrapped.name);
+
   await page.screenshot({ path: path.join(EVID_DIR, '03-restyled-moved-relabelled.png') });
 
   const selected = await page.evaluate(async () => {

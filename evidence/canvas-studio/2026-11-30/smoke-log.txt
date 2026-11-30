@@ -11,7 +11,8 @@ PASS the drawing still carries intake
 PASS the drawing still carries triage
 PASS the reject box was deleted by nobody
 PASS the arrows are in the index too
-PASS the relabelled box kept its name and took the new text
+PASS the relabelled box kept its name and reads back the text exactly as typed
+PASS and when the editor re-laid the label out, label_wrapped carries that form
 PASS the board really was wiped
 PASS every name survived the round trip
 PASS a reopened object answers to its name

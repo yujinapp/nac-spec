@@ -135,19 +135,28 @@ try {
   assert('the arrows are in the index too', index.filter((o) => o['class'] === 'arrow').length >= 4,
     index.map((o) => o['class']));
 
-  /* The comparison normalises whitespace on purpose, and the reason is
-     a measurement rather than a convenience: Excalidraw WRAPS the text
-     of a bound label to the width of its container and stores the
-     wrapped form, so a label written as "Approved + notified" reads
-     back as "Approved + \nnotified" out of a 200-unit-wide box. The
-     plugin reports what the application holds, which is the right
-     behaviour; an agent that compares its own string byte for byte is
-     the thing that would be surprised. Registered as a finding against
-     the receipt plugin rather than patched here. */
+  /* This comparison used to normalise whitespace, and the reason was a
+     measurement rather than a convenience: Excalidraw re-lays out the
+     text of a bound label to the width of its container and stored
+     form was what the index published, so a label written as
+     "Approved + notified" into a 200-unit-wide box read back with a
+     newline where the second space had been. An agent comparing its
+     own string byte for byte was surprised for a reason the contract
+     never named. Owner decision D-40 (2026-11-30, PND-179): the index
+     publishes BOTH forms, and `label` carries what was typed. So the
+     comparison is EXACT now -- normalising it again would hide the
+     defect coming back. */
   const approve = index.filter((o) => o.name === 'approve')[0];
-  const flat = (s) => String(s || '').replace(/\s+/g, ' ').trim();
-  assert('the relabelled box kept its name and took the new text',
-    !!approve && flat(approve.label) === 'Approved + notified', approve);
+  assert('the relabelled box kept its name and reads back the text exactly as typed',
+    !!approve && approve.label === 'Approved + notified', approve);
+  /* The editor ADDS a newline after the space it breaks on rather than
+     replacing it, so the laid-out form carries both characters and the
+     comparison collapses runs of whitespace. */
+  assert('and when the editor re-laid the label out, label_wrapped carries that form',
+    !!approve && (approve.label_wrapped === undefined ||
+      approve.label_wrapped.split(String.fromCharCode(10)).join(' ')
+        .replace(/ +/g, ' ').trim() === approve.label),
+    approve && approve.label_wrapped);
 
   /* ---- 5. the claim of the whole studio: the index survives a save,
             a wipe and a reopen, addressed by the same names --------- */

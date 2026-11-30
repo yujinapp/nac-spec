@@ -60,13 +60,25 @@
      3. an anchor that matches MORE than once -- the gate would be
         confronting an arbitrary one of them.
 
+   SINCE 2026-11-30 THE SCOPE IS TWO DOCUMENTS (PND-183).
+   docs/DISCREPANCIES.md carries the discrepancies waiting for an
+   owner decision, and its header declares how many there are and how
+   many are closed. That second number was NOT countable: the status
+   line of an entry was written in four shapes -- eight of the
+   twenty-four put the marker inside the bold, which a grep for the
+   marker at the start of a line does not see -- so the only way to
+   know how many were decided was to read all 24, which is exactly
+   what nobody does before quoting the number. The header had already
+   gone stale twice. So this gate now ALSO refuses an entry whose
+   status line does not start with ABIERTA or CERRADA: the number
+   stays countable because the shape is gated, not because somebody
+   remembered.
+
    WHAT IT DOES NOT COVER, said out loud: docs/STATUS.md carries
    dozens of numbers and each one already travels with the command
    that produced it, by that document's own convention; and
    docs/DECISIONS.md is a historical record where a number inside a
    quoted decision is part of the record. Neither is in scope here.
-   The scope is CLAUDE.md, because that is the document with no gate
-   and the one a session believes before it measures anything.
 
    Its red is scripts/test-prose-numbers.mjs.
 
@@ -119,6 +131,95 @@ export function eventsNamedBy64() {
 export function chainSteps() {
   const pkg = JSON.parse(read('package.json'));
   return pkg.scripts['check:release'].split(' && ').length;
+}
+
+/** Scripts the battery NAMES, which is not the same number as its
+    steps and cannot be derived from it: `npm --prefix runtime test`
+    is a step and not a script. CLAUDE.md narrates how the chain grew
+    as a series of script counts, and that series was confronted
+    against nothing -- it closed at 69 while the tree already had 70,
+    and had gone one behind twice (PND-182). The dated stretches of
+    the series stay as written (they are measurements of their day);
+    what this confronts is its ENDPOINT, which is a claim about
+    today. */
+export function chainScripts() {
+  const pkg = JSON.parse(read('package.json'));
+  return pkg.scripts['check:release'].split(' && ')
+    .filter((s) => /\b(scripts|e2e)\//.test(s)).length;
+}
+
+/* ---- the second document: docs/DISCREPANCIES.md ------------------- */
+
+export const DISCREPANCIES_DOC = 'docs/DISCREPANCIES.md';
+
+/** One record per entry, with the first word of its status line.
+    Pure over the text so the red can plant prose. */
+export function discrepancyEntries(text) {
+  const entries = [];
+  let cur = null;
+  for (const line of text.split('\n')) {
+    const h = /^### (D-\d+)\b/.exec(line);
+    if (h) { cur = { id: h[1], status: null, statusLines: 0 }; entries.push(cur); continue; }
+    if (!cur) continue;
+    const s = /^\*\*Estado:\*\*\s*(\S+)/.exec(line);
+    /* Trailing punctuation is not part of the state: an entry whose
+       status reads 'ABIERTA.' is machine-readable, one that reads 'no
+       traida todavia' is not, and the refusal has to name the word it
+       actually found. */
+    if (s) { cur.statusLines += 1; if (cur.status === null) cur.status = s[1].replace(/[.,;:]+$/, ''); }
+  }
+  return entries;
+}
+
+export const DISCREPANCY_STATES = ['ABIERTA', 'CERRADA'];
+
+/** The shape that makes the header's numbers countable. An entry
+    with no status line, with two, or with a first word that is
+    neither of the two states is refused BY NAME -- the id is in the
+    refusal so the reader does not have to find it. */
+export function auditDiscrepancyStatus(text) {
+  const problems = [];
+  const entries = discrepancyEntries(text);
+  if (entries.length === 0) {
+    problems.push({
+      what: 'a document this gate could not read',
+      detail: DISCREPANCIES_DOC + ' has no "### D-nn" entry: either the document changed'
+        + ' shape -- re-point this reader -- or it was emptied. A reader that finds nothing'
+        + ' would report every number as agreeing over an empty file.',
+    });
+    return { problems, entries };
+  }
+  for (const e of entries) {
+    if (e.statusLines === 0) {
+      problems.push({
+        what: 'an entry with no machine-readable status',
+        detail: e.id + ' carries no status line at the start of a line, so "how many'
+          + ' are decided" cannot be counted with a command and the header number can go'
+          + ' stale unnoticed. Give it one, starting with ' + DISCREPANCY_STATES.join(' or ') + '.',
+      });
+    } else if (e.statusLines > 1) {
+      problems.push({
+        what: 'an entry with two status lines',
+        detail: e.id + ' carries ' + e.statusLines + ' status lines, so a count over'
+          + ' the document disagrees with a count over its entries.',
+      });
+    } else if (!DISCREPANCY_STATES.includes(e.status)) {
+      problems.push({
+        what: 'a status line that does not start with a state',
+        detail: e.id + ' starts its status with ' + JSON.stringify(e.status) + '. The two'
+          + ' states are ' + DISCREPANCY_STATES.join(' and ') + ', and the word has to be'
+          + ' FIRST and on the same line as the marker: the four shapes this document used'
+          + ' to carry are what made its total uncountable (PND-183).',
+      });
+    }
+  }
+  return { problems, entries };
+}
+
+export function discrepancyCount(state) {
+  const entries = discrepancyEntries(read(DISCREPANCIES_DOC));
+  if (state === null) return entries.length;
+  return entries.filter((e) => e.status === state).length;
 }
 
 /** Roles with NO completion event: the canonical set minus the click
@@ -182,6 +283,13 @@ export const CLAIMS = [
     command: 'node -e "console.log(require(\'./package.json\').scripts[\'check:release\'].split(\' && \').length)"',
   },
   {
+    label: 'scripts the battery names (the endpoint of the chain series)',
+    locate: /la cadena nombra \*\*(\d+) scripts\*\*/,
+    produce: chainScripts,
+    command: 'node -e "console.log(require(\'./package.json\').scripts[\'check:release\']'
+      + '.split(\' && \').filter(s=>/(scripts|e2e)\\//.test(s)).length)"',
+  },
+  {
     label: 'public document families under docs/',
     /* Written out in words: "son publicos **solo los nueve documentos**" */
     locate: /son p.blicos \*\*s.lo\s+los ([a-z]+) documentos que el sitio/,
@@ -202,6 +310,32 @@ export const CLAIMS = [
     produce: treeSpecVersion,
     command: 'node scripts/check-version-coherence.mjs',
     text: true,
+  },
+];
+
+/* ---- the declaration: the LIVE numbers of DISCREPANCIES.md ------- */
+
+/** The header of that document declares its three counts with the
+    command that produces each one. They are live by construction:
+    adding an entry moves them. */
+export const DISCREPANCY_CLAIMS = [
+  {
+    label: 'entries of docs/DISCREPANCIES.md',
+    locate: /-> \*\*(\d+) entradas\*\*/,
+    produce: () => discrepancyCount(null),
+    command: "grep -c '^### D-' docs/DISCREPANCIES.md",
+  },
+  {
+    label: 'closed discrepancies',
+    locate: /-> \*\*(\d+) cerradas\*\*/,
+    produce: () => discrepancyCount('CERRADA'),
+    command: "grep -c 'Estado.* CERRADA' docs/DISCREPANCIES.md",
+  },
+  {
+    label: 'open discrepancies',
+    locate: /-> \*\*(\d+) abiertas\*\*/,
+    produce: () => discrepancyCount('ABIERTA'),
+    command: "grep -c 'Estado.* ABIERTA' docs/DISCREPANCIES.md",
   },
 ];
 
@@ -268,20 +402,35 @@ export function audit(doc, claims) {
 
 function main() {
   const survey = process.argv.includes('--survey');
-  const doc = read('CLAUDE.md');
-  const res = audit(doc, CLAIMS);
+  const claudeDoc = read('CLAUDE.md');
+  const discDoc = read(DISCREPANCIES_DOC);
+
+  const a = audit(claudeDoc, CLAIMS);
+  const b = audit(discDoc, DISCREPANCY_CLAIMS);
+  const shape = auditDiscrepancyStatus(discDoc);
+
+  const notes = a.notes.concat(b.notes);
+  const problems = a.problems
+    .map((p) => Object.assign({ where: 'CLAUDE.md' }, p))
+    .concat(b.problems.map((p) => Object.assign({ where: DISCREPANCIES_DOC }, p)))
+    .concat(shape.problems.map((p) => Object.assign({ where: DISCREPANCIES_DOC }, p)));
+
   if (survey) {
-    for (const n of res.notes) process.stdout.write('  ok    ' + n.what + ': ' + n.detail + '\n');
+    for (const n of notes) process.stdout.write('  ok    ' + n.what + ': ' + n.detail + '\n');
+    process.stdout.write('  ok    status lines of ' + DISCREPANCIES_DOC + ': '
+      + shape.entries.length + ' entries, all machine-readable\n');
   }
-  if (res.problems.length) {
-    process.stderr.write('prose numbers: REFUSED -- ' + res.problems.length + ' finding(s) in CLAUDE.md\n');
-    for (const p of res.problems) {
-      process.stderr.write('  FAIL  ' + p.what + '\n        ' + p.detail + '\n');
+  if (problems.length) {
+    process.stderr.write('prose numbers: REFUSED -- ' + problems.length + ' finding(s)\n');
+    for (const p of problems) {
+      process.stderr.write('  FAIL  [' + p.where + '] ' + p.what + '\n        ' + p.detail + '\n');
     }
     process.exit(1);
   }
-  process.stdout.write('prose numbers OK: ' + res.notes.length
-    + ' live numbers of CLAUDE.md agree with their producers\n');
+  process.stdout.write('prose numbers OK: ' + notes.length
+    + ' live numbers of CLAUDE.md and ' + DISCREPANCIES_DOC
+    + ' agree with their producers, and the ' + shape.entries.length
+    + ' entries of ' + DISCREPANCIES_DOC + ' carry a machine-readable status\n');
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url))) {

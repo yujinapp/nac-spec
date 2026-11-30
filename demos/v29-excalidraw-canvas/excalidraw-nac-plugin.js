@@ -89,10 +89,39 @@
       return live().filter(function (e) { return e.id === bound.id; })[0] || null;
     }
 
+    /* The text of a label travels in TWO forms and they are not the
+       same string. Excalidraw re-lays out the text of a bound label
+       to the width of its container and stores the LAID-OUT form in
+       `text`, keeping what the author typed in `originalText`: a
+       label written as "Approved + notified" into a 200-unit-wide box
+       reads back from `text` as the same words broken over two lines,
+       with a newline where the second space was. Measured 2026-11-30
+       while building the canvas studio (PND-179).
+
+       Owner decision D-40 (2026-11-30): the index publishes BOTH.
+       `label` is what was typed -- the DATA -- and `label_wrapped`
+       appears only when the application laid it out differently,
+       which is the one case where the second field is information
+       rather than noise.
+
+       Which of the two feeds the NAME is not a preference: 15.12.8
+       rule 3 says identity comes from the data and never from the
+       screen, so nameOf() reads the typed form. Reading the laid-out
+       form instead would make an object's automatic name depend on
+       the width of its own box the first time a single word is wider
+       than the box -- the exact drift that rule forbids. */
+    function textPairOf(el) {
+      var src = el.type === 'text' ? el : boundTextOf(el);
+      if (!src) return { typed: '', laid_out: '' };
+      var laid = src.text || '';
+      return {
+        typed: src.originalText != null ? src.originalText : laid,
+        laid_out: laid
+      };
+    }
+
     function labelOf(el) {
-      if (el.type === 'text') return el.text || '';
-      var t = boundTextOf(el);
-      return t ? (t.text || '') : '';
+      return textPairOf(el).typed;
     }
 
     function nameOf(el) {
@@ -132,11 +161,12 @@
 
     function entry(el) {
       var cd = el.customData || {};
+      var tx = textPairOf(el);
       var e = {
         id: el.id,
         name: nameOf(el),
         class: el.type,
-        label: labelOf(el),
+        label: tx.typed,
         box: {
           x: Math.round(el.x), y: Math.round(el.y),
           width: Math.round(el.width || 0), height: Math.round(el.height || 0)
@@ -152,6 +182,11 @@
          contents. The two ends are names, never coordinates. */
       if (cd.nac_from) e.from = cd.nac_from;
       if (cd.nac_to) e.to = cd.nac_to;
+      /* Present only when the application laid the text out
+         differently from the way it was typed (D-40). An index that
+         repeats the same string in two fields for every object
+         teaches its reader to ignore the second one. */
+      if (tx.laid_out !== tx.typed) e.label_wrapped = tx.laid_out;
       return e;
     }
 

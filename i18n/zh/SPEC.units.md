@@ -1,7 +1,7 @@
 <!-- nac3-translation-store
 locale: zh
 source: SPEC.md
-source_version: 2.11.0
+source_version: 2.11.1
 pass_date: 2026-10-27
 engine: anthropic/claude-opus-5 (Yujin Forge)
 -->
@@ -9,8 +9,8 @@ engine: anthropic/claude-opus-5 (Yujin Forge)
 <!-- u 5e3e86e7f989 | 1 NAC3 -- Native Agent Contract | heading -->
 # NAC3 -- Native Agent Contract
 
-<!-- u aac0633f2629 | 1 NAC3 -- Native Agent Contract | prose -->
-**版本：** 2.11.0（稳定版 -- v2.5 的表面、v2.6 的插件扩展挂钩（发现、自描述、emitter-listen）、v2.7 的真实性表面（HMAC 校验的清单、派发来源、会探查的校验器、15.12 的表面之门、无屏配置）、v2.8 的词汇（45 个表面角色、7 个声明的别名、6.4 的完整事件表，以及 `register_role`）、v2.9 的文档词汇，以及 v2.10 的叶子：补全本文档早已声明的一个族的八个角色，外加 `declare_completion_event` -- 这道门让宿主可以说出，对于协议声明没有完成事件的某个规范角色，哪个事件算作确认，以及 v2.11 通往画布内部的那道门：15.12 里作图画布那一行，连同 15.12.8 的内部索引，还有被声明为不在范围内的栅格）
+<!-- u e96ffc9e0c01 | 1 NAC3 -- Native Agent Contract | prose -->
+**版本：** 2.11.1（稳定版 -- v2.5 的表面、v2.6 的插件扩展挂钩（发现、自描述、emitter-listen）、v2.7 的真实性表面（HMAC 校验的清单、派发来源、会探查的校验器、15.12 的表面之门、无屏配置）、v2.8 的词汇（45 个表面角色、7 个声明的别名、6.4 的完整事件表，以及 `register_role`）、v2.9 的文档词汇，以及 v2.10 的叶子：补全本文档早已声明的一个族的八个角色，外加 `declare_completion_event` -- 这道门让宿主可以说出，对于协议声明没有完成事件的某个规范角色，哪个事件算作确认，以及 v2.11 通往画布内部的那道门：15.12 里作图画布那一行，连同 15.12.8 的内部索引，还有被声明为不在范围内的栅格）
 **状态：** 稳定发布。npm 的分发标签 `latest` 指向这里；9.1 节说明这保证了什么，以及预发布版不保证什么。本文档只在一个地方声明自己的版本，即上面那一行。已发布的 RFC 及其第 2 层 + 第 3 层证据列在 `README.md` 与 `runtime/CHANGELOG.md`。
 **许可：** Apache-2.0
 **编者：** Yujin (yujin.app)

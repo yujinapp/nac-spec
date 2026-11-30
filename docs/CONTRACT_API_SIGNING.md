@@ -172,18 +172,18 @@ una comparacion que da verde contra el valor equivocado.
 |---|---|
 | key_id | nac3-contract-2026 |
 | key_fingerprint_sha384 | sha384-joOCEsjN728DRxS8WI/xBGVTkWN7LsK/xQWhQM8mf561GUu84rzItUxh7rliE4ft |
-| chain_head | sha384-x1+u5n+dNwItsy22YjqAyeA+DAIGz+Q2ZqNeFXdXO8b8V4M+z9b7xDzwnd1hyA+l |
-| index_sha384 | sha384-YpRQvSx93AgJeWoPeDrb25GU7m7yEdXWnUmkKrK5Dzw1Lw48k8zU5Z026/zi00yy |
-| entry_count | 12 |
-| versions | 2.5.0-alpha.5 2.5.0 2.5.1 2.5.2 2.6.0 2.6.1 2.7.0 2.8.0 2.9.0 2.9.1 2.10.0 2.11.0 |
-| signed_at | 2026-11-29T22:43:43Z |
+| chain_head | sha384-n7+wgOfutuqRBCWRsIyoHt+S/n+m4XrjD4EM1h3ohQ+3DMCKveLmFnHP3eDdGizp |
+| index_sha384 | sha384-42p6gT9m60Jp6kaWtPGU4ZAObhNMwLZ6iim6DEaqPdHvF3aUshEPENfpGX+PkCMw |
+| entry_count | 13 |
+| versions | 2.5.0-alpha.5 2.5.0 2.5.1 2.5.2 2.6.0 2.6.1 2.7.0 2.8.0 2.9.0 2.9.1 2.10.0 2.11.0 2.11.1 |
+| signed_at | 2026-11-30T14:25:22Z |
 
 Comando listo para pegar, para un tercero que no confia en el servidor
 ni en este repositorio:
 
 ```
 node scripts/verify-contract-api.mjs --base https://yujin.app/nac-spec/ \
-  --expect-head sha384-x1+u5n+dNwItsy22YjqAyeA+DAIGz+Q2ZqNeFXdXO8b8V4M+z9b7xDzwnd1hyA+l \
+  --expect-head sha384-n7+wgOfutuqRBCWRsIyoHt+S/n+m4XrjD4EM1h3ohQ+3DMCKveLmFnHP3eDdGizp \
   --expect-key  sha384-joOCEsjN728DRxS8WI/xBGVTkWN7LsK/xQWhQM8mf561GUu84rzItUxh7rliE4ft
 ```
 <!-- NAC3-WITNESS-END -->

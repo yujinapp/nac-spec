@@ -4,12 +4,12 @@
   "generated_by": "scripts/sign-contract-api.mjs",
   "payload": {
     "api_schema": 1,
-    "chain_head": "sha384-x1+u5n+dNwItsy22YjqAyeA+DAIGz+Q2ZqNeFXdXO8b8V4M+z9b7xDzwnd1hyA+l",
-    "entry_count": 12,
-    "index_sha384": "sha384-YpRQvSx93AgJeWoPeDrb25GU7m7yEdXWnUmkKrK5Dzw1Lw48k8zU5Z026/zi00yy",
+    "chain_head": "sha384-n7+wgOfutuqRBCWRsIyoHt+S/n+m4XrjD4EM1h3ohQ+3DMCKveLmFnHP3eDdGizp",
+    "entry_count": 13,
+    "index_sha384": "sha384-42p6gT9m60Jp6kaWtPGU4ZAObhNMwLZ6iim6DEaqPdHvF3aUshEPENfpGX+PkCMw",
     "key_id": "nac3-contract-2026",
     "protocol": "NAC3",
-    "signed_at": "2026-11-29T22:43:43Z",
+    "signed_at": "2026-11-30T14:25:22Z",
     "surface": "attestation-payload",
     "versions": [
       "2.5.0-alpha.5",
@@ -23,11 +23,12 @@
       "2.9.0",
       "2.9.1",
       "2.10.0",
-      "2.11.0"
+      "2.11.0",
+      "2.11.1"
     ]
   },
   "protocol": "NAC3",
-  "signature_b64": "2oGhOqAhxrdPwb5VjaWntAnhWFRGTwxbp5ty+GKzbtfivtkcGaIWPmoL0ik/H1HhfnUFvAKIKpN8/PtJ6SjTAQ==",
+  "signature_b64": "eFt+AbkGmcuynjXWwCvGz5DowgwFW5kqlOak+jEy5rGs5Dihm5/zNjmO74jWJP9Bp/mA+1hGyblo0AxXfU2FAA==",
   "statement": "The holder of the offline key published as nac3-contract-2026 in api/trust.json attests that api/index.json, with the sha384 and chain head recorded in payload below, is the contract index this project published. The signature is over the canonical JSON of payload: keys sorted at every depth, two-space indent, LF, one trailing newline.",
   "surface": "attestation",
   "verify_with": "node scripts/verify-contract-api.mjs --base <url> --expect-head-from-repo"

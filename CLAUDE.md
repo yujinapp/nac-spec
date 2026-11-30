@@ -359,7 +359,15 @@ Un cambio **no está entregado** hasta que las dos puertas coinciden con el árb
   cuarto, y el tercero consecutivo que el registro no acepta--- mientras la credencial de su
   máquina publicaba la 2.11.1 esa misma tarde. Eso deja una sola hipótesis en pie, y la
   receta siguiente **cambia** en vez de repetir el intento: un token *Automation* clásico,
-  que no tiene campo de rango de IP, guardado sin prompt interactivo
+  que no tiene campo de rango de IP, guardado sin prompt interactivo. **Y la sexta, la
+  noche del 2026-11-30** (run 46524661692, 22:18 UTC): el mismo `E401` sobre `whoami` con
+  el **mismo** valor guardado ---`gh api .../secrets/NPM_TOKEN` fecha el `updated_at` a las
+  12:01:05Z, o sea el que ya había fallado a las 16:03---, así que no agrega información
+  sobre la credencial: lo que confirma es **dónde** muere el job. La sonda corre **antes**
+  del decididor, de modo que un push que no tiene nada que publicar ---2.11.1 en el árbol y
+  2.11.1 en el registro--- **se pone rojo igual** en vez de saltearse. No es un defecto del
+  árbol y no toca el deploy, que fue verde; es el precio de sondear la credencial en cada
+  push, y conviene saberlo antes de leer un rojo de npm como una divergencia
   (`gh secret set NPM_TOKEN --repo yujinapp/nac-spec --body "<token>"`). Queda abierto en
   **PND-067**. Y esa entrega midió algo que el item daba por disponible: **el camino a mano
   que PND-067 guarda como escape no funciona en Windows**. `scripts/npm-publish-if-new.mjs`

@@ -71,5 +71,6 @@ if (!installed) {
 }
 
 console.log('studio: starting the dev server -- it opens http://localhost:5174 by itself.');
-console.log('studio: press "Run the autopilot" and watch. Ctrl+C stops the server.');
+console.log('studio: press "Draw it" (or "Run the autopilot") and watch.');
+console.log('studio: Ctrl+C stops the server.');
 process.exit(await run(['run', 'dev']));

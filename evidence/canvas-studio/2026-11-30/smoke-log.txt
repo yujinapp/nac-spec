@@ -1,7 +1,7 @@
-plugins [{"slug":"excalidraw.scene","verbs":11,"states":4},{"slug":"studio.workbench","verbs":6,"states":3}]
+plugins [{"slug":"excalidraw.scene","verbs":11,"states":4},{"slug":"studio.workbench","verbs":7,"states":3}]
 PASS both plugins are registered
 PASS the scene plugin routes the interior
-PASS the workbench plugin routes tools and the drawer
+PASS the workbench plugin routes the brush, the tools and the drawer
 PASS the runtime is the published package
 PASS the editor painted its canvases
 index after the autopilot ["approve","approve_to_archive","archive","intake","intake_to_triage","reject","reject_to_archive","triage","triage_to_approve","triage_to_reject"]
@@ -22,5 +22,30 @@ PASS the editor own toolbar is where the change shows
 PASS an object that is not there refuses by name
 PASS an object out of view refuses differently
 PASS an empty slot refuses by name
+the mouse, as the index sees it ["body","ear_left","ear_right","eye_left","eye_right","head","nose","paw_back","paw_front","smile","tail","whisker_1","whisker_2","whisker_3"]
+PASS the figure arrived as its parts and nothing else
+PASS the drawing carries body
+PASS the drawing carries head
+PASS the drawing carries ear_left
+PASS the drawing carries ear_right
+PASS the drawing carries nose
+PASS the drawing carries tail
+PASS the drawing carries whisker_1
+PASS every part is a traced stroke and not a shape dropped on the board
+PASS the parts have real boxes in scene units
+PASS a traced part answers to its name afterwards
+PASS the traced figure came back with every name
+PASS and a part of it is still editable by name
+refusals {"unknown_op":"invalid","expression":"invalid","not_a_point":"invalid","not_finite":"invalid","still":"invalid","bad_name":"invalid","taken":"plugin.name_taken","too_many":"plugin.path_too_long","bad_ink":"invalid"}
+PASS the grammar refuses unknown_op
+PASS the grammar refuses expression
+PASS the grammar refuses not_a_point
+PASS the grammar refuses not_finite
+PASS the grammar refuses still
+PASS the grammar refuses bad_name
+PASS the grammar refuses bad_ink
+PASS a name already on the board refuses by name
+PASS a path over the ceiling refuses by name
+PASS and nothing half drawn was left behind
 PASS no human pointer went down on the drawing surface
 PASS the studio chrome validates against its own protocol

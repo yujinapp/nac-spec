@@ -55,6 +55,31 @@ export default function Panel(props) {
            data-nac-label="Studio controls">
 
       <Group
+        title="Say it, and watch it drawn"
+        hint="This is the button for the reason the protocol exists. Somebody who cannot
+              hold a mouse says what they want; something outside NAC3 turns the sentence
+              into geometry; the protocol traces it. Nothing here reads a pixel, and every
+              part it draws stays addressable by name afterwards -- which is what a
+              generated image cannot give you."
+      >
+        <label className="target" data-nac-id="say.figure" data-nac-role="field"
+               data-nac-label="What to ask for">
+          <span>say</span>
+          <select value={props.figure} onChange={(e) => props.setFigure(e.target.value)}>
+            {props.figures.map((f) => (
+              <option key={f} value={f}>draw a {f}</option>
+            ))}
+          </select>
+        </label>
+        <Btn id="say.draw" action="draw_figure" kind="primary"
+             disabled={off || props.running}
+             onClick={() => ops.sayIt(props.figure)}
+             hint="Clears the board and traces the figure part by part">
+          {props.drawing ? 'drawing...' : 'Draw it'}
+        </Btn>
+      </Group>
+
+      <Group
         title="The autopilot"
         hint="Twenty-two steps, narrated. This is the one to press first."
       >

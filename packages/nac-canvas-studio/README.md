@@ -29,18 +29,38 @@ nothing else changes).
 
 ## What to press
 
-1. **Run the autopilot.** Twenty-two steps in three acts, narrated in
+1. **Draw it.** Pick *draw a mouse* (or a cat, or a house) and press the
+   button. The figure is traced part by part in front of you and nobody
+   touches a brush -- the counter in the header stays at zero. This is
+   the button for the reason the protocol exists: somebody who cannot
+   hold a mouse says what they want and the drawing appears.
+
+   The split underneath it is the whole point, and it is a split and not
+   a layer: **what a mouse looks like is decided outside NAC3**. Here
+   that job is done by `src/figures.js`, which is the stand-in for
+   whatever really does it -- a language model, a library of shapes, a
+   person typing numbers. What reaches the protocol is **geometry**: an
+   arc, an ellipse, a wave, a polyline, with numbers in them. Never a
+   sentence, and never an expression to evaluate -- a verb that ran a
+   string a third party wrote would be the hole this project already
+   paid for once.
+
+   And then the part no generated image can give you: every piece is in
+   the index **under its own name**, so you can recolour the left ear,
+   move the tail, make the head bigger. A picture is a stamp; this is
+   still a drawing.
+2. **Run the autopilot.** Twenty-two steps in three acts, narrated in
    the caption bar: the agent reaches for tools, paints the flow chart,
    reads its own index, changes colour / position / size / label /
    selection, then saves, wipes and reopens. Set the speed to *slow* the
    first time.
-2. **Save and reopen,** by hand. Press *Save the drawing*, then *Empty
+3. **Save and reopen,** by hand. Press *Save the drawing*, then *Empty
    the board*, then *Open it*. Same drawing, same names.
-3. **Draw something yourself,** pick it in the index on the right, type
+4. **Draw something yourself,** pick it in the index on the right, type
    a name and press *Name it*. Now the agent can address your stroke --
    and it still can after a save and a reopen, because the name lives in
    the drawing and not in the session.
-4. **The two refusals.** `not_found` and `offscreen` are different
+5. **The two refusals.** `not_found` and `offscreen` are different
    answers, and an agent needs them to tell *stop* from *fit the view
    and retry*.
 
@@ -51,7 +71,7 @@ Two plugins, which is the honest shape of it:
 | Plugin | What it routes | Where it lives |
 |---|---|---|
 | `excalidraw.scene` | the interior of the drawing: create, connect, move, resize, style, label, select, delete, the index | `demos/v29-excalidraw-canvas/excalidraw-nac-plugin.js`, **imported, not copied** |
-| `studio.workbench` | the tool rack and the drawer: `tool.select`, `object.name`, `scene.save`, `scene.open`, `scene.forget`, `selection.clear` | `src/studioPlugin.js` |
+| `studio.workbench` | the brush, the tool rack and the drawer: `object.stroke`, `tool.select`, `object.name`, `scene.save`, `scene.open`, `scene.forget`, `selection.clear` | `src/studioPlugin.js` |
 
 The receipt plugin is imported from its own directory on purpose: a
 second copy of that glue would be a second producer of the same object
@@ -76,14 +96,21 @@ itself, so the studio that drives a canvas is drivable by an agent. The
 
 ```bash
 npm run build
-npm run smoke          # drives the built app in Chromium: 24 assertions
+npm run smoke          # drives the built app in Chromium: 47 assertions
 ```
 
 `smoke.mjs` clicks *Run the autopilot* like a person would, waits for the
 caption to reach the last step, and then asks the protocol whether the
 board holds what the captions promised -- including the save / wipe /
-reopen round trip and both refusals. Screenshots land in
-`evidence/canvas-studio/<date>/`.
+reopen round trip and both refusals. It then presses *Draw it* and asks
+the same questions of the traced figure -- fourteen named parts, every
+one of them a stroke, still addressable after a save and a reopen -- and
+then tries nine paths that must be **refused**: an operation the grammar
+does not know, one that tries to pass code, a coordinate that is not a
+number, an infinity, a path that does not move, a name with spaces in
+it, a name already on the board, a path over the ceiling and an ink that
+does not exist. Each of those would be a half-made drawing if it went
+through. Screenshots land in `evidence/canvas-studio/<date>/`.
 
 It is **not** part of `npm run check:release`, deliberately: the release
 chain must not depend on a second `node_modules` tree being installed.

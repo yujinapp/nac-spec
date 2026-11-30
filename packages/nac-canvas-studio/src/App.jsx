@@ -20,6 +20,7 @@ import IndexTable from './IndexTable.jsx';
 import LogView from './LogView.jsx';
 import { installStudioPlugin, TOOLS } from './studioPlugin.js';
 import { buildAutopilot, AUTOPILOT_SLOT } from './autopilot.js';
+import { FIGURES, FIGURE_KEYS, figureCost } from './figures.js';
 
 const SCENE = 'excalidraw.scene';
 const STUDIO = 'studio.workbench';
@@ -27,8 +28,9 @@ const STEPS = buildAutopilot();
 
 const IDLE_CAPTION = {
   say: 'Nothing has happened yet',
-  note: 'Press "Run the autopilot" and watch, or drive it yourself with the buttons on '
-      + 'the left. Either way every change on that board arrives as a NAC3 dispatch.',
+  note: 'Press "Draw it" to watch a figure traced from a formula, or "Run the autopilot" '
+      + 'for the whole choreography -- or drive it yourself with the buttons on the left. '
+      + 'Either way every change on that board arrives as a NAC3 dispatch.',
   verb: null
 };
 
@@ -43,6 +45,7 @@ export default function App() {
   const bootedRef = useRef(false);
   const countersRef = useRef({ handPointerDowns: 0 });
   const autoRef = useRef({ cancel: false, paused: false, running: false });
+  const drawRef = useRef({ cancel: false, running: false });
   const refreshTimerRef = useRef(null);
 
   const [booted, setBooted] = useState(false);
@@ -60,6 +63,8 @@ export default function App() {
   const [saves, setSaves] = useState([]);
   const [target, setTarget] = useState('');
   const [slot, setSlot] = useState(AUTOPILOT_SLOT);
+  const [figure, setFigure] = useState('mouse');
+  const [drawing, setDrawing] = useState(false);
 
   if (!busRef.current && typeof window !== 'undefined') {
     busRef.current = new EventTarget();
@@ -242,6 +247,7 @@ export default function App() {
   }, []);
 
   const stop = useCallback(() => {
+    drawRef.current.cancel = true;
     autoRef.current.cancel = true;
     autoRef.current.paused = false;
     setPaused(false);
@@ -258,6 +264,81 @@ export default function App() {
 
   /* ---- what the hand-driven buttons do ------------------------------ */
   const ops = {
+    /* ---- the button this studio is really for -----------------------
+       Somebody says "draw a mouse". The composition comes from
+       src/figures.js, which stands in for whatever decides WHAT a
+       mouse looks like -- a model, a library, a person typing
+       numbers. None of that is in NAC3, and none of it is in this
+       function: all that happens here is one dispatch per part, in
+       the open, each one carrying geometry.
+
+       It draws part by part on purpose. A single dispatch would be
+       faster and would show nothing: the point is to WATCH a drawing
+       appear without a hand, and to end with every piece of it
+       addressable by name. */
+    sayIt: async (key) => {
+      const fig = FIGURES[key];
+      if (!fig) {
+        return Promise.reject(new Error('this studio has no composition for "' + key + '"'));
+      }
+      if (drawRef.current.running) return null;
+      drawRef.current = { cancel: false, running: true };
+      setDrawing(true);
+      const cost = figureCost(key);
+      try {
+        setCaption({
+          act: 'voice', verb: STUDIO + ' / object.stroke',
+          say: '"' + fig.say + '" -- and nothing in the protocol knows what '
+             + fig.word + ' is',
+          note: 'Something outside NAC3 turned that sentence into ' + cost.parts
+              + ' named parts and ' + cost.ops + ' path steps. What arrives at the verb is '
+              + 'geometry -- an arc, an ellipse, a wave -- never an expression to evaluate '
+              + 'and never a pixel to read. The board is cleared first so the names are free.'
+        });
+        await call(SCENE, 'scene.clear', {}).catch(() => { /* already empty */ });
+        await sleep(300 / speed);
+        let points = 0;
+        let drawn = 0;
+        for (let i = 0; i < fig.parts.length; i++) {
+          if (drawRef.current.cancel) break;
+          const p = fig.parts[i];
+          const r = await call(STUDIO, 'object.stroke', {
+            name: p.name, path: p.path, colour: p.colour, width: p.width
+          });
+          points += (r && r.points) || 0;
+          drawn += 1;
+          setCaption({
+            act: 'voice', verb: STUDIO + ' / object.stroke',
+            say: 'tracing ' + p.name.replace(/_/g, ' '),
+            note: drawn + ' of ' + cost.parts + ' parts on the board, ' + points
+                + ' points traced so far. Every one of them is already in the index '
+                + 'under its own name.'
+          });
+          await sleep(170 / speed);
+        }
+        /* Put the editor back the way it was found before the last look:
+           a tool still in hand keeps the properties island open, and the
+           island sits on top of the drawing the watcher came to see. */
+        await call(STUDIO, 'tool.select', { tool: 'selection' }).catch(() => {});
+        await call(STUDIO, 'selection.clear', {}).catch(() => {});
+        await call(SCENE, 'view.fit', {}).catch(() => { /* nothing to fit */ });
+        const ix = await refresh();
+        setCaption({
+          act: 'voice', done: true, verb: SCENE + ' / objects.index',
+          say: drawRef.current.cancel
+            ? 'stopped after ' + drawn + ' of ' + cost.parts + ' parts'
+            : 'There is ' + fig.word + ' on the board, and no hand drew it',
+          note: 'objects.index answers with ' + ((ix && ix.length) || 0) + ' parts and the '
+              + 'drawing cost ' + points + ' traced points. Pick one in the list on the '
+              + 'right and recolour it or move it: that is the part no generated image can '
+              + 'do -- a picture is a stamp, this is still a drawing.'
+        });
+        return ix;
+      } finally {
+        drawRef.current.running = false;
+        setDrawing(false);
+      }
+    },
     selectTool: (tool) => call(STUDIO, 'tool.select', { tool }),
     drawBox: () => {
       const n = objects.length + 1;
@@ -373,7 +454,11 @@ export default function App() {
       <main className="layout">
         <Panel
           booted={booted}
-          running={running}
+          running={running || drawing}
+          drawing={drawing}
+          figures={FIGURE_KEYS}
+          figure={figure}
+          setFigure={setFigure}
           paused={paused}
           speed={speed}
           setSpeed={setSpeed}

@@ -2,7 +2,7 @@
   "runner": "run-demo-v29-chartjs-canvas.mjs",
   "rfc": "V29-02",
   "spec_section": "15.12.8",
-  "run_at": "2026-11-30T00:48:39.292Z",
+  "run_at": "2026-11-30T10:27:47.167Z",
   "third_party": {
     "library": "chart.js",
     "version": "4.4.7",

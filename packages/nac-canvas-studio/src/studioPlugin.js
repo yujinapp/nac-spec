@@ -11,6 +11,14 @@
    set of concerns, so they live in their own manifest under their own
    slug:
 
+     object.stroke trace a PATH and give what it drew a name. This is
+                   the verb that lets somebody who cannot hold a mouse
+                   draw one: the sentence ("draw a mouse") is turned
+                   into geometry by something OUTSIDE the protocol --
+                   src/figures.js stands in for it here -- and what
+                   arrives is a description, never an expression to
+                   evaluate. What it traces stays addressable by name,
+                   which is what a generated image can never offer
      tool.select   pick a tool in the editor's REAL toolbar, so the
                    watcher sees the agent reach for the brush before
                    it paints -- the thing a screenshot-driven agent
@@ -43,10 +51,163 @@ export const TOOLS = [
   'arrow', 'line', 'freedraw', 'text', 'eraser'
 ];
 
+/* The inks a stroke can be drawn with. A stroke is a LINE, so only
+   the stroke colour is offered: a freehand path with a fill is a shape
+   somebody else meant to draw. The names match the other plugin's
+   palette, so object.style keeps working on anything drawn here. */
+export const INKS = {
+  ink: '#1e1e1e', blue: '#1971c2', green: '#2f9e44', amber: '#e8590c',
+  violet: '#6741d9', red: '#c92a2a', grey: '#495057'
+};
+
+/* The five operations a path is made of, and the ceilings. The caps
+   are not decoration: a path arrives from OUTSIDE this application --
+   that is the whole point of object.stroke -- so the grammar refuses
+   a composition that would hang the editor instead of trying it. */
+export const PATH_OPS = ['line', 'polyline', 'arc', 'ellipse', 'wave'];
+const MAX_OPS = 48;
+const MAX_POINTS = 4000;
+const LIMIT = 1e6;
+
 function err(code, message) {
   const e = new Error(message);
   e._code = code;
   return e;
+}
+
+/* ---------------------------------------------------------------
+   THE FLATTENER -- the only place a formula becomes points.
+
+   It takes the declarative path (see src/figures.js for the grammar
+   and for who writes one) and returns absolute scene coordinates. It
+   evaluates nothing: every op is a fixed shape with numbers in it, so
+   there is no expression to run and nothing to smuggle in. A path it
+   does not understand is REFUSED by name, never drawn half way.
+   --------------------------------------------------------------- */
+function num(value, what) {
+  const n = Number(value);
+  if (!isFinite(n) || Math.abs(n) > LIMIT) {
+    throw err('invalid', what + ' must be a finite number within +/-' + LIMIT + '; got ' + value);
+  }
+  return n;
+}
+
+function pointOf(value, what) {
+  if (!Array.isArray(value) || value.length !== 2) {
+    throw err('invalid', what + ' must be a pair [x, y]');
+  }
+  return [num(value[0], what + ' x'), num(value[1], what + ' y')];
+}
+
+/* How finely a curve is walked. Proportional to its size, so a small
+   eye is not 180 points and a big body is not a hexagon. */
+function steps(span, min, max) {
+  return Math.max(min, Math.min(max, Math.round(Math.abs(span) / 5)));
+}
+
+/* A straight run is walked in small steps instead of being handed
+   over as its two ends, and the reason is measured rather than
+   stylistic: this editor draws a stroke the way a brush draws one,
+   smoothing the path between the points it is given. A rectangle
+   described by its four corners came back as a blob -- four points
+   spread over nine hundred units is a spline, not a wall. Dense
+   points along the run keep the run straight and leave the corner
+   where the composition put it. */
+function walk(from, to, out) {
+  const dx = to[0] - from[0], dy = to[1] - from[1];
+  const n = Math.max(1, Math.min(400, Math.round(Math.sqrt(dx * dx + dy * dy) / 5)));
+  for (let i = 1; i <= n; i++) out.push([from[0] + dx * (i / n), from[1] + dy * (i / n)]);
+}
+
+function flattenOp(op, index) {
+  const where = 'path step ' + (index + 1);
+  if (!op || typeof op !== 'object') throw err('invalid', where + ' is not an operation');
+  const kind = String(op.op || '');
+  if (PATH_OPS.indexOf(kind) === -1) {
+    throw err('invalid', where + ': this application draws ' + PATH_OPS.join(', ')
+      + '; it does not know "' + kind + '"');
+  }
+  const out = [];
+
+  if (kind === 'line') {
+    const from = pointOf(op.from, where + ' from');
+    out.push(from);
+    walk(from, pointOf(op.to, where + ' to'), out);
+    return out;
+  }
+
+  if (kind === 'polyline') {
+    const pts = op.points;
+    if (!Array.isArray(pts) || pts.length < 2) {
+      throw err('invalid', where + ': a polyline needs at least two points');
+    }
+    const corners = pts.map((p, i) => pointOf(p, where + ' point ' + (i + 1)));
+    if (op.close) corners.push(corners[0].slice());
+    out.push(corners[0]);
+    for (let i = 1; i < corners.length; i++) walk(corners[i - 1], corners[i], out);
+    return out;
+  }
+
+  if (kind === 'arc' || kind === 'ellipse') {
+    const c = pointOf(op.center, where + ' center');
+    let rx, ry;
+    if (op.radii != null) {
+      const r = pointOf(op.radii, where + ' radii');
+      rx = r[0]; ry = r[1];
+    } else {
+      rx = ry = num(op.radius, where + ' radius');
+    }
+    if (rx <= 0 || ry <= 0) throw err('invalid', where + ': a radius must be positive');
+    const from = kind === 'ellipse' ? 0 : num(op.from, where + ' from');
+    const to = kind === 'ellipse' ? 360 : num(op.to, where + ' to');
+    const n = steps((Math.abs(rx) + Math.abs(ry)) * Math.abs(to - from) / 90, 10, 180);
+    for (let i = 0; i <= n; i++) {
+      const t = (from + (to - from) * (i / n)) * Math.PI / 180;
+      out.push([c[0] + rx * Math.cos(t), c[1] + ry * Math.sin(t)]);
+    }
+    return out;
+  }
+
+  /* wave: the one op that is not a straight shape, and the reason the
+     grammar has it -- a tail, a wisp of smoke, a wire. The line from
+     "from" to "to" is the spine; the amplitude swings around it. */
+  const a = pointOf(op.from, where + ' from');
+  const b = pointOf(op.to, where + ' to');
+  const amp = num(op.amplitude == null ? 20 : op.amplitude, where + ' amplitude');
+  const cycles = num(op.cycles == null ? 1 : op.cycles, where + ' cycles');
+  const dx = b[0] - a[0], dy = b[1] - a[1];
+  const len = Math.sqrt(dx * dx + dy * dy);
+  if (len === 0) throw err('invalid', where + ': a wave needs two different ends');
+  const nx = -dy / len, ny = dx / len;
+  const n = steps(len + Math.abs(amp) * 4, 24, 240);
+  for (let i = 0; i <= n; i++) {
+    const u = i / n;
+    const swing = amp * Math.sin(u * Math.PI * 2 * cycles);
+    out.push([a[0] + dx * u + nx * swing, a[1] + dy * u + ny * swing]);
+  }
+  return out;
+}
+
+function flattenPath(path) {
+  const ops = Array.isArray(path) ? path : [path];
+  if (ops.length === 0) throw err('invalid', 'object.stroke needs a path with at least one step');
+  if (ops.length > MAX_OPS) {
+    throw err('plugin.path_too_long',
+      'a stroke takes at most ' + MAX_OPS + ' steps; this one has ' + ops.length
+      + ' -- split it into parts, which is what makes them addressable anyway');
+  }
+  let pts = [];
+  ops.forEach((op, i) => { pts = pts.concat(flattenOp(op, i)); });
+  if (pts.length > MAX_POINTS) {
+    throw err('plugin.path_too_long',
+      'this path walks to ' + pts.length + ' points and the ceiling is ' + MAX_POINTS);
+  }
+  const distinct = pts.filter((p, i) => i === 0
+    || Math.abs(p[0] - pts[i - 1][0]) > 0.01 || Math.abs(p[1] - pts[i - 1][1]) > 0.01);
+  if (distinct.length < 2) {
+    throw err('invalid', 'this path does not move anywhere, so there is nothing to draw');
+  }
+  return pts;
 }
 
 function slotKey(slot) {
@@ -138,6 +299,86 @@ function makeStudioGlue(api, lib, glue, counters) {
       api.setActiveTool({ type: tool });
       return waitFor((st) => st.activeTool && st.activeTool.type === tool,
         'the tool change').then(() => ({ tool: tool }));
+    },
+
+    /* ---- object.stroke: a formula becomes a drawing ----------------
+
+       The verb that lets somebody who cannot hold a mouse draw one.
+       It receives the PATH -- never a sentence and never an
+       expression -- traces it, and gives it a durable name, so the
+       part it just drew can be recoloured, moved and resized
+       afterwards by that name. Which is the thing no generated image
+       can offer: a picture is a stamp, this is still a drawing.
+
+       The element is built by the LIBRARY (restoreElements fills in
+       every default a freehand stroke of this editor has), not by a
+       literal written here: a hand-made element is a copy of a
+       schema this project does not own. */
+    stroke(args) {
+      args = args || {};
+      let pts, name, ink;
+      try {
+        name = String(args.name == null ? '' : args.name).trim();
+        if (!/^[a-z0-9_]+$/.test(name)) {
+          throw err('invalid',
+            'a stroke needs a name of lower case letters, digits and underscores -- '
+            + 'it travels in the drawing and is how the part is addressed afterwards');
+        }
+        ink = INKS[args.colour || args.color || 'ink'];
+        if (!ink) {
+          throw err('invalid', 'colour must be one of ' + Object.keys(INKS).join(', '));
+        }
+        const width = Number(args.width == null ? 2 : args.width);
+        if (!(width >= 1 && width <= 6)) {
+          throw err('invalid', 'width is a stroke width between 1 and 6');
+        }
+        if (glue.index().filter((e) => e.name === name)[0]) {
+          throw err('plugin.name_taken', 'this scene already has an object named "' + name + '"');
+        }
+        pts = flattenPath(args.path);
+        const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+        const ox = Math.min.apply(null, xs), oy = Math.min.apply(null, ys);
+        const rel = pts.map((p) => [p[0] - ox, p[1] - oy]);
+        const skeleton = {
+          type: 'freedraw',
+          x: ox, y: oy,
+          width: Math.max.apply(null, xs) - ox,
+          height: Math.max.apply(null, ys) - oy,
+          points: rel,
+          pressures: [],
+          simulatePressure: true,
+          lastCommittedPoint: rel[rel.length - 1],
+          strokeColor: ink,
+          backgroundColor: 'transparent',
+          fillStyle: 'solid',
+          strokeWidth: width,
+          strokeStyle: 'solid',
+          roughness: 1,
+          opacity: 100,
+          customData: { nac_name: name }
+        };
+        const built = lib.restoreElements([skeleton], null);
+        if (!built || built.length !== 1) {
+          throw err('plugin.not_applied', 'the editor did not accept the traced path');
+        }
+        api.updateScene({ elements: api.getSceneElements().concat(built) });
+        /* Report a success only once the index carries it: a verb that
+           returns before the drawing holds the stroke is the same lie
+           as a select that beats the editor to it. */
+        return waitFor(
+          () => !!glue.index().filter((e) => e.name === name)[0],
+          'the traced stroke'
+        ).then(() => {
+          const entry = glue.index().filter((e) => e.name === name)[0];
+          return {
+            name: name, id: entry.id, points: pts.length,
+            steps: (Array.isArray(args.path) ? args.path : [args.path]).length,
+            box: entry.box
+          };
+        });
+      } catch (e) {
+        return Promise.reject(e);
+      }
     },
 
     nameObject(args) {
@@ -275,6 +516,20 @@ function buildManifest() {
         label: 'Pick a tool in the editor toolbar',
         hint: 'The real toolbar of the application highlights it; nothing is clicked by coordinate',
         params: [{ name: 'tool', type: 'string', required: true, 'enum': TOOLS, label: 'Tool' }]
+      },
+      'object.stroke': {
+        backend: 'sdk-call', handle: 'studio.glue', path: 'stroke', mode: 'invoke',
+        label: 'Trace a path and name what it drew',
+        hint: 'The path is geometry -- line, polyline, arc, ellipse, wave -- never an '
+            + 'expression to evaluate. Whoever decides WHAT to draw lives outside the '
+            + 'protocol; this verb only draws it',
+        params: [
+          { name: 'name', type: 'string', required: true, label: 'The name the part answers to' },
+          { name: 'path', type: 'array', required: true, label: 'The path, one entry per step' },
+          { name: 'colour', type: 'string', required: false, label: 'Ink',
+            'enum': Object.keys(INKS) },
+          { name: 'width', type: 'number', required: false, label: 'Stroke width (1..6)' }
+        ]
       },
       'object.name': {
         backend: 'sdk-call', handle: 'studio.glue', path: 'nameObject', mode: 'invoke',

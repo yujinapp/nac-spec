@@ -100,8 +100,8 @@ try {
   assert('both plugins are registered', plugins.length === 2, plugins);
   assert('the scene plugin routes the interior',
     plugins.some((p) => p.slug === 'excalidraw.scene' && p.verbs >= 11), plugins);
-  assert('the workbench plugin routes tools and the drawer',
-    plugins.some((p) => p.slug === 'studio.workbench' && p.verbs === 6), plugins);
+  assert('the workbench plugin routes the brush, the tools and the drawer',
+    plugins.some((p) => p.slug === 'studio.workbench' && p.verbs === 7), plugins);
 
   const version = await page.evaluate(() => window.NAC.version);
   assert('the runtime is the published package', /^2\./.test(String(version)), version);
@@ -235,6 +235,101 @@ try {
     .call('studio.workbench', 'scene.open', { slot: 'no-such-slot' })
     .then(() => 'accepted', (e) => e.code));
   assert('an empty slot refuses by name', slotMissing === 'plugin.slot_not_found', slotMissing);
+
+  /* ---- 8b. the button this studio is really for -----------------
+            A sentence becomes geometry OUTSIDE the protocol and the
+            protocol traces it. Driven through the button, like a
+            person would, and then asked of the protocol: is there a
+            mouse on that board, and is every part of it addressable?
+            This is also the only assertion in the file that proves a
+            drawing can be made by somebody who cannot hold a mouse. */
+  await page.selectOption('[data-nac-id="say.figure"] select', 'mouse');
+  await page.click('[data-nac-id="say.draw"]');
+  await page.waitForFunction(async () => {
+    const ix = await window.NAC.read('excalidraw.scene', 'objects.index');
+    return ix.length >= 14;
+  }, null, { timeout: 60000 });
+  await page.waitForTimeout(800);
+  await page.screenshot({ path: path.join(SHOTS, '07-said-a-mouse.png') });
+
+  const mouse = await page.evaluate(() => window.NAC.read('excalidraw.scene', 'objects.index'));
+  const mouseNames = mouse.map((o) => o.name).sort();
+  log('the mouse, as the index sees it', mouseNames);
+  assert('the figure arrived as its parts and nothing else',
+    mouse.length === 14, mouse.length);
+  ['body', 'head', 'ear_left', 'ear_right', 'nose', 'tail', 'whisker_1']
+    .forEach((n) => assert('the drawing carries ' + n, mouseNames.indexOf(n) !== -1, mouseNames));
+  assert('every part is a traced stroke and not a shape dropped on the board',
+    mouse.every((o) => o['class'] === 'freedraw'), mouse.map((o) => o['class']));
+  assert('the parts have real boxes in scene units',
+    mouse.every((o) => o.box && o.box.width > 0 && o.box.height > 0),
+    mouse.map((o) => o.box));
+
+  /* And the thing a generated picture cannot do: keep being a drawing. */
+  const tailMoved = await page.evaluate(async () => {
+    const before = (await window.NAC.read('excalidraw.scene', 'objects.index'))
+      .filter((o) => o.name === 'tail')[0];
+    await window.NAC.call('excalidraw.scene', 'object.style', { object: 'tail', colour: 'violet' });
+    await window.NAC.call('excalidraw.scene', 'object.move', { object: 'tail', dx: 40, dy: -20 });
+    const after = (await window.NAC.read('excalidraw.scene', 'objects.index'))
+      .filter((o) => o.name === 'tail')[0];
+    return { before: before, after: after };
+  });
+  assert('a traced part answers to its name afterwards',
+    !!tailMoved.after && tailMoved.after.box.x === tailMoved.before.box.x + 40
+      && tailMoved.after.stroke !== tailMoved.before.stroke, tailMoved);
+
+  /* The names travel in the drawing, so they survive the round trip
+     here too -- measured on the traced figure and not only on the
+     boxes the autopilot drew. */
+  await page.evaluate(() => window.NAC.call('studio.workbench', 'scene.save', { slot: 'smoke-mouse' }));
+  await page.evaluate(() => window.NAC.call('excalidraw.scene', 'scene.clear', {}));
+  await page.evaluate(() => window.NAC.call('studio.workbench', 'scene.open', { slot: 'smoke-mouse' }));
+  await page.waitForTimeout(400);
+  const reopened = await page.evaluate(async () => {
+    const ix = await window.NAC.read('excalidraw.scene', 'objects.index');
+    const ok = await window.NAC
+      .call('excalidraw.scene', 'object.style', { object: 'ear_left', colour: 'red' })
+      .then(() => true, () => false);
+    return { names: ix.map((o) => o.name).sort(), ok: ok };
+  });
+  assert('the traced figure came back with every name',
+    JSON.stringify(reopened.names) === JSON.stringify(mouseNames), reopened.names);
+  assert('and a part of it is still editable by name', reopened.ok === true, reopened);
+  await page.evaluate(() => window.NAC.call('studio.workbench', 'scene.forget', { slot: 'smoke-mouse' }));
+
+  /* ---- 8c. what the path grammar REFUSES ------------------------
+            A path arrives from outside this application, so the
+            interesting half of the verb is the half that says no.
+            Each of these would be a drawing half done if it went
+            through. */
+  const refusals = await page.evaluate(async () => {
+    const call = (args) => window.NAC.call('studio.workbench', 'object.stroke', args)
+      .then(() => 'accepted', (e) => e.code);
+    return {
+      unknown_op: await call({ name: 'nope', path: [{ op: 'spiral', center: [0, 0] }] }),
+      expression: await call({ name: 'nope', path: [{ op: 'eval', code: 'alert(1)' }] }),
+      not_a_point: await call({ name: 'nope', path: [{ op: 'line', from: [0, 0], to: 'over there' }] }),
+      not_finite: await call({ name: 'nope', path: [{ op: 'ellipse', center: [0, 0], radii: [Infinity, 2] }] }),
+      still: await call({ name: 'nope', path: [{ op: 'line', from: [10, 10], to: [10, 10] }] }),
+      bad_name: await call({ name: 'Left Ear', path: [{ op: 'line', from: [0, 0], to: [9, 9] }] }),
+      taken: await call({ name: 'body', path: [{ op: 'line', from: [0, 0], to: [9, 9] }] }),
+      too_many: await call({
+        name: 'huge',
+        path: Array.from({ length: 60 }, () => ({ op: 'line', from: [0, 0], to: [9, 9] }))
+      }),
+      bad_ink: await call({ name: 'nope', path: [{ op: 'line', from: [0, 0], to: [9, 9] }], colour: 'chartreuse' })
+    };
+  });
+  log('refusals', refusals);
+  ['unknown_op', 'expression', 'not_a_point', 'not_finite', 'still', 'bad_name', 'bad_ink']
+    .forEach((k) => assert('the grammar refuses ' + k, refusals[k] === 'invalid', refusals));
+  assert('a name already on the board refuses by name',
+    refusals.taken === 'plugin.name_taken', refusals);
+  assert('a path over the ceiling refuses by name',
+    refusals.too_many === 'plugin.path_too_long', refusals);
+  const leftover = await page.evaluate(() => window.NAC.read('excalidraw.scene', 'objects.count'));
+  assert('and nothing half drawn was left behind', Number(leftover) === 14, leftover);
 
   /* ---- 9. nobody touched a brush ------------------------------- */
   const hand = await page.evaluate(() => window.NAC.read('studio.workbench', 'hand.pointer_downs'));

@@ -273,6 +273,31 @@ publicado, ya tiene adoptantes, y cada cambio sale a producción.
   afirmando que el editor de verdad partió el texto (una etiqueta que entrara en la caja no
   afirmaría nada), con las dos mitades del arreglo revertidas en los bytes del plugin y las
   aserciones nuevas en rojo (3 de 52, después 2 de 52).
+  **Y la poblacion se re-midio el 2026-12-01, bajando por un defecto del candado y no
+  del arbol: son 16 secciones distintas sobre 51 apariciones, no 22 sobre 57.** Seis de
+  las 22 **no citaban al texto normativo**: dicen `RFC sec 5.9`, `RFC sec 8.2`,
+  `RFC V24-04 sec 5.5` y tres mas, y las seis resuelven contra `docs/RFC_V24-04.md`, con el
+  titulo de la seccion siendo el tema exacto del comentario que tiene al lado. El candado
+  las atribuia a `SPEC.md` y las reportaba como defecto; hoy una cita se clasifica por el
+  token que esta **inmediatamente antes** de `sec` ---y tiene que ser ahi y en ningun otro
+  lado, porque la linea `v2.5 / RFC V24-01: ... (spec sec 7.4)` menciona un RFC y cita al
+  spec---. Esa ronda midio ademas las dos poblaciones que el item declaraba sin contar, y
+  las dos trajeron hallazgo: los tres archivos companeros del runtime tienen **una**
+  referencia que no resuelve (`sec 18.4`), y **`SPEC.md` se cita a si mismo 123 veces y
+  dos no resuelven** ---las dos nacidas con el vocabulario de atributos de la 2.10, y las
+  dos nombrando justo los dos numeros que el runtime cita mas (`3.1` y `7.4`)---. Lo mas
+  filoso es que **cuatro de las 51 no son comentarios sino mensajes que el runtime le
+  entrega a un adoptante**: `duplicate_plugin_no_instance_id` dice *"Per SPEC sec 7.4"*,
+  `drag_type_unknown` dice *"is not in the v1.9 registry (sec 13.4.1)"* y
+  `skip_without_reason` dice *"(sec 3.1, v1.9)"*, los tres emitidos por
+  `NAC.validate_global()` ---no por el lint del CLI, que tiene sus propios chequeos--- y
+  presentes en las tres entradas del paquete y en cada camino inmutable desde la 2.5.0. Y lo que explica que ninguna lectura sea
+  mecanica: **la `SPEC.md` de la linea v1.x nunca existio en este repositorio** ---la
+  historia arranca en la v2.2--- y `git log -S` sobre `SPEC.md` devuelve cero commits para
+  15 de los 16 numeros. El candado ratchea hoy **ocho** poblaciones, con 13 conductas en
+  su rojo y cuatro mutaciones medidas (quitar la clase RFC, o dejar de medir una poblacion
+  nueva, pone en rojo exactamente el caso que la cubre). Nada se arreglo: el detalle y las
+  tres opciones estan en `docs/DISCREPANCIES.md` **D-23**, que sigue ABIERTA.
 * **La colección virtualizada entra por UNA puerta, y `declareVirtual` es el camino
   anterior --- decisión del dueño, 2026-11-27** (D-30, textual: *"PND-136 bendecir la
   2.7"*). La puerta es el **contrato de extensión de la sección 15**, el que la 15.12.1
@@ -407,7 +432,14 @@ Un cambio **no está entregado** hasta que las dos puertas coinciden con el árb
   token esta siendo rechazado. Desde esta ronda el job **imprime la huella** del valor
   guardado ---largo, si trae el prefijo `npm_`, y los primeros 16 digitos hex de su sha256,
   ninguno de los tres un secreto--- para que el dueno la enfrente contra
-  `printf %s "$(sed -n 's/.*_authToken=//p' ~/.npmrc)" | sha256sum`. Huella igual = el
+  las dos lineas de PowerShell que el paso imprime. Estuvieron escritas en POSIX
+  (`printf | sed | sha256sum`) hasta el 2026-12-01, cuando el dueno corrio una y le
+  contesto con tres `CommandNotFoundException`: `sed`, `printf` y `sha256sum` no son
+  comandos en su shell, y `$(...)` no es sustitucion de comandos --- o sea que la unica
+  receta que este job existia para entregar **no se podia correr en la unica maquina a la
+  que estaba dirigida**. Hoy el paso imprime las dos lineas de PowerShell, y se verifico
+  del modo que importa: se corrio **lo que el job imprime**, copiado tal cual, y devolvio
+  `92dd75b1c6a53ada`, identico al que CI leyo del secreto. Huella igual = el
   secreto es el token y la salida es **trusted publishing (OIDC)** para este workflow, no
   otro pegado; huella distinta = el valor nunca llego entero. **Y el token de esta maquina
   hay que rotarlo**: para medir sus bytes esta sesion lo imprimio, asi que quedo en el

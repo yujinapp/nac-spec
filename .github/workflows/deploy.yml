@@ -1364,8 +1364,12 @@ jobs:
         # that every npm token carries, and the first 16 hex digits of its
         # sha256. None of the three is a secret -- a truncated digest of a
         # 40-character high-entropy value reverses to nothing -- and the
-        # three together decide it against the owner's own machine:
-        #   printf %s "$(sed -n 's/.*_authToken=//p' ~/.npmrc)" | sha256sum
+        # three together decide it against the owner's own machine, with
+        # the two lines this step prints -- written for PowerShell, which
+        # is the shell this project is driven from. They were POSIX until
+        # 2026-12-01, when the owner ran one and got three
+        # CommandNotFoundException: sed, printf and sha256sum are not
+        # commands there, and $(...) is not command substitution.
         # Same digest means the secret IS the token and the registry is
         # refusing it, which is a question for npm and not for another
         # paste. A different digest means the value never arrived whole,
@@ -1377,7 +1381,9 @@ jobs:
           case "$NODE_AUTH_TOKEN" in npm_*) pre=yes ;; *) pre=no ;; esac
           fp=$(printf '%s' "$NODE_AUTH_TOKEN" | sha256sum | cut -c1-16)
           echo "the stored secret: ${len} characters, npm_ prefix: ${pre}, sha256 head: ${fp}"
-          echo "  compare on your machine:  printf %s \"\$(sed -n 's/.*_authToken=//p' ~/.npmrc)\" | sha256sum"
+          echo "  compare it on your machine, in PowerShell, with these two lines:"
+          echo "    \$t = (Select-String -Path \"\$env:USERPROFILE\\.npmrc\" -Pattern '_authToken=(.+)\$').Matches.Groups[1].Value.Trim()"
+          echo "    [BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash([Text.Encoding]::UTF8.GetBytes(\$t))).Replace('-','').Substring(0,16).ToLower()"
           if who=$(npm whoami 2>&1); then
             echo "the registry accepts the stored token and reads it as: $who"
             echo "NOTE  this proves the token is VALID, not that it may publish @nac3/runtime."
@@ -1394,7 +1400,7 @@ jobs:
             echo "      the answer is npm trusted publishing (OIDC) for this workflow, not"
             echo "      another token. If it DIFFERS, the value never arrived whole -- store it"
             echo "      without transcribing anything, reading your own credential:"
-            echo "        gh secret set NPM_TOKEN --repo yujinapp/nac-spec --body \"\$(sed -n 's/.*_authToken=//p' ~/.npmrc)\""
+            echo "        gh secret set NPM_TOKEN --repo yujinapp/nac-spec --body ((Select-String -Path \"\$env:USERPROFILE\\.npmrc\" -Pattern '_authToken=(.+)\$').Matches.Groups[1].Value.Trim())"
             echo "      Do NOT paste a placeholder: a literal <token> is a value 7 characters long."
             exit 1
           fi

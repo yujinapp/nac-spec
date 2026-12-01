@@ -931,6 +931,43 @@ Asi que re-numerar una referencia no es consultar un indice viejo: es decidir qu
 seccion de hoy dice lo que esa decia, que es exactamente lo que la opcion (a)
 pide y lo que `sec 3.1` ya mostro que puede tener dos respuestas.
 
+**Las 16 repartidas en tres baldes, medido el 2026-12-01, porque no son 16
+preguntas del mismo tipo.** Cada fila sale de leer sus sitios y buscar el
+concepto en `SPEC.md`; ninguna se toco. El reparto completo, con los sitios, en
+`docs/internal/PND-181_LAS_16_DECISIONES_2026-12-01.md`.
+
+*Balde A --- un solo destino, no hay nada que elegir (3 citas, 6 apariciones):*
+`sec 6.2.1` x3 -> **6.1** (la base universal del detalle de un evento);
+`sec 6.2.28` x2 -> **6.4**, que nombra los dos eventos (`SPEC.md:1774` y `:1775`);
+`sec 6.2.32` x1 -> **6.4**.
+
+*Balde B --- dos destinos, los elige el dueno (5 citas, 24 apariciones):*
+`sec 3.1` x7 (2.5.1 los atributos **o** 17 las etiquetas asistivas, y sus siete
+sitios no hablan todos de lo mismo: dos son el atributo, tres el orden de
+prioridad, dos el `skip-reason`); `sec 7.4` x7 (2.5.1 **o** 15.3);
+`sec 13.4` x5 (5.1 la firma **o** 6.4 sus cuatro eventos); `sec 7.3.2` x3
+(5.1.2 la bandera de validacion estricta **o** 10.1); `sec 6.2.27` x2 (7.2 el
+bloque `provenance` **o** 8 lo que exige cada nivel).
+
+*Balde C --- `SPEC.md` no tiene seccion para eso (8 citas, 21 apariciones), y
+es el hallazgo de la medicion:* el concepto que el comentario nombra **no
+aparece ni una vez** en el texto normativo, asi que renumerar es imposible
+porque no hay numero al que apuntar. `sec 13.11` x4 (buffer de replay de
+eventos), `sec 13.4.1` x4 (registro de tipos de arrastre --- solo existe el
+atributo), `sec 6.2.30` x3 (`recommended_remediation`), `sec 6.2.33` x3 (la
+bandera `undoable`), `sec 7.3.3` x3 (el preflight ARIA: `inert`, `aria-busy`),
+`sec 13.10` x2 (las utilidades de test harness), `sec 9.4` x1 (el primitivo de
+reset de un plugin --- solo esta el evento `nac:plugin:reset` en 6.4) y
+`sec 14.3.5` x1 (`system_map_layers()`). Para estas ocho las tres opciones de
+arriba se leen distinto: la (a) **no existe**, y la (b) ---sacar el numero y
+dejar el nombre de la API--- compite con una cuarta que las otras no tienen:
+declarar la funcion en el texto normativo, que es crecer el spec y sube version.
+
+Y la referencia de los companeros, `sec 18.4` en
+`js/nac-v2-extensions.js:2168`, es el orden entre `computed` y `editable` de una
+columna: **5.3** o **1.2** (el rol `cell`). Las dos de `SPEC.md` consigo mismo
+son las mismas decisiones que las filas `sec 3.1` y `sec 7.4` del balde B.
+
 **Punto ciego, lo que queda:** los documentos de `docs/`. Las otras dos
 poblaciones que esta entrada declaraba sin contar ---los companeros del runtime y
 las referencias cruzadas de `SPEC.md`--- quedaron medidas y ratcheadas el

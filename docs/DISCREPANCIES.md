@@ -883,9 +883,58 @@ número grabado y el candado se pone rojo en las **dos** direcciones ---más es 
 defecto nuevo (refusa la 58va), menos es un número que dejó de ser cierto (pide
 bajarlo en el mismo commit).
 
-**Punto ciego:** sólo se midió `js/nac.js`. Los tres archivos compañeros del
-runtime, las referencias cruzadas de `SPEC.md` consigo mismo y los documentos de
-`docs/` son poblaciones que nadie contó.
+**Re-medido el 2026-12-01, y el numero baja por un defecto del candado y no
+del arbol.** Seis de las 22 referencias **no citan a `SPEC.md`**: dicen
+`RFC sec 5.9`, `RFC sec 8.2`, `RFC V24-04 sec 5.5` y tres mas, y las seis
+resuelven contra `docs/RFC_V24-04.md`, donde el numero existe y su titulo es el
+tema exacto del comentario que tiene al lado (5.9 es `NAC.versionHistory`, 8.2 es
+el mutation observer). El candado las atribuia a `SPEC.md`, no encontraba 5.9 y
+las reportaba como defecto. La poblacion que el dueno decide es **16 secciones
+distintas sobre 51 apariciones**; las 11 citas de RFC del cuerpo resuelven todas.
+Evidencia: `node scripts/check-changelog-references.mjs`, lineas *"the live code
+comments"* y *"the live RFC citations"*.
+
+**Y cuatro de esas 51 no son comentarios: son mensajes que el runtime le
+entrega a un adoptante.** Es la parte mas filosa de esta entrada y aparecio
+midiendo, no razonando:
+
+| Hallazgo | Lo que el adoptante lee | Donde |
+|---|---|---|
+| `duplicate_plugin_no_instance_id` | *"Per SPEC sec 7.4, every root sharing a slug MUST carry a unique data-nac-plugin-id."* | `js/nac.js:470` |
+| `drag_type_unknown` (x2) | *"... is not in the v1.9 registry (sec 13.4.1)."* | `js/nac.js:5339`, `js/nac.js:5352` |
+| `skip_without_reason` | *"... requires a data-nac-skip-reason attribute (sec 3.1, v1.9)."* | `js/nac.js:5387` |
+
+Los emite `NAC.validate_global()`, asi que un adoptante que corre el validador es
+mandado a una seccion que el texto normativo publicado no tiene --- y viajan en
+las tres entradas del paquete (`nac.mjs`, `nac.cjs`, `nac.browser.js`) y en cada
+camino inmutable desde la 2.5.0 hasta la 2.11.1, medido con `grep -rl`. El lint
+del CLI **no** los lleva: tiene sus propios chequeos. Para esos cuatro la opcion (c) ---no hacer nada--- no es equivalente a lo
+que es para un comentario, y tocarlos **cambia texto emitido**, que es conducta:
+por eso siguen sin tocarse (regla 10).
+
+**Dos de las tres poblaciones del punto ciego ya estan contadas, y las dos
+tienen hallazgos.** Los tres archivos companeros del runtime: **13 referencias,
+una** que no resuelve (`sec 18.4` en `js/nac-v2-extensions.js:2168`; `SPEC.md`
+tiene 18 y no tiene 18.4). Y `SPEC.md` **citandose a si mismo**: 123 referencias
+sobre 46 secciones distintas, **dos** que no resuelven, y las dos nacieron con
+el vocabulario de atributos de la 2.10 ---`data-nac-a11y-hint` remite a
+*"(section 3.1 of the runtime notes)"* (`SPEC.md:571`) y `data-nac-plugin-id` a
+*"(section 7.4)"* liso (`SPEC.md:596`)---. O sea: los dos numeros que el runtime
+cita mas son los dos que el propio texto normativo cita muertos. Las tres
+poblaciones nuevas quedan **ratcheadas** y ninguna arreglada.
+
+**Y por que ninguna lectura es mecanica, medido:** la `SPEC.md` de la linea v1.x
+**nunca existio en este repositorio**. La historia arranca en *"Initial release
+-- NAC3 v2.2 public repo"*, y `git log -S "<numero>" -- SPEC.md` devuelve **cero
+commits** para 15 de los 16 numeros ---el unico que alguna vez estuvo es `7.4`---.
+Asi que re-numerar una referencia no es consultar un indice viejo: es decidir que
+seccion de hoy dice lo que esa decia, que es exactamente lo que la opcion (a)
+pide y lo que `sec 3.1` ya mostro que puede tener dos respuestas.
+
+**Punto ciego, lo que queda:** los documentos de `docs/`. Las otras dos
+poblaciones que esta entrada declaraba sin contar ---los companeros del runtime y
+las referencias cruzadas de `SPEC.md`--- quedaron medidas y ratcheadas el
+2026-12-01, arriba.
 
 **Estado:** ABIERTA. Registrada el 2026-11-30, también como pendiente
 **PND-181**, porque no se tocó nada.

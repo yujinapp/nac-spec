@@ -15,6 +15,18 @@
    names what it refused. The control case asserts the untouched copy
    is green, which is what makes the rest mean anything.
 
+   FOUR POPULATIONS WERE ADDED 2026-12-01 and they bring the cases
+   that matter most here, because the cheapest way to make a ratchet
+   go green is to stop measuring something. An RFC citation is no
+   longer counted as a SPEC section that does not resolve -- that
+   change REMOVED six findings, so there is a case asserting the RFC
+   class is still confronted (a new RFC citation that resolves
+   nowhere is refused) and a case asserting the classifier anchors on
+   the token before `sec` and not on the line (a line that mentions
+   an RFC and cites the spec still counts as a spec citation). Plus
+   one case per new population: a companion runtime file, and the
+   normative text citing itself.
+
    Three of the cases are about the gate's own failure modes rather
    than the tree's, and they are the ones worth having: a heading
    index that comes back empty, and a boundary between the historical
@@ -38,6 +50,10 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const GATE = 'scripts/check-changelog-references.mjs';
 const RUNTIME = 'js/nac.js';
 const SPEC = 'SPEC.md';
+const COMPANION = 'js/nac-v2-extensions.js';
+const COMPANIONS = [COMPANION, 'js/nac-mcp-interop.js', 'js/nac-chat-client.js'];
+const RFCS = ['docs/RFC_V24-04.md', 'rfcs/RFC-V24-04-snapshot-versioning.md',
+              'rfcs/RFC-V26-01-plugin-extension-hooks.md'];
 
 let passed = 0;
 const failures = [];
@@ -53,7 +69,7 @@ if (!existsSync(join(ROOT, GATE))) {
 
 function sandbox() {
   const dir = mkdtempSync(join(tmpdir(), 'nac-changelog-refs-'));
-  for (const rel of [GATE, RUNTIME, SPEC]) {
+  for (const rel of [GATE, RUNTIME, SPEC, ...COMPANIONS, ...RFCS]) {
     const dest = join(dir, rel);
     mkdirSync(dirname(dest), { recursive: true });
     copyFileSync(join(ROOT, rel), dest);
@@ -114,7 +130,9 @@ function check(name, expect, mutate) {
    Without this one green, every red below could be the sandbox and
    not the mutation. */
 check('an untouched copy of this tree is accepted', { code: 0, says: [
-  'the declaration is in place and neither population moved',
+  'none of the eight populations moved',
+  'the companion runtime files',
+  'SPEC.md citing itself',
 ] });
 
 /* ---- 2. the declaration, which is the decision itself -------------- */
@@ -150,10 +168,12 @@ check('a live reference that was FIXED is refused until the number follows', { c
   'fewer references that do not resolve',
   'Lower it to what is measured above',
 ] }, (dir) => {
-  /* sec 8.2 appears exactly once in the body and does not resolve;
-     sec 6.2 resolves. Rewriting that one reference is the smallest
-     legitimate fix available. */
-  patch(dir, RUNTIME, 'sec 8.2', 'sec 6.2');
+  /* `section 9.4` appears exactly once in the whole file and does not
+     resolve; section 9 does. Rewriting that one reference is the
+     smallest legitimate fix available. It replaced `sec 8.2` here on
+     2026-12-01: that one is an RFC citation, it resolves against RFC
+     V24-04, and rewriting it would now move a different population. */
+  patch(dir, RUNTIME, 'section 9.4', 'section 9');
 });
 
 /* ---- 5. the historical population, frozen by nature ---------------- */
@@ -209,6 +229,69 @@ check('a header with no dated entry at all is refused, not guessed at', { code: 
   writeFileSync(p, src.split(/\r?\n/)
     .map((l) => /^\s+v[0-9]+\.[0-9]+\.[0-9]+ \(/.test(l) ? l.replace(/^(\s+)v/, '$1release ') : l)
     .join('\n'));
+});
+
+/* ---- 9. the RFC class is CONFRONTED, not excluded -------------------
+   This is the case that makes the 2026-12-01 change honest. Six
+   findings disappeared when RFC citations stopped being measured
+   against SPEC.md; if the new class were merely skipped, this would
+   pass. */
+check('a NEW RFC citation that resolves nowhere is refused', { code: 1, says: [
+  'the live RFC citations',
+  'MORE references that do not resolve',
+  'sec 99.9',
+] }, (dir) => {
+  const p = join(dir, RUNTIME);
+  writeFileSync(p, readFileSync(p, 'utf8') +
+    '\n/* a comment added by test-changelog-references.mjs (RFC sec 99.9) */\n');
+});
+
+/* ---- 10. the classifier anchors on the token, not on the line -------
+   js/nac.js really carries `v2.5 / RFC V24-01: ... (spec sec 7.4)`,
+   so a classifier written as "the line mentions RFC" would stop
+   counting a spec citation. */
+check('a line that mentions an RFC and cites the SPEC still counts as SPEC', { code: 1, says: [
+  'the live code comments',
+  'MORE references that do not resolve',
+  'sec 99.9',
+] }, (dir) => {
+  const p = join(dir, RUNTIME);
+  writeFileSync(p, readFileSync(p, 'utf8') +
+    '\n/* RFC V24-01 rationale, per spec sec 99.9 (added by the test) */\n');
+});
+
+/* ---- 11. the companions, which are published code too ------------- */
+check('a NEW unresolved citation in a companion runtime file is refused', { code: 1, says: [
+  'the companion runtime files',
+  'MORE references that do not resolve',
+  'sec 99.9',
+] }, (dir) => {
+  const p = join(dir, COMPANION);
+  writeFileSync(p, readFileSync(p, 'utf8') +
+    '\n/* a comment added by test-changelog-references.mjs (sec 99.9) */\n');
+});
+
+/* ---- 12. the normative text citing itself ------------------------- */
+check('a NEW dead self-reference inside SPEC.md is refused', { code: 1, says: [
+  'SPEC.md citing itself',
+  'MORE references that do not resolve',
+  'sec 99.9',
+] }, (dir) => {
+  const p = join(dir, SPEC);
+  writeFileSync(p, readFileSync(p, 'utf8') +
+    '\nA sentence added by test-changelog-references.mjs, see section 99.9.\n');
+});
+
+/* ---- 13. the second index has the same floor as the first --------- */
+check('RFCs whose index cannot be read are refused on the floor', { code: 1, says: [
+  'numbered headings',
+  'false finding',
+] }, (dir) => {
+  for (const rel of RFCS) {
+    const p = join(dir, rel);
+    writeFileSync(p, readFileSync(p, 'utf8').split(/\r?\n/)
+      .filter((l) => !/^#{1,6}\s+[0-9]/.test(l)).join('\n'));
+  }
 });
 
 /* ---- the verdict ---------------------------------------------------- */

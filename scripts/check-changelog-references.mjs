@@ -47,6 +47,41 @@
         normative text and not a mechanical edit. This gate does not
         demand those 57 be fixed. It refuses the 58th.
 
+        RE-MEASURED 2026-12-01, surveying PND-181 for the owner, and
+        the number moved for a reason that was this gate's fault and
+        not the tree's: SIX of those 22 are not SPEC references at
+        all. A comment that reads `RFC sec 5.9` cites RFC V24-04,
+        where 5.9 exists and carries the exact subject of the comment
+        beside it; this gate attributed it to SPEC.md, found no 5.9,
+        and reported it as a defect. So a citation is now classified
+        by the token immediately BEFORE `sec`, and each class is
+        confronted against the document it names. The classifier has
+        to anchor there and nowhere else, because the line
+        `v2.5 / RFC V24-01: ... (spec sec 7.4)` mentions an RFC and
+        cites the SPEC -- a rule written as "the line mentions RFC"
+        would get that one wrong in the opposite direction. The live
+        population the owner decides about is 16 distinct references
+        over 51 appearances; the 11 RFC citations of the body all
+        resolve.
+
+     D. THE COMPANION RUNTIME FILES. js/nac.js is the product but not
+        all of it: three more files ship in the package and carry
+        their own citations. Measured the same day: 13 references, of
+        which ONE does not resolve (`sec 18.4` -- SPEC.md has 18 and
+        no 18.4). Ratcheted like C.
+
+     E. SPEC.MD'S OWN CROSS-REFERENCES. The normative text cites
+        itself 123 times over 46 distinct sections and TWO of those
+        do not resolve -- both of them added with the attribute
+        vocabulary of 2.10, and both naming the same two numbers the
+        runtime cites most: `(section 3.1 of the runtime notes)` and
+        `(section 7.4)`. A dead self-reference in the normative text
+        is a reader of the specification sent nowhere by the
+        specification, so it is counted here and ratcheted. It is NOT
+        fixed: what 3.1 and 7.4 mean today is the owner's call
+        (working agreement rule 10, the same call PND-181 is waiting
+        on).
+
    THE BASELINES BELOW ARE LOAD-BEARING. A ratchet whose number is
    allowed to drift upward on its own is a decoration, so the gate is
    red in BOTH directions: more references than the baseline is a new
@@ -56,10 +91,13 @@
    WHAT THIS GATE CANNOT SEE, said plainly: whether a reference that
    RESOLVES points at the right section. `sec 6.2` exists, so it
    passes here; that the v1.7.0 entry meant that 6.2 and not another
-   is not something a number can tell. And it reads js/nac.js only --
-   the three companion runtime files, SPEC.md's own cross-references
-   and the documents under docs/ are a population nobody has counted
-   (the blind spot PND-176 declared, narrowed to one file).
+   is not something a number can tell. Nor which RFC an unnamed
+   `RFC sec 5.9` means: the class resolves against the union of the
+   three RFCs in the tree, so a number that exists in any of them
+   passes. And the documents under docs/ are still a population
+   nobody has counted -- that is what remains of the blind spot
+   PND-176 declared, now that parts D and E took the published code
+   and the normative text out of it.
 
    Usage:  node scripts/check-changelog-references.mjs
            node scripts/check-changelog-references.mjs --runtime <p> --spec <p>
@@ -82,8 +120,19 @@ const BASELINE = {
   declaration: 'SECTION REFERENCES BELOW ARE THE SPEC NUMBERING THAT WAS IN FORCE',
   /* B. the frozen historical population. */
   changelog: { distinct_unresolved: 13, appearances_unresolved: 18 },
-  /* C. the live one, registered as PND-181. */
-  body: { distinct_unresolved: 22, appearances_unresolved: 57 },
+  changelog_rfc: { distinct_unresolved: 0, appearances_unresolved: 0 },
+  /* C. the live one, registered as PND-181. Was recorded as 22 over
+     57 until 2026-12-01, when six RFC citations stopped being
+     counted as SPEC sections that do not resolve. */
+  body: { distinct_unresolved: 16, appearances_unresolved: 51 },
+  body_rfc: { distinct_unresolved: 0, appearances_unresolved: 0 },
+  /* D. the three companion runtime files, as one population: they
+     ship together and one unresolved reference is one defect
+     wherever it sits. */
+  companions: { distinct_unresolved: 1, appearances_unresolved: 1 },
+  companions_rfc: { distinct_unresolved: 0, appearances_unresolved: 0 },
+  /* E. the normative text citing itself. */
+  spec_self: { distinct_unresolved: 2, appearances_unresolved: 2 },
   /* A floor on the SPEC.md index itself. The failure mode this stops
      is the worst one available to this gate: a heading regex that
      stops matching returns an EMPTY index, every reference becomes
@@ -91,7 +140,31 @@ const BASELINE = {
      found a catastrophe -- or, with the comparison written the other
      way, finds nothing and passes. 90 headings on 2026-11-30. */
   spec_headings_floor: 60,
+  /* The same floor for the other index. 46 headings over the three
+     RFCs on 2026-12-01; a regex that stopped matching would turn
+     every RFC citation into a finding. */
+  rfc_headings_floor: 30,
 };
+
+/* The documents an RFC citation can name. Listed rather than globbed:
+   a gate whose inputs depend on a directory listing changes what it
+   measures when somebody adds a file. */
+const RFC_PATHS = [
+  'docs/RFC_V24-04.md',
+  'rfcs/RFC-V24-04-snapshot-versioning.md',
+  'rfcs/RFC-V26-01-plugin-extension-hooks.md',
+];
+
+/* The companion runtime files of part D. */
+const COMPANION_PATHS = [
+  'js/nac-v2-extensions.js',
+  'js/nac-mcp-interop.js',
+  'js/nac-chat-client.js',
+];
+
+/* One citation. The optional first group is what classifies it, and it
+   only matches when the RFC token is immediately before `sec`. */
+const CITATION = /(RFC(?:\s+[A-Z][A-Z0-9-]*)?\s+)?sec(?:tion)?\s+([0-9]+(?:\.[0-9]+)*)/g;
 
 /* ---- arguments ---------------------------------------------------- */
 
@@ -118,6 +191,40 @@ function specIndex(src) {
     if (m) found.add(m[1]);
   }
   return found;
+}
+
+/* The union of the heading indices of several documents, for the RFC
+   class: an unnamed `RFC sec 5.9` names no file, so the only honest
+   reading is "a section of one of the RFCs this tree carries". */
+function unionIndex(paths) {
+  const all = new Set();
+  for (const rel of paths) {
+    for (const num of specIndex(fs.readFileSync(path.resolve(ROOT, rel), 'utf8'))) {
+      all.add(num);
+    }
+  }
+  return all;
+}
+
+/* Every citation in a span of lines, split into the two classes. The
+   same scanner serves js/nac.js, the companions and SPEC.md, so a
+   population cannot be measured by a rule the others do not use. */
+function scan(lines, from, to) {
+  const out = { spec: new Map(), rfc: new Map() };
+  for (let i = from; i <= to; i++) {
+    for (const m of lines[i].matchAll(CITATION)) {
+      const bucket = m[1] ? out.rfc : out.spec;
+      if (!bucket.has(m[2])) bucket.set(m[2], []);
+      bucket.get(m[2]).push(i + 1);
+    }
+  }
+  return out;
+}
+
+/* A whole file, for the populations that have no internal boundary. */
+function scanFile(rel) {
+  const lines = fs.readFileSync(path.resolve(ROOT, rel), 'utf8').split(/\r?\n/);
+  return scan(lines, 0, lines.length - 1);
 }
 
 /* ---- the two populations of js/nac.js -----------------------------
@@ -152,16 +259,7 @@ function populations(src) {
     throw new Error('cannot find the first dated changelog entry inside the header ' +
       'comment of ' + RUNTIME_PATH + ' (a line like "   v1.9.0 (2026-05-08) --")');
   }
-  const refs = (from, to) => {
-    const seen = new Map();
-    for (let i = from; i <= to; i++) {
-      for (const m of lines[i].matchAll(/sec(?:tion)?\s+([0-9]+(?:\.[0-9]+)*)/g)) {
-        if (!seen.has(m[1])) seen.set(m[1], []);
-        seen.get(m[1]).push(i + 1);
-      }
-    }
-    return seen;
-  };
+  const refs = (from, to) => scan(lines, from, to);
   return {
     /* The changelog proper: from the first entry to the end of the
        comment. The preamble above it is EXCLUDED on purpose -- the
@@ -196,16 +294,24 @@ function split(seen, index) {
 
 /* ---- the check ----------------------------------------------------- */
 
-let spec, runtime;
+let spec, runtime, rfcIndex;
 try {
   spec = fs.readFileSync(SPEC_PATH, 'utf8');
   runtime = fs.readFileSync(RUNTIME_PATH, 'utf8');
+  rfcIndex = unionIndex(RFC_PATHS);
 } catch (e) {
   console.error('FAIL  cannot read an input: ' + e.message);
   process.exit(1);
 }
 
 const index = specIndex(spec);
+if (rfcIndex.size < BASELINE.rfc_headings_floor) {
+  console.error('FAIL  the three RFCs yielded only ' + rfcIndex.size + ' numbered headings' +
+    ' and at least ' + BASELINE.rfc_headings_floor + ' were expected.');
+  console.error('      Same reason as the SPEC.md floor below: an index that came back');
+  console.error('      short turns every RFC citation of the runtime into a false finding.');
+  process.exit(1);
+}
 if (index.size < BASELINE.spec_headings_floor) {
   console.error('FAIL  ' + path.relative(ROOT, SPEC_PATH) + ' yielded only ' + index.size +
     ' numbered headings and at least ' + BASELINE.spec_headings_floor + ' were expected.');
@@ -224,8 +330,30 @@ try {
   process.exit(1);
 }
 
-const changelog = split(pops.changelog, index);
-const body = split(pops.body, index);
+const changelog = split(pops.changelog.spec, index);
+const changelogRfc = split(pops.changelog.rfc, rfcIndex);
+const body = split(pops.body.spec, index);
+const bodyRfc = split(pops.body.rfc, rfcIndex);
+
+/* D. the three companions as ONE population: they ship together, and
+   one unresolved citation is one defect wherever it sits. Each site
+   keeps its file name so the refusal points at a file and not at a
+   line number with no document. */
+const companionScan = { spec: new Map(), rfc: new Map() };
+for (const rel of COMPANION_PATHS) {
+  const one = scanFile(rel);
+  for (const cls of ['spec', 'rfc']) {
+    for (const [num, where] of one[cls]) {
+      if (!companionScan[cls].has(num)) companionScan[cls].set(num, []);
+      for (const ln of where) companionScan[cls].get(num).push(rel + ':' + ln);
+    }
+  }
+}
+const companions = split(companionScan.spec, index);
+const companionsRfc = split(companionScan.rfc, rfcIndex);
+
+/* E. the normative text citing itself. */
+const specSelf = split(scanFile(path.relative(ROOT, SPEC_PATH)).spec, index);
 
 /* A. the declaration */
 if (pops.declaration_region.indexOf(BASELINE.declaration) === -1) {
@@ -272,11 +400,26 @@ ratchet('the historical changelog', changelog, BASELINE.changelog,
 ratchet('the live code comments', body, BASELINE.body,
   '      These are not historical (PND-181): they are comments beside the code as it\n' +
   '      is today, so a reader of the current source follows them.\n');
+ratchet('the changelog RFC citations', changelogRfc, BASELINE.changelog_rfc,
+  '      An RFC citation is confronted against the three RFCs of this tree and not\n' +
+  '      against SPEC.md.\n');
+ratchet('the live RFC citations', bodyRfc, BASELINE.body_rfc,
+  '      All eleven of these resolve today, which is why they stopped being counted\n' +
+  '      as SPEC sections that do not exist (part C of this gate header).\n');
+ratchet('the companion runtime files', companions, BASELINE.companions,
+  '      ' + COMPANION_PATHS.join(', ') + '\n' +
+  '      ship in the package beside js/nac.js.\n');
+ratchet('the companion RFC citations', companionsRfc, BASELINE.companions_rfc, '');
+ratchet('SPEC.md citing itself', specSelf, BASELINE.spec_self,
+  '      A dead self-reference in the normative text is a reader of the\n' +
+  '      specification sent nowhere by the specification. The two recorded here\n' +
+  '      are PND-181 territory: what 3.1 and 7.4 mean today is the owner call.\n');
 
 /* ---- report -------------------------------------------------------- */
 
-console.log('changelog section references -- ' + path.relative(ROOT, RUNTIME_PATH) +
-  ' against the index of ' + path.relative(ROOT, SPEC_PATH) + ' (' + index.size + ' headings)\n');
+console.log('section references of the published code and the normative text, against ' +
+  path.relative(ROOT, SPEC_PATH) + ' (' + index.size + ' headings) and the three RFCs (' +
+  rfcIndex.size + ' headings)\n');
 for (const n of notes) console.log('ok    ' + n);
 for (const p of problems) console.log('FAIL  ' + p);
 
@@ -284,4 +427,4 @@ if (problems.length) {
   console.log('\n' + problems.length + ' problem' + (problems.length > 1 ? 's' : '') + '.');
   process.exit(1);
 }
-console.log('\nOK  the declaration is in place and neither population moved.');
+console.log('\nOK  the declaration is in place and none of the eight populations moved.');

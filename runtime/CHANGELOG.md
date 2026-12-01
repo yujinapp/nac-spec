@@ -1,5 +1,106 @@
 # Changelog
 
+## 2.11.2 -- 2026-12-01
+
+A PATCH release that adds, removes and renames **nothing**: not a
+primitive, not a role, not an event, not an attribute, not a manifest
+field, not a finding code. What it changes is where the published code
+sends a reader who follows one of its section references -- and for
+three findings of `NAC.validate_global()`, where it sends an adopter.
+
+### The four messages an adopter actually reads (D-41, PND-181)
+
+`validate_global()` emits human text beside every machine code, and
+four of those messages cited the normative text by a section number
+the document does not have. Measured 2026-12-01: they ship in all
+three entries of the package and in **every version published since
+2.5.0**, so an adopter running the validator has been pointed at a
+section that does not exist for six releases.
+
+| finding | before | now |
+|---|---|---|
+| `duplicate_plugin_no_instance_id` | *"Per SPEC sec 7.4, ..."* | *"... MUST carry a unique data-nac-plugin-id -- SPEC "Attributes the runtime reads" (2.5.1)."* |
+| `drag_type_unknown` (two sites) | *"... is not in the v1.9 registry (sec 13.4.1)."* | *"... is not in the runtime drag-type registry (SPEC does not declare one)."* |
+| `skip_without_reason` | *"... attribute (sec 3.1, v1.9)."* | *"... attribute -- SPEC "Attributes the runtime reads" (2.5.1)."* |
+
+**The `code` of each finding is untouched.** The code is the part with
+a stability promise (section 12, promise 4) and the part a CI
+integration gates on; the message is prose, and it was wrong. A
+consumer that matched on the message string rather than the code will
+see different text -- that is the whole of what this release can break,
+and it is the reason it is a PATCH with an entry instead of a silent
+fix.
+
+### The same correction in the comments, and the rule behind it
+
+The 51 live section references of `js/nac.js`, one in a companion file
+and two of `SPEC.md` citing itself were rewritten the same way. The
+rule the owner chose (**D-41**, option b2) is one sentence:
+
+> A live citation names its section by **title**, and the number
+> accompanies it -- `SPEC "Event detail shape" (6.1)`. Where the
+> normative text has no such section, the citation **says so** instead
+> of pointing at a number.
+
+The number is the part that rots: it is renumbered every time the
+document grows. The measurement that settled it is that the two dead
+self-references of `SPEC.md` were **born with the attribute vocabulary
+of 2.10**, a month before they were found -- so renumbering produces a
+correct tree today and a seventeenth dead reference at the next bump.
+
+**Twenty-one of the 54 sites turned out to name something the
+specification does not declare at all**, and those now say that in
+place of a number: the event replay buffer, the drag-type registry,
+`recommended_remediation`, the `undoable` flag, the ARIA preflight,
+the test-harness utilities, the plugin reset primitive and
+`system_map_layers()`. None of them changed. A citation that declares
+a gap is a true statement where a dead number was a false one, and it
+makes the eight capabilities **countable** -- which is the same move
+15.12.8 makes when it declares what `narrate`, `tree` and `context`
+cannot see inside a plugin.
+
+Two of the destinations were corrected **by measuring instead of
+reasoning**, and both had been proposed wrong: `sec 7.4` does not
+belong to 15.3 (the plugin manifest of the extension contract is a
+different concept from the v1.x slug; what SPEC declares is the
+attribute, in 2.5.1, and the finding, in 10.1), and the hint priority
+ordering does not belong to 17 -- the priority order section 17
+declares is `narrate()`'s label tiers, which is a different thing.
+
+### `SPEC.md` 2.5.1: two rows corrected, no behaviour moved
+
+The attribute table pointed at sections 3.1 and 7.4, which the
+document does not have. `data-nac-a11y-hint` now says that this table
+declares the attribute and that the tag vocabulary and its priority
+order are runtime-only; `data-nac-plugin-id` now names the finding it
+raises and points at 10.1. This is the same correction D-37 made when
+`data-nac-hint` turned out never to have existed in any version of the
+runtime: **the document is what gets corrected** -- working agreement
+rule 10 applied, not an exception to it.
+
+### And the gate stopped being a ratchet
+
+`scripts/check-changelog-references.mjs` accepted N references that do
+not resolve and refused the N+1. Three of its eight populations are
+now recorded at **zero**, so it refuses the first. Its new part F is
+the half that makes the pair form hold: every
+`SPEC "<title>" (<number>)` is confronted in **both** directions --
+the number must be a heading and that heading's title must be the one
+cited -- so a future renumbering that moves 6.1 lands red here instead
+of silently sending a reader somewhere else. 31 pairs confronted, with
+a floor under the population: a scanner that stopped matching would
+find nothing, confront nothing and report that everything agrees.
+
+Its red test goes from 13 behaviours to **16**, and the three new ones
+were each confirmed red against the gate with that half of part F
+reverted: with the title comparison removed, exactly the title case
+fails; with the floor removed, exactly the floor case fails.
+
+What this release does **not** do: declare any of the eight
+runtime-only capabilities in the normative text. That grows the
+specification and is a minor bump with nine translations behind it;
+it is a separate question, now measured and listed.
+
 ## 2.11.1 -- 2026-11-30
 
 A PATCH release that **changes no behaviour at all**. One document is

@@ -1,8 +1,8 @@
 {
   "demo": "V28-01 register_role (SPEC 1.4)",
-  "run_at": "2026-12-01T13:14:09.829Z",
+  "run_at": "2026-12-01T16:30:55.802Z",
   "runtime": {
-    "v": "2.11.1",
+    "v": "2.11.2",
     "s": "2.11"
   },
   "url": "http://127.0.0.1:8873/demos/v28-register-role/index.html",
@@ -21,7 +21,7 @@
       "name": "the page runs a runtime with the role registry (>= 2.8)",
       "ok": true,
       "detail": {
-        "v": "2.11.1",
+        "v": "2.11.2",
         "s": "2.11"
       }
     },
@@ -165,7 +165,7 @@
           "plugin_instance_violations": [],
           "plugin_count": 1,
           "total_ids": 3,
-          "timestamp": 1796130849488,
+          "timestamp": 1796142655447,
           "tolerated": [],
           "has_errors": false
         }

@@ -2,8 +2,8 @@
   "runner": "run-demo-v29-excalidraw-canvas.mjs",
   "rfc": "V29-01",
   "spec_section": "15.12.8",
-  "run_at": "2026-12-01T13:14:14.304Z",
-  "runtime_version": "2.11.1",
+  "run_at": "2026-12-01T16:31:01.133Z",
+  "runtime_version": "2.11.2",
   "spec_version": "2.11",
   "third_party": {
     "library": "excalidraw",
@@ -41,7 +41,7 @@
       "name": "the page is running a runtime with the v2.6 plugin contract (>= 2.6)",
       "ok": true,
       "detail": {
-        "v": "2.11.1",
+        "v": "2.11.2",
         "s": "2.11"
       }
     },

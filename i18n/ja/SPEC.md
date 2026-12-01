@@ -1,5 +1,5 @@
 ---
-translation_source_hash: e97f19a4db01700b646ff4bf5e21857bcc68feb08991afaccb8f44adabf24ed7
+translation_source_hash: 9e2bd6a5a81f6997bf58b862c0c91e8c3bd5dac376238fac33979ee4e649b085
 translation_quality: machine_v1
 translation_date: 2026-10-27
 translation_engine: anthropic/claude-opus-5 (Yujin Forge)
@@ -7,7 +7,7 @@ translation_normative: false
 translation_status: complete
 translation_lang: ja
 translation_source: SPEC.md
-translation_source_version: 2.11.1
+translation_source_version: 2.11.2
 translation_source_date: 2026-10-27
 translation_sections: 112
 translation_sections_canonical: 112
@@ -18,7 +18,7 @@ translation_canonical_url: /nac-spec/SPEC.html
 
 <!-- translation-banner: produced by scripts/build-translation-banners.mjs -->
 
-> **機械翻訳であり、規範ではありません。** 2026-10-27 時点の英語版 (NAC3 v2.11.1) を翻訳したもので、現在の原文の 112 / 112 節を収録しています。規範となる本文は英語版です。本翻訳と英語版が食い違う場合は英語版が優先します。
+> **機械翻訳であり、規範ではありません。** 2026-10-27 時点の英語版 (NAC3 v2.11.2) を翻訳したもので、現在の原文の 112 / 112 節を収録しています。規範となる本文は英語版です。本翻訳と英語版が食い違う場合は英語版が優先します。
 >
 > *Non-normative machine translation. The normative text of NAC3 is the English one.*
 >
@@ -28,7 +28,7 @@ translation_canonical_url: /nac-spec/SPEC.html
 
 # NAC3 -- Native Agent Contract
 
-**バージョン:** 2.11.1（安定版 -- v2.5 のサーフェス、v2.6 のプラグイン拡張フック（発見、自己記述、emitter-listen）、v2.7 の真正性サーフェス（HMAC 検証済みマニフェスト、ディスパッチの出所、探査する検証器、15.12 のサーフェスの扉、画面なしプロファイル）、v2.8 の語彙（45 のサーフェスロール、7 の宣言済みエイリアス、6.4 の完全なイベント表、そして `register_role`）、v2.9 の文書語彙、そして v2.10 の葉：この文書がすでに宣言していた族を完成させる八つのロールと、`declare_completion_event` -- プロトコルが完了イベントを持たないと宣言している正規ロールについて、どのイベントが確認となるかをホストが言えるようにする扉、そして v2.11 のキャンバス内部への扉：15.12 の作図キャンバスの行と 15.12.8 の内部の索引、そしてラスターを対象外として宣言したこと）
+**バージョン:** 2.11.2（安定版 -- v2.5 のサーフェス、v2.6 のプラグイン拡張フック（発見、自己記述、emitter-listen）、v2.7 の真正性サーフェス（HMAC 検証済みマニフェスト、ディスパッチの出所、探査する検証器、15.12 のサーフェスの扉、画面なしプロファイル）、v2.8 の語彙（45 のサーフェスロール、7 の宣言済みエイリアス、6.4 の完全なイベント表、そして `register_role`）、v2.9 の文書語彙、そして v2.10 の葉：この文書がすでに宣言していた族を完成させる八つのロールと、`declare_completion_event` -- プロトコルが完了イベントを持たないと宣言している正規ロールについて、どのイベントが確認となるかをホストが言えるようにする扉、そして v2.11 のキャンバス内部への扉：15.12 の作図キャンバスの行と 15.12.8 の内部の索引、そしてラスターを対象外として宣言したこと）
 **状態:** 安定リリース。npm の配布タグ `latest` はここを指す。それが何を保証し、プレリリースが何を保証しないかは 9.1 節が述べる。この文書は自身のバージョンをちょうど一箇所、上の行で宣言する。公開済みの RFC とその第 2 層 + 第 3 層の証拠は `README.md` と `runtime/CHANGELOG.md` に列挙されている。
 **ライセンス:** Apache-2.0
 **編者:** Yujin (yujin.app)
@@ -568,7 +568,7 @@ NAC.declare_completion_event('row', ['nac:dt:selection_changed']);
 
 | 属性 | 何を運ぶか |
 |---|---|
-| `data-nac-a11y-hint` | ARIA ブリッジがライブリージョンへローカライズする、縦棒区切りのヒントタグ (ランタイム注記のセクション 3.1)。 |
+| `data-nac-a11y-hint` | ARIA ブリッジがライブリージョンへローカライズする、縦棒区切りのヒントタグ。この表が宣言するのは属性であり、タグの語彙とその優先順位はランタイムだけのものである。 |
 | `data-nac-a11y-hint-span-id` | その要素のヒントを運ぶライブリージョン span の id。ランタイムが維持し、無い場合は作成する。 |
 | `data-nac-action` | `action` 要素が適用する動詞 (セクション 3)。 |
 | `data-nac-braille-label` | 点字専用のラベル。`describe()` が `braille_label` として報告する。 |
@@ -593,7 +593,7 @@ NAC.declare_completion_event('row', ['nac:dt:selection_changed']);
 | `data-nac-ordering` | フィードの並び順。無い場合は `newest_first`。 |
 | `data-nac-plugin` | 要素が属するプラグインのスコープ (セクション 1 と 2)。 |
 | `data-nac-plugin-bus` | プラグインインスタンスがバス経由のイベントを受け取るとき `enabled`。 |
-| `data-nac-plugin-id` | 同一プラグインの二つのマウントを区別し続けるインスタンス id (セクション 7.4)。 |
+| `data-nac-plugin-id` | 同一プラグインの二つのマウントを区別し続けるインスタンス id。これを持たないスラグが二つ以上のルートに現れると `duplicate_plugin_no_instance_id` が上がる。セクション「ランタイム: `NAC.validate_global()`」(10.1) を参照。 |
 | `data-nac-plugin-state` | プラグインのルートの準備状態。`idle` または `ready`。 |
 | `data-nac-position` | ドロワーが開く辺。無い場合は `right`。 |
 | `data-nac-role` | ロール (セクション 1)。必須。 |

@@ -1,5 +1,5 @@
 ---
-translation_source_hash: e97f19a4db01700b646ff4bf5e21857bcc68feb08991afaccb8f44adabf24ed7
+translation_source_hash: 9e2bd6a5a81f6997bf58b862c0c91e8c3bd5dac376238fac33979ee4e649b085
 translation_quality: machine_v1
 translation_date: 2026-10-27
 translation_engine: anthropic/claude-opus-5 (Yujin Forge)
@@ -7,7 +7,7 @@ translation_normative: false
 translation_status: complete
 translation_lang: ar
 translation_source: SPEC.md
-translation_source_version: 2.11.1
+translation_source_version: 2.11.2
 translation_source_date: 2026-10-27
 translation_sections: 112
 translation_sections_canonical: 112
@@ -18,7 +18,7 @@ translation_canonical_url: /nac-spec/SPEC.html
 
 <!-- translation-banner: produced by scripts/build-translation-banners.mjs -->
 
-> **ترجمة آلية وغير معيارية.** تُترجم النسخة الإنجليزية كما كانت في 2026-10-27 (NAC3 v2.11.1)، وتغطي 112 من 112 قسما في النص الأصلي الحالي. النص المعياري هو الإنجليزي؛ وعند أي اختلاف يُعتمد النص الإنجليزي.
+> **ترجمة آلية وغير معيارية.** تُترجم النسخة الإنجليزية كما كانت في 2026-10-27 (NAC3 v2.11.2)، وتغطي 112 من 112 قسما في النص الأصلي الحالي. النص المعياري هو الإنجليزي؛ وعند أي اختلاف يُعتمد النص الإنجليزي.
 >
 > *Non-normative machine translation. The normative text of NAC3 is the English one.*
 >
@@ -28,7 +28,7 @@ translation_canonical_url: /nac-spec/SPEC.html
 
 # NAC3 -- Native Agent Contract
 
-**الإصدار:** 2.11.1 (مستقر -- سطح v2.5، ومشابك توسعة الإضافات في v2.6 (الاكتشاف، والوصف الذاتي، وemitter-listen)، وسطح الأصالة في v2.7 (بيانات وصفية مُتحقَّق منها بـ HMAC، ومنشأ الإرسال، والمُدقِّق الذي يسبر، وأبواب السطوح في 15.12، والصورة بلا شاشة)، ومفردات v2.8 (45 دور سطح، و7 أسماء بديلة معلنة، وجدول الأحداث الكامل في 6.4، و`register_role`)، ومفردات المستند في v2.9، وأوراق v2.10: الأدوار الثمانية التي تُكمل عائلة كان هذا المستند قد أعلنها فعلًا، إضافة إلى `declare_completion_event` -- الباب الذي يتيح لمضيف أن يقول أي حدث يُقِرّ دورًا قانونيًا يعلن البروتوكول أنه بلا حدث إتمام، وباب الإصدار v2.11 إلى داخل اللوحة: صف لوحة الرسم في 15.12 مع فهرس الداخل في 15.12.8، والنقوش مُعلنة خارج النطاق)
+**الإصدار:** 2.11.2 (مستقر -- سطح v2.5، ومشابك توسعة الإضافات في v2.6 (الاكتشاف، والوصف الذاتي، وemitter-listen)، وسطح الأصالة في v2.7 (بيانات وصفية مُتحقَّق منها بـ HMAC، ومنشأ الإرسال، والمُدقِّق الذي يسبر، وأبواب السطوح في 15.12، والصورة بلا شاشة)، ومفردات v2.8 (45 دور سطح، و7 أسماء بديلة معلنة، وجدول الأحداث الكامل في 6.4، و`register_role`)، ومفردات المستند في v2.9، وأوراق v2.10: الأدوار الثمانية التي تُكمل عائلة كان هذا المستند قد أعلنها فعلًا، إضافة إلى `declare_completion_event` -- الباب الذي يتيح لمضيف أن يقول أي حدث يُقِرّ دورًا قانونيًا يعلن البروتوكول أنه بلا حدث إتمام، وباب الإصدار v2.11 إلى داخل اللوحة: صف لوحة الرسم في 15.12 مع فهرس الداخل في 15.12.8، والنقوش مُعلنة خارج النطاق)
 **الحالة:** إصدار مستقر. وسم التوزيع `latest` في npm يشير إلى هنا؛ والقسم 9.1 يبيّن ما يضمنه ذلك وما لا تضمنه نسخة ما قبل الإصدار. يعلن هذا المستند إصداره في موضع واحد بالضبط، وهو السطر أعلاه. وRFC المنشورة وأدلتها من الطبقة 2 + الطبقة 3 مُدرجة في `README.md` و`runtime/CHANGELOG.md`.
 **الترخيص:** Apache-2.0
 **المحرّر:** Yujin (yujin.app)
@@ -543,7 +543,7 @@ NAC.declare_completion_event('row', ['nac:dt:selection_changed']);
 
 | السمة | ما تحمله |
 |---|---|
-| `data-nac-a11y-hint` | وسوم تلميح مفصولة بشرطة رأسية يترجمها جسر ARIA محليا إلى منطقة حية (القسم 3.1 من ملاحظات زمن التشغيل). |
+| `data-nac-a11y-hint` | وسوم تلميح مفصولة بشرطة رأسية يترجمها جسر ARIA محليا إلى منطقة حية. هذا الجدول يعلن السمة؛ أما مفردات الوسوم وترتيب أولويتها فهما في زمن التشغيل فقط. |
 | `data-nac-a11y-hint-span-id` | معرف عنصر span في المنطقة الحية الذي يحمل تلميح ذلك العنصر. يتولاه زمن التشغيل: ينشئه عند غيابه. |
 | `data-nac-action` | الفعل الذي يطبقه عنصر `action` (القسم 3). |
 | `data-nac-braille-label` | تسمية خاصة ببرايل. يبلغ عنها `describe()` باسم `braille_label`. |
@@ -568,7 +568,7 @@ NAC.declare_completion_event('row', ['nac:dt:selection_changed']);
 | `data-nac-ordering` | ترتيب التدفق. عند غيابها تكون `newest_first`. |
 | `data-nac-plugin` | نطاق الملحق الذي ينتمي إليه العنصر (القسمان 1 و 2). |
 | `data-nac-plugin-bus` | `enabled` حين تقبل نسخة الملحق الأحداث الموصلة عبر الناقل. |
-| `data-nac-plugin-id` | معرف النسخة الذي يبقي تركيبين لملحق واحد قابلين للتمييز (القسم 7.4). |
+| `data-nac-plugin-id` | معرف النسخة الذي يبقي تركيبين لملحق واحد قابلين للتمييز. وجود نفس الـ slug على أكثر من جذر بدونه يرفع `duplicate_plugin_no_instance_id`، انظر القسم "زمن التشغيل: `NAC.validate_global()`" (10.1). |
 | `data-nac-plugin-state` | جهوزية جذر الملحق: `idle` أو `ready`. |
 | `data-nac-position` | الحافة التي يفتح منها الدرج. عند غيابها تكون `right`. |
 | `data-nac-role` | الدور (القسم 1). مطلوب. |

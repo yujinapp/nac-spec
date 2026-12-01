@@ -1,5 +1,5 @@
 ---
-translation_source_hash: e97f19a4db01700b646ff4bf5e21857bcc68feb08991afaccb8f44adabf24ed7
+translation_source_hash: 9e2bd6a5a81f6997bf58b862c0c91e8c3bd5dac376238fac33979ee4e649b085
 translation_quality: machine_v1
 translation_date: 2026-10-27
 translation_engine: anthropic/claude-opus-5 (Yujin Forge)
@@ -7,7 +7,7 @@ translation_normative: false
 translation_status: complete
 translation_lang: it
 translation_source: SPEC.md
-translation_source_version: 2.11.1
+translation_source_version: 2.11.2
 translation_source_date: 2026-10-27
 translation_sections: 112
 translation_sections_canonical: 112
@@ -18,7 +18,7 @@ translation_canonical_url: /nac-spec/SPEC.html
 
 <!-- translation-banner: produced by scripts/build-translation-banners.mjs -->
 
-> **Traduzione automatica, non normativa.** Traduce la versione inglese come era il 2026-10-27 (NAC3 v2.11.1) e copre 112 delle 112 sezioni dell'originale di oggi. Il testo normativo è l'inglese: in caso di divergenza tra questa traduzione e l'inglese, prevale l'inglese.
+> **Traduzione automatica, non normativa.** Traduce la versione inglese come era il 2026-10-27 (NAC3 v2.11.2) e copre 112 delle 112 sezioni dell'originale di oggi. Il testo normativo è l'inglese: in caso di divergenza tra questa traduzione e l'inglese, prevale l'inglese.
 >
 > *Non-normative machine translation. The normative text of NAC3 is the English one.*
 >
@@ -28,7 +28,7 @@ translation_canonical_url: /nac-spec/SPEC.html
 
 # NAC3 -- Native Agent Contract
 
-**Versione:** 2.11.1 (stabile -- la superficie v2.5, i ganci di estensione di plugin della v2.6 (scoperta, autodescrizione, emitter-listen), la superficie di autenticità della v2.7 (manifest verificati con HMAC, provenienza dello smistamento, il validatore che sonda, le porte di superficie di 15.12, il profilo senza schermo), il vocabolario della v2.8 (45 ruoli di superficie, 7 alias dichiarati, la tabella completa degli eventi di 6.4, e `register_role`), il vocabolario di documento della v2.9 e le foglie della v2.10: gli otto ruoli che completano una famiglia che questo documento aveva già dichiarato, più `declare_completion_event` -- la porta che permette a un host di dire quale evento conferma un ruolo canonico che il protocollo dichiara senza nessuno, e la porta della v2.11 per l'interno del canvas: la riga del canvas di disegno in 15.12 con l'indice dell'interno di 15.12.8, e il raster dichiarato fuori ambito)
+**Versione:** 2.11.2 (stabile -- la superficie v2.5, i ganci di estensione di plugin della v2.6 (scoperta, autodescrizione, emitter-listen), la superficie di autenticità della v2.7 (manifest verificati con HMAC, provenienza dello smistamento, il validatore che sonda, le porte di superficie di 15.12, il profilo senza schermo), il vocabolario della v2.8 (45 ruoli di superficie, 7 alias dichiarati, la tabella completa degli eventi di 6.4, e `register_role`), il vocabolario di documento della v2.9 e le foglie della v2.10: gli otto ruoli che completano una famiglia che questo documento aveva già dichiarato, più `declare_completion_event` -- la porta che permette a un host di dire quale evento conferma un ruolo canonico che il protocollo dichiara senza nessuno, e la porta della v2.11 per l'interno del canvas: la riga del canvas di disegno in 15.12 con l'indice dell'interno di 15.12.8, e il raster dichiarato fuori ambito)
 **Stato:** Versione stabile. L'etichetta di distribuzione `latest` di npm punta qui; la sezione 9.1 dice cosa garantisce e cosa non garantisce una preversione. Questo documento dichiara la sua versione in esattamente un posto, la riga sopra. Gli RFC pubblicati e la loro evidenza di Livello 2 + Livello 3 sono elencati in `README.md` e `runtime/CHANGELOG.md`.
 **Licenza:** Apache-2.0
 **Editore:** Yujin (yujin.app)
@@ -615,7 +615,7 @@ tabelle a confronto con il sorgente del runtime e con l'array
 
 | Attributo | Cosa porta |
 |---|---|
-| `data-nac-a11y-hint` | Etichette di suggerimento separate da barre che il ponte ARIA localizza verso una regione viva (sezione 3.1 delle note del runtime). |
+| `data-nac-a11y-hint` | Etichette di suggerimento separate da barre che il ponte ARIA localizza verso una regione viva. Questa tabella dichiara l'attributo; il vocabolario delle etichette e il suo ordine di priorità esistono solo nel runtime. |
 | `data-nac-a11y-hint-span-id` | L'id dello span di regione viva che porta il suggerimento di quell'elemento. Mantenuto dal runtime: viene creato quando manca. |
 | `data-nac-action` | Il verbo che applica un elemento `action` (sezione 3). |
 | `data-nac-braille-label` | Un'etichetta specifica per il braille. `describe()` la riporta come `braille_label`. |
@@ -640,7 +640,7 @@ tabelle a confronto con il sorgente del runtime e con l'array
 | `data-nac-ordering` | L'ordinamento di un feed. In sua assenza vale `newest_first`. |
 | `data-nac-plugin` | L'ambito di plugin a cui appartiene un elemento (sezioni 1 e 2). |
 | `data-nac-plugin-bus` | `enabled` quando l'istanza di plugin accetta eventi consegnati dal bus. |
-| `data-nac-plugin-id` | L'id di istanza che tiene distinguibili due montaggi di uno stesso plugin (sezione 7.4). |
+| `data-nac-plugin-id` | L'id di istanza che tiene distinguibili due montaggi di uno stesso plugin. Uno slug su più di una radice senza di esso alza `duplicate_plugin_no_instance_id`, vedi la sezione "Runtime: `NAC.validate_global()`" (10.1). |
 | `data-nac-plugin-state` | Se una radice di plugin è pronta: `idle` o `ready`. |
 | `data-nac-position` | Il bordo da cui si apre un cassetto. In sua assenza vale `right`. |
 | `data-nac-role` | Il ruolo (sezione 1). OBBLIGATORIO. |

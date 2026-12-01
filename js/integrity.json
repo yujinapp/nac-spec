@@ -1,18 +1,18 @@
 {
   "generated_by": "scripts/build-integrity.mjs",
-  "version": "2.11.1",
-  "immutable_path": "js/2.11.1/nac.js",
+  "version": "2.11.2",
+  "immutable_path": "js/2.11.2/nac.js",
   "mutable_alias": "js/nac.js",
   "files": [
     {
       "path": "js/nac.js",
-      "bytes": 488517,
-      "sha384": "sha384-UDDvop1EzijaayAxf1KlhZKY1sjrDBpNumBJ7pJtn3KrcrzfBlhHFuyy3uUvbkcD"
+      "bytes": 490956,
+      "sha384": "sha384-ktS6mkC6w5EIEQ2mYkbMK0lZa/t7+BHM6CYSixQVPMtqKqK1SQ1z+iw9SgQUY5lH"
     },
     {
       "path": "js/nac-v2-extensions.js",
-      "bytes": 98718,
-      "sha384": "sha384-XbGYc9/EJ57NlYlzQQuIpyzLN+4NPr53iwyi2xL+pGCbUszyGrQwSLlzUFuMyb/w"
+      "bytes": 98786,
+      "sha384": "sha384-0VvAsqGJLgN86wAPZIFEkAvbkgnzgaJP7gYPcm7d4D9xSSAIO0B5zollfSHJKGQT"
     },
     {
       "path": "js/nac-chat-client.js",

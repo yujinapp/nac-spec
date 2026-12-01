@@ -1,7 +1,7 @@
 <!-- nac3-translation-store
 locale: zh
 source: SPEC.md
-source_version: 2.11.1
+source_version: 2.11.2
 pass_date: 2026-10-27
 engine: anthropic/claude-opus-5 (Yujin Forge)
 -->
@@ -9,8 +9,8 @@ engine: anthropic/claude-opus-5 (Yujin Forge)
 <!-- u 5e3e86e7f989 | 1 NAC3 -- Native Agent Contract | heading -->
 # NAC3 -- Native Agent Contract
 
-<!-- u e96ffc9e0c01 | 1 NAC3 -- Native Agent Contract | prose -->
-**版本：** 2.11.1（稳定版 -- v2.5 的表面、v2.6 的插件扩展挂钩（发现、自描述、emitter-listen）、v2.7 的真实性表面（HMAC 校验的清单、派发来源、会探查的校验器、15.12 的表面之门、无屏配置）、v2.8 的词汇（45 个表面角色、7 个声明的别名、6.4 的完整事件表，以及 `register_role`）、v2.9 的文档词汇，以及 v2.10 的叶子：补全本文档早已声明的一个族的八个角色，外加 `declare_completion_event` -- 这道门让宿主可以说出，对于协议声明没有完成事件的某个规范角色，哪个事件算作确认，以及 v2.11 通往画布内部的那道门：15.12 里作图画布那一行，连同 15.12.8 的内部索引，还有被声明为不在范围内的栅格）
+<!-- u 407f10063f17 | 1 NAC3 -- Native Agent Contract | prose -->
+**版本：** 2.11.2（稳定版 -- v2.5 的表面、v2.6 的插件扩展挂钩（发现、自描述、emitter-listen）、v2.7 的真实性表面（HMAC 校验的清单、派发来源、会探查的校验器、15.12 的表面之门、无屏配置）、v2.8 的词汇（45 个表面角色、7 个声明的别名、6.4 的完整事件表，以及 `register_role`）、v2.9 的文档词汇，以及 v2.10 的叶子：补全本文档早已声明的一个族的八个角色，外加 `declare_completion_event` -- 这道门让宿主可以说出，对于协议声明没有完成事件的某个规范角色，哪个事件算作确认，以及 v2.11 通往画布内部的那道门：15.12 里作图画布那一行，连同 15.12.8 的内部索引，还有被声明为不在范围内的栅格）
 **状态：** 稳定发布。npm 的分发标签 `latest` 指向这里；9.1 节说明这保证了什么，以及预发布版不保证什么。本文档只在一个地方声明自己的版本，即上面那一行。已发布的 RFC 及其第 2 层 + 第 3 层证据列在 `README.md` 与 `runtime/CHANGELOG.md`。
 **许可：** Apache-2.0
 **编者：** Yujin (yujin.app)
@@ -533,10 +533,10 @@ lint 报告 `dom_role_legacy_spelling`（严重度 `warn`），好让一棵树�
 <!-- u 25ff6d91687d | 12 2.5.1 Attributes the runtime reads | heading -->
 ### 2.5.1 运行时读取的属性
 
-<!-- u b078aed31ba3 | 12 2.5.1 Attributes the runtime reads | prose -->
+<!-- u b123aa59d069 | 12 2.5.1 Attributes the runtime reads | prose -->
 | 属性 | 它承载什么 |
 |---|---|
-| `data-nac-a11y-hint` | 以竖线分隔的提示标记,ARIA 桥会把它本地化到一个活动区域 (运行时说明第 3.1 节)。 |
+| `data-nac-a11y-hint` | 以竖线分隔的提示标记,ARIA 桥会把它本地化到一个活动区域。本表声明的是属性;标记词汇及其优先顺序仅存在于运行时。 |
 | `data-nac-a11y-hint-span-id` | 承载该元素提示文本的活动区域 span 的 id。由运行时维护:缺失时会被创建。 |
 | `data-nac-action` | 一个 `action` 元素所施加的动词 (第 3 节)。 |
 | `data-nac-braille-label` | 专供盲文的标签。`describe()` 以 `braille_label` 报告它。 |
@@ -561,7 +561,7 @@ lint 报告 `dom_role_legacy_spelling`（严重度 `warn`），好让一棵树�
 | `data-nac-ordering` | 一个信息流的排序方式。缺失时为 `newest_first`。 |
 | `data-nac-plugin` | 元素所属的插件作用域 (第 1 节和第 2 节)。 |
 | `data-nac-plugin-bus` | 当插件实例接受由总线投递的事件时为 `enabled`。 |
-| `data-nac-plugin-id` | 使同一插件的两次挂载保持可区分的实例 id (第 7.4 节)。 |
+| `data-nac-plugin-id` | 使同一插件的两次挂载保持可区分的实例 id。缺少它而同一 slug 出现在多个根上会抛出 `duplicate_plugin_no_instance_id`,参见"运行时: `NAC.validate_global()`"一节 (10.1)。 |
 | `data-nac-plugin-state` | 插件根节点的就绪状态:`idle` 或 `ready`。 |
 | `data-nac-position` | 抽屉从哪一边打开。缺失时为 `right`。 |
 | `data-nac-role` | 角色 (第 1 节)。必需。 |

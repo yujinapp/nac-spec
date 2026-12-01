@@ -1,5 +1,5 @@
 ---
-translation_source_hash: e97f19a4db01700b646ff4bf5e21857bcc68feb08991afaccb8f44adabf24ed7
+translation_source_hash: 9e2bd6a5a81f6997bf58b862c0c91e8c3bd5dac376238fac33979ee4e649b085
 translation_quality: machine_v1
 translation_date: 2026-10-27
 translation_engine: anthropic/claude-opus-5 (Yujin Forge)
@@ -7,7 +7,7 @@ translation_normative: false
 translation_status: complete
 translation_lang: de
 translation_source: SPEC.md
-translation_source_version: 2.11.1
+translation_source_version: 2.11.2
 translation_source_date: 2026-10-27
 translation_sections: 112
 translation_sections_canonical: 112
@@ -18,7 +18,7 @@ translation_canonical_url: /nac-spec/SPEC.html
 
 <!-- translation-banner: produced by scripts/build-translation-banners.mjs -->
 
-> **Maschinelle Übersetzung, nicht normativ.** Sie übersetzt die englische Fassung vom 2026-10-27 (NAC3 v2.11.1) und deckt 112 von 112 Abschnitten des heutigen Originals ab. Der normative Text ist der englische: bei Abweichungen gilt der englische Text.
+> **Maschinelle Übersetzung, nicht normativ.** Sie übersetzt die englische Fassung vom 2026-10-27 (NAC3 v2.11.2) und deckt 112 von 112 Abschnitten des heutigen Originals ab. Der normative Text ist der englische: bei Abweichungen gilt der englische Text.
 >
 > *Non-normative machine translation. The normative text of NAC3 is the English one.*
 >
@@ -28,7 +28,7 @@ translation_canonical_url: /nac-spec/SPEC.html
 
 # NAC3 -- Native Agent Contract
 
-**Version:** 2.11.1 (stabil -- die v2.5-Oberfläche, die Plugin-Erweiterungshaken der v2.6 (Entdeckung, Selbstbeschreibung, emitter-listen), die Authentizitätsoberfläche der v2.7 (HMAC-geprüfte Manifeste, Herkunft der Zustellung, der sondierende Validator, die Oberflächentüren von 15.12, das Profil ohne Bildschirm), das Vokabular der v2.8 (45 Oberflächenrollen, 7 deklarierte Aliasse, die vollständige Ereignistabelle von 6.4 und `register_role`), das Dokumentvokabular der v2.9 und die Blätter der v2.10: die acht Rollen, die eine Familie vervollständigen, die dieses Dokument bereits deklariert hatte, dazu `declare_completion_event` -- die Tür, durch die ein Host sagen kann, welches Ereignis eine kanonische Rolle bestätigt, für die das Protokoll keines deklariert, und die Tür der v2.11 für das Innere der Zeichenfläche: die Zeile der Zeichenfläche in 15.12 mit dem Verzeichnis des Inneren aus 15.12.8, und das Raster als ausserhalb des Umfangs erklärt)
+**Version:** 2.11.2 (stabil -- die v2.5-Oberfläche, die Plugin-Erweiterungshaken der v2.6 (Entdeckung, Selbstbeschreibung, emitter-listen), die Authentizitätsoberfläche der v2.7 (HMAC-geprüfte Manifeste, Herkunft der Zustellung, der sondierende Validator, die Oberflächentüren von 15.12, das Profil ohne Bildschirm), das Vokabular der v2.8 (45 Oberflächenrollen, 7 deklarierte Aliasse, die vollständige Ereignistabelle von 6.4 und `register_role`), das Dokumentvokabular der v2.9 und die Blätter der v2.10: die acht Rollen, die eine Familie vervollständigen, die dieses Dokument bereits deklariert hatte, dazu `declare_completion_event` -- die Tür, durch die ein Host sagen kann, welches Ereignis eine kanonische Rolle bestätigt, für die das Protokoll keines deklariert, und die Tür der v2.11 für das Innere der Zeichenfläche: die Zeile der Zeichenfläche in 15.12 mit dem Verzeichnis des Inneren aus 15.12.8, und das Raster als ausserhalb des Umfangs erklärt)
 **Status:** Stabile Version. Das npm-Dist-Tag `latest` zeigt hierher; Abschnitt 9.1 sagt, was das garantiert und was eine Vorabversion nicht garantiert. Dieses Dokument deklariert seine Version an genau einer Stelle, der Zeile oben. Die veröffentlichten RFCs und ihre Belege aus Schicht 2 + Schicht 3 sind in `README.md` und `runtime/CHANGELOG.md` aufgeführt.
 **Lizenz:** Apache-2.0
 **Herausgeber:** Yujin (yujin.app)
@@ -632,7 +632,7 @@ Vertrags-API gegenüber, in beiden Richtungen.
 
 | Attribut | Was es trägt |
 |---|---|
-| `data-nac-a11y-hint` | Durch Striche getrennte Hinweismarken, die die ARIA-Brücke in eine Live-Region lokalisiert (Abschnitt 3.1 der Laufzeitnotizen). |
+| `data-nac-a11y-hint` | Durch Striche getrennte Hinweismarken, die die ARIA-Brücke in eine Live-Region lokalisiert. Diese Tabelle deklariert das Attribut; das Markenvokabular und seine Prioritätsordnung gibt es nur in der Laufzeit. |
 | `data-nac-a11y-hint-span-id` | Die id des Live-Region-Spans, der den Hinweis dieses Elements trägt. Von der Laufzeit gepflegt: sie erzeugt ihn, wenn er fehlt. |
 | `data-nac-action` | Das Verb, das ein `action`-Element anwendet (Abschnitt 3). |
 | `data-nac-braille-label` | Eine eigene Braille-Beschriftung. `describe()` meldet sie als `braille_label`. |
@@ -657,7 +657,7 @@ Vertrags-API gegenüber, in beiden Richtungen.
 | `data-nac-ordering` | Die Sortierung eines Feeds. Fehlt sie, gilt `newest_first`. |
 | `data-nac-plugin` | Der Plugin-Bereich, zu dem ein Element gehört (Abschnitte 1 und 2). |
 | `data-nac-plugin-bus` | `enabled`, wenn die Plugin-Instanz über den Bus gelieferte Ereignisse annimmt. |
-| `data-nac-plugin-id` | Die Instanz-id, die zwei Einbindungen eines Plugins unterscheidbar hält (Abschnitt 7.4). |
+| `data-nac-plugin-id` | Die Instanz-id, die zwei Einbindungen eines Plugins unterscheidbar hält. Ein Slug auf mehr als einer Wurzel ohne sie erhebt `duplicate_plugin_no_instance_id`, siehe Abschnitt "Runtime: `NAC.validate_global()`" (10.1). |
 | `data-nac-plugin-state` | Die Bereitschaft einer Plugin-Wurzel: `idle` oder `ready`. |
 | `data-nac-position` | Die Kante, von der eine Schublade aufgeht. Fehlt sie, gilt `right`. |
 | `data-nac-role` | Die Rolle (Abschnitt 1). ERFORDERLICH. |

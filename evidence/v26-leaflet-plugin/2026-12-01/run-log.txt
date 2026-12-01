@@ -1,45 +1,45 @@
-13:13:58.418 V26-01 Layer 2 demo runner -- NAC3 v2.6 hooks against real Leaflet 1.9.4
-13:13:58.418   repo root   C:\yujin-nac-spec
-13:13:58.418   evidence    C:\yujin-nac-spec\evidence\v26-leaflet-plugin\2026-12-01
-13:13:58.427   serving     http://127.0.0.1:8866
-13:14:02.252 PASS the real Leaflet loaded (version from the library itself)
-13:14:02.254 PASS the page is running a runtime with the v2.6 plugin contract (>= 2.6)
-13:14:03.519 PASS plugins() finds the plugin without the agent registering anything
-13:14:03.519 PASS the descriptor carries the surface label
-13:14:03.519 PASS every verb the plugin declares is listed, sorted
-13:14:03.519 PASS the state paths are listed with their fallback chains
-13:14:03.519 PASS the events are listed with the LIBRARY event name they listen to
-13:14:03.520 PASS the descriptor is a copy: a reader cannot rewrite the live registry
-13:14:03.520 PASS the verb has a human label an agent can say out loud
-13:14:03.520 PASS the verb declares its arguments: a coordinate and a zoom
-13:14:03.520 PASS the argument declares its UNIT and its range -- the thing a map needs
-13:14:03.520 PASS a closed set of values travels as an enum
-13:14:03.520 PASS a state path is named and carries its unit
-13:14:03.572 PASS map.setView(center, zoom) really moved the real map (library API says so)
-13:14:03.572 PASS and the protocol reads the same values back
-13:14:03.580 PASS one positional argument given, the other left out: centre moved, zoom kept
-13:14:03.598 PASS a verb routed to the plugin own facade (a second handle) also lands
-13:14:05.455 PASS a real Leaflet moveend reaches the protocol through emitter-listen
-13:14:05.455 PASS the subscription handle names the backend that served it
-13:14:05.455 PASS the callback receives the observed state, re-read at event time
-13:14:05.455 PASS after unsubscribe the library stops delivering to us
-13:14:05.888 PASS NAC.expect confirms the EFFECT on the real map, by tolerance
-13:14:06.101 PASS the map really moved: this step own move, not an animation left running
-13:14:06.101 PASS the row for a city outside the viewport is not painted
-13:14:06.104 PASS subscribing to the unpainted row is REFUSED, not answered with a dead handle
-13:14:06.104 PASS and the refusal names what did not resolve
-13:14:08.523 PASS with a root declared, the subscription on an unpainted row is accepted
-13:14:08.523 PASS the row remounts and the subscription taken BEFORE it existed fires
-13:14:08.523 PASS and keeps firing as the mounted row changes value
-13:14:08.523 PASS the value delivered is the row state, read through the chain
-13:14:08.566 PASS an application failure comes back in the plugin code space
-13:14:08.566 PASS and it is distinguishable from a routing failure of the protocol
-13:14:08.566 PASS a wrong ARGUMENT still comes back as the contract code `invalid`
-13:14:08.566 PASS an undeclared verb is still verb_not_declared
-13:14:08.567 PASS provenance recorded the sdk-call dispatches
-13:14:08.567 PASS provenance recorded the emitter-listen events
-13:14:08.567 PASS provenance recorded the synthetic-mutation events
-13:14:08.567 PASS zero console errors from the page or the contract
-13:14:08.567 NOTE  63 tile request(s) served by this runner from its own 1x1 PNG
-13:14:08.668 
-13:14:08.668 V26-01 DEMO PASS (38/38 assertions)
+16:30:43.693 V26-01 Layer 2 demo runner -- NAC3 v2.6 hooks against real Leaflet 1.9.4
+16:30:43.693   repo root   C:\yujin-nac-spec
+16:30:43.693   evidence    C:\yujin-nac-spec\evidence\v26-leaflet-plugin\2026-12-01
+16:30:43.705   serving     http://127.0.0.1:8866
+16:30:47.763 PASS the real Leaflet loaded (version from the library itself)
+16:30:47.764 PASS the page is running a runtime with the v2.6 plugin contract (>= 2.6)
+16:30:49.061 PASS plugins() finds the plugin without the agent registering anything
+16:30:49.061 PASS the descriptor carries the surface label
+16:30:49.061 PASS every verb the plugin declares is listed, sorted
+16:30:49.061 PASS the state paths are listed with their fallback chains
+16:30:49.061 PASS the events are listed with the LIBRARY event name they listen to
+16:30:49.063 PASS the descriptor is a copy: a reader cannot rewrite the live registry
+16:30:49.063 PASS the verb has a human label an agent can say out loud
+16:30:49.063 PASS the verb declares its arguments: a coordinate and a zoom
+16:30:49.063 PASS the argument declares its UNIT and its range -- the thing a map needs
+16:30:49.063 PASS a closed set of values travels as an enum
+16:30:49.063 PASS a state path is named and carries its unit
+16:30:49.132 PASS map.setView(center, zoom) really moved the real map (library API says so)
+16:30:49.132 PASS and the protocol reads the same values back
+16:30:49.144 PASS one positional argument given, the other left out: centre moved, zoom kept
+16:30:49.156 PASS a verb routed to the plugin own facade (a second handle) also lands
+16:30:51.039 PASS a real Leaflet moveend reaches the protocol through emitter-listen
+16:30:51.039 PASS the subscription handle names the backend that served it
+16:30:51.039 PASS the callback receives the observed state, re-read at event time
+16:30:51.039 PASS after unsubscribe the library stops delivering to us
+16:30:51.474 PASS NAC.expect confirms the EFFECT on the real map, by tolerance
+16:30:51.686 PASS the map really moved: this step own move, not an animation left running
+16:30:51.686 PASS the row for a city outside the viewport is not painted
+16:30:51.689 PASS subscribing to the unpainted row is REFUSED, not answered with a dead handle
+16:30:51.689 PASS and the refusal names what did not resolve
+16:30:54.112 PASS with a root declared, the subscription on an unpainted row is accepted
+16:30:54.112 PASS the row remounts and the subscription taken BEFORE it existed fires
+16:30:54.112 PASS and keeps firing as the mounted row changes value
+16:30:54.112 PASS the value delivered is the row state, read through the chain
+16:30:54.161 PASS an application failure comes back in the plugin code space
+16:30:54.161 PASS and it is distinguishable from a routing failure of the protocol
+16:30:54.161 PASS a wrong ARGUMENT still comes back as the contract code `invalid`
+16:30:54.161 PASS an undeclared verb is still verb_not_declared
+16:30:54.163 PASS provenance recorded the sdk-call dispatches
+16:30:54.163 PASS provenance recorded the emitter-listen events
+16:30:54.163 PASS provenance recorded the synthetic-mutation events
+16:30:54.163 PASS zero console errors from the page or the contract
+16:30:54.163 NOTE  63 tile request(s) served by this runner from its own 1x1 PNG
+16:30:54.253 
+16:30:54.253 V26-01 DEMO PASS (38/38 assertions)

@@ -40,15 +40,15 @@ ninguna se tocó.
 
 **Agregadas el 2026-11-30:** dos, las dos salidas de la ronda de D-39 y D-40 ---
 **D-23** (los 57 comentarios **vivos** de `js/nac.js` que citan secciones que no
-existen, que es una población distinta de la de D-20 y la única que quedó
-ABIERTA, como **PND-181**) y **D-24** (el índice del interior devolvía la etiqueta
+existen, que es una población distinta de la de D-20; quedó ABIERTA como
+**PND-181** y la cerró **D-41** el 2026-12-01) y **D-24** (el índice del interior devolvía la etiqueta
 maquetada, cerrada el mismo día por **D-40**).
 
 **El total de este documento se mide, no se lleva de memoria, y desde el
 2026-11-30 el estado de cada entrada también.** Hoy:
 `grep -c '^### D-' docs/DISCREPANCIES.md` -> **24 entradas**,
-`grep -c '^**Estado:** CERRADA' docs/DISCREPANCIES.md` -> **21 cerradas** y
-`grep -c '^**Estado:** ABIERTA' docs/DISCREPANCIES.md` -> **3 abiertas**.
+`grep -c '^**Estado:** CERRADA' docs/DISCREPANCIES.md` -> **22 cerradas** y
+`grep -c '^**Estado:** ABIERTA' docs/DISCREPANCIES.md` -> **2 abiertas**.
 Los tres números están enfrentados contra el archivo por
 `scripts/check-prose-numbers.mjs`, que además **refusa** una entrada cuya línea
 de estado no arranque con una de las dos palabras --- así que una entrada nueva
@@ -973,8 +973,34 @@ poblaciones que esta entrada declaraba sin contar ---los companeros del runtime 
 las referencias cruzadas de `SPEC.md`--- quedaron medidas y ratcheadas el
 2026-12-01, arriba.
 
-**Estado:** ABIERTA. Registrada el 2026-11-30, también como pendiente
-**PND-181**, porque no se tocó nada.
+**CERRADA el 2026-12-01 por la decision D-41 del dueno** (textual:
+*"Todo de acuerdo con tu recomendación. Procede"*): la opcion **b2** ---una cita
+viva nombra su seccion por **titulo** y el numero la acompana, y donde el texto
+normativo no tiene seccion la cita **lo declara**--- mas la regla de desempate
+del balde B (un comentario apunta a donde la **conducta** esta declarada; 2.5.1
+se cita solo cuando el comentario es sobre el atributo en si). Se corrigieron
+las **54** referencias de las tres poblaciones ---51 del cuerpo de `js/nac.js`,
+una de los companeros y dos de `SPEC.md` consigo mismo--- y **21 de ellas
+declaran un hueco** en vez de apuntar a un numero, porque el concepto que
+nombran no esta en el texto normativo (balde C). Las cuatro que no eran
+comentarios sino **mensajes emitidos** salieron como PATCH **2.11.2** con
+entrada de changelog, con el campo `code` de cada hallazgo intacto. El candado
+dejo de ratchear: tres de sus ocho poblaciones quedan en **cero** y su parte F
+confronta los **31 pares** en las dos direcciones con piso de poblacion; el rojo
+paso de 13 conductas a **16**. Detalle completo en `docs/DECISIONS.md` **D-41**
+y en la entrada 2.11.2 de `runtime/CHANGELOG.md`.
+
+**Lo que esta decision dejo abierto, y no es esta entrada:** declarar en el texto
+normativo alguna de las **ocho** capacidades runtime-only del balde C ---el
+buffer de replay, el registro de tipos de arrastre,
+`recommended_remediation`, la bandera `undoable`, el preflight ARIA, las
+utilidades de test harness, el reset de un plugin y `system_map_layers()`---.
+Hoy las ocho estan **declaradas como huecos** en el codigo que las implementa,
+que es lo que las vuelve contables; volverlas normativas es crecer el spec
+(version menor, nueve traducciones) y es otra pregunta.
+
+**Estado:** CERRADA el 2026-12-01 por **D-41**. Registrada el 2026-11-30, también
+como pendiente **PND-181**.
 
 ---
 

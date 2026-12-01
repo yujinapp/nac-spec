@@ -1,7 +1,7 @@
 <!-- nac3-translation-store
 locale: es
 source: SPEC.md
-source_version: 2.11.1
+source_version: 2.11.2
 pass_date: 2026-10-27
 engine: anthropic/claude-opus-5 (Yujin Forge)
 -->
@@ -9,8 +9,8 @@ engine: anthropic/claude-opus-5 (Yujin Forge)
 <!-- u 5e3e86e7f989 | 1 NAC3 -- Native Agent Contract | heading -->
 # NAC3 -- Native Agent Contract
 
-<!-- u e96ffc9e0c01 | 1 NAC3 -- Native Agent Contract | prose -->
-**Versión:** 2.11.1 (estable -- la superficie v2.5, los enganches de extensión de plugin de la v2.6 (descubrimiento, autodescripción, emitter-listen), la superficie de autenticidad de la v2.7 (manifiestos verificados con HMAC, procedencia del despacho, el validador que sondea, las puertas de superficie de 15.12, el perfil sin pantalla), el vocabulario de la v2.8 (45 roles de superficie, 7 alias declarados, la tabla completa de eventos de 6.4, y `register_role`), el vocabulario de documento de la v2.9 y las hojas de la v2.10: los ocho roles que completan una familia que este documento ya tenía declarada, más `declare_completion_event` -- la puerta que deja a un anfitrión decir qué evento acusa un rol canónico que el protocolo declara sin ninguno, y la puerta de la v2.11 para el interior del lienzo: la fila del lienzo de dibujo en 15.12 con el índice del interior de 15.12.8, y el ráster declarado fuera de alcance)
+<!-- u 407f10063f17 | 1 NAC3 -- Native Agent Contract | prose -->
+**Versión:** 2.11.2 (estable -- la superficie v2.5, los enganches de extensión de plugin de la v2.6 (descubrimiento, autodescripción, emitter-listen), la superficie de autenticidad de la v2.7 (manifiestos verificados con HMAC, procedencia del despacho, el validador que sondea, las puertas de superficie de 15.12, el perfil sin pantalla), el vocabulario de la v2.8 (45 roles de superficie, 7 alias declarados, la tabla completa de eventos de 6.4, y `register_role`), el vocabulario de documento de la v2.9 y las hojas de la v2.10: los ocho roles que completan una familia que este documento ya tenía declarada, más `declare_completion_event` -- la puerta que deja a un anfitrión decir qué evento acusa un rol canónico que el protocolo declara sin ninguno, y la puerta de la v2.11 para el interior del lienzo: la fila del lienzo de dibujo en 15.12 con el índice del interior de 15.12.8, y el ráster declarado fuera de alcance)
 **Estado:** Versión estable. La etiqueta de distribución `latest` de npm apunta aquí; la sección 9.1 dice qué garantiza eso y qué no garantiza una preversión. Este documento declara su versión en exactamente un lugar, la línea de arriba. Los RFC publicados y su evidencia de Capa 2 + Capa 3 están listados en `README.md` y `runtime/CHANGELOG.md`.
 **Licencia:** Apache-2.0
 **Editor:** Yujin (yujin.app)
@@ -635,10 +635,10 @@ contrato publicada, en las dos direcciones.
 <!-- u 25ff6d91687d | 12 2.5.1 Attributes the runtime reads | heading -->
 ### 2.5.1 Atributos que el runtime lee
 
-<!-- u b078aed31ba3 | 12 2.5.1 Attributes the runtime reads | prose -->
+<!-- u b123aa59d069 | 12 2.5.1 Attributes the runtime reads | prose -->
 | Atributo | Qué lleva |
 |---|---|
-| `data-nac-a11y-hint` | Etiquetas de pista separadas por barras que el puente ARIA localiza hacia una región viva (sección 3.1 de las notas del runtime). |
+| `data-nac-a11y-hint` | Etiquetas de pista separadas por barras que el puente ARIA localiza hacia una región viva. Esta tabla declara el atributo; el vocabulario de etiquetas y su orden de prioridad son solo del runtime. |
 | `data-nac-a11y-hint-span-id` | El id del span de región viva que lleva la pista de ese elemento. Lo mantiene el runtime: lo crea cuando falta. |
 | `data-nac-action` | El verbo que aplica un elemento `action` (sección 3). |
 | `data-nac-braille-label` | Una etiqueta específica para braille. `describe()` la reporta como `braille_label`. |
@@ -663,7 +663,7 @@ contrato publicada, en las dos direcciones.
 | `data-nac-ordering` | El ordenamiento de un feed. Si falta, vale `newest_first`. |
 | `data-nac-plugin` | El ámbito de plugin al que pertenece un elemento (secciones 1 y 2). |
 | `data-nac-plugin-bus` | `enabled` cuando la instancia de plugin acepta eventos entregados por el bus. |
-| `data-nac-plugin-id` | El id de instancia que mantiene distinguibles dos montajes de un mismo plugin (sección 7.4). |
+| `data-nac-plugin-id` | El id de instancia que mantiene distinguibles dos montajes de un mismo plugin. Un slug en más de una raíz sin él levanta `duplicate_plugin_no_instance_id`, ver la sección "Runtime: `NAC.validate_global()`" (10.1). |
 | `data-nac-plugin-state` | Si una raíz de plugin está lista: `idle` o `ready`. |
 | `data-nac-position` | El borde desde el que se abre un cajón. Si falta, vale `right`. |
 | `data-nac-role` | El rol (sección 1). OBLIGATORIO. |

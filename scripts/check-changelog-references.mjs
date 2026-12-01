@@ -64,11 +64,23 @@
         over 51 appearances; the 11 RFC citations of the body all
         resolve.
 
+        AND THEN THE OWNER DECIDED (D-41, 2026-12-01): option (b2),
+        over the (a) the paragraph above argues against. A live
+        citation names its section by TITLE and the number
+        accompanies it -- SPEC "Event detail shape" (6.1) -- and
+        where the normative text has no such section the citation
+        SAYS SO instead of pointing at a number that does not exist.
+        All 51 were rewritten that way, which is why the baseline of
+        this population is now ZERO: this gate refuses the FIRST one
+        and not the 52nd. Part F below is the other half of the same
+        decision, and the half that makes it hold.
+
      D. THE COMPANION RUNTIME FILES. js/nac.js is the product but not
         all of it: three more files ship in the package and carry
         their own citations. Measured the same day: 13 references, of
-        which ONE does not resolve (`sec 18.4` -- SPEC.md has 18 and
-        no 18.4). Ratcheted like C.
+        which ONE did not resolve (`sec 18.4` -- SPEC.md has 18 and
+        no 18.4). It was rewritten under D-41, so this baseline is
+        zero as well.
 
      E. SPEC.MD'S OWN CROSS-REFERENCES. The normative text cites
         itself 123 times over 46 distinct sections and TWO of those
@@ -77,10 +89,26 @@
         runtime cites most: `(section 3.1 of the runtime notes)` and
         `(section 7.4)`. A dead self-reference in the normative text
         is a reader of the specification sent nowhere by the
-        specification, so it is counted here and ratcheted. It is NOT
-        fixed: what 3.1 and 7.4 mean today is the owner's call
-        (working agreement rule 10, the same call PND-181 is waiting
-        on).
+        specification, so it is counted here and ratcheted. Both were
+        corrected under D-41 and this baseline is zero -- the same
+        move D-37 made when `data-nac-hint` turned out never to have
+        existed: the DOCUMENT is what gets corrected, which is
+        working agreement rule 10 applied and not an exception to it.
+
+     F. THE PAIRED CITATIONS, CONFRONTED BOTH WAYS. Every
+        `SPEC "<title>" (<number>)` of the published code and of the
+        normative text is resolved against the index: the number must
+        be a heading, AND that heading's title must be the one cited.
+        A bare number can only be wrong in one way -- it does not
+        exist, which is parts B to E. A pair can be wrong in the way
+        that actually happens here: the number still exists and now
+        names a different section. That is exactly what D-39
+        measured on the historical changelog, where one `sec 3.1`
+        pointed at two different sections of today, and it is the
+        failure a title makes visible. The population carries a FLOOR
+        for the same reason the heading index does: a regex that
+        stopped matching would find zero pairs, confront nothing and
+        pass green.
 
    THE BASELINES BELOW ARE LOAD-BEARING. A ratchet whose number is
    allowed to drift upward on its own is a decoration, so the gate is
@@ -121,18 +149,22 @@ const BASELINE = {
   /* B. the frozen historical population. */
   changelog: { distinct_unresolved: 13, appearances_unresolved: 18 },
   changelog_rfc: { distinct_unresolved: 0, appearances_unresolved: 0 },
-  /* C. the live one, registered as PND-181. Was recorded as 22 over
-     57 until 2026-12-01, when six RFC citations stopped being
-     counted as SPEC sections that do not resolve. */
-  body: { distinct_unresolved: 16, appearances_unresolved: 51 },
+  /* C. the live one. Was recorded as 22 over 57 until 2026-12-01,
+     when six RFC citations stopped being counted as SPEC sections
+     that do not resolve, then as 16 over 51 for the hours PND-181
+     waited on the owner. ZERO since D-41: every one of them now
+     names its section by title, or declares that the normative text
+     has none. Zero is the only baseline that makes this a gate
+     rather than a record. */
+  body: { distinct_unresolved: 0, appearances_unresolved: 0 },
   body_rfc: { distinct_unresolved: 0, appearances_unresolved: 0 },
   /* D. the three companion runtime files, as one population: they
      ship together and one unresolved reference is one defect
      wherever it sits. */
-  companions: { distinct_unresolved: 1, appearances_unresolved: 1 },
+  companions: { distinct_unresolved: 0, appearances_unresolved: 0 },
   companions_rfc: { distinct_unresolved: 0, appearances_unresolved: 0 },
-  /* E. the normative text citing itself. */
-  spec_self: { distinct_unresolved: 2, appearances_unresolved: 2 },
+  /* E. the normative text citing itself. Zero since D-41. */
+  spec_self: { distinct_unresolved: 0, appearances_unresolved: 0 },
   /* A floor on the SPEC.md index itself. The failure mode this stops
      is the worst one available to this gate: a heading regex that
      stops matching returns an EMPTY index, every reference becomes
@@ -144,6 +176,12 @@ const BASELINE = {
      RFCs on 2026-12-01; a regex that stopped matching would turn
      every RFC citation into a finding. */
   rfc_headings_floor: 30,
+  /* F. the floor under the paired citations. 31 pairs on 2026-12-01,
+     the day D-41 rewrote the 54 sites. The floor is what stops the
+     cheapest failure available to part F: a pair regex that stops
+     matching finds nothing, has nothing to confront, and reports
+     that everything agrees. */
+  pairs_floor: 24,
 };
 
 /* The documents an RFC citation can name. Listed rather than globbed:
@@ -165,6 +203,36 @@ const COMPANION_PATHS = [
 /* One citation. The optional first group is what classifies it, and it
    only matches when the RFC token is immediately before `sec`. */
 const CITATION = /(RFC(?:\s+[A-Z][A-Z0-9-]*)?\s+)?sec(?:tion)?\s+([0-9]+(?:\.[0-9]+)*)/g;
+
+/* One PAIRED citation, the form D-41 put in the tree. The quoted title
+   is required to sit immediately after the anchor word -- `SPEC` in
+   the code, `section` inside the normative text, where saying SPEC
+   about itself reads wrong -- so an ordinary quoted string followed by
+   a parenthesised number is never mistaken for a citation. */
+const PAIR = /\b(?:SPEC|section)\s+"([^"]{3,70})"\s+\(([0-9]+(?:\.[0-9]+)*)\)/g;
+
+/* A title as it is compared. Backticks go because a heading can carry
+   them and a citation of it may not; a trailing parenthetical goes
+   because headings date themselves (`(v2.8)`, `(since 2.1)`) and a
+   citation should not have to repeat the version a section was added
+   in. The SAME normaliser runs on both sides, which is what makes
+   `Runtime: \`NAC.validate_global()\`` and
+   `Runtime: NAC.validate_global()` the same title. */
+function normTitle(s) {
+  return s.replace(/`/g, '').replace(/\s*\([^)]*\)\s*$/, '').trim().toLowerCase();
+}
+
+/* The index of part F: number -> normalised heading title. Built with
+   the same anchored regex as specIndex, so the two cannot disagree
+   about what a heading is. */
+function specTitles(src) {
+  const out = new Map();
+  for (const line of src.split(/\r?\n/)) {
+    const m = /^#{1,6}\s+([0-9]+(?:\.[0-9]+)*)\.?\s+(.*)$/.exec(line);
+    if (m) out.set(m[1], normTitle(m[2]));
+  }
+  return out;
+}
 
 /* ---- arguments ---------------------------------------------------- */
 
@@ -355,6 +423,56 @@ const companionsRfc = split(companionScan.rfc, rfcIndex);
 /* E. the normative text citing itself. */
 const specSelf = split(scanFile(path.relative(ROOT, SPEC_PATH)).spec, index);
 
+/* F. the paired citations of D-41, in both directions. The files are
+   the union of the populations above: the runtime, its three
+   companions and the normative text. */
+const titles = specTitles(spec);
+const pairSites = [];
+for (const rel of [path.relative(ROOT, RUNTIME_PATH), ...COMPANION_PATHS,
+                   path.relative(ROOT, SPEC_PATH)]) {
+  const lines = fs.readFileSync(path.resolve(ROOT, rel), 'utf8').split(/\r?\n/);
+  lines.forEach((line, i) => {
+    for (const m of line.matchAll(PAIR)) {
+      pairSites.push({ where: rel + ':' + (i + 1), title: m[1], num: m[2] });
+    }
+  });
+}
+const pairWrong = pairSites.filter((p) => {
+  const heading = titles.get(p.num);
+  return heading === undefined || heading !== normTitle(p.title);
+});
+
+if (pairSites.length < BASELINE.pairs_floor) {
+  console.error('FAIL  only ' + pairSites.length + ' paired citations were found and at ' +
+    'least ' + BASELINE.pairs_floor + ' were expected.');
+  console.error('      The pair form -- SPEC "<title>" (<number>) -- is owner decision');
+  console.error('      D-41, and this gate refuses rather than reporting for the same');
+  console.error('      reason as the heading floors above: a scanner that came back');
+  console.error('      empty would have nothing to confront and would pass green.');
+  process.exit(1);
+}
+
+if (pairWrong.length) {
+  fail('paired citations that do not agree with the index of ' +
+    path.relative(ROOT, SPEC_PATH) + ': ' + pairWrong.length + ' of ' + pairSites.length + '.\n' +
+    '      Owner decision D-41 (2026-12-01, PND-181) is that a live citation names\n' +
+    '      its section by TITLE and the number accompanies it, so that a renumbering\n' +
+    '      lands here instead of sending a reader nowhere in silence. Either the\n' +
+    '      number moved and the citation did not, or the title is not the one that\n' +
+    '      heading carries.\n' +
+    pairWrong.map((p) => {
+      const heading = titles.get(p.num);
+      return '        ' + p.where + '\n' +
+        '          cited   "' + p.title + '" (' + p.num + ')\n' +
+        '          heading ' + (heading === undefined
+          ? 'NONE -- ' + path.relative(ROOT, SPEC_PATH) + ' has no section ' + p.num
+          : '"' + heading + '"');
+    }).join('\n'));
+} else {
+  ok('the paired citations of D-41: ' + pairSites.length +
+    ', every title agreeing with its number');
+}
+
 /* A. the declaration */
 if (pops.declaration_region.indexOf(BASELINE.declaration) === -1) {
   fail('the changelog of ' + path.relative(ROOT, RUNTIME_PATH) + ' does not declare that ' +
@@ -398,8 +516,12 @@ ratchet('the historical changelog', changelog, BASELINE.changelog,
   '      The changelog in this header stops at v1.9.0 and is a historical record:\n' +
   '      a change here means an entry was edited.\n');
 ratchet('the live code comments', body, BASELINE.body,
-  '      These are not historical (PND-181): they are comments beside the code as it\n' +
-  '      is today, so a reader of the current source follows them.\n');
+  '      These are not historical: they are comments beside the code as it is\n' +
+  '      today, so a reader of the current source follows them. D-41 took this\n' +
+  '      population to zero, so the citation to write is the pair form:\n' +
+  '        SPEC "Event detail shape" (6.1)\n' +
+  '      and, where the normative text has no such section, a comment that says\n' +
+  '      so -- "runtime-only; SPEC does not declare it" -- instead of a number.\n');
 ratchet('the changelog RFC citations', changelogRfc, BASELINE.changelog_rfc,
   '      An RFC citation is confronted against the three RFCs of this tree and not\n' +
   '      against SPEC.md.\n');
@@ -427,4 +549,5 @@ if (problems.length) {
   console.log('\n' + problems.length + ' problem' + (problems.length > 1 ? 's' : '') + '.');
   process.exit(1);
 }
-console.log('\nOK  the declaration is in place and none of the eight populations moved.');
+console.log('\nOK  the declaration is in place, none of the eight populations moved, and\n' +
+  '    every one of the ' + pairSites.length + ' paired citations agrees with the index.');

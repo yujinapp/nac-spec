@@ -1,7 +1,7 @@
 <!-- nac3-translation-store
 locale: ja
 source: SPEC.md
-source_version: 2.11.1
+source_version: 2.11.2
 pass_date: 2026-10-27
 engine: anthropic/claude-opus-5 (Yujin Forge)
 -->
@@ -9,8 +9,8 @@ engine: anthropic/claude-opus-5 (Yujin Forge)
 <!-- u 5e3e86e7f989 | 1 NAC3 -- Native Agent Contract | heading -->
 # NAC3 -- Native Agent Contract
 
-<!-- u e96ffc9e0c01 | 1 NAC3 -- Native Agent Contract | prose -->
-**バージョン:** 2.11.1（安定版 -- v2.5 のサーフェス、v2.6 のプラグイン拡張フック（発見、自己記述、emitter-listen）、v2.7 の真正性サーフェス（HMAC 検証済みマニフェスト、ディスパッチの出所、探査する検証器、15.12 のサーフェスの扉、画面なしプロファイル）、v2.8 の語彙（45 のサーフェスロール、7 の宣言済みエイリアス、6.4 の完全なイベント表、そして `register_role`）、v2.9 の文書語彙、そして v2.10 の葉：この文書がすでに宣言していた族を完成させる八つのロールと、`declare_completion_event` -- プロトコルが完了イベントを持たないと宣言している正規ロールについて、どのイベントが確認となるかをホストが言えるようにする扉、そして v2.11 のキャンバス内部への扉：15.12 の作図キャンバスの行と 15.12.8 の内部の索引、そしてラスターを対象外として宣言したこと）
+<!-- u 407f10063f17 | 1 NAC3 -- Native Agent Contract | prose -->
+**バージョン:** 2.11.2（安定版 -- v2.5 のサーフェス、v2.6 のプラグイン拡張フック（発見、自己記述、emitter-listen）、v2.7 の真正性サーフェス（HMAC 検証済みマニフェスト、ディスパッチの出所、探査する検証器、15.12 のサーフェスの扉、画面なしプロファイル）、v2.8 の語彙（45 のサーフェスロール、7 の宣言済みエイリアス、6.4 の完全なイベント表、そして `register_role`）、v2.9 の文書語彙、そして v2.10 の葉：この文書がすでに宣言していた族を完成させる八つのロールと、`declare_completion_event` -- プロトコルが完了イベントを持たないと宣言している正規ロールについて、どのイベントが確認となるかをホストが言えるようにする扉、そして v2.11 のキャンバス内部への扉：15.12 の作図キャンバスの行と 15.12.8 の内部の索引、そしてラスターを対象外として宣言したこと）
 **状態:** 安定リリース。npm の配布タグ `latest` はここを指す。それが何を保証し、プレリリースが何を保証しないかは 9.1 節が述べる。この文書は自身のバージョンをちょうど一箇所、上の行で宣言する。公開済みの RFC とその第 2 層 + 第 3 層の証拠は `README.md` と `runtime/CHANGELOG.md` に列挙されている。
 **ライセンス:** Apache-2.0
 **編者:** Yujin (yujin.app)
@@ -596,10 +596,10 @@ v2.8 からは扉がある:
 <!-- u 25ff6d91687d | 12 2.5.1 Attributes the runtime reads | heading -->
 ### 2.5.1 ランタイムが読む属性
 
-<!-- u b078aed31ba3 | 12 2.5.1 Attributes the runtime reads | prose -->
+<!-- u b123aa59d069 | 12 2.5.1 Attributes the runtime reads | prose -->
 | 属性 | 何を運ぶか |
 |---|---|
-| `data-nac-a11y-hint` | ARIA ブリッジがライブリージョンへローカライズする、縦棒区切りのヒントタグ (ランタイム注記のセクション 3.1)。 |
+| `data-nac-a11y-hint` | ARIA ブリッジがライブリージョンへローカライズする、縦棒区切りのヒントタグ。この表が宣言するのは属性であり、タグの語彙とその優先順位はランタイムだけのものである。 |
 | `data-nac-a11y-hint-span-id` | その要素のヒントを運ぶライブリージョン span の id。ランタイムが維持し、無い場合は作成する。 |
 | `data-nac-action` | `action` 要素が適用する動詞 (セクション 3)。 |
 | `data-nac-braille-label` | 点字専用のラベル。`describe()` が `braille_label` として報告する。 |
@@ -624,7 +624,7 @@ v2.8 からは扉がある:
 | `data-nac-ordering` | フィードの並び順。無い場合は `newest_first`。 |
 | `data-nac-plugin` | 要素が属するプラグインのスコープ (セクション 1 と 2)。 |
 | `data-nac-plugin-bus` | プラグインインスタンスがバス経由のイベントを受け取るとき `enabled`。 |
-| `data-nac-plugin-id` | 同一プラグインの二つのマウントを区別し続けるインスタンス id (セクション 7.4)。 |
+| `data-nac-plugin-id` | 同一プラグインの二つのマウントを区別し続けるインスタンス id。これを持たないスラグが二つ以上のルートに現れると `duplicate_plugin_no_instance_id` が上がる。セクション「ランタイム: `NAC.validate_global()`」(10.1) を参照。 |
 | `data-nac-plugin-state` | プラグインのルートの準備状態。`idle` または `ready`。 |
 | `data-nac-position` | ドロワーが開く辺。無い場合は `right`。 |
 | `data-nac-role` | ロール (セクション 1)。必須。 |

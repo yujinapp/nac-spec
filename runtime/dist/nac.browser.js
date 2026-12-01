@@ -6,7 +6,7 @@
    =====================================================================
 
    AUTHORITATIVE VERSION CONSTANT: see the global.NAC export at the
-   bottom of this file. `version: '2.11.1', spec_version: '2.11'`
+   bottom of this file. `version: '2.11.2', spec_version: '2.11'`
    is the normative declaration. The dated changelog sections below are
    historical notes; if they ever drift from the export, the export
    wins.
@@ -407,8 +407,14 @@
 
 
   /* ================================================================
-     v2.5 / RFC V24-01: Plugin slug uniqueness gate (spec sec 7.4)
+     v2.5 / RFC V24-01: Plugin slug uniqueness gate
      ================================================================
+
+     The finding this gate raises is declared in
+     SPEC "Runtime: `NAC.validate_global()`" (10.1) as
+     duplicate_plugin_no_instance_id. The MUST below is
+     runtime-only: SPEC declares the attribute and the finding, not
+     the rule that joins them.
 
      When a plugin slug appears on more than one DOM root
      simultaneously, every root MUST carry a unique
@@ -468,8 +474,8 @@
             + (missing.length
                 ? missing.length + ' lack data-nac-plugin-id'
                 : 'two share data-nac-plugin-id "' + dupIds[0] + '"')
-            + '. Per SPEC sec 7.4, every root sharing a slug MUST '
-            + 'carry a unique data-nac-plugin-id.',
+            + '. Every root sharing a slug MUST carry a unique '
+            + 'data-nac-plugin-id -- SPEC "Attributes the runtime reads" (2.5.1).',
         });
       }
     }
@@ -1310,7 +1316,8 @@
     return el.closest('[data-nac-validate="skip"]');
   }
 
-  /* Spec sec 6.2.28 nac:command:rejected and nac:command:failed.
+  /* SPEC "The complete event vocabulary" (6.4) --
+     nac:command:rejected and nac:command:failed.
      Emitted by NAC.click/fill/expand/drag_drop/sort/etc when:
        rejected = preflight check failed (target disabled, hidden,
                   not_found, ambiguous, drag-type-mismatch).
@@ -1325,9 +1332,9 @@
     /* reason = 'disabled' | 'hidden' | 'not_found' | 'ambiguous' |
                 'drag_type_mismatch' | 'invalid' */
     /* message = optional human-readable string */
-    /* v1.9.0 (sec 6.2.30): pre-populate recommended_remediation
-       so consumers see the canonical next-step without each one
-       implementing the table. */
+    /* v1.9.0: pre-populate recommended_remediation -- runtime-only,
+       SPEC does not declare it -- so consumers see the canonical
+       next-step without each one implementing the table. */
     if (!detail.recommended_remediation && detail.reason) {
       detail.recommended_remediation = _remediationByReasonLookup(detail.reason);
     }
@@ -1408,8 +1415,9 @@
     }
   }
 
-  /* Spec sec 13.4.1 v1.9.0: drag-type registry. Recognised
-     canonical types per the spec; matchers are pattern-based
+  /* v1.9.0: the drag-type registry. Runtime-only -- SPEC declares
+     the attribute in SPEC "Attributes the runtime reads" (2.5.1)
+     and no registry of types. Matchers are pattern-based
      (e.g. 'image/*' matches 'image/png'). Custom types outside
      the registry are accepted but validate() emits a
      drag_type_unknown warning so authors notice ad-hoc types
@@ -1435,7 +1443,9 @@
     return false;
   }
 
-  /* Spec sec 13.4 v1.8.0: drag_drop type validation.
+  /* v1.8.0: drag_drop type validation. The two attributes are
+     declared in SPEC "Attributes the runtime reads" (2.5.1); the
+     matching rule below is runtime-only.
      Source declares data-nac-drag-type (e.g. "card", "row").
      Target declares data-nac-drag-accept (CSV: "card,row,*"
      or "*" for any). Mismatch -> nac:command:rejected with
@@ -1453,13 +1463,15 @@
 
   /* ---------- v1.9.0: ARIA preflight + ARIA bridge ---------------- */
 
-  /* Spec sec 7.3.3: before invoking the host handler on NAC.click /
-     fill / drag_drop, the runtime walks the target's ancestors for
-     inert + aria-disabled (which inherit) and checks the target
-     itself for aria-busy / aria-hidden / aria-readonly. Returns
-     null if the element is operable, or a {reason, message} struct
-     if a preflight check rejects.
-     The drift tolerance window (sec 7.3.2) does NOT apply here --
+  /* The ARIA preflight: before invoking the host handler on
+     NAC.click / fill / drag_drop, the runtime walks the target's
+     ancestors for inert + aria-disabled (which inherit) and checks
+     the target itself for aria-busy / aria-hidden / aria-readonly.
+     Runtime-only since v1.9: SPEC does not declare this preflight.
+     Returns null if the element is operable, or a {reason, message}
+     struct if a preflight check rejects.
+     The drift tolerance window of
+     SPEC "Strict validation flag" (5.1.2) does NOT apply here --
      this is a preflight gate, not a state-mismatch detector. */
   function _ariaPreflight(el, kind) {
     if (!el) return null;
@@ -1491,7 +1503,8 @@
     return null;
   }
 
-  /* Spec sec 3.1 v1.9.0: ARIA bridge for data-nac-a11y-hint.
+  /* v1.9.0: the ARIA bridge for data-nac-a11y-hint, the attribute
+     of SPEC "Attributes the runtime reads" (2.5.1).
      Screen readers do not read data-nac-* attributes. To make
      a11y_hint consumable today, the runtime mounts a hidden
      live region per page and appends per-element hint text via
@@ -1504,12 +1517,17 @@
     'costly':               'Triggers a billable side effect.',
     'external_side_effect': 'Affects external systems.',
     'data_loss':            'Replaces data without preservation.',
-    /* v1.9.0 vocabulary additions (sec 3.1, DeepSeek v1.8 finding). */
+    /* v1.9.0 hint-tag additions. The tag vocabulary is runtime-only:
+       SPEC declares the attribute, not its tags.
+       (DeepSeek v1.8 finding.) */
     'session_boundary':     'This action ends the session.',
     'audit_required':       'Action subject to compliance audit.',
   };
 
-  /* Spec sec 3.1 v1.9.0: hint priority ordering normative.
+  /* v1.9.0: hint priority ordering. Runtime-only -- SPEC does not
+     declare it, and the priority order of
+     SPEC "Assistive labels" (17) is narrate()'s label tiers, which
+     is a different thing.
      Highest priority first. Custom hints sort to the bottom
      unless a host registers a custom priority via
      NAC.set_hint_priority(). */
@@ -3383,7 +3401,8 @@
          element does not declare data-nac-braille-label; consumers
          should fall back to aria-label / label. */
       braille_label: el.getAttribute('data-nac-braille-label') || null,
-      /* v1.9.0: surface manifest's undoable flag (sec 6.2.33) on
+      /* v1.9.0: surface manifest's undoable flag -- runtime-only,
+         SPEC does not declare it -- on
          describe()/find() output so AI agents can decide
          interposition pressure based on whether the action is
          recoverable. Reads from the registered manifest. */
@@ -4116,7 +4135,8 @@
     }
     /* v1.8.0: hidden-target rejection. A button inside display:none
        or aria-hidden="true" is not a click target a user could reach;
-       sec 6.2.28 requires us to surface this rather than fire silently.
+       SPEC "The complete event vocabulary" (6.4) requires us to
+       surface this rather than fire silently.
        We use rect dimensions + aria-hidden so position:fixed elements
        (legitimate offsetParent=null) are NOT misclassified. */
     var hiddenByAria = el.getAttribute('aria-hidden') === 'true';
@@ -4172,7 +4192,7 @@
       if (gateId) hiddenErr.gate = gateId;
       throw hiddenErr;
     }
-    /* v1.9.0 ARIA preflight (sec 7.3.3): inert ancestor + aria-busy
+    /* v1.9.0 ARIA preflight (runtime-only): inert ancestor + aria-busy
        block click before the host handler runs. Disabled is already
        handled above; readonly only applies to fill (skipped here). */
     var ariaPF = _ariaPreflight(el, 'click');
@@ -4469,7 +4489,7 @@
       });
       throw NacError('disabled', 'Field ' + nac_id + ' is disabled');
     }
-    /* v1.9.0 ARIA preflight (sec 7.3.3): inert / aria-busy /
+    /* v1.9.0 ARIA preflight (runtime-only): inert / aria-busy /
        readonly all reject before the host handler. */
     var fillPF = _ariaPreflight(el, 'fill');
     if (fillPF) {
@@ -5325,7 +5345,7 @@
       if (extra) for (const k in extra) e[k] = extra[k];
       errors.push(e);
     }
-    /* v1.9.0 (sec 13.4.1): warn on data-nac-drag-type or
+    /* v1.9.0: warn on data-nac-drag-type or
        data-nac-drag-accept values that fall outside the registry.
        Custom types still work (the runtime accepts them) but the
        warning surfaces ad-hoc types that hurt cross-app interop. */
@@ -5337,7 +5357,8 @@
           pushErr('warn', 'drag_type_unknown',
             el.getAttribute('data-nac-id'),
             'data-nac-drag-type=' + JSON.stringify(stype) +
-            ' is not in the v1.9 registry (sec 13.4.1). Custom types ' +
+            ' is not in the runtime drag-type registry (SPEC does ' +
+            'not declare one). Custom types ' +
             'work but hurt cross-app interop. Consider proposing the ' +
             'type as a registry addition.',
             { type: stype, attr: 'data-nac-drag-type' });
@@ -5350,7 +5371,8 @@
               pushErr('warn', 'drag_type_unknown',
                 el.getAttribute('data-nac-id'),
                 'data-nac-drag-accept entry ' + JSON.stringify(types[i]) +
-                ' is not in the v1.9 registry (sec 13.4.1).',
+                ' is not in the runtime drag-type registry ' +
+                '(SPEC does not declare one).',
                 { type: types[i], attr: 'data-nac-drag-accept' });
             }
           }
@@ -5362,7 +5384,8 @@
        elements as a structured warning (not an error). Authors who
        legitimately wrap a third-party widget can ignore it; authors
        who accidentally hid live UI behind the marker get a nudge.
-       v1.9.0: also enforce data-nac-skip-reason (sec 3.1). A skip
+       v1.9.0: also enforce data-nac-skip-reason, the attribute of
+       SPEC "Attributes the runtime reads" (2.5.1). A skip
        without a reason is severity 'error' at NAC-3, 'warn' below. */
     Array.prototype.forEach.call(
       root.querySelectorAll('[data-nac-validate="skip"]'),
@@ -5385,7 +5408,7 @@
           pushErr('error', 'skip_without_reason',
             skipEl.getAttribute('data-nac-id'),
             'data-nac-validate="skip" requires a data-nac-skip-reason ' +
-            'attribute (sec 3.1, v1.9). Format: ' +
+            'attribute -- SPEC "Attributes the runtime reads" (2.5.1). Format: ' +
             '"<category>[;remediate-by=YYYY-MM-DD][;tracker=<id>]"');
         } else {
           /* v1.9.0: enforce remediate-by presence (warn). */
@@ -5570,7 +5593,8 @@
     });
 
     /* 8.5 Duplicate plugin-mount-without-instance-id LINT
-          (spec sec 7.4 plugin slug uniqueness, v1.4.2). Multi-mount
+          (plugin slug uniqueness, v1.4.2; the finding is declared in
+          SPEC "Runtime: `NAC.validate_global()`" (10.1)). Multi-mount
           of the same plugin slug without per-instance IDs makes
           driver calls non-deterministic. */
     {
@@ -5960,7 +5984,8 @@
        asked to probe, so a 2.5 caller sees the same booleans. */
     out.ok = !out.duplicates.length && !out.ambiguous.length;
     /* v1.6.1: explicit has_errors flag for CI integration. Drift
-       findings (duplicates) are hard-errors per spec sec 7.3.2;
+       findings (duplicates) are hard-errors per
+       SPEC "Strict validation flag" (5.1.2);
        orphans + unmounted + convention_violations stay informative
        unless the host explicitly opts in via tolerance config. */
     out.has_errors = out.duplicates.length > 0 || out.ambiguous.length > 0;
@@ -6006,7 +6031,8 @@
              until: '2026-12-31'   // optional informative
            }, ...
          ],
-         drift_findings: 'warn' | 'error'   // for sec 7.3.2 demote
+         drift_findings: 'warn' | 'error'   // demote the drift findings
+                                            // of SPEC "Strict validation flag" (5.1.2)
        }
      Hosts typically load this from a tolerated_violations.json
      committed alongside the codebase, so what gets silenced is
@@ -6287,7 +6313,9 @@
   }
 
   /* ---------- v1.6.0: plugin reset primitive ----------------------
-     Spec section 9.4 (informative). Lets a plugin declare how to
+     Runtime-only: of this pair SPEC declares only the event
+     nac:plugin:reset, in SPEC "The complete event vocabulary" (6.4).
+     Lets a plugin declare how to
      return to its initial state -- clearing fields, closing
      modals, restoring minimised cards, resetting tabs / sort /
      filter, etc. Without a registered provider, the runtime
@@ -6398,7 +6426,8 @@
     }));
   }
 
-  /* v1.4.1 (added 2026-05-06, spec section 14.3.5):
+  /* v1.4.1 (added 2026-05-06; runtime-only, SPEC does not declare
+     the discovery layers):
      synchronous declaration of which discovery layers the host
      supports, so agents do not need to probe by exception. */
   function system_map_layers() {
@@ -6527,10 +6556,11 @@
   /* ---------- v1.3: helpers shared across primitives ------------- */
 
   /* v1.4.1 (added 2026-05-06):
-     - composed: true so events cross shadow DOM closed boundaries
-       (spec section 7.4).
+     - composed: true so events cross shadow DOM boundaries, the
+       rule of SPEC "Shadow DOM resolution -- open roots" (5.1.5).
      - alias plugin_slug -> plugin if a caller set the legacy field
-       (spec section 7.4 deprecation rule).
+       declared in SPEC "Required fields" (4.1). The alias itself is
+       runtime-only.
      - attach plugin_instance_id from data-nac-plugin-id if a
        producer opted into the multi-instance pattern. */
   function _normalizeDetail(detail) {
@@ -6561,8 +6591,9 @@
     document.dispatchEvent(new CustomEvent(name, {
       detail: detail, bubbles: true, composed: true,
     }));
-    /* Per-plugin bus dispatch (optional, spec sec 7.4): if a plugin
-       root opted in via data-nac-plugin-bus="enabled", also fire on
+    /* Per-plugin bus dispatch, optional. The opt-in attribute is
+       declared in SPEC "Attributes the runtime reads" (2.5.1): if a
+       plugin root opted in via data-nac-plugin-bus="enabled", also fire on
        the root so per-instance subscribers see the event without
        payload filtering. */
     if (detail.plugin) {
@@ -7456,10 +7487,12 @@
     });
   }
 
-  /* ---------- v1.6.2: drag_drop (implements spec sec 13.4) -------- */
+  /* ---------- v1.6.2: drag_drop --------------------------------- */
+  /* Implements the signature of SPEC "Imperative" (5.1). */
 
   /* NAC.drag_drop(source_nac_id, target_nac_id, opts?)
-     Programmatic drag-and-drop. Spec sec 13.4 declared this signature
+     Programmatic drag-and-drop. SPEC "Imperative" (5.1) declared
+     this signature
      since v1.1 but the runtime never implemented it -- a user testing
      the v1.6.1 demo discovered the gap when the agent tried to invoke
      it via NAC.click on a draggable (which timed out). v1.6.2 closes
@@ -7470,7 +7503,9 @@
      - target MUST have data-nac-role="drop-target".
      - Emits nac:drag:started immediately, nac:drag:over after the
        focus barrier, nac:drag:dropped after the DOM move settles.
-       Each event carries plugin + plugin_instance_id per sec 7.4.
+       Each event carries the universal base of
+       SPEC "Event detail shape" (6.1), plus plugin_instance_id,
+       which is runtime-only.
      - Honors v1.6.1 default-on per-plugin bus: events fire on both
        the plugin root and document.
      - Resolves on success { ok: true, source, target } or rejects
@@ -7525,7 +7560,9 @@
         'target must have data-nac-role="drop-target", got: ' +
         (target.getAttribute('data-nac-role') || 'null')));
     }
-    /* v1.8.0: drag-type validation (spec sec 13.4 v1.8 addition).
+    /* v1.8.0: drag-type validation. The attributes are declared in
+       SPEC "Attributes the runtime reads" (2.5.1); the matching rule
+       is runtime-only.
        Source declares its own kind via data-nac-drag-type; target
        declares an accept list via data-nac-drag-accept (CSV or "*").
        Mismatch -> nac:command:rejected with reason=drag_type_mismatch
@@ -7556,8 +7593,9 @@
        The alias is frozen, not pending removal (D-12): the matcher
        resolves events by it.
        Plugin scope from the source's data-nac-plugin ancestor so
-       sec 6.2.1 universal base (plugin + plugin_instance_id) is
-       satisfied. v1.7 round 3 conformance FAILed without these. */
+       the universal base of SPEC "Event detail shape" (6.1) is
+       satisfied -- plus plugin_instance_id, which is runtime-only.
+       v1.7 round 3 conformance FAILed without these. */
     var dragPluginRoot = source.closest('[data-nac-plugin]');
     var dragPluginCtx = {
       plugin: dragPluginRoot ? dragPluginRoot.getAttribute('data-nac-plugin') : null,
@@ -7783,7 +7821,8 @@
     'nac:timeline:loaded':       { required: ['plugin', 'timeline_id'] },
     'nac:command:rejected':      { required: ['command_method', 'reason'] },
     'nac:command:failed':        { required: ['command_method'] },
-    /* v1.9.0 (sec 6.2.32): action confirmation event family. */
+    /* v1.9.0 -- the action confirmation event family of
+       SPEC "The complete event vocabulary" (6.4). */
     'nac:action:confirm:requested': { required: ['action_id', 'verb', 'confirm_id'] },
     'nac:action:confirm:granted':   { required: ['action_id', 'confirm_id'] },
     'nac:action:confirm:denied':    { required: ['action_id', 'confirm_id'] },
@@ -7808,7 +7847,10 @@
         missing.push(f);
       }
     }
-    /* v1.9.0 (sec 6.2.27): ProvenanceBlock is REQUIRED at NAC-3.
+    /* v1.9.0: the provenance block declared in
+       SPEC "HMAC-signed manifests" (7.2) is REQUIRED at NAC-3. That
+       requirement is runtime-only: SPEC declares the block, not the
+       conformance level that demands it.
        Conformance fails if source is absent or its type is not in
        the allowed enum. Reviewer action item (Mistral, Copilot). */
     var srcOk = detail.source && typeof detail.source === 'object' &&
@@ -7889,7 +7931,8 @@
     };
   }
 
-  /* ---------- v1.9.0: test harness utilities (sec 13.10) --------- */
+  /* ---------- v1.9.0: test harness utilities -------------------- */
+  /* Runtime-only: SPEC does not declare them. */
 
   /* NAC.assert_event_fired(eventType, opts)
      Resolves with the matched event detail when an event of the
@@ -7931,7 +7974,7 @@
          BEFORE addEventListener cannot be replayed. The opt is
          accepted for API stability and ignored at runtime;
          consumers that need pre-call replay use replay_pending
-         (sec 13.11) instead. */
+         instead (runtime-only; SPEC does not declare it). */
       void since;
     });
   }
@@ -7973,8 +8016,8 @@
   /* NAC.perf_probe(opts)
      Synthetic 1000-element fixture that exercises describe(),
      validate(), validate_event_conformance() once each and
-     returns a structured timing report against the sec 6.2.27
-     performance budget. */
+     returns a structured timing report. The budget it compares
+     against is runtime-only: SPEC does not declare one. */
   async function perf_probe(opts) {
     opts = opts || {};
     const N = opts.element_count || 1000;
@@ -8066,7 +8109,7 @@
     };
   }
 
-  /* ---------- v1.9.0: action undoable flag (sec 6.2.33) --------- */
+  /* ---------- v1.9.0: action undoable flag (runtime-only) ------- */
 
   function _findActionInManifests(action_id) {
     for (const slug in _manifests) {
@@ -8090,7 +8133,8 @@
     return typeof a.undo_window_ms === 'number' ? a.undo_window_ms : null;
   }
 
-  /* ---------- v1.9.0: provenance authenticity (sec 6.2.1) ------- */
+  /* ---------- v1.9.0: provenance authenticity ------------------- */
+  /* The detail it signs is SPEC "Event detail shape" (6.1). */
 
   /* NAC.sign_provenance(detail, secret) -> Promise<detail>
      Returns a clone of detail with detail.source.signature set to
@@ -8563,7 +8607,7 @@
 
   function get_source() { return Object.assign({}, _dispatchSource); }
 
-  /* ---------- v1.9.0: recommended_remediation (sec 6.2.30) ----- */
+  /* ---------- v1.9.0: recommended_remediation (runtime-only) --- */
 
   const _REMEDIATION_BY_REASON = {
     'not_found':            'requery_collection',
@@ -8585,7 +8629,7 @@
     return _REMEDIATION_BY_REASON[reason] || 'escalate_to_human';
   }
 
-  /* ---------- v1.9.0: event replay buffer (sec 13.11) ----------- */
+  /* ---------- v1.9.0: event replay buffer (runtime-only) -------- */
 
   /* NAC.replay_pending(buffer)
      Re-emits each entry of the buffer through the event bus.
@@ -10531,7 +10575,7 @@
 
   global.NAC = {
     __nac_v1_installed: true,
-    version:      '2.11.1',
+    version:      '2.11.2',
     spec_version: '2.11',
     /* v2.2.0 (V22-01) -- strict validation toggle. When true,
        NAC.register throws on findings (manifest_role_unknown,
@@ -10804,7 +10848,7 @@
     timeline_load_newer:         timeline_load_newer,
     /* v1.4 -- reorder (in-list) */
     reorder:                     reorder,
-    /* v1.6.2 -- drag_drop (cross-list, implements spec sec 13.4) */
+    /* v1.6.2 -- drag_drop, cross-list; SPEC "Imperative" (5.1) */
     drag_drop:                   drag_drop,
     /* v1.8.0 -- emit helpers + canonical shape utilities */
     emit_dual:                   emit_dual,
@@ -10814,10 +10858,10 @@
     validate_event_conformance:  validate_event_conformance,
     /* v1.9.0 -- a11y_hint localizer override */
     set_a11y_hint_localizer:     set_a11y_hint_localizer,
-    /* v1.9.0 -- hint priority ordering (sec 3.1) */
+    /* v1.9.0 -- hint priority ordering (runtime-only) */
     sort_hints_by_priority:      sort_hints_by_priority,
     set_hint_priority:           set_hint_priority,
-    /* v1.9.0 -- test harness (sec 13.10) + event replay (sec 13.11) */
+    /* v1.9.0 -- test harness + event replay (both runtime-only) */
     assert_event_fired:          assert_event_fired,
     assert_event_count:          assert_event_count,
     perf_probe:                  perf_probe,
@@ -10826,10 +10870,10 @@
        (set_confirm_handler / confirm_action / request_authority /
        has_authority / revoke_authority exposed earlier in this
        object). The v1.9 single-handler model is a strict subset. */
-    /* v1.9.0 -- action undoable flag (sec 6.2.33) */
+    /* v1.9.0 -- action undoable flag (runtime-only) */
     action_undoable:             action_undoable,
     action_undo_window_ms:       action_undo_window_ms,
-    /* v1.9.0 -- provenance authenticity (sec 6.2.1) */
+    /* v1.9.0 -- provenance authenticity, SPEC "Event detail shape" (6.1) */
     sign_provenance:             sign_provenance,
     verify_provenance:           verify_provenance,
     /* 2.7.0 -- manifest authenticity (sec 7.2). set_manifest_secret
@@ -10843,7 +10887,7 @@
     /* 2.7.0 -- dispatch provenance override (sec 15.7) */
     set_source:                  set_source,
     get_source:                  get_source,
-    /* v1.9.0 -- recommended remediation (sec 6.2.30) */
+    /* v1.9.0 -- recommended remediation (runtime-only) */
     recommended_remediation:     recommended_remediation,
     /* v1.2 -- error codes */
     errors: {
@@ -11026,14 +11070,15 @@
     }));
 
     /* v1.9.0: install the ARIA bridge for data-nac-a11y-hint so
-       screen readers actually consume the hints today (sec 3.1).
+       screen readers actually consume the hints today. The attribute
+       is SPEC "Attributes the runtime reads" (2.5.1).
        Runs after install so existing host-level aria-describedby
        values are preserved (we append, not overwrite). */
     _installA11yHintBridge();
   }
 
   /* v1.9.0: auto-replay any window.__NAC_PENDING__ buffer the
-     host staged before the runtime loaded (sec 13.11). The host
+     host staged before the runtime loaded (runtime-only). The host
      pushes {event, detail} entries during boot; we replay them
      once the runtime is ready, then clear so hot reloads do not
      double-replay. */

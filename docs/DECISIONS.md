@@ -2602,3 +2602,96 @@ palabra** ---el unico que movia el nombre derivado--- no se reprodujo en
 navegador. El arreglo lo vuelve imposible por construccion (el nombre lee lo
 tipeado, y hay un solo productor), pero eso es una lectura del codigo y no una
 corrida.
+
+---
+
+## D-41 -- Una cita viva nombra su seccion por **titulo** y el numero la acompana; donde el texto normativo no la tiene, la cita lo dice
+
+**Fecha:** 2026-12-01.
+**Frase textual del dueno:** *"Todo de acuerdo con tu recomendación. Procede"*,
+sobre las dos reglas y el orden de cinco tandas de
+`docs/internal/PND-181_OPCIONES_Y_RECOMENDACION_2026-12-01.md` (explicado en
+`docs/internal/PND-181_EXPLICADO_2026-12-01.html`).
+
+**Que decidio.** La opcion **b2** de **PND-181** / **D-23**, con su regla de
+desempate y con la tanda 1 saliendo como PATCH **2.11.2**:
+
+1. **La regla de cita.** Una referencia **viva** ---un comentario al lado del
+   codigo de hoy, un mensaje que el runtime emite, una referencia cruzada de
+   `SPEC.md`--- nombra su seccion por **titulo**, y el **numero la acompana**:
+   `SPEC "Event detail shape" (6.1)`. Donde el texto normativo **no tiene**
+   seccion para eso, la cita **lo declara** en vez de apuntar a un numero.
+2. **La regla de desempate del balde B**, que reemplaza cinco decisiones por
+   una: un comentario apunta a donde la **conducta** esta declarada;
+   `2.5.1` ---la tabla de atributos--- se cita **solo** cuando el comentario es
+   sobre el atributo en si.
+3. **El orden:** primero los cuatro mensajes emitidos, como PATCH; despues el
+   balde A (mecanico), el balde C en modo (b), el balde B con la regla de
+   desempate, y las tres referencias de afuera del cuerpo.
+
+**Por que b2 y no (a) re-numerar.** El **numero es la parte que se podre**: se
+renumera cada vez que el documento crece, y la prueba no es un argumento ---las
+**dos** citas muertas de `SPEC.md` **consigo mismo** nacieron con el vocabulario
+de atributos de la **2.10**, un mes antes de encontrarse. Re-numerar deja el
+arbol correcto hoy y la decimoseptima cita muerta en el proximo bump. Lo que
+vuelve **segura** la mitad del numero es que el candado ya resuelve numeros
+contra el indice: confrontar el **par** convierte una renumeracion olvidada en
+un rojo mecanico en vez de un lector mandado a otra parte. Y en el balde C la
+opcion (a) **no existe**: no hay numero al que apuntar.
+
+**La parte con victima, y por que fue primera.** Cuatro de las 51 referencias
+vivas no eran comentarios sino **texto que el runtime le entrega a un
+adoptante** (`duplicate_plugin_no_instance_id`, `drag_type_unknown` x2,
+`skip_without_reason`, los cuatro emitidos por `NAC.validate_global()`), y viajan
+en las tres entradas del paquete y en **cada version publicada desde la 2.5.0**.
+Medido el 2026-12-01 antes de decidir el orden, fue tambien la mas barata:
+**ninguna** asercion de la cadena compara el **texto** de esos mensajes ---las
+once que los tocan comparan el campo `code`--- y el contrato publicado **no
+lleva** esas frases (`api/*.json`: cero apariciones; el contrato publica su
+propia prosa por codigo), asi que corregirlas no pone nada en rojo ni agrega
+trabajo de firma. El `code` de cada hallazgo **no se toco**: es la parte con
+promesa de estabilidad (seccion 12, promesa 4) y la parte que una integracion de
+CI mira.
+
+**Consecuencia -- el candado dejo de ser un ratchet.** Tres de las ocho
+poblaciones de `scripts/check-changelog-references.mjs` quedan grabadas en
+**cero**, asi que refusa la **primera** cita muerta en vez de aceptar N y
+refusar la N+1. Su parte F nueva confronta cada par
+`SPEC "<titulo>" (<numero>)` en las **dos** direcciones ---el numero tiene que
+ser un encabezado y el titulo de ese encabezado tiene que ser el citado---, con
+**piso** de poblacion, porque un escaner que dejara de encontrar pares no
+confrontaria nada y reportaria que todo coincide. **31 pares** confrontados. El
+rojo pasa de 13 conductas a **16**, y las tres nuevas se confirmaron rojas con
+esa mitad revertida.
+
+**Consecuencia -- 21 de los 54 sitios declaran un hueco en vez de un numero.**
+El concepto que nombran no aparece **ni una vez** en el texto normativo: el
+buffer de replay de eventos, el registro de tipos de arrastre,
+`recommended_remediation`, la bandera `undoable`, el preflight ARIA, las
+utilidades de test harness, el primitivo de reset de un plugin y
+`system_map_layers()`. **Ninguno cambio de conducta.** Una cita que declara un
+hueco es una afirmacion **cierta** donde un numero muerto era falsa, y vuelve
+las ocho capacidades **contables** ---el mismo movimiento que hace 15.12.8 al
+declarar lo que `narrate`, `tree` y `context` no pueden ver adentro de un plugin.
+
+**Dos destinos salieron de medir y no de razonar, y los dos estaban propuestos
+mal.** `sec 7.4` **no** es 15.3: el manifiesto de plugin del contrato de
+extension es otro concepto que el slug de la linea v1.x, y lo que `SPEC.md`
+declara es el **atributo** (2.5.1) y el **hallazgo** (10.1). Y el orden de
+prioridad de los hint tags **no** es 17: el orden de prioridad que la 17 declara
+son los niveles de etiqueta de `narrate()`, que es otra cosa ---asi que esa cita
+quedo declarando que el orden es runtime-only.
+
+**Consecuencia -- `SPEC.md` 2.5.1, dos filas corregidas y ninguna conducta
+movida.** `data-nac-a11y-hint` dice ahora que esta tabla declara el **atributo**
+y que el vocabulario de tags y su orden son runtime-only; `data-nac-plugin-id`
+nombra el hallazgo que levanta y apunta a 10.1. Es la misma correccion que hizo
+D-37 cuando `data-nac-hint` resulto no haber existido nunca: **se corrige el
+documento**, que es la regla 10 aplicada y no una excepcion a ella.
+
+**Lo que esta decision NO cubrio, abierto.** **Declarar** en el texto normativo
+alguna de las ocho capacidades runtime-only del balde C. Eso hace **crecer** la
+especificacion ---version menor, nueve traducciones detras--- y es una decision
+de producto distinta; la lista queda medida en D-23 para cuando el dueno la
+quiera. Las dos que un adoptante querria poder exigir son el **buffer de replay**
+y el **preflight ARIA**.

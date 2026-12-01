@@ -15,6 +15,19 @@
    names what it refused. The control case asserts the untouched copy
    is green, which is what makes the rest mean anything.
 
+   D-41 (2026-12-01) TOOK THREE OF THE POPULATIONS TO ZERO -- the
+   live code comments, the companion files and the normative text
+   citing itself -- and added the pair form, so three things changed
+   here. The downward case moved to the historical changelog, which
+   is the only population that still ratchets a non-zero number (a
+   population recorded at zero cannot measure fewer than zero, and a
+   case that cannot fail is not a case). And three cases arrived for
+   part F, because the pair is only worth having if BOTH halves are
+   confronted: one plants a title that does not belong to its number,
+   one a number the document does not have, and one takes the pair
+   scanner down to nothing -- which is how part F would pass green
+   while checking nothing at all.
+
    FOUR POPULATIONS WERE ADDED 2026-12-01 and they bring the cases
    that matter most here, because the cheapest way to make a ratchet
    go green is to stop measuring something. An RFC citation is no
@@ -133,6 +146,8 @@ check('an untouched copy of this tree is accepted', { code: 0, says: [
   'none of the eight populations moved',
   'the companion runtime files',
   'SPEC.md citing itself',
+  'the paired citations of D-41',
+  'every title agreeing with its number',
 ] });
 
 /* ---- 2. the declaration, which is the decision itself -------------- */
@@ -160,20 +175,26 @@ check('a NEW live reference that does not resolve is refused', { code: 1, says: 
 });
 
 /* ---- 4. the ratchet downward, so the number cannot rot -------------
-   The population shrinks legitimately the day somebody fixes one of
-   the 57. The gate must still be red, because the number recorded in
-   it stopped being true -- and it must say which direction. */
-check('a live reference that was FIXED is refused until the number follows', { code: 1, says: [
-  'the live code comments',
+   A ratchet that only refuses upward lets its own number rot: the day
+   somebody legitimately fixes one of the references, the figure
+   recorded in the gate stops being true and nothing says so. The gate
+   must be red in that direction too, and must name which one it is.
+
+   This case has moved twice. It was `sec 8.2` until 2026-12-01 (that
+   one turned out to be an RFC citation that resolves, so rewriting it
+   would move a different population), then `section 9.4` of the live
+   code -- and D-41 took the live code to zero, where "fewer" cannot
+   be measured. So it now plants the fix in the HISTORICAL changelog,
+   the one population that still ratchets a number above zero:
+   `sec 6.2.30` does not resolve, `sec 6.2` does, and the entry is a
+   different one from the case below. */
+check('a reference that was FIXED is refused until the number follows', { code: 1, says: [
+  'the historical changelog',
   'fewer references that do not resolve',
   'Lower it to what is measured above',
 ] }, (dir) => {
-  /* `section 9.4` appears exactly once in the whole file and does not
-     resolve; section 9 does. Rewriting that one reference is the
-     smallest legitimate fix available. It replaced `sec 8.2` here on
-     2026-12-01: that one is an RFC citation, it resolves against RFC
-     V24-04, and rewriting it would now move a different population. */
-  patch(dir, RUNTIME, 'section 9.4', 'section 9');
+  patch(dir, RUNTIME, 'recommended_remediation                        (sec 6.2.30)',
+    'recommended_remediation                        (sec 6.2)');
 });
 
 /* ---- 5. the historical population, frozen by nature ---------------- */
@@ -292,6 +313,47 @@ check('RFCs whose index cannot be read are refused on the floor', { code: 1, say
     writeFileSync(p, readFileSync(p, 'utf8').split(/\r?\n/)
       .filter((l) => !/^#{1,6}\s+[0-9]/.test(l)).join('\n'));
   }
+});
+
+/* ---- 14. the TITLE half of the pair is load-bearing -----------------
+   This is the case D-41 exists for. A renumbering does not usually
+   delete a number, it MOVES it: 6.1 keeps existing and starts naming
+   something else. A gate that only resolved the number would pass
+   that, which is precisely how the historical changelog ended up with
+   one `sec 3.1` pointing at two different sections of today. So: a
+   real heading number, carrying a real heading title that is not its
+   own. Both exist in SPEC.md, so nothing here is red by accident. */
+check('a pair whose title belongs to ANOTHER section is refused', { code: 1, says: [
+  'paired citations that do not agree with the index',
+  'D-41',
+  'Event detail shape',
+] }, (dir) => {
+  patch(dir, RUNTIME, 'SPEC "Event detail shape" (6.1)',
+    'SPEC "Event detail shape" (6.4)');
+});
+
+/* ---- 15. and so is the NUMBER half --------------------------------- */
+check('a pair whose number SPEC.md does not have is refused', { code: 1, says: [
+  'paired citations that do not agree with the index',
+  'has no section 99.9',
+] }, (dir) => {
+  const p = join(dir, RUNTIME);
+  writeFileSync(p, readFileSync(p, 'utf8') +
+    '\n/* added by test-changelog-references.mjs: SPEC "Event detail shape" (99.9) */\n');
+});
+
+/* ---- 16. the floor under part F ------------------------------------
+   The cheapest way to make part F green is to stop finding pairs: a
+   scanner that matches nothing confronts nothing and reports that
+   everything agrees. Taking the anchor word off every pair in
+   js/nac.js is what that failure looks like from the outside, and the
+   gate has to refuse on the floor rather than announce agreement. */
+check('a tree where the pair scanner finds almost nothing is refused on the floor', { code: 1, says: [
+  'paired citations were found and at least',
+  'would have nothing to confront and would pass green',
+] }, (dir) => {
+  const p = join(dir, RUNTIME);
+  writeFileSync(p, readFileSync(p, 'utf8').replace(/\bSPEC\s+"/g, 'the spec, '));
 });
 
 /* ---- the verdict ---------------------------------------------------- */

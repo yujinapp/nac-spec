@@ -1,0 +1,177 @@
+{
+  "api_schema": 1,
+  "channel": "stable",
+  "generated_by": "scripts/build-contract-api.mjs",
+  "levels": [
+    {
+      "cumulative": false,
+      "display_name": "NAC3 Conformance Level 1",
+      "id": "nac3-conformance-level-1",
+      "legacy_display_name": "NAC-1",
+      "level": 1,
+      "requirements": [
+        {
+          "check": "human",
+          "decider": null,
+          "falsified_by": [],
+          "id": "L1-dd0bd4a0",
+          "machine_checkable": false,
+          "note": "A tool cannot decide which widgets an agent SHOULD be able to operate. It can report unannotated interactive elements as candidates; whether each one belongs in the contract is the author's call. Any validator that reports this requirement as passed is overreaching.",
+          "requires_drive": false,
+          "text": "Every clickable widget that an agent should be able to operate carries `data-nac-id` and `data-nac-role`.",
+          "text_sha384": "sha384-j3EccnTJffrFyTGTBhktgDu5jcTnAu1msfFNT2wFDLyUsNksotJjbCzerlDLPTf8"
+        },
+        {
+          "check": "behavioural",
+          "decider": "action_completion_events",
+          "falsified_by": [],
+          "id": "L1-7bd8a7a0",
+          "machine_checkable": true,
+          "note": "Decidable only by clicking every advertised action and waiting for its completion event; no finding code covers it, so a validator must drive the page and report the ids that never completed. REVIEWED AGAIN in 2.7.0 because the sentence changed: it now EXEMPTS an action whose side effect is a navigation that unloads the document, which is the case the old wording had no outcome for -- nothing survives an unload to emit the event, and the validator was answering unverified for every page with links (31 of the 39 actions of this project own landing). The decider now fails only a NON-navigating action that stayed silent, counts a navigating one as exempt, and still refuses to call it a pass when NOT ONE action emitted: an exemption that measured nothing is reported as unverified, not as satisfied. Audit N-38, closed.",
+          "requires_drive": true,
+          "text": "Every `data-nac-role=\"action\"` element fires `nac:action:succeeded` after its side effect -- **except when that side effect is a navigation that unloads the document**, where there is no \"after\": nothing is left to emit the event and nothing is left to hear it. Such an element MAY emit BEFORE navigating, which is what lets an agent await a confirmation, and a validator MUST report the ones that do not as navigating rather than as failing. (Through 2.6 this bullet carried no exception, so a page whose actions are plain `<a href>` links could not reach level 1 at all -- 31 of the 39 actions of this project's own landing page are such links. The reference validator already separated them and answered `unverified`; what was missing was the sentence. Audit N-38, closed in 2.7.0.)",
+          "text_sha384": "sha384-0skLTEePAARZdx3hH9a7/QBDauYFJhTnoxa+Xp69FsB65Sh7dxvp7GcKRc+Jcy0y"
+        },
+        {
+          "check": "static",
+          "decider": "manifest_registered",
+          "falsified_by": [
+            "no_manifest"
+          ],
+          "id": "L1-bb23d963",
+          "machine_checkable": true,
+          "note": "Decidable by asking the runtime for its registered manifests after the page settles.",
+          "requires_drive": false,
+          "text": "The page registers at least one plugin manifest via `NAC.register()`.",
+          "text_sha384": "sha384-h4xO/CCA+qJNBu7Xp2vJEylobWm0k2De7YIdEQI1EjeLJ78yk85ROMDQZEc4odIx"
+        },
+        {
+          "check": "behavioural",
+          "decider": "click_resolves_and_lands",
+          "falsified_by": [
+            "missing_in_dom",
+            "plugin_not_mounted"
+          ],
+          "id": "L1-1f78457d",
+          "machine_checkable": true,
+          "note": "Resolution can be checked statically; that the click actually lands needs the page driven. REVIEWED AGAIN in 2.7.0 together with the completion requirement, because the same hole was in both: a click on a plain link LANDS -- the element would have navigated, and the validator cancels the navigation in the bubble phase on purpose so the page survives to be measured -- and then times out waiting for a completion event that nothing can emit after an unload. Section 8 exempts that event for a navigation now, so the timeout is an exemption and not a hole, and the decider passes instead of answering unverified. Fixing only the other requirement would have left level 1 blocked for any page with links, which is exactly the damage PND-047 recorded. The honesty line is the same in both: if NOT ONE click produced an observable landing, the verdict stays unverified -- an exemption is not a measurement.",
+          "requires_drive": true,
+          "text": "`NAC.click(id)` works for every advertised id.",
+          "text_sha384": "sha384-ndiKxR+qIPGNkI4eZwE158BPjbtXD+s1vZs1oZqSGl0mAaq/V/HpPHfC8Wb6d6SY"
+        }
+      ]
+    },
+    {
+      "cumulative": true,
+      "display_name": "NAC3 Conformance Level 2",
+      "id": "nac3-conformance-level-2",
+      "legacy_display_name": "NAC-2",
+      "level": 2,
+      "requirements": [
+        {
+          "check": "static",
+          "decider": "manifest_declares_surface",
+          "falsified_by": [],
+          "id": "L2-a33b0c5d",
+          "machine_checkable": true,
+          "note": "Decidable by reading the registered manifest: the surface is declared there rather than inferred from the DOM. REVIEWED AGAIN in 2.7.0 because the sentence changed: it used to name only tabs[] / fields[] / actions[], which is the LEGACY manifest shape, so a page written the way section 4 documents (elements[] with a role per entry) failed this requirement as worded -- including this project own landing page. The sentence now accepts EITHER published shape and the decider reads both, which is why it was renamed from manifest_declares_groups to manifest_declares_surface: it no longer checks three groups, it checks that the surface is declared. What it still fails is a manifest that declares neither, which is the condition the requirement is actually about. Audit N-37, closed. The gap left over, named so it is not mistaken for covered: no finding code reports an undeclared surface, so this verdict comes from the decider and not from a published code.",
+          "requires_drive": false,
+          "text": "Declares its surface EXPLICITLY in the manifest instead of leaving it to be inferred from the DOM, in either published shape: `elements[]` with a `role` on every entry, which is the canonical shape of section 4, or the legacy `tabs[]` / `fields[]` / `actions[]` arrays. (Through 2.6 this bullet named only the three legacy arrays, so a page written the way section 4 documents failed level 2 as worded -- including this project's own landing page, whose two manifests use `elements[]`. Audit N-37, closed in 2.7.0.)",
+          "text_sha384": "sha384-Y5rpEn7GQ8P3R3azwHfLL3orUSbZYn0iTffIgJiB92VGXDzRSMX48TEJEdiVpo5B"
+        },
+        {
+          "check": "static",
+          "decider": "label_i18n_covers_locales",
+          "falsified_by": [],
+          "id": "L2-610ad4be",
+          "machine_checkable": true,
+          "note": "Decidable by comparing every label_i18n against the 10 required locales published in contract.json. Gap worth naming: no finding code reports incomplete locale coverage, so a page can miss this and no validator currently says so.",
+          "requires_drive": false,
+          "text": "Provides `label_i18n` covering all 10 NAC3 locales for every user-facing label.",
+          "text_sha384": "sha384-/SmujOyfyfbhHD/JB/DmJfkBS0w5F2RsJJZJ7uIH9d2ckfccP1kuFayhb/Ea/8te"
+        },
+        {
+          "check": "human",
+          "decider": null,
+          "falsified_by": [],
+          "id": "L2-cf01fc03",
+          "machine_checkable": false,
+          "note": "A tool cannot distinguish a page that does not need the brownfield primitives from one that needed them and skipped them. Observing that they were called proves use, not conformance.",
+          "requires_drive": false,
+          "text": "Implements the v2.0 brownfield primitives: scope tree, ephemeral capture, autoRegister.watch.",
+          "text_sha384": "sha384-aUm/oI5UhZdQCNrxIO1olGuEaU46HASMg1Aga2tWVV27PrGIc9/g2PmCd3ht2mOG"
+        },
+        {
+          "check": "static",
+          "decider": "validate_global_no_errors",
+          "falsified_by": [],
+          "id": "L2-984aa1a1",
+          "machine_checkable": true,
+          "note": "Decided today by the counts in the error-severity buckets of validate_global, because those findings carry no codes yet. When the buckets get codes this becomes falsified_by a code list.",
+          "requires_drive": false,
+          "text": "Passes `NAC.validate_global({probe: false})` with zero `error`-severity findings.",
+          "text_sha384": "sha384-34d0xK6T07qc7Z5B6CTrQCBBTKqSa1mR4kLsJVHhoiGWOSPLlzuqUYahKUnQS6d9"
+        }
+      ]
+    },
+    {
+      "cumulative": true,
+      "display_name": "NAC3 Conformance Level 3",
+      "id": "nac3-conformance-level-3",
+      "legacy_display_name": "NAC-3",
+      "level": 3,
+      "requirements": [
+        {
+          "check": "static",
+          "decider": "manifest_hmac_block_present",
+          "falsified_by": [],
+          "id": "L3-cc540e31",
+          "machine_checkable": true,
+          "note": "Decidable in the POSITIVE since 2.7.0, which is new. A manifest that carries no provenance block definitively does not satisfy this, so the validator FAILS it -- that half always worked. The other half did not exist: the runtime exposed no manifest verification at all, so a block that WAS present could only be reported unverified and no tool could ever assert level 3 (audit N-36). 2.7.0 implements section 7.2: register() verifies the signature against the tenant secret the host registered and records the answer, and NAC.manifest_provenance(slug) publishes it on the page. The decider now separates three answers -- verified (pass), present and REFUSED by the runtime (fail), present with no secret registered so nobody on the page can tell (unverified). The validator still holds no tenant secret and never will: what changed is that it can ask the page what the page could verify. Audit N-36 is closed.",
+          "requires_drive": false,
+          "text": "Carries HMAC-signed manifests.",
+          "text_sha384": "sha384-SCzRE3480NmJW1pwZDYGdd4BND5eO/hWImjUMV3YijdWwMNaYeFVX9/0af9SSHAF"
+        },
+        {
+          "check": "human",
+          "decider": null,
+          "falsified_by": [],
+          "id": "L3-788469c4",
+          "machine_checkable": false,
+          "note": "Which verbs are security-sensitive is a product decision. A tool can report which actions refuse untrusted clicks; it cannot know which ones should.",
+          "requires_drive": false,
+          "text": "Distinguishes `isTrusted` for security-sensitive verbs.",
+          "text_sha384": "sha384-yb/vat4c8XyXR9Y5SaMjmKW+TniJJnyahGXkGkvkP/6Bobff090sDLbKTxbV4q+D"
+        },
+        {
+          "check": "static",
+          "decider": "validate_global_no_findings",
+          "falsified_by": [],
+          "id": "L3-4bdc1b16",
+          "machine_checkable": true,
+          "note": "Same call as the level 2 requirement above with a stricter threshold: zero findings of ANY severity. Through 2.6 that was ALL it was, because validate_global() took no arguments and never read `probe` although SPEC.md published the signature as validate_global(opts?: {probe?: boolean}) -- so passing {probe: true} was accepted and ignored and this check was the level 2 check with a higher bar rather than the deeper inspection the sentence implies (audit N-35). 2.7.0 defines and implements probing: two further buckets, `ambiguous` (one declared id on 2+ DOM nodes, so find() resolves it by document order) and `unreachable` (mounted but behind aria-hidden / inert / not displayed, which is what click() refuses). Both are empty unless asked for, so the level 2 requirement is unaffected. Audit N-35 is closed.",
+          "requires_drive": false,
+          "text": "Passes `NAC.validate_global({probe: true})` with zero findings.",
+          "text_sha384": "sha384-LsrEiYGyTKFsR2QbpYaAkZLnHunuHKScq0LLlRHPIRSw/7mAkVCKAtE1Mp5vAzQz"
+        }
+      ]
+    }
+  ],
+  "naming": {
+    "display_name_pattern": "NAC3 Conformance Level <1|2|3>",
+    "id_pattern": "nac3-conformance-level-<1|2|3>",
+    "legacy_display_name_pattern": "NAC-<1|2|3>",
+    "note": "Audit N-06, resolved in 2.5.0 (owner decision: option A). The pre-2.5.0 display names NAC-1 / NAC-2 / NAC-3 collided with the protocol name NAC3; they are published as `legacy_display_name` so a document that predates the rename can still be mapped. Machines MUST key on `id`, never on any display name.",
+    "spec_section": "8 (names), 8.1 (historical names)"
+  },
+  "protocol": "NAC3",
+  "reporting": {
+    "coverage_note": "A report that cites a level MUST also state how many requirements of that level were decided and how many were not, and MUST NOT present the level as a certification. The reference CLI prints \"asserted on N of M requirements\" beside every level it reports, and names each undecided requirement by its published id.",
+    "must_report_coverage": true,
+    "note": "A validator MAY report a level only when every machine_checkable requirement of that level and of every lower level passes. Requirements with machine_checkable=false cannot be decided by a tool and MUST be reported as unverified rather than assumed.",
+    "reference_validator": "npx nac3 validate <url>  (add --drive to decide the behavioural requirements)"
+  },
+  "spec_version": "2.11",
+  "surface": "levels",
+  "version": "2.11.2"
+}

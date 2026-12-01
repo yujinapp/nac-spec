@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* =====================================================================
-   NAC CLI v2.11.1 -- the entry point.
+   NAC CLI v2.11.2 -- the entry point.
 
    THREE modes since 2026-11-27, and they do not pretend to be each
    other:
@@ -52,7 +52,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { lintTree, manifestInventory, lintableFiles, LINT_EXTENSIONS } from './cli-lint.mjs';
 
-const VERSION = '2.11.1';
+const VERSION = '2.11.2';
 const SPEC_VERSION = '2.11';
 
 const args = process.argv.slice(2);

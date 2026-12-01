@@ -871,11 +871,11 @@
   ],
   "generated_by": "scripts/build-contract-api.mjs",
   "generated_from": {
-    "runtime_bytes": 488517,
+    "runtime_bytes": 490956,
     "runtime_path": "js/nac.js",
-    "runtime_sha384": "sha384-UDDvop1EzijaayAxf1KlhZKY1sjrDBpNumBJ7pJtn3KrcrzfBlhHFuyy3uUvbkcD",
+    "runtime_sha384": "sha384-ktS6mkC6w5EIEQ2mYkbMK0lZa/t7+BHM6CYSixQVPMtqKqK1SQ1z+iw9SgQUY5lH",
     "spec_path": "SPEC.md",
-    "spec_sha384": "sha384-mZV829cDPXT+BOflrOvCtfnZQhSbzoFLy+Kx1E+QU8HFK236F6rIttonD5aKYuWa"
+    "spec_sha384": "sha384-7uVIjzQqzN+J5xBN7eB0YU7joiV4+XeWM0G+asfQk3ubOBPnUgycj9n49OOFUpI0"
   },
   "locales": {
     "note": "Every label_i18n MUST cover all 10 locales (SPEC.md section 4.3). This is a requirement on the adopter manifest, not on the language of the specification.",
@@ -1343,5 +1343,5 @@
   ],
   "spec_version": "2.11",
   "surface": "contract",
-  "version": "2.11.1"
+  "version": "2.11.2"
 }

@@ -2166,7 +2166,8 @@
     if (!col) return { ok: false, error: 'column_not_found' };
     /* computed wins over editable -- a column declared
        `computed:true` is implicitly non-editable even if the
-       host forgets to set editable:false. Spec sec 18.4 ordering. */
+       host forgets to set editable:false. The columns are declared
+       in SPEC "Data tables" (5.3); this ordering is runtime-only. */
     if (col.computed) return { ok: false, error: 'computed_column' };
     if (!col.editable) return { ok: false, error: 'column_not_editable' };
     var check = _dtCheckColumnValue(col, value);

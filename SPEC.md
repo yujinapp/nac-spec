@@ -1,6 +1,6 @@
 # NAC3 -- Native Agent Contract
 
-**Version:** 2.11.1 (stable -- the v2.5 surface, the v2.6 plugin extension hooks (discovery, self-description, emitter-listen), the v2.7 authenticity surface (HMAC-verified manifests, dispatch provenance, the probing validator, the surface doors of 15.12, the headless profile), the v2.8 vocabulary (45 surface roles, 7 declared aliases, the complete event table of 6.4, and `register_role`), the v2.9 document vocabulary and the v2.10 leaves: the eight roles that complete a family this document had already declared, plus `declare_completion_event` -- the door that lets a host say which event acknowledges a canonical role the protocol declares has none, and the v2.11 door for the canvas interior: the drawing-canvas row of 15.12 with the index of the interior of 15.12.8, and the raster declared out of scope)
+**Version:** 2.11.2 (stable -- the v2.5 surface, the v2.6 plugin extension hooks (discovery, self-description, emitter-listen), the v2.7 authenticity surface (HMAC-verified manifests, dispatch provenance, the probing validator, the surface doors of 15.12, the headless profile), the v2.8 vocabulary (45 surface roles, 7 declared aliases, the complete event table of 6.4, and `register_role`), the v2.9 document vocabulary and the v2.10 leaves: the eight roles that complete a family this document had already declared, plus `declare_completion_event` -- the door that lets a host say which event acknowledges a canonical role the protocol declares has none, and the v2.11 door for the canvas interior: the drawing-canvas row of 15.12 with the index of the interior of 15.12.8, and the raster declared out of scope)
 **Status:** Stable release. The npm dist-tag `latest` points here; section 9.1 states what that guarantees and what a prerelease does not. This document states its version in exactly one place, the line above. The shipped RFCs and their Layer 2 + Layer 3 evidence are listed in `README.md` and `runtime/CHANGELOG.md`.
 **License:** Apache-2.0
 **Editor:** Yujin (yujin.app)
@@ -568,7 +568,7 @@ confronts these tables with the runtime source and with the
 
 | Attribute | What it carries |
 |---|---|
-| `data-nac-a11y-hint` | Pipe-separated hint tags the ARIA bridge localizes into a live region (section 3.1 of the runtime notes). |
+| `data-nac-a11y-hint` | Pipe-separated hint tags the ARIA bridge localizes into a live region. This table declares the attribute; the tag vocabulary and its priority order are runtime-only. |
 | `data-nac-a11y-hint-span-id` | The id of the live-region span carrying that element's hint. Maintained by the runtime: it is created when absent. |
 | `data-nac-action` | The verb an `action` element applies (section 3). |
 | `data-nac-braille-label` | A braille-specific label. `describe()` reports it as `braille_label`. |
@@ -593,7 +593,7 @@ confronts these tables with the runtime source and with the
 | `data-nac-ordering` | A feed's ordering. Defaults to `newest_first` when absent. |
 | `data-nac-plugin` | The plugin scope an element belongs to (sections 1 and 2). |
 | `data-nac-plugin-bus` | `enabled` when the plugin instance accepts bus-delivered events. |
-| `data-nac-plugin-id` | The instance id that keeps two mounts of one plugin distinguishable (section 7.4). |
+| `data-nac-plugin-id` | The instance id that keeps two mounts of one plugin distinguishable. A slug on more than one root without it raises `duplicate_plugin_no_instance_id`, see section "Runtime: `NAC.validate_global()`" (10.1). |
 | `data-nac-plugin-state` | The readiness of a plugin root: `idle` or `ready`. |
 | `data-nac-position` | The edge a drawer opens from. Defaults to `right` when absent. |
 | `data-nac-role` | The role (section 1). REQUIRED. |

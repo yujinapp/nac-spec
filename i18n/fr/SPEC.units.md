@@ -1,7 +1,7 @@
 <!-- nac3-translation-store
 locale: fr
 source: SPEC.md
-source_version: 2.11.1
+source_version: 2.11.2
 pass_date: 2026-10-27
 engine: anthropic/claude-opus-5 (Yujin Forge)
 -->
@@ -9,8 +9,8 @@ engine: anthropic/claude-opus-5 (Yujin Forge)
 <!-- u 5e3e86e7f989 | 1 NAC3 -- Native Agent Contract | heading -->
 # NAC3 -- Native Agent Contract
 
-<!-- u e96ffc9e0c01 | 1 NAC3 -- Native Agent Contract | prose -->
-**Version :** 2.11.1 (stable -- la surface v2.5, les points d'extension de plugin de la v2.6 (découverte, autodescription, emitter-listen), la surface d'authenticité de la v2.7 (manifestes vérifiés par HMAC, provenance de la répartition, le validateur qui sonde, les portes de surface de 15.12, le profil sans écran), le vocabulaire de la v2.8 (45 rôles de surface, 7 alias déclarés, la table complète des événements de 6.4, et `register_role`), le vocabulaire de document de la v2.9 et les feuilles de la v2.10 : les huit rôles qui complètent une famille que ce document avait déjà déclarée, plus `declare_completion_event` -- la porte qui laisse un hôte dire quel événement accuse un rôle canonique que le protocole déclare sans aucun, et la porte de la v2.11 pour l'intérieur du canvas : la ligne du canvas de dessin en 15.12 avec l'index de l'intérieur de 15.12.8, et le raster déclaré hors périmètre)
+<!-- u 407f10063f17 | 1 NAC3 -- Native Agent Contract | prose -->
+**Version :** 2.11.2 (stable -- la surface v2.5, les points d'extension de plugin de la v2.6 (découverte, autodescription, emitter-listen), la surface d'authenticité de la v2.7 (manifestes vérifiés par HMAC, provenance de la répartition, le validateur qui sonde, les portes de surface de 15.12, le profil sans écran), le vocabulaire de la v2.8 (45 rôles de surface, 7 alias déclarés, la table complète des événements de 6.4, et `register_role`), le vocabulaire de document de la v2.9 et les feuilles de la v2.10 : les huit rôles qui complètent une famille que ce document avait déjà déclarée, plus `declare_completion_event` -- la porte qui laisse un hôte dire quel événement accuse un rôle canonique que le protocole déclare sans aucun, et la porte de la v2.11 pour l'intérieur du canvas : la ligne du canvas de dessin en 15.12 avec l'index de l'intérieur de 15.12.8, et le raster déclaré hors périmètre)
 **État :** Version stable. L'étiquette de distribution `latest` de npm pointe ici ; la section 9.1 dit ce que cela garantit et ce qu'une préversion ne garantit pas. Ce document déclare sa version en exactement un endroit, la ligne ci-dessus. Les RFC publiés et leurs preuves de Couche 2 + Couche 3 sont listés dans `README.md` et `runtime/CHANGELOG.md`.
 **Licence :** Apache-2.0
 **Éditeur :** Yujin (yujin.app)
@@ -644,10 +644,10 @@ l'API de contrat publiée, dans les deux sens.
 <!-- u 25ff6d91687d | 12 2.5.1 Attributes the runtime reads | heading -->
 ### 2.5.1 Attributs que le runtime lit
 
-<!-- u b078aed31ba3 | 12 2.5.1 Attributes the runtime reads | prose -->
+<!-- u b123aa59d069 | 12 2.5.1 Attributes the runtime reads | prose -->
 | Attribut | Ce qu'il porte |
 |---|---|
-| `data-nac-a11y-hint` | Des étiquettes d'indice séparées par des barres que le pont ARIA localise vers une région vivante (section 3.1 des notes du runtime). |
+| `data-nac-a11y-hint` | Des étiquettes d'indice séparées par des barres que le pont ARIA localise vers une région vivante. Cette table déclare l'attribut ; le vocabulaire des étiquettes et son ordre de priorité n'existent que dans le runtime. |
 | `data-nac-a11y-hint-span-id` | L'id du span de région vivante qui porte l'indice de cet élément. Maintenu par le runtime : il est créé quand il manque. |
 | `data-nac-action` | Le verbe qu'applique un élément `action` (section 3). |
 | `data-nac-braille-label` | Une étiquette propre au braille. `describe()` la rapporte comme `braille_label`. |
@@ -672,7 +672,7 @@ l'API de contrat publiée, dans les deux sens.
 | `data-nac-ordering` | L'ordre d'un fil. Vaut `newest_first` en son absence. |
 | `data-nac-plugin` | La portée de plugin à laquelle un élément appartient (sections 1 et 2). |
 | `data-nac-plugin-bus` | `enabled` quand l'instance de plugin accepte les événements livrés par le bus. |
-| `data-nac-plugin-id` | L'id d'instance qui garde distinguables deux montages d'un même plugin (section 7.4). |
+| `data-nac-plugin-id` | L'id d'instance qui garde distinguables deux montages d'un même plugin. Un slug sur plus d'une racine sans lui lève `duplicate_plugin_no_instance_id`, voir la section "Runtime : `NAC.validate_global()`" (10.1). |
 | `data-nac-plugin-state` | L'état de préparation d'une racine de plugin : `idle` ou `ready`. |
 | `data-nac-position` | Le bord depuis lequel un tiroir s'ouvre. Vaut `right` en son absence. |
 | `data-nac-role` | Le rôle (section 1). OBLIGATOIRE. |

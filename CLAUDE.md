@@ -42,7 +42,7 @@ NAC3 es un **protocolo** y su **presentación web**. No es un proyecto nuevo: ya
 publicado, ya tiene adoptantes, y cada cambio sale a producción.
 
 * **La versión se declara una sola vez:** la constante `version:` del export `NAC` al final
-  de `js/nac.js` (en el árbol `2.11.1`, especificación `2.11`; lo último **publicado a npm**
+  de `js/nac.js` (en el árbol `2.11.2`, especificación `2.11`; lo último **publicado a npm**
   es `2.11.1`, publicado el 2026-11-30 16:23:50 UTC con la etiqueta `latest` y
   verificado de vuelta desde el registro: 29 de 29 archivos idénticos al árbol de *esa*
   versión, 0 líneas distintas. La `2.11.1` **salió por las dos puertas** la tarde del
@@ -297,7 +297,49 @@ publicado, ya tiene adoptantes, y cada cambio sale a producción.
   15 de los 16 numeros. El candado ratchea hoy **ocho** poblaciones, con 13 conductas en
   su rojo y cuatro mutaciones medidas (quitar la clase RFC, o dejar de medir una poblacion
   nueva, pone en rojo exactamente el caso que la cubre). Nada se arreglo: el detalle y las
-  tres opciones estan en `docs/DISCREPANCIES.md` **D-23**, que sigue ABIERTA.
+  tres opciones estan en `docs/DISCREPANCIES.md` **D-23**, que **la 2.11.2 cerro** --- ver
+  el punto siguiente.
+* **La `2.11.2` es un PATCH que no cambia ninguna conducta de maquina: corrige a donde
+  manda el codigo publicado a un lector, y a cuatro adoptantes --- decision del dueno D-41,
+  2026-12-01** (textual: *"Todo de acuerdo con tu recomendación. Procede"*, cerrando
+  **PND-181** y **D-23**). No agrega, quita ni renombra un primitivo, un rol, un evento, un
+  atributo, un campo de manifiesto **ni un codigo de hallazgo**; lo unico que un consumidor
+  puede notar es el **texto** de cuatro mensajes. **La regla que rige desde hoy:** una cita
+  **viva** ---un comentario al lado del codigo de hoy, un mensaje que el runtime emite, una
+  referencia cruzada de `SPEC.md`--- nombra su seccion por **titulo** y el numero la
+  acompana (`SPEC "Event detail shape" (6.1)`), y donde el texto normativo **no tiene**
+  seccion para eso, la cita **lo declara** en vez de apuntar a un numero. Lo que decidio
+  contra re-numerar no fue un argumento sino una medicion: las **dos** citas muertas de
+  `SPEC.md` **consigo mismo** nacieron con el vocabulario de atributos de la **2.10**, un
+  mes antes de encontrarse ---el numero es la parte que se podre, y re-numerar deja el arbol
+  correcto hoy y la decimoseptima cita muerta en el proximo bump. Se corrigieron **54**
+  referencias en tres poblaciones, y **21 de ellas declaran un hueco** porque el concepto
+  que nombran no aparece ni una vez en el texto normativo (el buffer de replay, el registro
+  de tipos de arrastre, `recommended_remediation`, la bandera `undoable`, el preflight
+  ARIA, las utilidades de test harness, el reset de un plugin y `system_map_layers()`):
+  **ninguna cambio de conducta**, y una cita que declara un hueco es cierta donde un numero
+  muerto era falso --- ademas de volver las ocho capacidades **contables**, que es el mismo
+  movimiento de 15.12.8. Lo que le da urgencia a un PATCH son **cuatro** de las 51 que no
+  eran comentarios sino **texto que el runtime le entrega a un adoptante**
+  (`duplicate_plugin_no_instance_id`, `drag_type_unknown` x2, `skip_without_reason`,
+  los cuatro de `NAC.validate_global()`), que mandaban a una seccion inexistente en **cada
+  version publicada desde la 2.5.0**; el campo `code` de cada hallazgo **no se toco**
+  (promesa 4 de la seccion 12). Dos cosas que conviene no perder. La primera, medida antes
+  de elegir el orden: **ninguna** asercion de la cadena compara el texto de esos mensajes
+  ---las once que los tocan comparan el `code`--- y el contrato publicado no lleva esas
+  frases, asi que la tanda mas urgente era tambien la mas barata. La segunda: dos destinos
+  salieron de **medir** y estaban propuestos mal ---`sec 7.4` no es 15.3 (el manifiesto
+  del contrato de extension es otro concepto que el slug de la v1.x; lo que `SPEC.md`
+  declara es el atributo en 2.5.1 y el hallazgo en 10.1) y el orden de prioridad de los
+  hint tags no es 17 (el de la 17 son los niveles de etiqueta de `narrate()`)---. Y el
+  candado **dejo de ser un ratchet**: tres de sus ocho poblaciones quedan grabadas en
+  **cero**, asi que refusa la **primera** cita muerta, y su parte F confronta los **31
+  pares** en las dos direcciones ---el numero tiene que ser un encabezado y su titulo tiene
+  que ser el citado--- con **piso** de poblacion, porque un escaner que dejara de encontrar
+  pares no confrontaria nada y reportaria que todo coincide. El rojo paso de 13 conductas a
+  **16**. Lo que este PATCH **no** hizo, declarado: volver normativa ninguna de las ocho
+  capacidades del balde C ---eso crece el spec, sube version menor y son nueve traducciones,
+  y es otra pregunta (D-41, apartado abierto).
 * **La colección virtualizada entra por UNA puerta, y `declareVirtual` es el camino
   anterior --- decisión del dueño, 2026-11-27** (D-30, textual: *"PND-136 bendecir la
   2.7"*). La puerta es el **contrato de extensión de la sección 15**, el que la 15.12.1

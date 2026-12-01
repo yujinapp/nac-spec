@@ -367,8 +367,11 @@ Un cambio **no está entregado** hasta que las dos puertas coinciden con el árb
   del decididor, de modo que un push que no tiene nada que publicar ---2.11.1 en el árbol y
   2.11.1 en el registro--- **se pone rojo igual** en vez de saltearse. No es un defecto del
   árbol y no toca el deploy, que fue verde; es el precio de sondear la credencial en cada
-  push, y conviene saberlo antes de leer un rojo de npm como una divergencia
-  (`gh secret set NPM_TOKEN --repo yujinapp/nac-spec --body "<token>"`). **Y la septima, la
+  push, y conviene saberlo antes de leer un rojo de npm como una divergencia. El numero de
+  negaciones **no se escribe como numero**, y por una razon que se midio sola: el push que lo
+  registra crea la siguiente, asi que cualquier cuenta queda vieja por el acto de escribirla.
+  Lo que rige es que el job **refusa cada vez que tiene la oportunidad** desde el 2026-11-28
+  (`gh secret set NPM_TOKEN --repo yujinapp/nac-spec --body "<token>"`). **Y la que importa, la
   medianoche del 2026-12-01** (run 46554182332, 01:39 UTC, disparada a mano con
   `workflow_dispatch` porque el arbol esta en sincronia y ningun push la gatillaba): es la
   primera que **nombra un mecanismo** en vez de pedir otro token. El secreto si se

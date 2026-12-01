@@ -368,7 +368,30 @@ Un cambio **no está entregado** hasta que las dos puertas coinciden con el árb
   2.11.1 en el registro--- **se pone rojo igual** en vez de saltearse. No es un defecto del
   árbol y no toca el deploy, que fue verde; es el precio de sondear la credencial en cada
   push, y conviene saberlo antes de leer un rojo de npm como una divergencia
-  (`gh secret set NPM_TOKEN --repo yujinapp/nac-spec --body "<token>"`). Queda abierto en
+  (`gh secret set NPM_TOKEN --repo yujinapp/nac-spec --body "<token>"`). **Y la septima, la
+  medianoche del 2026-12-01** (run 46554182332, 01:39 UTC, disparada a mano con
+  `workflow_dispatch` porque el arbol esta en sincronia y ningun push la gatillaba): es la
+  primera que **nombra un mecanismo** en vez de pedir otro token. El secreto si se
+  reemplazo esta vez (`updated_at` 2026-12-01T01:30:44Z), la bateria de Windows y el
+  deploy fueron verdes, y la sonda contesto el mismo `401 Unauthorized - GET /-/whoami`.
+  Lo que agrega la medicion local: la credencial de esta maquina esta sana (`npm whoami`
+  contesta `yujin.app`); `npm token list` muestra **cuatro** tokens clasicos de tipo
+  Publish creados el 2026-05-11, 05-20, 06-11 y 09-10 y **ninguno creado el 11-28, el
+  11-30 ni hoy**, asi que ninguno de los cuatro valores guardados era un token clasico de
+  esta cuenta; el que si funciona lleva el prefijo `npm_` y tiene **40** caracteres, igual
+  que los cuatro clasicos ---**todo** token de npm, clasico o granular, arranca con
+  `npm_`---; y la redaccion del comando que el dueno pego muestra un valor que **arranca
+  con `1` y termina con `1`**. Un solo mecanismo explica las cuatro negaciones: **lo
+  guardado no es el token** (una transcripcion, o los corchetes angulares del placeholder
+  ---los de la linea de arriba--- que quedaron literales), y no una restriccion de IP, que
+  era la hipotesis en pie y hoy es la mas debil. La receta **cambia otra vez**, y esta vez
+  saca la transcripcion del lazo en vez de confiar en ella: se guarda leyendo el
+  `~/.npmrc` del dueno, sin pegar nada ---
+  `gh secret set NPM_TOKEN --repo yujinapp/nac-spec --body ((Select-String -Path "$env:USERPROFILE\.npmrc" -Pattern '_authToken=(.+)$').Matches.Groups[1].Value.Trim())`.
+  Dato colateral que le pone fecha de vencimiento al mecanismo: npm ya imprime que los
+  tokens que saltean 2FA estan siendo restringidos para la publicacion directa
+  (`gh.io/npm-gat-bypass2fa-deprecation`), asi que el token clasico de tipo Publish que
+  publica hoy no va a publicar para siempre. Queda abierto en
   **PND-067**. Y esa entrega midió algo que el item daba por disponible: **el camino a mano
   que PND-067 guarda como escape no funciona en Windows**. `scripts/npm-publish-if-new.mjs`
   spawnea `npm.cmd` sin `shell:true`, y Node >= 20.12 refusa eso con `EINVAL`, así que el

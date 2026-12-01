@@ -276,8 +276,19 @@ export function audit() {
   if (!/check-docs-publication\.mjs --emit-filter/.test(yml)) {
     problems.push('deploy.yml never emits the filter: the decision would not reach rsync');
   }
+  /* The staging step, sliced at its own BOUNDARY and not at a character
+     count. Until 2026-12-01 this read `yml.slice(stageAt, stageAt + 8000)`,
+     and that day PND-185 added sixteen excludes plus their comment to the
+     step: the `--filter` line and the /evidence/ exclude fell PAST the
+     window, so this gate reported that the deploy had stopped merging the
+     filter and had stopped excluding the pilot screenshots -- neither of
+     which was true. A measuring tool whose reach is a magic number
+     reports on a step that it cannot see all of, which is the one thing
+     this gate exists to refuse in the deploy. The end is the next step
+     header, so the slice is the step, however long it grows. */
   const stageAt = yml.indexOf('Stage files for upload');
-  const stage = stageAt < 0 ? '' : yml.slice(stageAt, stageAt + 8000);
+  const stageEnd = stageAt < 0 ? -1 : yml.indexOf('\n      - name:', stageAt);
+  const stage = stageAt < 0 ? '' : yml.slice(stageAt, stageEnd < 0 ? undefined : stageEnd);
   if (!/--filter=['"]?\. _deploy_docs\.filter/.test(stage)) {
     problems.push('the staging step does not merge _deploy_docs.filter into rsync');
   }

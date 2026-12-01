@@ -969,6 +969,23 @@ jobs:
           node scripts/check-docs-publication.mjs --emit-filter > _deploy_docs.filter
           cat _deploy_docs.filter
 
+      - name: What git refuses to track is what the site does not publish
+        # PND-185 + PND-186 (2026-12-01). The step above governs docs/.
+        # This one governs the OTHER half of the same question, which had
+        # never been confronted: .gitignore and the exclude list of the
+        # staging step below were two hand-kept lists of "this is not part
+        # of the artifact", and they had drifted to 23 patterns against 5
+        # excludes. What made it concrete is that the deploy of run
+        # 46558088366 went red on .tmp/npm-gate-witness-index -- a scratch
+        # git index the chain itself writes -- and the path answered 200 on
+        # the live site. The gate reads both lists in both directions, and
+        # it also refuses a run block that pipes a command into another
+        # without pipefail, which is the defect that made the upload step
+        # unable to go red.
+        run: |
+          node scripts/check-stage-excludes.mjs
+          node scripts/test-stage-excludes.mjs
+
       - name: Stage files for upload
         # Strip junk that should never land on the live server.
         #
@@ -1062,7 +1079,23 @@ jobs:
         # CLAUDE.md, the runbooks). They are few, they are at the root, and
         # they have never grown; the filter deliberately governs docs/ and
         # the translated mirror only, which is where documents are born.
+        #
+        # The second block of excludes below is every pattern of .gitignore
+        # (PND-185, 2026-12-01). What git refuses to track is what the site
+        # must not publish, and until that day those were two hand-kept
+        # lists that nobody had put side by side: .gitignore named 23
+        # patterns and this step excluded 5 of them. The one that was
+        # measured leaking is .tmp/ -- the chain itself writes a scratch
+        # git index there, and it answered 200 at
+        # https://yujin.app/nac-spec/.tmp/npm-gate-witness-index. The
+        # secret-shaped ones (.env, *.pem, *.key, .nac3-keys/) never had a
+        # file on a runner, since the checkout comes out of git; they are
+        # here for a deploy run from a machine where one of them landed.
+        # scripts/check-stage-excludes.mjs now refuses the next divergence
+        # in BOTH directions, so an exclude added here by hand has to say
+        # why it exists.
         run: |
+          set -o pipefail
           rm -rf _deploy_stage
           mkdir -p _deploy_stage
           rsync -a \
@@ -1073,6 +1106,22 @@ jobs:
             --exclude='_deploy_stage/' \
             --exclude='*.tsbuildinfo' \
             --exclude='*.log' \
+            --exclude='npm-debug.log*' \
+            --exclude='.DS_Store' \
+            --exclude='Thumbs.db' \
+            --exclude='.idea/' \
+            --exclude='.vscode/' \
+            --exclude='.env' \
+            --exclude='.env.local' \
+            --exclude='*.pem' \
+            --exclude='*.key' \
+            --exclude='.nac3-keys/' \
+            --exclude='.yujin-forge/' \
+            --exclude='.tmp/' \
+            --exclude='.tmpwork/' \
+            --exclude='.tmp-probe/' \
+            --exclude='.translation-parts/' \
+            --exclude='_htaccess_probe/' \
             --exclude='IMPLEMENTATION_GUIDE.md' \
             --exclude='NPM_PUBLISH_RUNBOOK.md' \
             --exclude='PERFORMANCE_TEST_PLAN.md' \
@@ -1102,15 +1151,33 @@ jobs:
         # remote cPanel shell init's tput call does not abort the
         # connection. -e configures the SSH command rsync invokes
         # under the hood.
+        #
+        # `set -o pipefail` is load-bearing and was missing until
+        # 2026-12-01 (PND-186). The step shell is `bash -e`, and -e does
+        # NOT imply pipefail, so with the pipe below the status of this
+        # step was tail's and ALWAYS 0: the rsync that uploads the site
+        # could not go red. Receipt:
+        #   sh -c 'set -e; false | tail -1; echo $?'   ->   0
+        # The mirror verifier right after this step justifies ignoring
+        # stderr by saying rsync reports its failures "through the exit
+        # code, checked above" -- that check is this line.
+        #
+        # tail is -200 and not -40 for the second half of the same
+        # defect: the itemized list is the only record of what went up,
+        # and cutting it to 40 lines meant that when the verifier named
+        # a path you could not tell whether the upload had sent it. The
+        # path it named on 2026-12-01 sorted first alphabetically, i.e.
+        # exactly into the part that was cut.
         env:
           TERM: dumb
         run: |
+          set -o pipefail
           rsync -avz --delete-after \
             --no-times --no-perms --no-owner --no-group \
             -e "ssh -i ~/.ssh/godaddy_key -p 22 -o StrictHostKeyChecking=accept-new -o LogLevel=ERROR -o SendEnv=TERM" \
             _deploy_stage/ \
             "${{ secrets.GODADDY_USER }}@${{ secrets.GODADDY_HOST }}:/home/${{ secrets.GODADDY_USER }}/public_html/yujin.app/nac-spec/" \
-            2>&1 | tail -40
+            2>&1 | tail -200
 
       - name: The server holds the tree that was just uploaded
         # PND-158, and the reason it exists is the hole PND-157 left
@@ -1286,7 +1353,31 @@ jobs:
         #       there, so it is a false-POSITIVE generator.
         # Neither is used. Write permission is proven by a publication and
         # by nothing else; this step closes the half that CAN be closed.
+        #
+        # THE FINGERPRINT, added 2026-12-01 after the registry refused the
+        # stored secret on every occasion this job had since 2026-11-28.
+        # Four different values were stored and all four were refused, and
+        # the question that could not be answered from a log was the only
+        # one that matters: is the secret the token, or is the token being
+        # refused? They have opposite recipes. So the step prints the
+        # LENGTH of the stored value, whether it carries the npm_ prefix
+        # that every npm token carries, and the first 16 hex digits of its
+        # sha256. None of the three is a secret -- a truncated digest of a
+        # 40-character high-entropy value reverses to nothing -- and the
+        # three together decide it against the owner's own machine:
+        #   printf %s "$(sed -n 's/.*_authToken=//p' ~/.npmrc)" | sha256sum
+        # Same digest means the secret IS the token and the registry is
+        # refusing it, which is a question for npm and not for another
+        # paste. A different digest means the value never arrived whole,
+        # which is what the placeholder in an earlier recipe caused: the
+        # literal <token> brackets were stored as the value.
         run: |
+          set -o pipefail
+          len=${#NODE_AUTH_TOKEN}
+          case "$NODE_AUTH_TOKEN" in npm_*) pre=yes ;; *) pre=no ;; esac
+          fp=$(printf '%s' "$NODE_AUTH_TOKEN" | sha256sum | cut -c1-16)
+          echo "the stored secret: ${len} characters, npm_ prefix: ${pre}, sha256 head: ${fp}"
+          echo "  compare on your machine:  printf %s \"\$(sed -n 's/.*_authToken=//p' ~/.npmrc)\" | sha256sum"
           if who=$(npm whoami 2>&1); then
             echo "the registry accepts the stored token and reads it as: $who"
             echo "NOTE  this proves the token is VALID, not that it may publish @nac3/runtime."
@@ -1297,9 +1388,14 @@ jobs:
             echo "FAIL  the registry does not accept the NPM_TOKEN secret of this repository."
             echo "      It answered: $who"
             echo "      The deploy above already succeeded, so the site is fine; what is broken"
-            echo "      is the second door of the delivery contract. Create a GRANULAR token with"
-            echo "      READ AND WRITE on @nac3/runtime at npmjs.com > Access Tokens and store it"
-            echo "      again:   gh secret set NPM_TOKEN --repo yujinapp/nac-spec"
+            echo "      is the second door of the delivery contract."
+            echo "      FIRST compare the fingerprint printed above against your machine. If it"
+            echo "      MATCHES, the secret is the right token and the registry is refusing it:"
+            echo "      the answer is npm trusted publishing (OIDC) for this workflow, not"
+            echo "      another token. If it DIFFERS, the value never arrived whole -- store it"
+            echo "      without transcribing anything, reading your own credential:"
+            echo "        gh secret set NPM_TOKEN --repo yujinapp/nac-spec --body \"\$(sed -n 's/.*_authToken=//p' ~/.npmrc)\""
+            echo "      Do NOT paste a placeholder: a literal <token> is a value 7 characters long."
             exit 1
           fi
 

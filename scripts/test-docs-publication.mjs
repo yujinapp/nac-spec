@@ -28,7 +28,7 @@ import { spawnSync } from 'node:child_process';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const GATE = 'scripts/check-docs-publication.mjs';
-const EXPECTED_CASES = 16;
+const EXPECTED_CASES = 18;
 
 let passed = 0;
 const failures = [];
@@ -224,6 +224,37 @@ testCase('a deploy that never emits the filter refuses', 'red',
 testCase('a staging step that does not merge the filter refuses', 'red',
   (d) => put(d, '.github/workflows/deploy.yml',
     workflow().replace(/.*_deploy_docs\.filter' \\\n/, '')),
+  'does not merge');
+/* The slice of the staging step is its BOUNDARY and not a character
+   count. On 2026-12-01 it was `stageAt + 8000` and PND-185 added sixteen
+   excludes plus their comment: the filter line and the /evidence/ exclude
+   fell past the window and this gate accused the deploy of two things
+   that were both false. This case pads the step with 4000 characters of
+   its own comment -- legal YAML, no behaviour changed -- and asserts the
+   gate still SEES the whole step. A green here is the assertion; with the
+   window back, this is the case that goes red. */
+const STAGE_HEAD = '      - name: Stage files for upload\n        run: |';
+/** The staging step with 4000 characters of its own comment in front of
+    the run block. Legal YAML, no behaviour changed: the only thing it
+    moves is how far into the file the filter line sits. */
+function paddedWorkflow() {
+  const padded = workflow().replace(STAGE_HEAD,
+    '      - name: Stage files for upload\n        # '
+    + 'padding that pushes the filter line past a fixed window. '.repeat(70)
+    + '\n        run: |');
+  if (padded === workflow()) {
+    throw new Error('this suite cannot pad the staging step any more: the sandbox workflow changed shape');
+  }
+  return padded;
+}
+testCase('a staging step longer than any fixed window is still read whole', 'green',
+  (d) => put(d, '.github/workflows/deploy.yml', paddedWorkflow()));
+testCase('and with the fixed window put back, that same step is misread', 'red',
+  (d) => {
+    put(d, '.github/workflows/deploy.yml', paddedWorkflow());
+    patchGate(d, 'yml.slice(stageAt, stageEnd < 0 ? undefined : stageEnd)',
+      'yml.slice(stageAt, stageAt + 500)');
+  },
   'does not merge');
 testCase('a staging step that excludes a docs file by hand refuses', 'red',
   (d) => put(d, '.github/workflows/deploy.yml',

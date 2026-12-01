@@ -394,7 +394,24 @@ Un cambio **no está entregado** hasta que las dos puertas coinciden con el árb
   Dato colateral que le pone fecha de vencimiento al mecanismo: npm ya imprime que los
   tokens que saltean 2FA estan siendo restringidos para la publicacion directa
   (`gh.io/npm-gat-bypass2fa-deprecation`), asi que el token clasico de tipo Publish que
-  publica hoy no va a publicar para siempre. Queda abierto en
+  publica hoy no va a publicar para siempre. **Y esa receta tambien se agoto, la madrugada
+  del 2026-12-01** (run 46557646035, 02:05:44 UTC): el dueno guardo el secreto leyendo su
+  propio `~/.npmrc` ---sin transcribir nada--- a las 02:02:10, el job arranco tres minutos
+  despues y el registro contesto el mismo `401 Unauthorized - GET /-/whoami`. Lo que esa
+  corrida agrega es que **el valor no se puede seguir culpando sin medirlo**: ese mismo
+  token, leido de `~/.npmrc` y mandado a mano desde esta maquina, lo acepta el registro
+  ---`curl -H "Authorization: Bearer <token>" https://registry.npmjs.org/-/whoami` contesta
+  `{"username":"yujin.app"}`--- y sus bytes son limpios (prefijo `npm_`, 40 caracteres, sin
+  CR ni espacios). O sea que la pregunta que el log no podia contestar es la unica que
+  importa, y tiene dos respuestas con recetas **opuestas**: el secreto no es el token, o el
+  token esta siendo rechazado. Desde esta ronda el job **imprime la huella** del valor
+  guardado ---largo, si trae el prefijo `npm_`, y los primeros 16 digitos hex de su sha256,
+  ninguno de los tres un secreto--- para que el dueno la enfrente contra
+  `printf %s "$(sed -n 's/.*_authToken=//p' ~/.npmrc)" | sha256sum`. Huella igual = el
+  secreto es el token y la salida es **trusted publishing (OIDC)** para este workflow, no
+  otro pegado; huella distinta = el valor nunca llego entero. **Y el token de esta maquina
+  hay que rotarlo**: para medir sus bytes esta sesion lo imprimio, asi que quedo en el
+  transcripto. Queda abierto en
   **PND-067**. Y esa entrega midió algo que el item daba por disponible: **el camino a mano
   que PND-067 guarda como escape no funciona en Windows**. `scripts/npm-publish-if-new.mjs`
   spawnea `npm.cmd` sin `shell:true`, y Node >= 20.12 refusa eso con `EINVAL`, así que el
@@ -534,7 +551,7 @@ entera **antes** del paso que despliega.
   defectos de inyección de la `2.9.1` sólo se pueden ver en un motor real, y cada aserción
   corre además contra el runtime con **ese** arreglo revertido en memoria, así que una
   mutación que no cambia nada pone el paso en rojo. (b) Los cinco scripts de etapa que nadie
-  ejecutaba entraron a la batería (TF-C02 / C05 / C06). Hoy `check:release` tiene **73 pasos** y
+  ejecutaba entraron a la batería (TF-C02 / C05 / C06). Hoy `check:release` tiene **75 pasos** y
   `check-chain-coherence.mjs` **refuse** un arbol donde las dos listas de la bateria
   ---la de `package.json` y la del workflow--- discrepen, asi que agregar un candado a una
   sola de las dos ya no es posible. **Re-medido el 2026-11-27**, despues de publicar la
@@ -571,18 +588,29 @@ entera **antes** del paso que despliega.
   borrado, la búsqueda seguía y encontraba una línea reglada 300 líneas adentro del código
   vivo, así que reportaba un límite inventado como si fuera una medición. Hoy refusa.
   **Y el final de esta serie quedó enfrentado el 2026-11-30** (PND-182, cerrado): hoy
-  la cadena nombra **72 scripts** y corre **73 pasos** ---la diferencia es
+  la cadena nombra **74 scripts** y corre **75 pasos** ---la diferencia es
   `npm --prefix runtime test`, que es un paso y no un script---, y los dos números los mide
   `scripts/check-prose-numbers.mjs` contra `package.json`. Los tramos fechados de la serie
   quedan **como se escribieron**, porque son mediciones de su día, y por eso la cuenta de
-  arriba cierra en 71 mientras los scripts son 72: uno entró sin que la serie lo registrara,
+  arriba cierra en 73 mientras los scripts son 74: uno entró sin que la serie lo registrara,
   que es justo el defecto que PND-182 nombraba. Lo que ya no puede pasar es que el final se
   quede viejo sin que nada avise. En la misma ronda ese candado pasó a mirar **dos**
   documentos: `docs/DISCREPANCIES.md` declara en su encabezado cuántas entradas tiene,
   cuántas cerradas y cuántas abiertas, los tres medidos, y el candado **refusa** una entrada
   cuya línea de estado no arranque con `ABIERTA` o `CERRADA` ---el estado de una entrada no
   era legible por máquina, así que *"cuántas están decididas"* sólo se podía contestar
-  leyendo las veinticuatro (PND-183, cerrado).
+  leyendo las veinticuatro (PND-183, cerrado). **Y los dos que la llevaron de 73 a 75 son
+  del 2026-12-01** (PND-185 y PND-186, los dos cerrados): el candado que enfrenta
+  `.gitignore` contra la lista de excludes del despliegue, con su rojo. Es el tercer
+  vocabulario de este repositorio que queda enfrentado, y el primero cuyo tema es *qué no
+  es parte del artefacto*: hasta ese día eran dos listas a mano del mismo hecho, **23
+  patrones contra 5 excludes**, y la que lo volvió concreto fue `.tmp/` ---el directorio de
+  scratch que la propia cadena escribe--- respondiendo **200** en el sitio. El rojo tiene
+  **25 aserciones en 12 casos**, y uno de ellos nació de un defecto del propio candado en
+  su primera corrida: con la línea de `pipefail` borrada, el chequeo **pasaba**, porque el
+  comentario de arriba explica por qué la línea está ahí y la palabra seguía en el archivo.
+  Hoy lee el bloque con los comentarios quitados; un candado que acepta la prosa como el
+  código que revisa es el candado que no existe.
 * **La cadena corre en las dos plataformas desde el 2026-11-27** (PND-148). Era el punto
   ciego que costo un deploy ese mismo dia: la bateria del runtime daba 45/45 en Windows y
   44/45 en Linux, y la diferencia no era el test sino un defecto real del paquete

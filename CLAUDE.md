@@ -411,7 +411,17 @@ Un cambio **no está entregado** hasta que las dos puertas coinciden con el árb
   secreto es el token y la salida es **trusted publishing (OIDC)** para este workflow, no
   otro pegado; huella distinta = el valor nunca llego entero. **Y el token de esta maquina
   hay que rotarlo**: para medir sus bytes esta sesion lo imprimio, asi que quedo en el
-  transcripto. Queda abierto en
+  transcripto. **La huella contesto en la primera corrida, y lo que dijo cierra el item:
+  el job de npm quedo VERDE por primera vez en su vida** (run 46639522610, 11:52:02 UTC)
+  ---`the stored secret: 40 characters, npm_ prefix: yes, sha256 head: 92dd75b1c6a53ada`,
+  identico al de `~/.npmrc`, y `the registry accepts the stored token and reads it as:
+  yujin.app`---. Asi que el secreto **era** el token correcto, y la hipotesis del pegado
+  no explica esta negacion: GitHub fecha el valor en 02:02:10 y no se toco desde entonces,
+  de modo que **el mismo valor** fue rechazado a las 02:05:44 y aceptado a las 11:52:02,
+  nueve horas y cuarenta y siete minutos despues. Que paso en el medio es **del lado de
+  npm y este repositorio no lo puede ver**; lo que la huella descarto es lo unico que si
+  podia ver. Lo que sigue sin probar es la **escritura**, que no la prueba ninguna sonda:
+  la prueba el primer push que suba de version. Queda abierto en
   **PND-067**. Y esa entrega midió algo que el item daba por disponible: **el camino a mano
   que PND-067 guarda como escape no funciona en Windows**. `scripts/npm-publish-if-new.mjs`
   spawnea `npm.cmd` sin `shell:true`, y Node >= 20.12 refusa eso con `EINVAL`, así que el
@@ -718,6 +728,31 @@ candado de regresión. Lo que se publicó no se borró: `.htaccess` redirige las
 URL despublicadas a la portada (301), verificado contra un Apache real ---
 `npm run probe:htaccess`, diez pedidos, incluido que un faltante **fuera** de la
 regla siga dando 404.
+
+**Y lo que esta sección decía de `docs/` valía también para la otra mitad, que nadie
+había enfrentado hasta el 2026-12-01** (PND-185 y PND-186, los dos cerrados): **lo que
+git se niega a rastrear es lo que el sitio no publica**, y eso eran dos listas a mano del
+mismo hecho --- `.gitignore` nombraba **23 patrones** y el paso de stage excluía **5** ---.
+Lo que lo volvió concreto fue el verificador del espejo refusando **su primera diferencia
+real** y nombrando `.tmp/npm-gate-witness-index`, que respondía **200** en el sitio. Pero
+lo que había en el servidor era **peor que un borrador, y recién se pudo leer cuando el
+otro arreglo de la ronda destapó el registro de la subida**: tres archivos, y dos de ellos
+---`nac-mutated-xss.js` y `nac-mutated-selectors.js`--- son **copias byte a byte del
+runtime publicado con los dos arreglos de seguridad de la 2.9.1 revertidos**, o sea el XSS
+almacenado de `edit_field` y las 59 interpolaciones de selector sin escapar, servidos desde
+el host canónico. Los escribe `e2e/injection-surfaces-check.mjs`, que es justamente el
+recibo de esos dos arreglos. Hay **dos** correcciones y conviene no confundirlas: el
+`exclude` es el cinturón (hoy los 23 patrones están cubiertos, con
+`scripts/check-stage-excludes.mjs` enfrentando las dos listas en las **dos** direcciones,
+así que un exclude agregado a mano exige su razón por escrito), y **la raíz es que ese
+check escribe sus runtimes mutados en el temporal del sistema y no adentro del
+repositorio** --- un runtime vulnerable por construcción no nace en el árbol publicable, y
+no necesitaba estar ahí: la página lo carga de disco con `addScriptTag({path})`. Qué queda
+**creído y no medido**: que los dos `.js` se podían bajar. No se pidieron antes del borrado
+y ya no están; lo medido es el de sin extensión del mismo directorio contestando 200, y que
+los tres estaban en el servidor (las líneas `deleting` del rsync). **Punto ciego:** cuánto
+tiempo estuvieron arriba y si alguien los bajó --- desde acá no hay acceso a los logs del
+host.
 
 **Lo que sigue sin candado de este lado:** los nombres a nivel raíz
 (`PROJECT.md`, `CLAUDE.md`, los runbooks) siguen excluidos a mano --- son pocos,

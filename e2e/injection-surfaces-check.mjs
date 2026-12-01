@@ -37,12 +37,27 @@
  * Exit: 0 every lock holds and every mutation reopens its defect
  */
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { chromium } from 'playwright';
 
 const ROOT = process.cwd();
 const RUNTIME = path.join(ROOT, 'js', 'nac.js');
-const TMP = path.join(ROOT, '.tmp');
+
+/* The mutated runtimes are written OUTSIDE the repository, and that is
+   not tidiness (PND-185, 2026-12-01). Until that day this was
+   `path.join(ROOT, '.tmp')`, the staging rsync of the deploy did not
+   exclude `.tmp/`, and the result was measured on the live site: the
+   server held `nac-mutated-xss.js` and `nac-mutated-selectors.js`,
+   which are byte copies of the published runtime with the two 2.9.1
+   security fixes REVERTED -- one reopens the stored XSS of edit_field
+   (PND-160), the other reopens all 59 unescaped selector
+   interpolations (PND-164). A runtime that is vulnerable by
+   construction has no business being born inside the publishable tree:
+   the exclude is the belt, this is the root. Nothing needs it in the
+   tree -- the page loads it with addScriptTag({ path }), straight off
+   disk, with no HTTP server in the way. */
+const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'nac3-injection-'));
 
 let failures = 0;
 function check(name, cond, detail) {

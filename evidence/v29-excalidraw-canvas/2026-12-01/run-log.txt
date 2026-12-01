@@ -1,58 +1,58 @@
-01:50:00.943 V29-01 Layer 2 demo runner -- SPEC 15.12.8 against real Excalidraw 0.17.6
-01:50:00.943   repo root   C:\yujin-nac-spec
-01:50:00.943   evidence    C:\yujin-nac-spec\evidence\v29-excalidraw-canvas\2026-12-01
-01:50:00.953   serving     http://127.0.0.1:8871
-01:50:02.765 PASS the page pins the version of the editor it claims (@excalidraw/excalidraw@0.17.6)
-01:50:02.768 PASS the live editor exposes the four API calls this plugin routes to
-01:50:02.768 PASS and the four library exports the facade uses
-01:50:02.769 PASS the page is running a runtime with the v2.6 plugin contract (>= 2.6)
-01:50:02.813 PASS the board starts with no objects
-01:50:02.813 PASS the editor surface really is a canvas
-01:50:02.816 PASS an agent that never read the plugin file finds it
-01:50:02.816 PASS the manifest declares the eleven verbs of the surface
-01:50:02.816 PASS every verb carries a label (15.11)
-01:50:02.816 PASS object.create declares the classes it accepts, as an enum
-01:50:02.816 PASS object.move declares that its coordinates are SCENE units, not pixels
-01:50:02.816 PASS the manifest declares objects.index -- the index of the interior
-01:50:03.640 PASS twelve calls put twelve objects on the board
-01:50:03.640 PASS and the protocol count agrees with the index
-01:50:03.640 PASS the library itself holds more elements than the index addresses (labels are not objects)
-01:50:03.640 PASS every object carries a name that is unique in the scene
-01:50:03.640 PASS the diamond, the ellipse and the text the agent asked for are there
-01:50:03.640 PASS every entry of the index carries a box in scene units
-01:50:03.640 PASS the labels the agent wrote are readable back from the index
-01:50:03.640 PASS the arrows declare the two objects they join
-01:50:03.640 PASS the interior contributes ZERO addressable nodes to the DOM
-01:50:03.644 PASS and NAC.tree() -- which resolves against the document -- sees none of them
-01:50:03.647 PASS object.style repaints the object through the protocol
-01:50:03.647 PASS and the library itself carries the new stroke and width
-01:50:03.652 PASS object.move puts the object where the agent asked, in scene units
-01:50:03.652 PASS and the library itself agrees on the new position
-01:50:03.652 PASS the arrow that ends in the moved object was re-routed with it
-01:50:03.663 PASS object.resize changes the box the index reports
-01:50:03.663 PASS and the library itself holds the new size
-01:50:03.670 PASS object.label rewrites the label of an object
-01:50:03.670 PASS the name survives the application rebuilding the object
-01:50:03.676 PASS the editor really did break the label (otherwise the three below assert nothing)
-01:50:03.676 PASS objects.index reports label exactly as the agent typed it
-01:50:03.676 PASS label_wrapped carries the form the application laid out
-01:50:03.676 PASS the laid-out form lost no word: it is the typed text plus line breaks
-01:50:03.676 PASS and the name did not move because the text was re-laid out (15.12.8 rule 3)
-01:50:03.754 PASS object.select selects through the protocol
-01:50:03.754 PASS and the editor itself reports that very element as selected
-01:50:03.804 PASS an object the index does not carry is plugin.object_not_found
-01:50:03.804 PASS a class the application does not have is `invalid` -- a contract error from the closed list
-01:50:03.804 PASS a name already taken is refused in the plugin code space
-01:50:03.804 PASS a style call with nothing to change is refused, not silently ignored
-01:50:03.824 PASS an object out of view is plugin.object_offscreen, NOT not_found
-01:50:03.824 PASS and it is still in the index while it is not visible -- the 15.12.1 distinction
-01:50:03.917 PASS view.fit brings the drawing back and the same call then succeeds
-01:50:04.325 PASS subscribing to the editor own change event delivers
-01:50:04.325 PASS and the event carries the observed state the manifest declared
-01:50:04.325 PASS the thirteenth object is on the board
-01:50:04.333 PASS object.delete removes it and the index agrees
-01:50:04.346 PASS provenance recorded the sdk-call dispatches
-01:50:04.346 PASS provenance recorded the emitter-listen event
-01:50:04.346 PASS zero console errors from the page or the contract
-01:50:04.571 
-01:50:04.571 V29-01 DEMO PASS (52 of 52 assertions passed)
+13:14:10.316 V29-01 Layer 2 demo runner -- SPEC 15.12.8 against real Excalidraw 0.17.6
+13:14:10.316   repo root   C:\yujin-nac-spec
+13:14:10.316   evidence    C:\yujin-nac-spec\evidence\v29-excalidraw-canvas\2026-12-01
+13:14:10.324   serving     http://127.0.0.1:8871
+13:14:12.645 PASS the page pins the version of the editor it claims (@excalidraw/excalidraw@0.17.6)
+13:14:12.648 PASS the live editor exposes the four API calls this plugin routes to
+13:14:12.648 PASS and the four library exports the facade uses
+13:14:12.650 PASS the page is running a runtime with the v2.6 plugin contract (>= 2.6)
+13:14:12.700 PASS the board starts with no objects
+13:14:12.701 PASS the editor surface really is a canvas
+13:14:12.703 PASS an agent that never read the plugin file finds it
+13:14:12.703 PASS the manifest declares the eleven verbs of the surface
+13:14:12.703 PASS every verb carries a label (15.11)
+13:14:12.703 PASS object.create declares the classes it accepts, as an enum
+13:14:12.703 PASS object.move declares that its coordinates are SCENE units, not pixels
+13:14:12.703 PASS the manifest declares objects.index -- the index of the interior
+13:14:13.508 PASS twelve calls put twelve objects on the board
+13:14:13.508 PASS and the protocol count agrees with the index
+13:14:13.508 PASS the library itself holds more elements than the index addresses (labels are not objects)
+13:14:13.508 PASS every object carries a name that is unique in the scene
+13:14:13.508 PASS the diamond, the ellipse and the text the agent asked for are there
+13:14:13.508 PASS every entry of the index carries a box in scene units
+13:14:13.508 PASS the labels the agent wrote are readable back from the index
+13:14:13.508 PASS the arrows declare the two objects they join
+13:14:13.508 PASS the interior contributes ZERO addressable nodes to the DOM
+13:14:13.510 PASS and NAC.tree() -- which resolves against the document -- sees none of them
+13:14:13.512 PASS object.style repaints the object through the protocol
+13:14:13.512 PASS and the library itself carries the new stroke and width
+13:14:13.518 PASS object.move puts the object where the agent asked, in scene units
+13:14:13.518 PASS and the library itself agrees on the new position
+13:14:13.518 PASS the arrow that ends in the moved object was re-routed with it
+13:14:13.526 PASS object.resize changes the box the index reports
+13:14:13.526 PASS and the library itself holds the new size
+13:14:13.533 PASS object.label rewrites the label of an object
+13:14:13.533 PASS the name survives the application rebuilding the object
+13:14:13.543 PASS the editor really did break the label (otherwise the three below assert nothing)
+13:14:13.543 PASS objects.index reports label exactly as the agent typed it
+13:14:13.543 PASS label_wrapped carries the form the application laid out
+13:14:13.543 PASS the laid-out form lost no word: it is the typed text plus line breaks
+13:14:13.543 PASS and the name did not move because the text was re-laid out (15.12.8 rule 3)
+13:14:13.625 PASS object.select selects through the protocol
+13:14:13.625 PASS and the editor itself reports that very element as selected
+13:14:13.675 PASS an object the index does not carry is plugin.object_not_found
+13:14:13.675 PASS a class the application does not have is `invalid` -- a contract error from the closed list
+13:14:13.675 PASS a name already taken is refused in the plugin code space
+13:14:13.675 PASS a style call with nothing to change is refused, not silently ignored
+13:14:13.693 PASS an object out of view is plugin.object_offscreen, NOT not_found
+13:14:13.693 PASS and it is still in the index while it is not visible -- the 15.12.1 distinction
+13:14:13.773 PASS view.fit brings the drawing back and the same call then succeeds
+13:14:14.181 PASS subscribing to the editor own change event delivers
+13:14:14.181 PASS and the event carries the observed state the manifest declared
+13:14:14.181 PASS the thirteenth object is on the board
+13:14:14.185 PASS object.delete removes it and the index agrees
+13:14:14.191 PASS provenance recorded the sdk-call dispatches
+13:14:14.191 PASS provenance recorded the emitter-listen event
+13:14:14.191 PASS zero console errors from the page or the contract
+13:14:14.305 
+13:14:14.305 V29-01 DEMO PASS (52 of 52 assertions passed)

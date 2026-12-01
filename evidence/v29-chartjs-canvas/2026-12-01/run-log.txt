@@ -1,32 +1,32 @@
-01:50:05.105 V29-02 Layer 2 demo runner -- SPEC 15.12.8 against real Chart.js 4.4.7
-01:50:05.105   repo root   C:\yujin-nac-spec
-01:50:05.105   evidence    C:\yujin-nac-spec\evidence\v29-chartjs-canvas\2026-12-01
-01:50:05.111   serving     http://127.0.0.1:8872
-01:50:05.628 PASS the page pins the version of the library it claims (chart.js@4.4.7)
-01:50:05.630 PASS the real Chart.js loaded (version from the library itself)
-01:50:06.084 PASS the figure is one canvas element and nothing else
-01:50:06.084 PASS the interior contributes ZERO addressable nodes to the DOM
-01:50:06.084 PASS and the index carries three series and fifteen points
-01:50:06.085 PASS the classes it reports are roles the specification declares (chart-series, chart-point)
-01:50:06.088 PASS every point is named from its series and its label, not from its position
-01:50:06.088 PASS every point carries the number the chart painted
-01:50:06.088 PASS every point carries its label, its series and its box
-01:50:06.100 PASS point.highlight activates the datum through the protocol
-01:50:06.100 PASS and the chart itself reports that element as active
-01:50:06.143 PASS point.set_value rewrites the datum
-01:50:06.143 PASS and the library itself holds the new number
-01:50:06.149 PASS series.restyle recolours the series
-01:50:06.149 PASS and the library itself carries the colour
-01:50:06.195 PASS a point whose series is hidden is plugin.object_offscreen, NOT not_found
-01:50:06.195 PASS and it stays in the index while it is not painted
-01:50:06.246 PASS a point the index does not carry is plugin.object_not_found
-01:50:06.246 PASS a series the index does not carry is plugin.object_not_found
-01:50:06.246 PASS a value that is not a number is `invalid` -- a contract error
-01:50:06.246 PASS a colour the application does not declare is `invalid`
-01:50:06.555 PASS subscribing to the figure own repaint hook delivers
-01:50:06.555 PASS and the event carries the observed state the manifest declared
-01:50:06.557 PASS provenance recorded the sdk-call dispatches
-01:50:06.557 PASS provenance recorded the emitter-listen event
-01:50:06.557 PASS zero console errors from the page or the contract
-01:50:06.647 
-01:50:06.647 V29-02 DEMO PASS (26 of 26 assertions passed)
+13:14:14.798 V29-02 Layer 2 demo runner -- SPEC 15.12.8 against real Chart.js 4.4.7
+13:14:14.798   repo root   C:\yujin-nac-spec
+13:14:14.798   evidence    C:\yujin-nac-spec\evidence\v29-chartjs-canvas\2026-12-01
+13:14:14.803   serving     http://127.0.0.1:8872
+13:14:15.647 PASS the page pins the version of the library it claims (chart.js@4.4.7)
+13:14:15.649 PASS the real Chart.js loaded (version from the library itself)
+13:14:16.108 PASS the figure is one canvas element and nothing else
+13:14:16.108 PASS the interior contributes ZERO addressable nodes to the DOM
+13:14:16.108 PASS and the index carries three series and fifteen points
+13:14:16.109 PASS the classes it reports are roles the specification declares (chart-series, chart-point)
+13:14:16.111 PASS every point is named from its series and its label, not from its position
+13:14:16.112 PASS every point carries the number the chart painted
+13:14:16.112 PASS every point carries its label, its series and its box
+13:14:16.122 PASS point.highlight activates the datum through the protocol
+13:14:16.122 PASS and the chart itself reports that element as active
+13:14:16.169 PASS point.set_value rewrites the datum
+13:14:16.169 PASS and the library itself holds the new number
+13:14:16.176 PASS series.restyle recolours the series
+13:14:16.176 PASS and the library itself carries the colour
+13:14:16.223 PASS a point whose series is hidden is plugin.object_offscreen, NOT not_found
+13:14:16.223 PASS and it stays in the index while it is not painted
+13:14:16.265 PASS a point the index does not carry is plugin.object_not_found
+13:14:16.265 PASS a series the index does not carry is plugin.object_not_found
+13:14:16.265 PASS a value that is not a number is `invalid` -- a contract error
+13:14:16.265 PASS a colour the application does not declare is `invalid`
+13:14:16.574 PASS subscribing to the figure own repaint hook delivers
+13:14:16.574 PASS and the event carries the observed state the manifest declared
+13:14:16.578 PASS provenance recorded the sdk-call dispatches
+13:14:16.578 PASS provenance recorded the emitter-listen event
+13:14:16.578 PASS zero console errors from the page or the contract
+13:14:16.672 
+13:14:16.672 V29-02 DEMO PASS (26 of 26 assertions passed)

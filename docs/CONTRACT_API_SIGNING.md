@@ -176,7 +176,7 @@ una comparacion que da verde contra el valor equivocado.
 | index_sha384 | sha384-hbI0z0PgQr5V9g5Tmp+RTdEm85mB9MJ/6IkMX6xp/xzTT2OtskC3oVq1okzED4rn |
 | entry_count | 14 |
 | versions | 2.5.0-alpha.5 2.5.0 2.5.1 2.5.2 2.6.0 2.6.1 2.7.0 2.8.0 2.9.0 2.9.1 2.10.0 2.11.0 2.11.1 2.11.2 |
-| signed_at | 2026-11-30T14:25:22Z |
+| signed_at | 2026-12-02T00:00:39Z |
 
 Comando listo para pegar, para un tercero que no confia en el servidor
 ni en este repositorio:

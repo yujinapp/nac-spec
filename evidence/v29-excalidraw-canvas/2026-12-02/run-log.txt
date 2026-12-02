@@ -1,0 +1,58 @@
+00:19:15.946 V29-01 Layer 2 demo runner -- SPEC 15.12.8 against real Excalidraw 0.17.6
+00:19:15.946   repo root   C:\yujin-nac-spec
+00:19:15.946   evidence    C:\yujin-nac-spec\evidence\v29-excalidraw-canvas\2026-12-02
+00:19:15.956   serving     http://127.0.0.1:8871
+00:19:18.421 PASS the page pins the version of the editor it claims (@excalidraw/excalidraw@0.17.6)
+00:19:18.423 PASS the live editor exposes the four API calls this plugin routes to
+00:19:18.423 PASS and the four library exports the facade uses
+00:19:18.425 PASS the page is running a runtime with the v2.6 plugin contract (>= 2.6)
+00:19:18.473 PASS the board starts with no objects
+00:19:18.473 PASS the editor surface really is a canvas
+00:19:18.475 PASS an agent that never read the plugin file finds it
+00:19:18.475 PASS the manifest declares the eleven verbs of the surface
+00:19:18.475 PASS every verb carries a label (15.11)
+00:19:18.475 PASS object.create declares the classes it accepts, as an enum
+00:19:18.475 PASS object.move declares that its coordinates are SCENE units, not pixels
+00:19:18.475 PASS the manifest declares objects.index -- the index of the interior
+00:19:19.281 PASS twelve calls put twelve objects on the board
+00:19:19.281 PASS and the protocol count agrees with the index
+00:19:19.281 PASS the library itself holds more elements than the index addresses (labels are not objects)
+00:19:19.281 PASS every object carries a name that is unique in the scene
+00:19:19.282 PASS the diamond, the ellipse and the text the agent asked for are there
+00:19:19.282 PASS every entry of the index carries a box in scene units
+00:19:19.282 PASS the labels the agent wrote are readable back from the index
+00:19:19.282 PASS the arrows declare the two objects they join
+00:19:19.282 PASS the interior contributes ZERO addressable nodes to the DOM
+00:19:19.284 PASS and NAC.tree() -- which resolves against the document -- sees none of them
+00:19:19.287 PASS object.style repaints the object through the protocol
+00:19:19.287 PASS and the library itself carries the new stroke and width
+00:19:19.291 PASS object.move puts the object where the agent asked, in scene units
+00:19:19.291 PASS and the library itself agrees on the new position
+00:19:19.291 PASS the arrow that ends in the moved object was re-routed with it
+00:19:19.302 PASS object.resize changes the box the index reports
+00:19:19.302 PASS and the library itself holds the new size
+00:19:19.309 PASS object.label rewrites the label of an object
+00:19:19.309 PASS the name survives the application rebuilding the object
+00:19:19.318 PASS the editor really did break the label (otherwise the three below assert nothing)
+00:19:19.318 PASS objects.index reports label exactly as the agent typed it
+00:19:19.318 PASS label_wrapped carries the form the application laid out
+00:19:19.319 PASS the laid-out form lost no word: it is the typed text plus line breaks
+00:19:19.319 PASS and the name did not move because the text was re-laid out (15.12.8 rule 3)
+00:19:19.400 PASS object.select selects through the protocol
+00:19:19.400 PASS and the editor itself reports that very element as selected
+00:19:19.449 PASS an object the index does not carry is plugin.object_not_found
+00:19:19.449 PASS a class the application does not have is `invalid` -- a contract error from the closed list
+00:19:19.449 PASS a name already taken is refused in the plugin code space
+00:19:19.449 PASS a style call with nothing to change is refused, not silently ignored
+00:19:19.469 PASS an object out of view is plugin.object_offscreen, NOT not_found
+00:19:19.469 PASS and it is still in the index while it is not visible -- the 15.12.1 distinction
+00:19:19.561 PASS view.fit brings the drawing back and the same call then succeeds
+00:19:19.974 PASS subscribing to the editor own change event delivers
+00:19:19.974 PASS and the event carries the observed state the manifest declared
+00:19:19.974 PASS the thirteenth object is on the board
+00:19:19.979 PASS object.delete removes it and the index agrees
+00:19:19.984 PASS provenance recorded the sdk-call dispatches
+00:19:19.984 PASS provenance recorded the emitter-listen event
+00:19:19.984 PASS zero console errors from the page or the contract
+00:19:20.094 
+00:19:20.094 V29-01 DEMO PASS (52 of 52 assertions passed)

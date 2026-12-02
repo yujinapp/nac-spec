@@ -1,0 +1,215 @@
+{
+  "runner": "run-demo-v29-chartjs-canvas.mjs",
+  "rfc": "V29-02",
+  "spec_section": "15.12.8",
+  "run_at": "2026-12-02T00:19:22.538Z",
+  "third_party": {
+    "library": "chart.js",
+    "version": "4.4.7",
+    "source": "unpkg (pinned SRI)"
+  },
+  "url": "http://127.0.0.1:8872/demos/v29-chartjs-canvas/index.html",
+  "assertions": [
+    {
+      "name": "the page pins the version of the library it claims (chart.js@4.4.7)",
+      "ok": true,
+      "detail": "chart.js@4.4.7"
+    },
+    {
+      "name": "the real Chart.js loaded (version from the library itself)",
+      "ok": true,
+      "detail": "4.4.7"
+    },
+    {
+      "name": "the figure is one canvas element and nothing else",
+      "ok": true,
+      "detail": {
+        "canvases": 1,
+        "elements": 1
+      }
+    },
+    {
+      "name": "the interior contributes ZERO addressable nodes to the DOM",
+      "ok": true,
+      "detail": 0
+    },
+    {
+      "name": "and the index carries three series and fifteen points",
+      "ok": true,
+      "detail": 18
+    },
+    {
+      "name": "the classes it reports are roles the specification declares (chart-series, chart-point)",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "every point is named from its series and its label, not from its position",
+      "ok": true,
+      "detail": [
+        "north_q1",
+        "north_q2",
+        "north_q3",
+        "north_q4"
+      ]
+    },
+    {
+      "name": "every point carries the number the chart painted",
+      "ok": true,
+      "detail": [
+        120,
+        190,
+        140,
+        220,
+        170,
+        80,
+        130,
+        180,
+        110,
+        160,
+        40,
+        60,
+        95,
+        70,
+        125
+      ]
+    },
+    {
+      "name": "every point carries its label, its series and its box",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "point.highlight activates the datum through the protocol",
+      "ok": true,
+      "detail": [
+        "coast_q5"
+      ]
+    },
+    {
+      "name": "and the chart itself reports that element as active",
+      "ok": true,
+      "detail": {
+        "names": [
+          "coast_q5"
+        ],
+        "own_count": 1,
+        "own_ds": 2
+      }
+    },
+    {
+      "name": "point.set_value rewrites the datum",
+      "ok": true,
+      "detail": 260
+    },
+    {
+      "name": "and the library itself holds the new number",
+      "ok": true,
+      "detail": 260
+    },
+    {
+      "name": "series.restyle recolours the series",
+      "ok": true,
+      "detail": "#e8590c"
+    },
+    {
+      "name": "and the library itself carries the colour",
+      "ok": true,
+      "detail": "#e8590c"
+    },
+    {
+      "name": "a point whose series is hidden is plugin.object_offscreen, NOT not_found",
+      "ok": true,
+      "detail": {
+        "code": "plugin.object_offscreen",
+        "msg": "the point is in the chart and its series is hidden; call series.toggle first"
+      }
+    },
+    {
+      "name": "and it stays in the index while it is not painted",
+      "ok": true,
+      "detail": {
+        "refused": {
+          "code": "plugin.object_offscreen",
+          "msg": "the point is in the chart and its series is hidden; call series.toggle first"
+        },
+        "still_indexed": 5,
+        "visible": 0,
+        "own_visible": false
+      }
+    },
+    {
+      "name": "a point the index does not carry is plugin.object_not_found",
+      "ok": true,
+      "detail": {
+        "code": "plugin.object_not_found",
+        "msg": "no point named \"nowhere_q9\" in this chart; read objects.index for what is here"
+      }
+    },
+    {
+      "name": "a series the index does not carry is plugin.object_not_found",
+      "ok": true,
+      "detail": {
+        "code": "plugin.object_not_found",
+        "msg": "no series named \"atlantis\" in this chart; read objects.index for what is here"
+      }
+    },
+    {
+      "name": "a value that is not a number is `invalid` -- a contract error",
+      "ok": true,
+      "detail": {
+        "code": "invalid",
+        "msg": "point.set_value needs a finite number; got \"a lot\""
+      }
+    },
+    {
+      "name": "a colour the application does not declare is `invalid`",
+      "ok": true,
+      "detail": {
+        "code": "invalid",
+        "msg": "colour must be one of blue, green, amber, violet, red, grey"
+      }
+    },
+    {
+      "name": "subscribing to the figure own repaint hook delivers",
+      "ok": true,
+      "detail": 1
+    },
+    {
+      "name": "and the event carries the observed state the manifest declared",
+      "ok": true,
+      "detail": {
+        "objects.count": 18,
+        "active.names": [
+          "coast_q5"
+        ]
+      }
+    },
+    {
+      "name": "provenance recorded the sdk-call dispatches",
+      "ok": true,
+      "detail": 10
+    },
+    {
+      "name": "provenance recorded the emitter-listen event",
+      "ok": true,
+      "detail": 1
+    },
+    {
+      "name": "zero console errors from the page or the contract",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "passed": 26,
+  "failed": 0,
+  "console_errors": [],
+  "external_resource_failures": [],
+  "screenshots": [
+    "01-initial.png",
+    "02-highlighted.png",
+    "03-rewritten-restyled.png",
+    "04-series-hidden.png",
+    "05-final.png"
+  ]
+}

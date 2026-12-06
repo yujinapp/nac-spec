@@ -43,10 +43,10 @@ publicado, ya tiene adoptantes, y cada cambio sale a producción.
 
 * **La versión se declara una sola vez:** la constante `version:` del export `NAC` al final
   de `js/nac.js` (en el árbol `2.11.2`, especificación `2.11`; lo último **publicado a npm**
-  es `2.11.1`, publicado el 2026-11-30 16:23:50 UTC con la etiqueta `latest` y
+  es `2.11.2`, publicado el 2026-12-02 00:30:13 UTC con la etiqueta `latest` y
   verificado de vuelta desde el registro: 29 de 29 archivos idénticos al árbol de *esa*
-  versión, 0 líneas distintas. La `2.11.1` **salió por las dos puertas** la tarde del
-  2026-11-30. Todo lo demás la **deriva** o la
+  versión, 0 líneas distintas. La `2.11.2` **salió por las dos puertas** la medianoche del
+  2026-12-02, y es la primera que sale **sin mano humana en ninguna de las dos**. Todo lo demás la **deriva** o la
   **declara**, y un gate
   rechaza el build si alguien discrepa (`npm run check:version`). Subir la versión = editar
   ese archivo y correr los generadores; nunca escribirla a mano en otro lado.
@@ -374,7 +374,7 @@ publicado, ya tiene adoptantes, y cada cambio sale a producción.
 Un cambio **no está entregado** hasta que las dos puertas coinciden con el árbol:
 
 * **Paquete:** `npm install @nac3/runtime` — se publica desde `runtime/` (publicado
-  `2.11.1` el 2026-11-30 16:23 UTC, Apache-2.0; antes `2.11.0` la noche anterior).
+  `2.11.2` el 2026-12-02 00:30 UTC **por CI**, Apache-2.0; antes `2.11.1` dos días antes).
   **La distancia entre lo publicado y el árbol es cero**, y las dos puertas coinciden: el
   dueño firmó el índice del contrato las dos veces (clave cifrada con passphrase, D-33) y
   la 2.9.1 salió por las dos, verificada desde afuera la misma noche --- el registro sirve
@@ -393,7 +393,19 @@ Un cambio **no está entregado** hasta que las dos puertas coinciden con el árb
   `js/2.11.1/nac.js` respondiendo 200, la cadena del contrato con **13 entradas**, 39
   artefactos coincidiendo byte a byte sobre los bytes que manda el servidor, y la firma del
   dueño verificando sobre ese índice contra el testigo del repositorio ---provenance, no
-  sólo auto-consistencia---. **La 2.9.1
+  sólo auto-consistencia---. **Y la 2.11.2 salió por las dos la medianoche del 2026-12-02,
+  y es la primera que sale sin que una mano humana toque ninguna de las dos puertas**: el
+  dueño firma el índice del contrato y empuja, y de ahí en adelante no hay nadie. El job
+  de npm **publicó solo** (run 46778049664; npm aceptó la publicación a las 00:28:06 UTC
+  y el registro la sirvió a las 00:30:23) --- no se salteó: preguntó diez veces, las
+  nueve primeras le contestaron que todavía no, y después su candado de
+  post-publicación trajo de vuelta el tarball y comparó, **29 de 29 archivos idénticos al
+  árbol, 0 líneas distintas, 731156 bytes**. El sitio sirve `v2.11.2 · stable` con el
+  camino inmutable `js/2.11.2/nac.js` respondiendo 200, la cadena del contrato con
+  **14 entradas**, **42 artefactos** coincidiendo byte a byte sobre los bytes que manda el
+  servidor, y la firma del dueño verificando sobre ese índice contra el testigo del
+  repositorio. Eso es lo que **PND-067 esperaba desde el 2026-11-27 para cerrar**: la
+  escritura del token no la prueba ninguna sonda, la prueba una publicación. **La 2.9.1
   también se publicó a mano**, por la misma razón que la 2.9.0 y con otro diagnóstico:
   ver `PND-067` abajo. Dato operativo
   que conviene no perder: npm **acepta** una publicación y la procesa de forma asincrónica,
@@ -494,9 +506,23 @@ Un cambio **no está entregado** hasta que las dos puertas coinciden con el árb
   de modo que **el mismo valor** fue rechazado a las 02:05:44 y aceptado a las 11:52:02,
   nueve horas y cuarenta y siete minutos despues. Que paso en el medio es **del lado de
   npm y este repositorio no lo puede ver**; lo que la huella descarto es lo unico que si
-  podia ver. Lo que sigue sin probar es la **escritura**, que no la prueba ninguna sonda:
-  la prueba el primer push que suba de version. Queda abierto en
-  **PND-067**. Y esa entrega midió algo que el item daba por disponible: **el camino a mano
+  podia ver. **Y la escritura ---lo unico que ninguna sonda prueba--- quedo probada el
+  2026-12-02** (run 46778049664, 00:28:06 a 00:30:23 UTC), que es el momento que esta
+  linea venia esperando: con 2.11.2 en el arbol y 2.11.1 en el registro, el job tenia
+  algo que publicar por primera vez desde que la sonda quedo verde, **y publico**. No se
+  salteo: pregunto nueve veces, le contestaron nueve veces que todavia no, y la decima
+  lo sirvio ---2 min 16 s despues de que npm aceptara la publicacion a las 00:28:06, mas
+  rapido que los 2 min 45 s de las dos anteriores---, despues su candado de
+  post-publicacion trajo de vuelta el tarball y comparo
+  ---**29 de 29 archivos identicos al arbol, 0 lineas distintas, 731156 bytes**--- y
+  cerro con `PUBLISHED @nac3/runtime@2.11.2`. Asi que las dos puertas de la 2.11.2
+  salieron **sin mano humana en ninguna de las dos**, que es lo que D-32 habia pedido, y
+  **PND-067 esta cerrado**. Lo que conviene no perder de las negaciones que lo precedieron: la
+  unica hipotesis que la medicion local sostenia ---que lo guardado no era el token--- la
+  **descarto la huella** (el secreto tenia el mismo sha256 que el `~/.npmrc` que
+  publicaba a mano), asi que lo que paso entre el rechazo de las 02:05:44 y la aceptacion
+  de las 11:52:02 del 2026-12-01 es del lado de npm y este repositorio no lo puede ver.
+  Y esa entrega midió algo que el item daba por disponible: **el camino a mano
   que PND-067 guarda como escape no funciona en Windows**. `scripts/npm-publish-if-new.mjs`
   spawnea `npm.cmd` sin `shell:true`, y Node >= 20.12 refusa eso con `EINVAL`, así que el
   programa reporta `exited null` ---nunca arrancó--- y ningún candado lo vio porque sus 23
